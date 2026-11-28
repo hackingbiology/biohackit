@@ -181,9 +181,9 @@ def budget_status() -> dict:
         ok = util is not None and util < CFG["burn_stop_pct"]
         if target is None or util is None:
             lanes = CFG["lanes_min"]
-        elif util >= target + 5:
+        elif util >= target + 6:
             lanes = CFG["lanes_min"]
-        elif util >= target:
+        elif util >= target + 2:
             lanes = max(CFG["lanes_min"], CFG["lanes_max"] // 2)
         else:
             lanes = CFG["lanes_max"]
