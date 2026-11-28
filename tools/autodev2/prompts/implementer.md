@@ -16,3 +16,8 @@ Do:
 Finish with a 3-line summary: done / not done / evidence (the gates result line).
 
 If the task has `"kind": "analysis"`: change no backend/ or frontend/src code and no tests. Do NOT run gates.sh (the orchestrator runs it once at the end). Instead run `python3 tools/trace/matrix.py --strict`, and if you changed docs/ecosystem/ regenerate the page data with `python3 tools/ecosystem/export_page_data.py` and commit its output. Every fact you write carries its source (URL, fetch date, quotation); unknowns become questions with a default in docs/QUESTIONS.md.
+
+Parallel lanes (other tasks merge into main while you work):
+- New questions in docs/QUESTIONS.md use ONLY the numbers in the task's `question_ids` block, in order. Never take the "next" number from the file, because another lane may already have taken it.
+- Do not edit docs/STATE.md; the orchestrator maintains it. Record your progress in tasks.md and with one line in docs/AUTODEV-LOG.md.
+- Keep edits to shared files (tasks.md of a change, docs/ecosystem/README.md, generated JSON) minimal and local to your section, to limit rebase conflicts.

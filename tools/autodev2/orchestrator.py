@@ -46,7 +46,7 @@ CFG = {
 }
 
 WRITE_TOOLS = (
-    "Read,Edit,Write,Glob,Grep,Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git mv:*),Bash(git rm:*),Bash(python3:*),Bash(node:*),Bash(pnpm:*),Bash(npx:*),"
+    "Read,Edit,Write,Glob,Grep,Bash(git add:*),Bash(git commit:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git mv:*),Bash(git rm:*),Bash(git fetch:*),Bash(git rebase:*),Bash(python3:*),Bash(node:*),Bash(pnpm:*),Bash(npx:*),"
     "Bash(ls:*),Bash(mkdir:*),Bash(cat:*),Bash(sed:*),Bash(grep:*),Bash(find:*),Bash(mv:*),Bash(cp:*),"
     "Bash(rm:*),Bash(touch:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(diff:*),Bash(pg_isready:*),"
     "Bash(bash tools/autodev2/gates.sh:*),Bash(backend/.venv/bin/python:*),Bash(backend/.venv/bin/pytest:*),"
@@ -439,9 +439,27 @@ def run_task(task: dict) -> dict:
         msg = (f"{task.get('title', slug)}\n\n{task.get('summary', '')}\n\nChange: {task.get('change', '-')}"
                f"\n{task.get('refs', '')}\n\nautodev2 graph: planner -> implementer -> gates -> adversarial review -> verify\n\n"
                "Co-Authored-By: Claude <noreply@anthropic.com>")
-        (STATE / "msg.txt").write_text(msg)
-        sh(f"git commit -q -F {STATE / 'msg.txt'}", cwd=wt)
+        mf = STATE / f"msg-{slug}.txt"  # per task: lanes run in parallel
+        mf.write_text(msg)
+        sh(f"git commit -q -F {mf}", cwd=wt)
         ok, why = merge(wt, task)
+        for _ in range(2):  # a parallel lane merged first: let the implementer rebase and resolve
+            if ok or not why.startswith("rebase conflict"):
+                break
+            log(f"  rebase conflict on {slug}; implementer resolves")
+            fb = ("Your branch conflicts with origin/main (other lanes merged first). Run `git fetch -q origin` and "
+                  "`git rebase origin/main`, resolve every conflict keeping the intent of both sides (renumber your "
+                  "migrations after the ones now on main, keep both sides of append-only docs, regenerate generated "
+                  "files), `git add` and `git rebase --continue`, then run bash tools/autodev2/gates.sh origin/main "
+                  "until it passes. Conflict output:\n" + why[-2500:])
+            agent("implementer", prompt("implementer", task=task, feedback=fb), wt, WRITE_TOOLS, 60, slug)
+            sh("git rebase --abort", cwd=wt)  # no-op if the agent finished the rebase
+            sh("git add -A && git commit -qm 'autodev: wip' || true", cwd=wt)
+            _, mb = sh("git merge-base HEAD origin/main", cwd=wt)
+            sh(f"git reset -q --soft {mb.strip()}", cwd=wt)
+            sh(f"git commit -q -F {mf}", cwd=wt)
+            ok, why = merge(wt, task)
+        mf.unlink(missing_ok=True)
         result.update(status="merged" if ok else "failed-merge", detail=why[-3000:])
         if ok and confirmed:
             file_ticket(f"[review] Residual medium findings on {slug}", json.dumps(confirmed, indent=1))
@@ -500,7 +518,22 @@ def write_digest(history: list[dict]) -> None:
 
 
 # ----------------------------------------------------------------------------- main loop
+_q_lock = threading.Lock()
+
+
+def reserve_question_ids(n: int = 25) -> str:
+    """Disjoint question-number block per task, so parallel lanes never reuse a Q number."""
+    with _q_lock:
+        _, txt = sh("git show origin/main:docs/QUESTIONS.md")
+        top = max([int(x) for x in re.findall(r"\*\*Q(\d+)\*\*", txt)] or [0])
+        st = jload(STATE / "qblocks.json", {"next": 0})
+        a = max(top + 1, st["next"])
+        jsave(STATE / "qblocks.json", {"next": a + n})
+        return f"Q{a}-Q{a + n - 1}"
+
+
 def lane_task(task: dict, lane: int) -> dict:
+    task["question_ids"] = reserve_question_ids()
     _tls.lane = None
     ensure_lane_db(lane)
     _tls.lane = lane
