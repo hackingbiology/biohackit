@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -30,7 +31,15 @@ CFG = {
     "account_stop_pct": 90.0,
     "pace_headroom_pct": 6.0,
     "usd_per_pct_default": 4.0,
+    # Fabio 2026-11-28: "consume the whole weekly budget by tomorrow 20:00, many agents in parallel, Fable".
+    # Burn mode until burn_until: parallel lanes, all roles on Fable, pace toward burn_target_pct of the account.
+    "burn_until": "2026-11-29T19:00:00+00:00",
+    "burn_target_pct": 95.0,
+    "burn_stop_pct": 97.0,
+    "lanes_max": 10,
+    "lanes_min": 3,
     "models": {"planner": "opus", "implementer": "sonnet", "reviewer": "opus", "verifier": "sonnet"},
+    "burn_models": {"planner": "claude-fable-5-2", "implementer": "claude-fable-5-2", "reviewer": "claude-fable-5-2", "verifier": "claude-fable-5-2"},
     "max_gate_rounds": 3,
     "max_review_rounds": 2,
     "digest_hour": (8, 15),
@@ -48,6 +57,24 @@ VERIFY_TOOLS = READ_TOOLS + ",WebFetch"
 
 
 # ----------------------------------------------------------------------------- utils
+GIT_LOCK = threading.RLock()   # serialises git operations in ROOT and pushes to main
+HIST_LOCK = threading.Lock()
+_tls = threading.local()
+
+
+def burn_active() -> bool:
+    return time.time() < dt.datetime.fromisoformat(CFG["burn_until"]).timestamp()
+
+
+def lane_env() -> dict:
+    """Per-lane database so parallel pytest runs never share a test database."""
+    lane = getattr(_tls, "lane", None)
+    url = os.environ.get("DATABASE_URL", "")
+    if lane is None or not url:
+        return {}
+    return {"DATABASE_URL": url.rsplit("/", 1)[0] + f"/biohackit_lane{lane}"}
+
+
 def now() -> dt.datetime:
     return dt.datetime.now(TZ)
 
@@ -61,15 +88,17 @@ def log(msg: str) -> None:
 
 def sync() -> None:
     """Bring the main checkout up to date and publish any local commits (tickets, digest)."""
-    rc, out = sh("git pull -q --rebase origin main")
-    if rc:
-        sh("git rebase --abort")
-        log("sync: pull --rebase failed: " + out[-300:])
-        return
-    sh("git push -q origin HEAD:main")
+    with GIT_LOCK:
+        rc, out = sh("git pull -q --rebase origin main")
+        if rc:
+            sh("git rebase --abort")
+            log("sync: pull --rebase failed: " + out[-300:])
+            return
+        sh("git push -q origin HEAD:main")
 
 
 def sh(cmd: str, cwd: Path = ROOT, timeout: int = 1800, env: dict | None = None) -> tuple[int, str]:
+    env = {**lane_env(), **(env or {})}
     p = subprocess.run(cmd, shell=True, cwd=cwd, capture_output=True, text=True, timeout=timeout,
                        env={**os.environ, **(env or {})})
     return p.returncode, (p.stdout + p.stderr)
@@ -135,19 +164,43 @@ def budget_status() -> dict:
     elapsed = min(1.0, max(0.0, (time.time() - week_start) / (7 * 86400)))
     allowed = min(CFG["weekly_share_pct"], CFG["weekly_share_pct"] * elapsed + CFG["pace_headroom_pct"])
     ok = share < allowed and (util is None or util < CFG["account_stop_pct"])
-    return {"ok": ok, "share": round(share, 2), "allowed": round(allowed, 2), "account": util,
+    burn = burn_active()
+    lanes = 1
+    if burn:
+        # pace line: from the account level at burn start to burn_target_pct at burn_until
+        st = jload(STATE / "burn_start.json", None)
+        if st is None and util is not None:
+            st = {"ts": time.time(), "util": util}
+            jsave(STATE / "burn_start.json", st)
+        end = dt.datetime.fromisoformat(CFG["burn_until"]).timestamp()
+        target = None
+        if st and util is not None:
+            frac = min(1.0, max(0.0, (time.time() - st["ts"]) / max(1.0, end - st["ts"])))
+            target = st["util"] + (CFG["burn_target_pct"] - st["util"]) * frac
+        allowed = 100.0
+        ok = util is not None and util < CFG["burn_stop_pct"]
+        if target is None or util is None:
+            lanes = CFG["lanes_min"]
+        elif util >= target + 5:
+            lanes = CFG["lanes_min"]
+        elif util >= target:
+            lanes = max(CFG["lanes_min"], CFG["lanes_max"] // 2)
+        else:
+            lanes = CFG["lanes_max"]
+    return {"ok": ok, "burn": burn, "lanes": lanes, "share": round(share, 2), "allowed": round(allowed, 2), "account": util,
             "usd_week": round(usd, 2), "usd_per_pct": round(usd_per_pct, 2), "stale_usage": util is None}
 
 
 # ----------------------------------------------------------------------------- agents
 def agent(role: str, prompt: str, cwd: Path, tools: str, max_turns: int, task: str) -> str:
-    model = CFG["models"][role]
+    model = (CFG["burn_models"] if burn_active() else CFG["models"])[role]
     u0, _ = usage_pct()
     t0 = time.time()
     cmd = ["claude", "-p", prompt, "--model", model, "--max-turns", str(max_turns),
            "--output-format", "json", "--allowedTools", *[t.strip() for t in tools.split(",") if t.strip()]]
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3 * 3600)
+        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3 * 3600,
+                           env={**os.environ, **lane_env()})
         out = p.stdout
         if not out.strip():
             log(f"  agent {role} produced no output, rc={p.returncode}: {p.stderr[:500]}")
@@ -159,7 +212,7 @@ def agent(role: str, prompt: str, cwd: Path, tools: str, max_turns: int, task: s
     dpct = (u1 - u0) if (u0 is not None and u1 is not None and u1 >= u0) else None
     rec = {"ts": time.time(), "role": role, "model": model, "task": task, "usd": r.get("total_cost_usd", 0) or 0,
            "turns": r.get("num_turns"), "err": r.get("is_error"), "secs": round(time.time() - t0), "dpct": dpct}
-    with open(STATE / "ledger.jsonl", "a") as f:
+    with HIST_LOCK, open(STATE / "ledger.jsonl", "a") as f:
         f.write(json.dumps(rec) + "\n")
     log(f"  agent {role}/{model} turns={rec['turns']} usd={rec['usd']:.2f} dpct={dpct} err={rec['err']}")
     return r.get("result", "") or ""
@@ -198,11 +251,12 @@ def gates(wt: Path) -> tuple[bool, str]:
 
 def make_worktree(slug: str) -> Path:
     wt = WT_BASE / slug
-    sh("git fetch -q origin")
-    if wt.exists():
-        sh(f"git worktree remove --force {wt}")
-    sh(f"git branch -D autodev/{slug}")
-    rc, out = sh(f"git worktree add -q -b autodev/{slug} {wt} origin/main")
+    with GIT_LOCK:
+        sh("git fetch -q origin")
+        if wt.exists():
+            sh(f"git worktree remove --force {wt}")
+        sh(f"git branch -D autodev/{slug}")
+        rc, out = sh(f"git worktree add -q -b autodev/{slug} {wt} origin/main")
     if rc:
         raise RuntimeError(out)
     for rel in ("backend/.venv", "frontend/node_modules"):
@@ -212,8 +266,9 @@ def make_worktree(slug: str) -> Path:
 
 
 def drop_worktree(slug: str) -> None:
-    sh(f"git worktree remove --force {WT_BASE / slug}")
-    sh(f"git branch -D autodev/{slug}")
+    with GIT_LOCK:
+        sh(f"git worktree remove --force {WT_BASE / slug}")
+        sh(f"git branch -D autodev/{slug}")
 
 
 def diff_of(wt: Path) -> str:
@@ -222,25 +277,33 @@ def diff_of(wt: Path) -> str:
 
 
 def merge(wt: Path, task: dict) -> tuple[bool, str]:
-    for attempt in range(3):
-        sh("git fetch -q origin", cwd=wt)
-        rc, out = sh("git rebase -q origin/main", cwd=wt)
-        if rc:
-            sh("git rebase --abort", cwd=wt)
-            return False, "rebase conflict: " + out[-2000:]
-        ok, g = gates(wt)
+    out = ""
+    for attempt in range(6):
+        with GIT_LOCK:
+            sh("git fetch -q origin", cwd=wt)
+            rc, out = sh("git rebase -q origin/main", cwd=wt)
+            if rc:
+                sh("git rebase --abort", cwd=wt)
+                return False, "rebase conflict: " + out[-2000:]
+            _, gated = sh("git rev-parse origin/main", cwd=wt)
+        ok, g = gates(wt)  # long; runs in parallel with other lanes
         if not ok:
             return False, "gates failed after rebase:\n" + g
-        rc, out = sh("git push -q origin HEAD:main", cwd=wt)
+        with GIT_LOCK:
+            sh("git fetch -q origin", cwd=wt)
+            _, cur = sh("git rev-parse origin/main", cwd=wt)
+            if cur.strip() != gated.strip():
+                continue  # main moved while gating: rebase and gate again
+            rc, out = sh("git push -q origin HEAD:main", cwd=wt)
         if rc == 0:
             sync()
             return True, "merged"
         time.sleep(20)
-    return False, "push failed: " + out[-1000:]
+    return False, "push failed or main kept moving: " + out[-1000:]
 
 
 # ----------------------------------------------------------------------------- graph
-def plan(history: list[dict]) -> dict | None:
+def plan(history: list[dict], in_flight: list[dict] | None = None) -> dict | None:
     sync()
     _, matrix = sh("python3 tools/trace/matrix.py")
     ok_main, gate_tail = gates_on_main()
@@ -249,7 +312,9 @@ def plan(history: list[dict]) -> dict | None:
         "main_gates": "PASS" if ok_main else "FAIL\n" + gate_tail[-4000:],
         "staging_deploy_log_tail": sh("grep -E 'deploy|ERR|error' /var/log/biohackit-staging.log | tail -12")[1][-2500:],
         "open_changes": sorted(p.name for p in (ROOT / "openspec/changes").iterdir() if p.is_dir() and p.name != "archive"),
-        "recent_tasks": [{k: (str(v)[:400]) for k, v in h.items()} for h in history[-12:]],
+        "recent_tasks": [{k: (str(v)[:400]) for k, v in h.items()} for h in history[-20:]],
+        "in_flight_parallel_lanes": [{k: t.get(k) for k in ("slug", "title", "change", "module", "tasks", "files")}
+                                     for t in (in_flight or [])],
     }
     out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 30, "plan")
     t = extract_json(out)
@@ -257,6 +322,11 @@ def plan(history: list[dict]) -> dict | None:
         log("planner returned no task JSON")
         return None
     t["slug"] = re.sub(r"[^a-z0-9-]+", "-", t["slug"].lower())[:50].strip("-") or "task"
+    busy = {x["slug"] for x in (in_flight or [])}
+    base, n = t["slug"], 2
+    while t["slug"] in busy or (WT_BASE / t["slug"]).exists():
+        t["slug"] = f"{base[:46]}-{n}"
+        n += 1
     return t
 
 
@@ -266,7 +336,8 @@ _main_gate_cache: dict = {}
 def gates_on_main() -> tuple[bool, str]:
     rc, head = sh("git rev-parse HEAD")
     head = head.strip()
-    if _main_gate_cache.get("head") != head:
+    if _main_gate_cache.get("head") != head and time.time() - _main_gate_cache.get("ts", 0) > 1200:
+        _main_gate_cache["ts"] = time.time()
         wt = make_worktree("main-check")
         ok, tail = gates(wt)
         drop_worktree("main-check")
@@ -344,6 +415,11 @@ def run_task(task: dict) -> dict:
 
 
 def file_ticket(title: str, body: str, labels: str = "autodev") -> None:
+    with GIT_LOCK:
+        _file_ticket(title, body, labels)
+
+
+def _file_ticket(title: str, body: str, labels: str = "autodev") -> None:
     p = ROOT / "docs/tickets/outbox" / f"{int(time.time())}-{re.sub(r'[^a-z0-9]+', '-', title.lower())[:40]}.md"
     p.write_text(f"# {title}\n\nLabels: {labels}\n\n{body}\n")
     sh(f"git add {p} && git commit -qm 'ticket: {title[:60]}'")
@@ -387,43 +463,83 @@ def write_digest(history: list[dict]) -> None:
 
 
 # ----------------------------------------------------------------------------- main loop
+def lane_task(task: dict, lane: int) -> dict:
+    _tls.lane = lane
+    try:
+        return run_task(task)
+    except Exception as e:  # a lane failure never kills the graph
+        log(f"ERROR lane {lane} {task.get('slug')}: {type(e).__name__}: {e}")
+        try:
+            drop_worktree(task["slug"])
+        except Exception:
+            pass
+        return {"slug": task.get("slug"), "title": task.get("title"), "change": task.get("change"),
+                "status": "error", "detail": f"{type(e).__name__}: {e}", "end": now().isoformat()}
+
+
+def ensure_lane_dbs(n: int) -> None:
+    url = os.environ.get("DATABASE_URL", "")
+    for lane in range(n + 1):
+        name = f"biohackit_lane{lane}"
+        sh(f"backend/.venv/bin/python -c \"import psycopg,sys; c=psycopg.connect(sys.argv[1], autocommit=True); "
+           f"c.execute('CREATE DATABASE {name}') if not c.execute('select 1 from pg_database where datname=%s',('{name}',)).fetchone() else None\" '{url}'")
+
+
 def main() -> None:
     STATE.mkdir(exist_ok=True)
     WT_BASE.mkdir(exist_ok=True)
     hist_p = STATE / "history.json"
     history = jload(hist_p, [])
-    log("orchestrator start")
+    log("orchestrator start (parallel lanes)")
+    ensure_lane_dbs(CFG["lanes_max"])
+    running: dict = {}  # future -> (lane, task)
     fails_in_row = 0
+    ex = cf.ThreadPoolExecutor(CFG["lanes_max"])
     while True:
-        if (D / "STOP").exists():
-            log("STOP file present; sleeping")
-            time.sleep(600)
-            continue
         try:
+            # collect finished lanes
+            done = [f for f in running if f.done()]
+            for f in done:
+                lane, task = running.pop(f)
+                res = f.result()
+                with HIST_LOCK:
+                    history.append(res)
+                    jsave(hist_p, history[-500:])
+                log(f"RESULT {res['slug']}: {res['status']} (lane {lane})")
+                fails_in_row = 0 if res["status"] == "merged" else fails_in_row + 1
+            if (D / "STOP").exists():
+                log("STOP file present; not starting new tasks")
+                time.sleep(300)
+                continue
             if digest_due():
-                write_digest(history)
+                with GIT_LOCK:
+                    write_digest(history)
             b = budget_status()
-            jsave(STATE / "budget.json", b)
+            jsave(STATE / "budget.json", {**b, "running": len(running)})
             if not b["ok"]:
                 log(f"budget pause: {b}")
-                time.sleep(1800)
+                time.sleep(900)
                 continue
-            task = plan(history)
-            if not task:
-                fails_in_row += 1
-                time.sleep(min(3600, 300 * fails_in_row))
+            if fails_in_row >= 6:
+                log("6 failures in a row; cooling down 20 min")
+                fails_in_row = 3
+                time.sleep(1200)
                 continue
-            res = run_task(task)
-            history.append(res)
-            jsave(hist_p, history[-500:])
-            log(f"RESULT {res['slug']}: {res['status']}")
-            fails_in_row = 0 if res["status"] == "merged" else fails_in_row + 1
-            if fails_in_row >= 3:
-                log("3 failures in a row; cooling down 1h")
-                time.sleep(3600)
+            want = b["lanes"] if b.get("burn") else 1
+            if len(running) < want:
+                lane = min(set(range(CFG["lanes_max"])) - {l for l, _ in running.values()})
+                task = plan(history, [t for _, t in running.values()])
+                if not task:
+                    fails_in_row += 1
+                    time.sleep(120)
+                    continue
+                log(f"LANE {lane} <- {task['slug']} ({len(running) + 1}/{want} lanes)")
+                running[ex.submit(lane_task, task, lane)] = (lane, task)
+                continue  # plan the next lane right away
+            cf.wait(list(running), timeout=120, return_when=cf.FIRST_COMPLETED)
         except Exception as e:  # keep the loop alive, never die silently
             log(f"ERROR {type(e).__name__}: {e}")
-            time.sleep(600)
+            time.sleep(300)
 
 
 if __name__ == "__main__":
