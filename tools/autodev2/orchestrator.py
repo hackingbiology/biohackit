@@ -344,12 +344,12 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1, k
         "how_many": k,
         "kind_wanted": kind,
     }
-    out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 30 + 4 * k, "plan")
+    out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 60 + 6 * k, "plan")
     j = extract_json(out)
     items = j.get("tasks") if isinstance(j, dict) and "tasks" in j else ([j] if isinstance(j, dict) else (j or []))
     items = [t for t in items if isinstance(t, dict) and t.get("slug")][:k]
     if not items:
-        log("planner returned no task JSON")
+        log("planner returned no task JSON: " + (out or "<empty>")[-400:].replace("\n", " "))
         return []
     busy = {x["slug"] for x in (in_flight or [])}
     for t in items:
