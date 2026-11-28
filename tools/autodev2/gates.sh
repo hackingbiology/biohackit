@@ -2,6 +2,8 @@
 # Deterministic quality gates. APPEND-ONLY: removing or weakening a line is rejected by the orchestrator.
 # Usage: tools/autodev2/gates.sh [base-ref]   (env BASE_COVERED = covered scenarios on base)
 set -uo pipefail
+# Machine-wide slot semaphore (burn mode 2026-11-28): at most GATES_SLOTS gate runs at once on this host
+if [ -z "${GATES_SLOT_HELD:-}" ]; then export GATES_SLOT_HELD=1; while :; do for i in $(seq 1 "${GATES_SLOTS:-6}"); do exec 9>"/tmp/biohackit-gates-slot-$i"; flock -n 9 && break 2; done; sleep 15; done; fi
 cd "$(git rev-parse --show-toplevel)" || exit 2
 BASE=${1:-origin/main}; FAIL=0
 step() { echo "=== GATE: $1"; }
