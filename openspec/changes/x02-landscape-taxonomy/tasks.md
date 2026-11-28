@@ -1,0 +1,41 @@
+# Tasks — x02 landscape taxonomy
+
+Analysis tasks (kind "analysis") can run in parallel lanes. Each one covers a disjoint set of entries and touches only its own files under data/landscape/entries/<segment>/.
+
+## TG-a Foundations
+- [ ] a1 (analysis) Methodology `docs/research/landscape-method.md`: scope, entry kinds, inclusion criteria, evidence rules, the value scale, re-verification cadence, limits, and how to cite.
+- [ ] a2 (analysis) Taxonomy v1 `data/landscape/taxonomy.json`, derived from `openspec/specs/*` capabilities and the competitive-landscape feature matrix. Each node has id, label, definition, inclusion criteria, parent, and `maps_to` (biohack.it requirement titles). Also a JSON Schema for entries in `data/landscape/schema/entry.schema.json`.
+- [ ] a3 (code) Validator `tools/landscape/validate.py` (stdlib), with tests: schema, taxonomy ids exist, every non-`unknown` cell has URL, date and quote, no duplicate ids, segment folder matches. Add a gate step appended to gates.sh.
+
+## TG-b Product entries, one task per segment (analysis)
+- [ ] b01 Emerging Biohacker OS (Protocol, Aurboda, Outliyr, Trialist), plus get-based and other open "lab dashboard" apps found
+- [ ] b02 Participatory / n-of-1 research (Open Humans, Quantified Flu, openSNP, Personal Science Wiki, Bearable)
+- [ ] b03 PHR / health-data aggregators (Fasten Health, Mere Medical, Open mHealth, Heads Up Health, Guava, Android Health Connect)
+- [ ] b04 Lab-first commercial platforms (Function Health, Superpower, SiPhox, Mito, One Twenty, InsideTracker, Lifeforce)
+- [ ] b05 Consumer protocol/stack trackers (Biohackr, Biomarq, MyStack, Stackd)
+- [ ] b06 Peptide trackers (PeptIQ, PepStack Pro, Peptide Tracker, Pep AI, Peptify)
+- [ ] b07 Quantified-self & wearables analytics (Exist.io, Welltory, HRV4Training, Cardiogram, Qardio, Withings, Garmin, Apple Health)
+- [ ] b08 Biological-age leaderboards (Rejuvenation Olympics, Longevity World Cup, NOVOS)
+- [ ] b09 CGM ecosystems (Levels, Signos, Dexcom, FreeStyle Libre, January AI, Nightscout)
+- [ ] b10 Sleep / recovery (Bevel, Athlytic, Oura, WHOOP, Eight Sleep, Sleep Cycle, AutoSleep)
+- [ ] b11 Nutrition (Cronometer, MacroFactor, MyFitnessPal, ZOE)
+- [ ] b12 Genomics / DNA (SelfDecode, Promethease, SNPedia, 23andMe)
+- [ ] b13 Microbiome (Biomesight, Ombre, Viome)
+- [ ] b14–b19 The remaining segments of `docs/analysis/competitive-landscape.html` § Category map: one task each, products as listed there
+- [ ] b20 New entrants since the original map (2025-26): search, add with evidence, flag as `new`
+
+## TG-c Reuse register entries (analysis)
+- [ ] c1 Libraries and frameworks from `docs/ecosystem/m00..m04*.md` (kind `library`)
+- [ ] c2 Databases, terminologies and reference datasets (LOINC, UCUM, RxNorm, SNOMED, OMOP vocabularies, FoodData Central, Open Food Facts, Ciqual, ...), each with licence terms, quoted
+- [ ] c3 Standards (FHIR R4/R5 resources used, OMOP CDM, IEEE 1752, Open mHealth)
+- [ ] c4 AI models and research initiatives (AI4L, Evipedia, LingSante, ...), linking to the ai02 governance record
+
+## TG-d Publication (code)
+- [ ] d1 Export `tools/landscape/export.py` → `frontend/src/content/landscape.json` plus release CSV/JSON; tests.
+- [ ] d2 Docs page `/landscape`: taxonomy browser plus filterable matrix with evidence pop-overs. WCAG 2.2 AA, i18n strings, mobile.
+- [ ] d3 Gap report generated from `maps_to`: taxonomy features no biohack.it requirement covers, and biohack.it requirements no other entry offers.
+- [ ] d4 `CITATION.cff`, `data/landscape/CHANGELOG.md`, dataset licence file; release procedure documented. No DOI without Fabio.
+
+## TG-e Freshness (analysis + code)
+- [ ] e1 Watch task: re-verify entries whose evidence is older than 90 days; diff recorded in the changelog
+- [ ] e2 Migrate `docs/ecosystem/getbased-watch-2026-11.md` into the get-based entry's history
