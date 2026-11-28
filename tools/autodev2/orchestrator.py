@@ -309,6 +309,7 @@ def merge(wt: Path, task: dict) -> tuple[bool, str]:
     out = ""
     for attempt in range(6):
         with GIT_LOCK:
+            sh("git checkout -q -- .", cwd=wt)  # drop edits that are not part of the squashed commit
             sh("git fetch -q origin", cwd=wt)
             rc, out = sh("git rebase -q origin/main", cwd=wt)
             if rc:
