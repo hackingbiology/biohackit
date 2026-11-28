@@ -1,0 +1,2159 @@
+{
+  "metadata": {
+    "title": "biohack.it software landscape — feature taxonomy",
+    "version": "1.0.0",
+    "date": "2026-11-28",
+    "change": "openspec/changes/x02-landscape-taxonomy (TG-a a2)",
+    "sources": [
+      "openspec/specs/*/spec.md (26 capability folders, 158 `### Requirement:` titles, read 2026-11-28)",
+      "docs/analysis/competitive-landscape.html § Feature matrix (9 columns: 8 feature columns and \"Target\")",
+      "docs/analysis/competitive-landscape.html § Category map (19 segments)"
+    ],
+    "levels": [
+      "domain",
+      "capability",
+      "feature"
+    ],
+    "rules": [
+      "A node id is lower-case, unique and never reused or renamed; a change of meaning gets a new id and a new taxonomy version.",
+      "`parent` is null only for a domain; a capability's parent is a domain; a feature's parent is a capability.",
+      "`maps_to` holds biohack.it requirement titles copied exactly from a `### Requirement:` line of openspec/specs/*/spec.md. It is set on feature nodes; a domain or capability has an empty list and its mapping is the union of its features.",
+      "Each requirement title appears in exactly one feature node.",
+      "An entry sets cell values only on feature nodes.",
+      "`derived_from` names the source of the node: a spec file, a legacy matrix column or a legacy segment.",
+      "The taxonomy holds no product, no licence fact and no cell value."
+    ]
+  },
+  "legacy_columns": [
+    {
+      "column": "Open source",
+      "node": "open-source"
+    },
+    {
+      "column": "Open data",
+      "node": "open-data"
+    },
+    {
+      "column": "Standards-coded",
+      "node": "standards-coding"
+    },
+    {
+      "column": "Intervention→biomarker",
+      "node": "intervention-biomarker-link"
+    },
+    {
+      "column": "N-of-1",
+      "node": "n-of-1-study"
+    },
+    {
+      "column": "Causal inference",
+      "node": "causal-inference"
+    },
+    {
+      "column": "Biological clocks",
+      "node": "biological-clocks"
+    },
+    {
+      "column": "Self-hosting",
+      "node": "self-hosting"
+    },
+    {
+      "column": "Target",
+      "node": null,
+      "facet": "target_user",
+      "note": "\"Target\" holds an audience name (for example consumer or researcher), not a yes/no feature. It maps to the `target_user` facet of data/landscape/schema/entry.schema.json and to no node (docs/QUESTIONS.md Q173)."
+    }
+  ],
+  "legacy_segments": [
+    {
+      "segment": "biohacker-os",
+      "legacy_name": "Emerging Biohacker OS",
+      "nodes": [
+        "studies-nof1"
+      ]
+    },
+    {
+      "segment": "participatory-research",
+      "legacy_name": "Participatory / n-of-1 research",
+      "nodes": [
+        "studies-nof1"
+      ]
+    },
+    {
+      "segment": "phr-aggregator",
+      "legacy_name": "PHR / health-data aggregators",
+      "nodes": [
+        "health-record-aggregation",
+        "personal-health-record-aggregation"
+      ]
+    },
+    {
+      "segment": "lab-first-commercial",
+      "legacy_name": "Lab-first commercial platforms",
+      "nodes": [
+        "biomarkers-and-labs"
+      ]
+    },
+    {
+      "segment": "consumer-tracker",
+      "legacy_name": "Consumer protocol/stack trackers",
+      "nodes": [
+        "protocols"
+      ]
+    },
+    {
+      "segment": "peptide-tracker",
+      "legacy_name": "Peptide trackers",
+      "nodes": [
+        "interventions-and-catalog",
+        "peptide-tracking"
+      ]
+    },
+    {
+      "segment": "quantified-self",
+      "legacy_name": "Quantified-self & wearables analytics",
+      "nodes": [
+        "device-and-sensor-data",
+        "wearable-data-analytics"
+      ]
+    },
+    {
+      "segment": "bioage-leaderboard",
+      "legacy_name": "Biological-age leaderboards",
+      "nodes": [
+        "community-and-social",
+        "biological-age-leaderboard"
+      ]
+    },
+    {
+      "segment": "cgm",
+      "legacy_name": "CGM ecosystems",
+      "nodes": [
+        "device-and-sensor-data",
+        "continuous-glucose-monitoring"
+      ]
+    },
+    {
+      "segment": "sleep",
+      "legacy_name": "Sleep / recovery",
+      "nodes": [
+        "device-and-sensor-data",
+        "sleep-and-recovery-tracking"
+      ]
+    },
+    {
+      "segment": "nutrition",
+      "legacy_name": "Nutrition",
+      "nodes": [
+        "nutrition-management"
+      ]
+    },
+    {
+      "segment": "genomics",
+      "legacy_name": "Genomics / DNA",
+      "nodes": [
+        "genomics"
+      ]
+    },
+    {
+      "segment": "microbiome",
+      "legacy_name": "Microbiome",
+      "nodes": [
+        "microbiome",
+        "microbiome-data"
+      ]
+    },
+    {
+      "segment": "neurofeedback",
+      "legacy_name": "Neurofeedback / brain",
+      "nodes": [
+        "device-and-sensor-data",
+        "neurofeedback-and-brain-data"
+      ]
+    },
+    {
+      "segment": "aging-clock-library",
+      "legacy_name": "Aging-clock libraries",
+      "nodes": [
+        "research-tooling",
+        "aging-clock-library"
+      ]
+    },
+    {
+      "segment": "bioinformatics",
+      "legacy_name": "Bioinformatics toolkits",
+      "nodes": [
+        "research-tooling",
+        "bioinformatics-toolkit"
+      ]
+    },
+    {
+      "segment": "wetlab-eln",
+      "legacy_name": "Wetlab / DIYbio ELN",
+      "nodes": [
+        "research-tooling",
+        "wetlab-electronic-lab-notebook"
+      ]
+    },
+    {
+      "segment": "wearable-infra",
+      "legacy_name": "Wearable data infrastructure",
+      "nodes": [
+        "data-infrastructure",
+        "wearable-data-infrastructure"
+      ]
+    },
+    {
+      "segment": "medical-infra",
+      "legacy_name": "Medical data infrastructure",
+      "nodes": [
+        "data-infrastructure",
+        "medical-data-infrastructure"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "health-data-capture",
+      "level": "domain",
+      "label": "Health data capture",
+      "definition": "The kinds of personal health data an entry takes in and stores.",
+      "inclusion_criteria": "An entry belongs here when it accepts, imports or records a kind of personal health data. How the data is later shown or analysed belongs to other domains.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "biomarkers-and-labs",
+      "level": "capability",
+      "label": "Biomarkers and lab data",
+      "definition": "Laboratory results held as coded analytes with ranges, import, manual entry and biological clocks.",
+      "inclusion_criteria": "Counts when the entry stores laboratory test results per analyte for a person.",
+      "parent": "health-data-capture",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Lab-first commercial platforms\""
+      ]
+    },
+    {
+      "id": "coded-analyte-registry",
+      "level": "feature",
+      "label": "Coded analyte registry",
+      "definition": "A registry of analytes in which each analyte carries a standard code and unit.",
+      "inclusion_criteria": "Counts when the source shows a list of analytes where each has a code from a named coding system and a unit. A plain list of test names does not count.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Coded analyte registry"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md"
+      ]
+    },
+    {
+      "id": "analyte-ranges-with-provenance",
+      "level": "feature",
+      "label": "Separate ranges per analyte, with their source",
+      "definition": "Each analyte shows more than one kind of range (laboratory reference, optimal, safety threshold), kept apart, and the optimal range shows where it comes from.",
+      "inclusion_criteria": "`yes` when the source shows at least two kinds of range kept separate and a stated source for the optimal range; `partial` when only one of the two is shown.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Three ranges per analyte",
+        "Optimal-range governance",
+        "Biomarker with role and three ranges"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md",
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "lab-report-import",
+      "level": "feature",
+      "label": "Lab report import",
+      "definition": "Import of laboratory results from a file such as a PDF, a photo or a CSV, with a person confirming the extracted values.",
+      "inclusion_criteria": "Counts when the source shows that a user can upload a lab report file and get its values stored. Typing values by hand is the node `manual-lab-entry`.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Import from PDF, photo, and CSV with learned templates",
+        "Human review before persistence",
+        "Optional PII obfuscation on import"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md"
+      ]
+    },
+    {
+      "id": "manual-lab-entry",
+      "level": "feature",
+      "label": "Manual lab entry",
+      "definition": "Typing a laboratory value by hand, treated the same as an imported one.",
+      "inclusion_criteria": "Counts when the source shows a form or screen for entering a single lab value by hand.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Manual entry of equal standing"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md"
+      ]
+    },
+    {
+      "id": "deterministic-number-pipeline",
+      "level": "feature",
+      "label": "Numbers computed without an LLM",
+      "definition": "Extraction, mapping and computed indexes are reproducible code; a language model writes only explanatory text.",
+      "inclusion_criteria": "Counts when the source states that stored or displayed numbers are produced by deterministic code and not by a language model.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Deterministic pipeline with a hard boundary"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md"
+      ]
+    },
+    {
+      "id": "data-completeness-and-freshness",
+      "level": "feature",
+      "label": "Completeness and freshness indicators",
+      "definition": "The entry shows how complete and how recent the stored data is.",
+      "inclusion_criteria": "Counts when the source shows an indicator of missing or outdated measurements.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Completeness and freshness indicators"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md"
+      ]
+    },
+    {
+      "id": "original-lab-report-retention",
+      "level": "feature",
+      "label": "Original lab report kept",
+      "definition": "The original lab report file is kept next to the extracted values.",
+      "inclusion_criteria": "Counts when the source states that the uploaded original file stays available after import.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Original report file retained and public raw"
+      ],
+      "derived_from": [
+        "openspec/specs/biomarkers-and-labs/spec.md"
+      ]
+    },
+    {
+      "id": "biological-clocks",
+      "level": "feature",
+      "label": "Biological clocks",
+      "definition": "Biological (aging) clocks are computed from stored data or accepted as uploaded results.",
+      "inclusion_criteria": "Counts when the source shows that the entry computes at least one biological-age clock or stores the result of one.",
+      "parent": "biomarkers-and-labs",
+      "maps_to": [
+        "Biological clocks are first-class biomarkers",
+        "Deterministic PhenoAge computation from the standard panel",
+        "Upload of measured biological clocks (epigenetic, glycation)",
+        "Inventory of biological clocks with accessibility assessment",
+        "Biological clocks surfaced as a group"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Biological clocks\"",
+        "openspec/specs/biomarkers-and-labs/spec.md",
+        "openspec/specs/dashboards-and-doctor-view/spec.md"
+      ]
+    },
+    {
+      "id": "genomics",
+      "level": "capability",
+      "label": "Genomics",
+      "definition": "Genomic data of a person: import, interpretation and the consent around publishing it.",
+      "inclusion_criteria": "Counts when the entry stores or interprets a person's genomic data.",
+      "parent": "health-data-capture",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/genomics/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Genomics / DNA\""
+      ]
+    },
+    {
+      "id": "genomic-data-import",
+      "level": "feature",
+      "label": "Genomic data import",
+      "definition": "Import and storage of genomic data, as interpreted variants or as a raw file such as a gVCF.",
+      "inclusion_criteria": "Counts when the source shows that a user can upload genomic data and it is stored.",
+      "parent": "genomics",
+      "maps_to": [
+        "Accept genomic data including gVCF"
+      ],
+      "derived_from": [
+        "openspec/specs/genomics/spec.md"
+      ]
+    },
+    {
+      "id": "genomic-interpretation",
+      "level": "feature",
+      "label": "Genomic interpretation",
+      "definition": "Interpretation of a person's genomic variants shown to the user.",
+      "inclusion_criteria": "Counts when the source shows that the entry reports the meaning of variants found in the user's data.",
+      "parent": "genomics",
+      "maps_to": [
+        "Actionable interpretation focus"
+      ],
+      "derived_from": [
+        "openspec/specs/genomics/spec.md"
+      ]
+    },
+    {
+      "id": "genomic-publication-consent",
+      "level": "feature",
+      "label": "Consent step before genomic data is shared",
+      "definition": "A separate, explicit consent step before a person's genomic data is published or shared.",
+      "inclusion_criteria": "Counts when the source shows a consent step specific to genomic data, distinct from the general terms.",
+      "parent": "genomics",
+      "maps_to": [
+        "Public by default with heightened consent (incl. gVCF)"
+      ],
+      "derived_from": [
+        "openspec/specs/genomics/spec.md"
+      ]
+    },
+    {
+      "id": "microbiome",
+      "level": "capability",
+      "label": "Microbiome",
+      "definition": "Microbiome data of a person.",
+      "inclusion_criteria": "Counts when the entry stores or reports a person's microbiome test data.",
+      "parent": "health-data-capture",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Microbiome\""
+      ]
+    },
+    {
+      "id": "microbiome-data",
+      "level": "feature",
+      "label": "Microbiome data",
+      "definition": "The entry handles a person's microbiome test data.",
+      "inclusion_criteria": "Counts when the source shows that the entry stores or reports microbiome test results for a user.",
+      "parent": "microbiome",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Microbiome\""
+      ]
+    },
+    {
+      "id": "device-and-sensor-data",
+      "level": "capability",
+      "label": "Device and sensor data",
+      "definition": "Data that comes from wearables and other personal sensors.",
+      "inclusion_criteria": "Counts when the entry takes in data produced by a device worn or used by the person.",
+      "parent": "health-data-capture",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Quantified-self & wearables analytics\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"CGM ecosystems\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Sleep / recovery\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Neurofeedback / brain\""
+      ]
+    },
+    {
+      "id": "wearable-data-analytics",
+      "level": "feature",
+      "label": "Wearable data analytics",
+      "definition": "The entry takes in data from wearable devices and shows analyses of it.",
+      "inclusion_criteria": "Counts when the source shows that the entry reads data from at least one wearable device and presents it to the user.",
+      "parent": "device-and-sensor-data",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Quantified-self & wearables analytics\""
+      ]
+    },
+    {
+      "id": "continuous-glucose-monitoring",
+      "level": "feature",
+      "label": "Continuous glucose monitoring",
+      "definition": "The entry handles data from a continuous glucose monitor (CGM).",
+      "inclusion_criteria": "Counts when the source shows that the entry reads or displays continuous glucose monitor data.",
+      "parent": "device-and-sensor-data",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"CGM ecosystems\""
+      ]
+    },
+    {
+      "id": "sleep-and-recovery-tracking",
+      "level": "feature",
+      "label": "Sleep and recovery tracking",
+      "definition": "The entry tracks sleep or recovery from device data.",
+      "inclusion_criteria": "Counts when the source shows sleep or recovery measured by a device. Sleep typed in by the user in a daily check is the node `subjective-wellness-check`.",
+      "parent": "device-and-sensor-data",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Sleep / recovery\""
+      ]
+    },
+    {
+      "id": "neurofeedback-and-brain-data",
+      "level": "feature",
+      "label": "Neurofeedback and brain data",
+      "definition": "The entry handles neurofeedback or other brain-related data or training.",
+      "inclusion_criteria": "Counts when the source shows neurofeedback or brain-related measurement or training as a function of the entry.",
+      "parent": "device-and-sensor-data",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Neurofeedback / brain\""
+      ]
+    },
+    {
+      "id": "health-record-aggregation",
+      "level": "capability",
+      "label": "Health record aggregation",
+      "definition": "Bringing a person's health records from several sources into one place.",
+      "inclusion_criteria": "Counts when the entry collects a person's health data from more than one outside source.",
+      "parent": "health-data-capture",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"PHR / health-data aggregators\""
+      ]
+    },
+    {
+      "id": "personal-health-record-aggregation",
+      "level": "feature",
+      "label": "Personal health record aggregation",
+      "definition": "The entry gathers a person's health records from several providers or services into one personal record.",
+      "inclusion_criteria": "Counts when the source shows that a user can connect or import records from more than one outside provider or service.",
+      "parent": "health-record-aggregation",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"PHR / health-data aggregators\""
+      ]
+    },
+    {
+      "id": "interventions-and-protocols",
+      "level": "domain",
+      "label": "Interventions and protocols",
+      "definition": "What a person takes or does, and how it is described, coded, versioned and published as a protocol.",
+      "inclusion_criteria": "An entry belongs here when it records interventions (substances, therapies, nutrition, exercise) or protocols made of them.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "domain-model",
+      "level": "capability",
+      "label": "Domain model",
+      "definition": "The entities the other capabilities build on, and the relation that links what a person takes to what is measured.",
+      "inclusion_criteria": "Counts when the source describes the entry's data model for protocols, interventions and their link to biomarkers.",
+      "parent": "interventions-and-protocols",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "protocol-facet-model",
+      "level": "feature",
+      "label": "Protocol split into measure, take and goal",
+      "definition": "What is measured, what is taken and the goal are separate records that together form a protocol.",
+      "inclusion_criteria": "Counts when the source shows that measurement plan, treatment plan and goals are stored as separate parts of a protocol.",
+      "parent": "domain-model",
+      "maps_to": [
+        "Separation of the three protocol facets",
+        "Protocol as public composite"
+      ],
+      "derived_from": [
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "intervention-model",
+      "level": "feature",
+      "label": "Typed interventions with cycles",
+      "definition": "Interventions have types with their own fields and an explicit cycle (continuous, pulsed, titration, on-off), not only a frequency.",
+      "inclusion_criteria": "`yes` when the source shows both typed interventions and a cycle schema; `partial` when only one of the two.",
+      "parent": "domain-model",
+      "maps_to": [
+        "Intervention carries a cycle schema",
+        "Intervention subtypes"
+      ],
+      "derived_from": [
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "intervention-biomarker-link",
+      "level": "feature",
+      "label": "Intervention to biomarker link",
+      "definition": "A computable link from an intervention to the biomarkers it is expected to change or that are observed with it.",
+      "inclusion_criteria": "Counts when the source shows that an intervention is linked, as data and not only as free text, to biomarkers or their measured values.",
+      "parent": "domain-model",
+      "maps_to": [
+        "Outcome↔Biomarker link",
+        "Double-column literature vs observed"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Intervention→biomarker\"",
+        "openspec/specs/evidence-layer/spec.md",
+        "openspec/specs/dashboards-and-doctor-view/spec.md"
+      ],
+      "note": "docs/spec-discovery/competitive-landscape.md maps this column to the requirement \"Research API answers intervention-by-biomarker queries\", which on 2026-11-28 is only in the open change openspec/changes/s01-spec-discovery and not in openspec/specs. It is added to `maps_to` in a later taxonomy version, once it is in openspec/specs (docs/QUESTIONS.md Q174)."
+    },
+    {
+      "id": "interventions-and-catalog",
+      "level": "capability",
+      "label": "Interventions and substance catalog",
+      "definition": "The catalog of substances and the rules that resolve what a user enters to coded substances.",
+      "inclusion_criteria": "Counts when the entry keeps a catalog of substances or resolves user input to catalog items.",
+      "parent": "interventions-and-protocols",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/interventions-and-catalog/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Peptide trackers\""
+      ]
+    },
+    {
+      "id": "substance-code-resolution",
+      "level": "feature",
+      "label": "Substances resolved to codes",
+      "definition": "A substance entered by the user is resolved to external identifiers through synonyms, in more than one language.",
+      "inclusion_criteria": "Counts when the source shows that substances carry identifiers from a named external system. Matching on a product's own name list only does not count.",
+      "parent": "interventions-and-catalog",
+      "maps_to": [
+        "Substance resolution on codes, not English strings",
+        "Seed and enrich the catalog from Evipedia"
+      ],
+      "derived_from": [
+        "openspec/specs/interventions-and-catalog/spec.md"
+      ]
+    },
+    {
+      "id": "substance-catalog",
+      "level": "feature",
+      "label": "Substance catalog",
+      "definition": "A catalog of substances with names, class, known interactions and related safety markers.",
+      "inclusion_criteria": "Counts when the source shows a browsable or searchable list of substances with stored attributes beyond the name.",
+      "parent": "interventions-and-catalog",
+      "maps_to": [
+        "Substance catalog metadata"
+      ],
+      "derived_from": [
+        "openspec/specs/interventions-and-catalog/spec.md"
+      ]
+    },
+    {
+      "id": "peptide-tracking",
+      "level": "feature",
+      "label": "Peptide tracking",
+      "definition": "The entry lets a user record peptides they take.",
+      "inclusion_criteria": "Counts when the source shows peptides as substances a user can record.",
+      "parent": "interventions-and-catalog",
+      "maps_to": [
+        "Principal peptides present in the catalog"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Peptide trackers\"",
+        "openspec/specs/interventions-and-catalog/spec.md"
+      ]
+    },
+    {
+      "id": "checked-extraction-of-user-input",
+      "level": "feature",
+      "label": "Checked extraction of user input",
+      "definition": "When free text is turned into structured records, the entry shows what was recognised and what was not, keeps free text apart from coded fields, and runs long jobs so they can resume.",
+      "inclusion_criteria": "Counts when the source shows a recognised / not recognised result for submitted input.",
+      "parent": "interventions-and-catalog",
+      "maps_to": [
+        "LLM never writes into constrained columns",
+        "Input↔output diff at end of extraction",
+        "Long extraction jobs are queued and resumable"
+      ],
+      "derived_from": [
+        "openspec/specs/interventions-and-catalog/spec.md"
+      ]
+    },
+    {
+      "id": "posology-provenance",
+      "level": "feature",
+      "label": "Dose origin (human or animal)",
+      "definition": "Each dosing records whether it comes from human or animal experiments, with its source.",
+      "inclusion_criteria": "Counts when the source shows that a dose is labelled with the kind of experiment it derives from.",
+      "parent": "interventions-and-catalog",
+      "maps_to": [
+        "Posology provenance (human vs animal)"
+      ],
+      "derived_from": [
+        "openspec/specs/interventions-and-catalog/spec.md"
+      ]
+    },
+    {
+      "id": "protocols",
+      "level": "capability",
+      "label": "Protocols",
+      "definition": "Writing, importing, copying, versioning and publishing protocols.",
+      "inclusion_criteria": "Counts when the entry lets a user keep a protocol or stack as a named object.",
+      "parent": "interventions-and-protocols",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/protocols/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Consumer protocol/stack trackers\""
+      ]
+    },
+    {
+      "id": "protocol-authoring",
+      "level": "feature",
+      "label": "Protocol authoring",
+      "definition": "A user can write a protocol, record one they already follow, and move it through states such as draft, active, paused and completed.",
+      "inclusion_criteria": "Counts when the source shows that a user can create and edit their own protocol or stack.",
+      "parent": "protocols",
+      "maps_to": [
+        "Create a protocol from scratch",
+        "Import an already-running protocol (experienced baseline)",
+        "Protocol states"
+      ],
+      "derived_from": [
+        "openspec/specs/protocols/spec.md"
+      ]
+    },
+    {
+      "id": "protocol-versioning",
+      "level": "feature",
+      "label": "Protocol versioning",
+      "definition": "Every change to a protocol is kept as a dated, attributed version.",
+      "inclusion_criteria": "Counts when the source shows a change history of a protocol.",
+      "parent": "protocols",
+      "maps_to": [
+        "Versioning and change tracking"
+      ],
+      "derived_from": [
+        "openspec/specs/protocols/spec.md"
+      ]
+    },
+    {
+      "id": "protocol-fork",
+      "level": "feature",
+      "label": "Protocol copy with lineage",
+      "definition": "A user can copy another user's protocol, and the copy records where it came from.",
+      "inclusion_criteria": "`yes` when the source shows copying and a recorded origin; `partial` when copying is shown without a recorded origin.",
+      "parent": "protocols",
+      "maps_to": [
+        "Copy / fork an existing protocol"
+      ],
+      "derived_from": [
+        "openspec/specs/protocols/spec.md"
+      ]
+    },
+    {
+      "id": "protocol-publication",
+      "level": "feature",
+      "label": "Protocol publication",
+      "definition": "A protocol can be made public, with single items withheld, and shows its origin and level.",
+      "inclusion_criteria": "Counts when the source shows that a user can make a protocol or stack visible to others.",
+      "parent": "protocols",
+      "maps_to": [
+        "Publish with per-facet visibility",
+        "Curated and community origin",
+        "Protocol level classification (medical | research)"
+      ],
+      "derived_from": [
+        "openspec/specs/protocols/spec.md"
+      ]
+    },
+    {
+      "id": "therapeutics-management",
+      "level": "capability",
+      "label": "Therapy sessions",
+      "definition": "Interventions done as periodic sessions rather than taken as a pill.",
+      "inclusion_criteria": "Counts when the entry records therapy sessions such as red light, sauna or cold exposure.",
+      "parent": "interventions-and-protocols",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/therapeutics-management/spec.md"
+      ]
+    },
+    {
+      "id": "therapy-session-model",
+      "level": "feature",
+      "label": "Typed therapy sessions",
+      "definition": "Therapy types have their own typed parameters, and new types can be added.",
+      "inclusion_criteria": "Counts when the source shows therapy sessions recorded with parameters specific to the therapy type.",
+      "parent": "therapeutics-management",
+      "maps_to": [
+        "Model periodic therapy sessions",
+        "Typed parameters per therapy",
+        "Extensible therapy catalog"
+      ],
+      "derived_from": [
+        "openspec/specs/therapeutics-management/spec.md"
+      ]
+    },
+    {
+      "id": "therapy-session-scheduling-and-logging",
+      "level": "feature",
+      "label": "Therapy scheduling and logging",
+      "definition": "Therapy sessions are placed on a calendar and logged as done or not.",
+      "inclusion_criteria": "Counts when the source shows scheduling or logging of therapy sessions.",
+      "parent": "therapeutics-management",
+      "maps_to": [
+        "Schedule therapy sessions on the calendar",
+        "Log sessions done or not"
+      ],
+      "derived_from": [
+        "openspec/specs/therapeutics-management/spec.md"
+      ]
+    },
+    {
+      "id": "nutrition-management",
+      "level": "capability",
+      "label": "Nutrition",
+      "definition": "The dietary regime of a person: energy need, eating pattern, macronutrients and adherence.",
+      "inclusion_criteria": "Counts when the entry records what or when a person eats, or computes their energy need.",
+      "parent": "interventions-and-protocols",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/nutrition-management/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Nutrition\""
+      ]
+    },
+    {
+      "id": "energy-expenditure-computation",
+      "level": "feature",
+      "label": "Energy expenditure computed",
+      "definition": "Total daily energy expenditure is computed from the person's profile and activity, with the formula shown.",
+      "inclusion_criteria": "Counts when the source shows a computed daily energy expenditure.",
+      "parent": "nutrition-management",
+      "maps_to": [
+        "Compute TDEE"
+      ],
+      "derived_from": [
+        "openspec/specs/nutrition-management/spec.md"
+      ]
+    },
+    {
+      "id": "eating-pattern-declaration",
+      "level": "feature",
+      "label": "Eating pattern and macronutrients",
+      "definition": "The person declares their eating pattern, eating window and macronutrient split.",
+      "inclusion_criteria": "Counts when the source shows that a user can set an eating pattern or a macronutrient target.",
+      "parent": "nutrition-management",
+      "maps_to": [
+        "Declare the typical eating schedule/pattern",
+        "Typical macronutrient composition"
+      ],
+      "derived_from": [
+        "openspec/specs/nutrition-management/spec.md"
+      ]
+    },
+    {
+      "id": "nutrition-adherence-logging",
+      "level": "feature",
+      "label": "Nutrition adherence logging",
+      "definition": "The person logs whether they followed their declared nutrition pattern.",
+      "inclusion_criteria": "Counts when the source shows a log of following or deviating from a nutrition plan.",
+      "parent": "nutrition-management",
+      "maps_to": [
+        "Log adherence to the nutrition plan"
+      ],
+      "derived_from": [
+        "openspec/specs/nutrition-management/spec.md"
+      ]
+    },
+    {
+      "id": "exercise-reporting",
+      "level": "capability",
+      "label": "Exercise",
+      "definition": "What physical activity a person does and whether they did it.",
+      "inclusion_criteria": "Counts when the entry records a person's exercise.",
+      "parent": "interventions-and-protocols",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/exercise-reporting/spec.md"
+      ]
+    },
+    {
+      "id": "exercise-profile",
+      "level": "feature",
+      "label": "Exercise profile",
+      "definition": "The person declares the kinds of exercise they do, and VO2max is stored as a measurement.",
+      "inclusion_criteria": "Counts when the source shows a declared exercise profile or a stored VO2max value.",
+      "parent": "exercise-reporting",
+      "maps_to": [
+        "Define the exercise activity profile",
+        "VO2max captured as a biomarker"
+      ],
+      "derived_from": [
+        "openspec/specs/exercise-reporting/spec.md"
+      ]
+    },
+    {
+      "id": "exercise-logging",
+      "level": "feature",
+      "label": "Exercise logging",
+      "definition": "Planned exercise is shown on a calendar and logged as done or not.",
+      "inclusion_criteria": "Counts when the source shows a log of exercise sessions.",
+      "parent": "exercise-reporting",
+      "maps_to": [
+        "Log done or not-done",
+        "Appears in the programming calendar"
+      ],
+      "derived_from": [
+        "openspec/specs/exercise-reporting/spec.md"
+      ]
+    },
+    {
+      "id": "planning-and-daily-practice",
+      "level": "domain",
+      "label": "Planning and daily practice",
+      "definition": "What to take, buy and measure, when, and the daily record of what was done.",
+      "inclusion_criteria": "An entry belongs here when it schedules intakes or measurements, tracks supplies, or keeps a daily log.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "pills-management",
+      "level": "capability",
+      "label": "Daily intake schedule",
+      "definition": "The daily plan of pills and supplements: which, when, with what spacing and with or away from meals.",
+      "inclusion_criteria": "Counts when the entry tells the user when to take each item during the day.",
+      "parent": "planning-and-daily-practice",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/pills-management/spec.md"
+      ]
+    },
+    {
+      "id": "intake-scheduling",
+      "level": "feature",
+      "label": "Intake scheduling with rules",
+      "definition": "Intakes are placed in day slots by rules on meals, spacing and competing compounds, and the schedule stays usable with very many items.",
+      "inclusion_criteria": "`yes` when the source shows a schedule that applies meal or spacing rules; `partial` when it shows fixed reminder times only.",
+      "parent": "pills-management",
+      "maps_to": [
+        "Daily intake schedule across slots",
+        "Meal timing and absorption requirements",
+        "Spacing and distance rules",
+        "Scale to high-volume regimens",
+        "Feeds the daily log and calendar"
+      ],
+      "derived_from": [
+        "openspec/specs/pills-management/spec.md"
+      ]
+    },
+    {
+      "id": "procurement-and-inventory",
+      "level": "capability",
+      "label": "Procurement and inventory",
+      "definition": "Turning a protocol into a supply plan: projected need, stock, lots and expiry.",
+      "inclusion_criteria": "Counts when the entry tracks the user's stock of substances or plans purchases.",
+      "parent": "planning-and-daily-practice",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/procurement-and-inventory/spec.md"
+      ]
+    },
+    {
+      "id": "supply-projection",
+      "level": "feature",
+      "label": "Supply projection and restock",
+      "definition": "Future need is projected from the protocol, and low stock triggers a restock prompt.",
+      "inclusion_criteria": "Counts when the source shows a projected need or a low-stock prompt.",
+      "parent": "procurement-and-inventory",
+      "maps_to": [
+        "Projected need from protocol",
+        "Restock link to procurement"
+      ],
+      "derived_from": [
+        "openspec/specs/procurement-and-inventory/spec.md",
+        "openspec/specs/pills-management/spec.md"
+      ]
+    },
+    {
+      "id": "inventory-tracking",
+      "level": "feature",
+      "label": "Inventory with lots and expiry",
+      "definition": "Stock is tracked with lots and expiry dates.",
+      "inclusion_criteria": "`yes` when the source shows stock with lot or expiry; `partial` when it shows a stock count only.",
+      "parent": "procurement-and-inventory",
+      "maps_to": [
+        "Inventory with lots and expiry"
+      ],
+      "derived_from": [
+        "openspec/specs/procurement-and-inventory/spec.md"
+      ]
+    },
+    {
+      "id": "supplier-neutrality",
+      "level": "feature",
+      "label": "No paid supplier links",
+      "definition": "The entry does not earn money from purchases and has no supplier affiliation.",
+      "inclusion_criteria": "`yes` when the source states that there are no affiliate or supplier revenues; `no` when the source shows affiliate links or a shop.",
+      "parent": "procurement-and-inventory",
+      "maps_to": [
+        "No monetised procurement initially"
+      ],
+      "derived_from": [
+        "openspec/specs/procurement-and-inventory/spec.md"
+      ]
+    },
+    {
+      "id": "measurement-planning",
+      "level": "capability",
+      "label": "Measurement planning",
+      "definition": "What to measure, when and why, derived from the active interventions.",
+      "inclusion_criteria": "Counts when the entry tells the user which measurements are due.",
+      "parent": "planning-and-daily-practice",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/measurement-planning/spec.md"
+      ]
+    },
+    {
+      "id": "computed-measurement-panel",
+      "level": "feature",
+      "label": "Measurement panel computed from the protocol",
+      "definition": "The set of markers to measure is derived from the substances taken and the goals, not picked by hand.",
+      "inclusion_criteria": "Counts when the source shows that the tests to do are derived from the user's interventions or goals.",
+      "parent": "measurement-planning",
+      "maps_to": [
+        "The panel is computed, not chosen"
+      ],
+      "derived_from": [
+        "openspec/specs/measurement-planning/spec.md"
+      ]
+    },
+    {
+      "id": "measurement-scheduling",
+      "level": "feature",
+      "label": "Measurement scheduling",
+      "definition": "Measurements are scheduled with a cadence, grouped into as few blood draws as possible, and shown in calendar views.",
+      "inclusion_criteria": "Counts when the source shows a schedule or calendar of upcoming measurements.",
+      "parent": "measurement-planning",
+      "maps_to": [
+        "Phase-dependent cadence",
+        "Analyte pooling into one draw",
+        "Planner views"
+      ],
+      "derived_from": [
+        "openspec/specs/measurement-planning/spec.md"
+      ]
+    },
+    {
+      "id": "overdue-measurement-signal",
+      "level": "feature",
+      "label": "Overdue measurement as a safety signal",
+      "definition": "A measurement that is overdue is flagged in relation to the intervention that requires it.",
+      "inclusion_criteria": "`yes` when the source shows an overdue flag tied to an intervention; `partial` when it shows a generic overdue reminder.",
+      "parent": "measurement-planning",
+      "maps_to": [
+        "Overdue is a safety signal"
+      ],
+      "derived_from": [
+        "openspec/specs/measurement-planning/spec.md"
+      ]
+    },
+    {
+      "id": "daily-log-and-adherence",
+      "level": "capability",
+      "label": "Daily log and adherence",
+      "definition": "The daily record of what was taken and how the person feels.",
+      "inclusion_criteria": "Counts when the entry keeps a day-by-day record entered by the user.",
+      "parent": "planning-and-daily-practice",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/daily-log-and-adherence/spec.md"
+      ]
+    },
+    {
+      "id": "daily-intake-check-off",
+      "level": "feature",
+      "label": "Daily intake check-off",
+      "definition": "A daily list of planned intakes, with dose and time already filled in, that the user ticks off.",
+      "inclusion_criteria": "Counts when the source shows a daily checklist of planned intakes.",
+      "parent": "daily-log-and-adherence",
+      "maps_to": [
+        "Daily check-off with dose and slot pre-resolved"
+      ],
+      "derived_from": [
+        "openspec/specs/daily-log-and-adherence/spec.md"
+      ]
+    },
+    {
+      "id": "adherence-tracking",
+      "level": "feature",
+      "label": "Adherence tracking",
+      "definition": "Adherence is recorded in distinct states and computed over time, and is available to later analysis.",
+      "inclusion_criteria": "`yes` when the source shows an adherence measure that separates more than done and not done; `partial` when it shows done / not done only.",
+      "parent": "daily-log-and-adherence",
+      "maps_to": [
+        "Four-state adherence",
+        "Adherence qualifies data downstream",
+        "Safety, adherence and wellness as first-class entities"
+      ],
+      "derived_from": [
+        "openspec/specs/daily-log-and-adherence/spec.md",
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "subjective-wellness-check",
+      "level": "feature",
+      "label": "Subjective wellness check",
+      "definition": "A short daily self-report, for example mood, energy and sleep.",
+      "inclusion_criteria": "Counts when the source shows a recurring self-rating entered by the user.",
+      "parent": "daily-log-and-adherence",
+      "maps_to": [
+        "Wellness check"
+      ],
+      "derived_from": [
+        "openspec/specs/daily-log-and-adherence/spec.md"
+      ]
+    },
+    {
+      "id": "safety",
+      "level": "domain",
+      "label": "Safety",
+      "definition": "Checks and alerts that protect a person who follows a protocol.",
+      "inclusion_criteria": "An entry belongs here when it checks doses, interactions or measured values, or gates the start of a protocol on safety conditions.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "safety-guardrails",
+      "level": "capability",
+      "label": "Safety guardrails",
+      "definition": "Baseline gating, inherited safety markers, dose plausibility, alerts and escalation to a physician.",
+      "inclusion_criteria": "Counts when the entry applies a safety check to what the user takes or measures.",
+      "parent": "safety",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/safety-guardrails/spec.md"
+      ]
+    },
+    {
+      "id": "baseline-and-risk-acknowledgment",
+      "level": "feature",
+      "label": "Baseline and risk acknowledgment before starting",
+      "definition": "Before a protocol can start, baseline safety markers must be recorded and the risk must be explicitly acknowledged.",
+      "inclusion_criteria": "`yes` when the source shows both a required baseline and a logged acknowledgment; `partial` when only one of the two.",
+      "parent": "safety-guardrails",
+      "maps_to": [
+        "Mandatory baseline AND risk acknowledgment before following a protocol",
+        "Heightened acknowledgment for research-level or animal-derived dosing"
+      ],
+      "derived_from": [
+        "openspec/specs/safety-guardrails/spec.md"
+      ]
+    },
+    {
+      "id": "inherited-safety-markers",
+      "level": "feature",
+      "label": "Safety markers added automatically",
+      "definition": "When a substance becomes active, the markers that monitor its safety are added to the measurement plan.",
+      "inclusion_criteria": "Counts when the source shows that taking a substance adds monitoring markers without the user choosing them.",
+      "parent": "safety-guardrails",
+      "maps_to": [
+        "Safety markers inherited automatically"
+      ],
+      "derived_from": [
+        "openspec/specs/safety-guardrails/spec.md"
+      ]
+    },
+    {
+      "id": "dose-sanity-check",
+      "level": "feature",
+      "label": "Dose sanity check",
+      "definition": "An entered dose is compared with reference doses and flagged when implausible.",
+      "inclusion_criteria": "Counts when the source shows a warning on an entered dose.",
+      "parent": "safety-guardrails",
+      "maps_to": [
+        "Dose sanity check"
+      ],
+      "derived_from": [
+        "openspec/specs/safety-guardrails/spec.md"
+      ]
+    },
+    {
+      "id": "interaction-and-critical-value-alerts",
+      "level": "feature",
+      "label": "Interaction and critical-value alerts",
+      "definition": "Warnings on interactions between active substances and alerts on critical measured values.",
+      "inclusion_criteria": "`yes` when the source shows both kinds of alert; `partial` when only one.",
+      "parent": "safety-guardrails",
+      "maps_to": [
+        "Interaction and critical-value alerts"
+      ],
+      "derived_from": [
+        "openspec/specs/safety-guardrails/spec.md"
+      ]
+    },
+    {
+      "id": "physician-escalation",
+      "level": "feature",
+      "label": "Escalation to a physician",
+      "definition": "An explicit \"consult a physician\" step that produces a sheet ready to hand over.",
+      "inclusion_criteria": "Counts when the source shows a prompt to consult a physician together with a document to bring.",
+      "parent": "safety-guardrails",
+      "maps_to": [
+        "Escalation with a ready sheet"
+      ],
+      "derived_from": [
+        "openspec/specs/safety-guardrails/spec.md"
+      ]
+    },
+    {
+      "id": "evidence-and-method",
+      "level": "domain",
+      "label": "Evidence and method",
+      "definition": "Literature evidence, self-experiments, and the scientific and statistical rules applied to the data.",
+      "inclusion_criteria": "An entry belongs here when it grades evidence, runs structured self-experiments, or states how its numbers should be read.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "evidence-layer",
+      "level": "capability",
+      "label": "Evidence layer",
+      "definition": "Literature turned into structured, graded claims about interventions.",
+      "inclusion_criteria": "Counts when the entry holds evidence from the literature about interventions.",
+      "parent": "evidence-and-method",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/evidence-layer/spec.md"
+      ]
+    },
+    {
+      "id": "structured-evidence-claims",
+      "level": "feature",
+      "label": "Structured evidence claims",
+      "definition": "Evidence about an intervention is stored as structured claims (intervention, outcome, study) taken from a named knowledgebase or from the literature.",
+      "inclusion_criteria": "Counts when the source shows evidence per intervention with cited studies. A blog-style article without structured claims does not count.",
+      "parent": "evidence-layer",
+      "maps_to": [
+        "Evipedia as the primary evidence source",
+        "Structured evidence claims"
+      ],
+      "derived_from": [
+        "openspec/specs/evidence-layer/spec.md"
+      ]
+    },
+    {
+      "id": "evidence-grading",
+      "level": "feature",
+      "label": "Evidence grading",
+      "definition": "Confidence in the evidence is graded separately from effect size, with counts of favourable, null and unfavourable studies.",
+      "inclusion_criteria": "`yes` when the source shows a confidence grade kept separate from effect size; `partial` when it shows a single combined score.",
+      "parent": "evidence-layer",
+      "maps_to": [
+        "Confidence separate from effect size",
+        "Directional evidence with study counts"
+      ],
+      "derived_from": [
+        "openspec/specs/evidence-layer/spec.md"
+      ]
+    },
+    {
+      "id": "evidence-change-alerts",
+      "level": "feature",
+      "label": "Alerts on evidence change",
+      "definition": "Users are told when the evidence for something they use changes.",
+      "inclusion_criteria": "Counts when the source shows a notification about new or changed evidence for a user's interventions.",
+      "parent": "evidence-layer",
+      "maps_to": [
+        "Alerts on evidence change"
+      ],
+      "derived_from": [
+        "openspec/specs/evidence-layer/spec.md"
+      ]
+    },
+    {
+      "id": "studies-nof1",
+      "level": "capability",
+      "label": "N-of-1 studies",
+      "definition": "Self-experiments with a question and endpoints declared before the start.",
+      "inclusion_criteria": "Counts when the entry lets a person run a structured experiment on themselves.",
+      "parent": "evidence-and-method",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/studies-nof1/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Participatory / n-of-1 research\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Emerging Biohacker OS\""
+      ]
+    },
+    {
+      "id": "n-of-1-study",
+      "level": "feature",
+      "label": "N-of-1 study",
+      "definition": "A self-experiment with declared endpoints, timepoints and a before/after comparison.",
+      "inclusion_criteria": "Counts when the source shows that a user can set up an experiment on themselves and get a before/after result.",
+      "parent": "studies-nof1",
+      "maps_to": [
+        "Study with pre-declared endpoints",
+        "Timepoints drive the planner",
+        "Pre/post read-out"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"N-of-1\"",
+        "openspec/specs/studies-nof1/spec.md"
+      ]
+    },
+    {
+      "id": "study-pre-registration",
+      "level": "feature",
+      "label": "Study pre-registration in public",
+      "definition": "The question and endpoints of a study are published and open to comment before the study starts.",
+      "inclusion_criteria": "Counts when the source shows that study plans are published before the start.",
+      "parent": "studies-nof1",
+      "maps_to": [
+        "Study question and endpoints are a community proposal",
+        "Host study proposals for comment and consensus"
+      ],
+      "derived_from": [
+        "openspec/specs/studies-nof1/spec.md",
+        "openspec/specs/community-and-social/spec.md"
+      ]
+    },
+    {
+      "id": "scientific-method-and-evidence",
+      "level": "capability",
+      "label": "Declared scientific limits",
+      "definition": "What the data can and cannot support, stated in public.",
+      "inclusion_criteria": "Counts when the entry publishes the limits of its data or rules for how findings are worded.",
+      "parent": "evidence-and-method",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/scientific-method-and-evidence/spec.md"
+      ]
+    },
+    {
+      "id": "declared-limits-and-evidence-hierarchy",
+      "level": "feature",
+      "label": "Declared limits and evidence hierarchy",
+      "definition": "The entry publishes the nature and limits of its data, an evidence hierarchy, and the bar a study must meet to be called a distributed trial.",
+      "inclusion_criteria": "Counts when the source shows a public statement of the limits of the entry's data.",
+      "parent": "scientific-method-and-evidence",
+      "maps_to": [
+        "Publicly declared nature and limits",
+        "Evidence hierarchy",
+        "Qualification bar for a distributed trial"
+      ],
+      "derived_from": [
+        "openspec/specs/scientific-method-and-evidence/spec.md"
+      ]
+    },
+    {
+      "id": "observational-phrasing",
+      "level": "feature",
+      "label": "Findings worded as observation",
+      "definition": "Aggregate findings are worded as observations and never as cause and effect.",
+      "inclusion_criteria": "Counts when the source states a rule against causal wording of its findings.",
+      "parent": "scientific-method-and-evidence",
+      "maps_to": [
+        "Observed, never caused"
+      ],
+      "derived_from": [
+        "openspec/specs/scientific-method-and-evidence/spec.md"
+      ]
+    },
+    {
+      "id": "confidence-on-displayed-numbers",
+      "level": "feature",
+      "label": "Confidence shown with every number",
+      "definition": "Every meaningful number is shown with its uncertainty, its source and its evidence level.",
+      "inclusion_criteria": "Counts when the source shows numbers accompanied by uncertainty and source.",
+      "parent": "scientific-method-and-evidence",
+      "maps_to": [
+        "Evidence confidence on every displayed number"
+      ],
+      "derived_from": [
+        "openspec/specs/scientific-method-and-evidence/spec.md"
+      ]
+    },
+    {
+      "id": "negative-results",
+      "level": "feature",
+      "label": "Negative results accepted",
+      "definition": "Null and negative outcomes are accepted and shown like positive ones.",
+      "inclusion_criteria": "Counts when the source states that null or negative results are published.",
+      "parent": "scientific-method-and-evidence",
+      "maps_to": [
+        "Negative results are first-class"
+      ],
+      "derived_from": [
+        "openspec/specs/scientific-method-and-evidence/spec.md"
+      ]
+    },
+    {
+      "id": "statistical-methodology",
+      "level": "capability",
+      "label": "Statistical methodology",
+      "definition": "How the entry reasons about numbers: threats to validity, noise, missing data and uncertainty.",
+      "inclusion_criteria": "Counts when the entry documents or applies statistical rules to its results.",
+      "parent": "evidence-and-method",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/statistical-methodology/spec.md"
+      ]
+    },
+    {
+      "id": "threats-to-validity",
+      "level": "feature",
+      "label": "Threats to validity named",
+      "definition": "The entry names the threats to validity of its data, and handles regression to the mean and multiple testing.",
+      "inclusion_criteria": "Counts when the source names at least one threat to validity for its own results.",
+      "parent": "statistical-methodology",
+      "maps_to": [
+        "Named threats to validity",
+        "Regression to the mean and multiplicity are handled explicitly"
+      ],
+      "derived_from": [
+        "openspec/specs/statistical-methodology/spec.md"
+      ]
+    },
+    {
+      "id": "analytical-noise-separation",
+      "level": "feature",
+      "label": "Biological change separated from assay noise",
+      "definition": "Real change is told apart from biological variability and from changes of laboratory or method.",
+      "inclusion_criteria": "Counts when the source shows that a change of laboratory or method, or normal variability, is taken into account when a change is reported.",
+      "parent": "statistical-methodology",
+      "maps_to": [
+        "Separate biological change from analytical noise"
+      ],
+      "derived_from": [
+        "openspec/specs/statistical-methodology/spec.md"
+      ]
+    },
+    {
+      "id": "missing-data-declaration",
+      "level": "feature",
+      "label": "Missing data declared",
+      "definition": "Missing data and drop-out are declared, and values are not filled in silently.",
+      "inclusion_criteria": "Counts when the source shows missing data reported next to a result.",
+      "parent": "statistical-methodology",
+      "maps_to": [
+        "Missing data is declared, never imputed silently"
+      ],
+      "derived_from": [
+        "openspec/specs/statistical-methodology/spec.md"
+      ]
+    },
+    {
+      "id": "uncertainty-and-effect-size",
+      "level": "feature",
+      "label": "Uncertainty and effect size",
+      "definition": "Every effect is reported with its uncertainty, and a comparison too small to support a result is declared as such.",
+      "inclusion_criteria": "Counts when the source shows effects with an interval or another uncertainty measure.",
+      "parent": "statistical-methodology",
+      "maps_to": [
+        "Uncertainty and effect size are mandatory",
+        "Under-powered comparisons are declared, not hidden"
+      ],
+      "derived_from": [
+        "openspec/specs/statistical-methodology/spec.md"
+      ]
+    },
+    {
+      "id": "causal-inference",
+      "level": "feature",
+      "label": "Causal inference",
+      "definition": "The entry offers causal-inference analysis of the user's data.",
+      "inclusion_criteria": "Counts when the source states that the entry performs causal inference on user data.",
+      "parent": "statistical-methodology",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Causal inference\""
+      ],
+      "note": "No biohack.it requirement maps here: `scientific-method-and-evidence` forbids causal phrasing (\"Observed, never caused\"), and the meaning of this column is open in docs/QUESTIONS.md Q35."
+    },
+    {
+      "id": "analysis-and-presentation",
+      "level": "domain",
+      "label": "Analysis and presentation",
+      "definition": "How stored data is shown to the person, to a physician and across a cohort.",
+      "inclusion_criteria": "An entry belongs here when it presents dashboards or reports, or aggregates data across people.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "dashboards-and-doctor-view",
+      "level": "capability",
+      "label": "Dashboards and doctor view",
+      "definition": "The personal and public dashboard and the output made for a physician.",
+      "inclusion_criteria": "Counts when the entry shows a person's data as a dashboard or as a report for a physician.",
+      "parent": "analysis-and-presentation",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/dashboards-and-doctor-view/spec.md"
+      ]
+    },
+    {
+      "id": "biomarker-dashboard",
+      "level": "feature",
+      "label": "Biomarker dashboard",
+      "definition": "Biomarkers are shown grouped by family or organ system, with a headline metric.",
+      "inclusion_criteria": "Counts when the source shows a dashboard of the user's biomarkers in groups.",
+      "parent": "dashboards-and-doctor-view",
+      "maps_to": [
+        "Public dashboard grouped by biomarker family",
+        "Organ-system view unifies efficacy and safety",
+        "Headline metric first, then organ-system grid"
+      ],
+      "derived_from": [
+        "openspec/specs/dashboards-and-doctor-view/spec.md"
+      ]
+    },
+    {
+      "id": "doctor-protocol-sheet",
+      "level": "feature",
+      "label": "Protocol sheet for a physician",
+      "definition": "A document for a physician listing what is taken, doses, timing, monitored markers, trends and open alerts.",
+      "inclusion_criteria": "Counts when the source shows an export or link meant to be handed to a physician.",
+      "parent": "dashboards-and-doctor-view",
+      "maps_to": [
+        "Doctor protocol sheet"
+      ],
+      "derived_from": [
+        "openspec/specs/dashboards-and-doctor-view/spec.md"
+      ]
+    },
+    {
+      "id": "cohort-comparison-view",
+      "level": "feature",
+      "label": "Cohort comparison view",
+      "definition": "A person's values are shown against a cohort, with sample size and distribution.",
+      "inclusion_criteria": "Counts when the source shows a user's value compared with other users.",
+      "parent": "dashboards-and-doctor-view",
+      "maps_to": [
+        "Cohort comparison — inline reference AND dedicated view"
+      ],
+      "derived_from": [
+        "openspec/specs/dashboards-and-doctor-view/spec.md"
+      ]
+    },
+    {
+      "id": "sex-age-normalized-percentile",
+      "level": "feature",
+      "label": "Percentile normalised for sex and age",
+      "definition": "Each biomarker value is given a percentile for the person's sex and age, from a declared published source.",
+      "inclusion_criteria": "`yes` when the source shows a sex- and age-specific percentile with its reference source; `partial` when the reference source is not stated.",
+      "parent": "dashboards-and-doctor-view",
+      "maps_to": [
+        "Per-biomarker sex/age-normalized percentile",
+        "Sex/age-normalized percentile computation",
+        "Required biological profile"
+      ],
+      "derived_from": [
+        "openspec/specs/dashboards-and-doctor-view/spec.md",
+        "openspec/specs/analytics-and-open-data/spec.md",
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "analytics-and-open-data",
+      "level": "capability",
+      "label": "Cohort analytics and research export",
+      "definition": "Aggregation across people who follow the same protocol, and the export made for researchers.",
+      "inclusion_criteria": "Counts when the entry computes results across several people or exports data for research.",
+      "parent": "analysis-and-presentation",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/analytics-and-open-data/spec.md"
+      ]
+    },
+    {
+      "id": "cohort-aggregation",
+      "level": "feature",
+      "label": "Cohort aggregation",
+      "definition": "Outcomes are aggregated across people who follow the same protocol, compared on a normalised scale, and withheld when coverage is too low.",
+      "inclusion_criteria": "Counts when the source shows a result computed across several users of the same protocol or intervention.",
+      "parent": "analytics-and-open-data",
+      "maps_to": [
+        "Cohort aggregation",
+        "Compare on z-score, not raw value",
+        "\"Stops instead of guessing\" in aggregates",
+        "Cohorts form around protocols",
+        "Cohort and Study"
+      ],
+      "derived_from": [
+        "openspec/specs/analytics-and-open-data/spec.md",
+        "openspec/specs/community-and-social/spec.md",
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "research-export",
+      "level": "feature",
+      "label": "Research export",
+      "definition": "A researcher endpoint and an export in a research data model, limited to well-coded data above a minimum cohort size.",
+      "inclusion_criteria": "Counts when the source shows an export or API meant for researchers.",
+      "parent": "analytics-and-open-data",
+      "maps_to": [
+        "Aggregated research export uses only well-coded data",
+        "Researcher access and OMOP export"
+      ],
+      "derived_from": [
+        "openspec/specs/analytics-and-open-data/spec.md"
+      ]
+    },
+    {
+      "id": "community-and-collaboration",
+      "level": "domain",
+      "label": "Community and collaboration",
+      "definition": "Accounts, public profiles, following and copying, reputation, and people who manage others.",
+      "inclusion_criteria": "An entry belongs here when it has user accounts or lets users interact with or act for each other.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "accounts-and-profiles",
+      "level": "capability",
+      "label": "Accounts and profiles",
+      "definition": "Registration, sign-in, the public profile and onboarding.",
+      "inclusion_criteria": "Counts when the entry has user accounts or profiles.",
+      "parent": "community-and-collaboration",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "account-and-sign-in",
+      "level": "feature",
+      "label": "Account and sign-in",
+      "definition": "A server-hosted account, with sign-in through an existing identity or without a password.",
+      "inclusion_criteria": "Counts when the source shows that a user account is needed and how to sign in.",
+      "parent": "accounts-and-profiles",
+      "maps_to": [
+        "Server-hosted account",
+        "Low-friction sign-in"
+      ],
+      "derived_from": [
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "public-profile",
+      "level": "feature",
+      "label": "Public profile",
+      "definition": "A user profile that is public by default and can link the user's social and forum identities.",
+      "inclusion_criteria": "`yes` when the source shows profiles that are public by default; `partial` when a profile can be made public by choice.",
+      "parent": "accounts-and-profiles",
+      "maps_to": [
+        "Public-by-default profile",
+        "Strong invitation to link social and forum identities"
+      ],
+      "derived_from": [
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "onboarding-from-existing-reports",
+      "level": "feature",
+      "label": "Onboarding from existing reports",
+      "definition": "A new user starts by importing lab reports they already have.",
+      "inclusion_criteria": "Counts when the source shows an onboarding path that starts from the user's existing reports.",
+      "parent": "accounts-and-profiles",
+      "maps_to": [
+        "Onboarding \"bring your reports\"",
+        "T0 alpha-tester seeding"
+      ],
+      "derived_from": [
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "community-and-social",
+      "level": "capability",
+      "label": "Community and social",
+      "definition": "Following, copying, reputation, public review of claims and gamification.",
+      "inclusion_criteria": "Counts when the entry lets users see, follow or rate each other's content.",
+      "parent": "community-and-collaboration",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/community-and-social/spec.md",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Biological-age leaderboards\""
+      ]
+    },
+    {
+      "id": "follow-and-copy",
+      "level": "feature",
+      "label": "Follow and copy",
+      "definition": "A user can follow another user and copy a public protocol or intervention.",
+      "inclusion_criteria": "Counts when the source shows a follow or copy action between users.",
+      "parent": "community-and-social",
+      "maps_to": [
+        "Follow and copy",
+        "One-click copyable catalog with an informed-decision panel"
+      ],
+      "derived_from": [
+        "openspec/specs/community-and-social/spec.md"
+      ]
+    },
+    {
+      "id": "forum-integration",
+      "level": "feature",
+      "label": "Integration with an existing forum",
+      "definition": "The community runs on an existing external forum, linked by single sign-on or by links.",
+      "inclusion_criteria": "Counts when the source shows an integration with a named external forum or community platform.",
+      "parent": "community-and-social",
+      "maps_to": [
+        "Integrate with Rapamycin News (Discourse Connect where feasible)"
+      ],
+      "derived_from": [
+        "openspec/specs/community-and-social/spec.md"
+      ]
+    },
+    {
+      "id": "reputation-from-data",
+      "level": "feature",
+      "label": "Reputation computed from data",
+      "definition": "Reputation is computed from data the entry holds and shows how it was derived; professional credentials are a separate axis.",
+      "inclusion_criteria": "Counts when the source shows a reputation or badge derived from the user's recorded data.",
+      "parent": "community-and-social",
+      "maps_to": [
+        "Calculated Evidence Badge",
+        "Two-axis reputation and specialty discovery",
+        "Two independent reputation axes"
+      ],
+      "derived_from": [
+        "openspec/specs/community-and-social/spec.md",
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "public-claim-review",
+      "level": "feature",
+      "label": "Public claim review",
+      "definition": "Contested claims are discussed in public and stay traceable.",
+      "inclusion_criteria": "Counts when the source shows a public process for disputing a claim.",
+      "parent": "community-and-social",
+      "maps_to": [
+        "Public claim review"
+      ],
+      "derived_from": [
+        "openspec/specs/community-and-social/spec.md"
+      ]
+    },
+    {
+      "id": "data-quality-gamification",
+      "level": "feature",
+      "label": "Gamification on data quality only",
+      "definition": "Game elements reward data quality (adherence, completeness, continuity) and do not rank health outcomes.",
+      "inclusion_criteria": "Counts when the source shows streaks, badges or scores tied to data quality. Rankings by health outcome are the node `biological-age-leaderboard`.",
+      "parent": "community-and-social",
+      "maps_to": [
+        "Gamification only on data quality"
+      ],
+      "derived_from": [
+        "openspec/specs/community-and-social/spec.md"
+      ]
+    },
+    {
+      "id": "biological-age-leaderboard",
+      "level": "feature",
+      "label": "Biological-age leaderboard",
+      "definition": "A public ranking of people by a biological-age measure.",
+      "inclusion_criteria": "Counts when the source shows a public ranking of participants by biological age or pace of aging.",
+      "parent": "community-and-social",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Biological-age leaderboards\""
+      ]
+    },
+    {
+      "id": "management-and-delegation",
+      "level": "capability",
+      "label": "Management and delegation",
+      "definition": "A third party, such as a mentor, doctor or clinic, who manages one or more users.",
+      "inclusion_criteria": "Counts when the entry lets one account act for or supervise another.",
+      "parent": "community-and-collaboration",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/management-and-delegation/spec.md"
+      ]
+    },
+    {
+      "id": "managing-user-role",
+      "level": "feature",
+      "label": "Managing-user role",
+      "definition": "A manager role with a roster of users; the user assigns and can revoke the manager, who can then administer, measure and monitor.",
+      "inclusion_criteria": "Counts when the source shows a clinician, coach or clinic account that manages other users' data.",
+      "parent": "management-and-delegation",
+      "maps_to": [
+        "Managing-user role",
+        "Self-signup, then assign a manager",
+        "Management scope — administer, measure, monitor"
+      ],
+      "derived_from": [
+        "openspec/specs/management-and-delegation/spec.md"
+      ]
+    },
+    {
+      "id": "manager-attribution",
+      "level": "feature",
+      "label": "Manager actions attributed",
+      "definition": "Every action by a manager is recorded under the manager's name, and the assignment is visible.",
+      "inclusion_criteria": "Counts when the source shows that actions by a managing account are attributed to it.",
+      "parent": "management-and-delegation",
+      "maps_to": [
+        "Manager actions are attributed",
+        "An assigned manager is indicated"
+      ],
+      "derived_from": [
+        "openspec/specs/management-and-delegation/spec.md"
+      ]
+    },
+    {
+      "id": "openness-and-interoperability",
+      "level": "domain",
+      "label": "Openness and interoperability",
+      "definition": "Open source, open data, self-hosting, standard coding, agent access, and transparency about AI and reused work.",
+      "inclusion_criteria": "An entry belongs here when the claim is about how open, portable or standard its code and data are, or about how it discloses AI use and prior work.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "openness",
+      "level": "capability",
+      "label": "Openness",
+      "definition": "Whether the code is open, the data is open and the entry can be self-hosted.",
+      "inclusion_criteria": "Counts when the claim is about source code availability, public data or running one's own instance.",
+      "parent": "openness-and-interoperability",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Open source\"",
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Open data\"",
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Self-hosting\""
+      ]
+    },
+    {
+      "id": "open-source",
+      "level": "feature",
+      "label": "Open source",
+      "definition": "The source code of the entry is published under an open-source licence.",
+      "inclusion_criteria": "Counts when the source shows a public code repository with a stated open-source licence. The licence itself is recorded in the entry's `licence` facet.",
+      "parent": "openness",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Open source\""
+      ],
+      "note": "docs/spec-discovery/competitive-landscape.md maps this column to the requirement \"Stewardship and mission lock are published\", which on 2026-11-28 is only in the open change openspec/changes/s01-spec-discovery and not in openspec/specs. It is added to `maps_to` in a later taxonomy version, once it is in openspec/specs (docs/QUESTIONS.md Q174)."
+    },
+    {
+      "id": "open-data",
+      "level": "feature",
+      "label": "Open data",
+      "definition": "Data that users made public is published for anyone to download and reuse.",
+      "inclusion_criteria": "Counts when the source shows a public dataset of user-contributed data that can be downloaded.",
+      "parent": "openness",
+      "maps_to": [
+        "Defined OpenData scope",
+        "Full clonable public snapshot",
+        "Raw-data publication validated by a community poll at BETA"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Open data\"",
+        "openspec/specs/analytics-and-open-data/spec.md"
+      ]
+    },
+    {
+      "id": "self-hosting",
+      "level": "feature",
+      "label": "Self-hosting",
+      "definition": "A user can run their own full instance of the entry.",
+      "inclusion_criteria": "Counts when the source documents how to run the entry on one's own server or machine.",
+      "parent": "openness",
+      "maps_to": [
+        "Self-hosting a full instance (distinct from local-first)"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Self-hosting\"",
+        "openspec/specs/accounts-and-profiles/spec.md"
+      ]
+    },
+    {
+      "id": "data-standards-and-typing",
+      "level": "capability",
+      "label": "Data standards and typing",
+      "definition": "The coding systems and typing rules that make data comparable across people and laboratories.",
+      "inclusion_criteria": "Counts when the claim is about coding systems, typed fields or measurement provenance.",
+      "parent": "openness-and-interoperability",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/data-standards-and-typing/spec.md"
+      ]
+    },
+    {
+      "id": "standards-coding",
+      "level": "feature",
+      "label": "Standards-coded data",
+      "definition": "Data is coded with real coding systems (for example FHIR, LOINC, UCUM, RxNorm, C-CDA, DICOM, OMOP), not just a data model of its own.",
+      "inclusion_criteria": "Counts when the source names at least one of these coding systems as used for the entry's data. Which ones are recorded in the entry's `standards_supported` facet.",
+      "parent": "data-standards-and-typing",
+      "maps_to": [
+        "Document each standard and its rationale",
+        "Coding plus provenance make aggregation valid",
+        "Published and maintained as a dedicated section"
+      ],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Feature matrix, column \"Standards-coded\"",
+        "openspec/specs/data-standards-and-typing/spec.md"
+      ]
+    },
+    {
+      "id": "typed-data-discipline",
+      "level": "feature",
+      "label": "Typed data",
+      "definition": "Closed lists are filled by deterministic code, free text is kept apart, and entities are resolved to codes.",
+      "inclusion_criteria": "Counts when the source states that structured fields are validated and kept apart from free text.",
+      "parent": "data-standards-and-typing",
+      "maps_to": [
+        "Typing discipline for scientific validity"
+      ],
+      "derived_from": [
+        "openspec/specs/data-standards-and-typing/spec.md"
+      ]
+    },
+    {
+      "id": "measurement-provenance",
+      "level": "feature",
+      "label": "Measurement provenance",
+      "definition": "Each measurement is stored with date, source, laboratory, method, unit and validation state.",
+      "inclusion_criteria": "`yes` when the source shows laboratory and method stored with each measurement; `partial` when only one of the two.",
+      "parent": "data-standards-and-typing",
+      "maps_to": [
+        "Measurement provenance"
+      ],
+      "derived_from": [
+        "openspec/specs/domain-model/spec.md"
+      ]
+    },
+    {
+      "id": "agent-access",
+      "level": "capability",
+      "label": "Agent access",
+      "definition": "A person's own software agent can read their data through a token and an MCP endpoint.",
+      "inclusion_criteria": "Counts when the entry offers access to user data for AI agents.",
+      "parent": "openness-and-interoperability",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/agent-access/spec.md"
+      ]
+    },
+    {
+      "id": "agent-data-access",
+      "level": "feature",
+      "label": "Read-only agent access to own data",
+      "definition": "A revocable, read-only token and an MCP endpoint let an external agent read the user's data within the user's visibility settings.",
+      "inclusion_criteria": "Counts when the source shows an MCP server or an equivalent documented way for an AI agent to read the user's data.",
+      "parent": "agent-access",
+      "maps_to": [
+        "Revocable read-only token",
+        "MCP gateway over encrypted context",
+        "Agent access respects per-item visibility"
+      ],
+      "derived_from": [
+        "openspec/specs/agent-access/spec.md"
+      ]
+    },
+    {
+      "id": "ai-uses-and-attribution",
+      "level": "capability",
+      "label": "AI use and attribution",
+      "definition": "Where AI is used and where it is not, which outside knowledgebases are used, and how prior work is credited.",
+      "inclusion_criteria": "Counts when the claim is about disclosure of AI use or credit and licence of reused work.",
+      "parent": "openness-and-interoperability",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/ai-uses-and-attribution/spec.md"
+      ]
+    },
+    {
+      "id": "ai-surfaces-map",
+      "level": "feature",
+      "label": "Published map of AI use",
+      "definition": "A published list of every place where AI is used and where it is deliberately not used.",
+      "inclusion_criteria": "Counts when the source shows a public statement of which parts of the entry use AI and which do not.",
+      "parent": "ai-uses-and-attribution",
+      "maps_to": [
+        "Published AI surfaces map — \"what is AI, what is NOT AI\""
+      ],
+      "derived_from": [
+        "openspec/specs/ai-uses-and-attribution/spec.md"
+      ]
+    },
+    {
+      "id": "audited-ai-evidence-generation",
+      "level": "feature",
+      "label": "Audited AI evidence generation",
+      "definition": "AI-written evidence reviews are produced with a named audit framework and follow the entry's coding rules.",
+      "inclusion_criteria": "Counts when the source names the framework or audit process used for AI-generated evidence text.",
+      "parent": "ai-uses-and-attribution",
+      "maps_to": [
+        "AI4L as the framework for AI-generated reviews and evidence queries",
+        "AI4L output conforms to the project's strict normalization"
+      ],
+      "derived_from": [
+        "openspec/specs/ai-uses-and-attribution/spec.md"
+      ]
+    },
+    {
+      "id": "external-knowledgebase-integration",
+      "level": "feature",
+      "label": "External evidence knowledgebase, attributed",
+      "definition": "An external evidence knowledgebase is integrated and credited under its licence, with a matching content structure.",
+      "inclusion_criteria": "Counts when the source shows content taken from a named external knowledgebase with attribution.",
+      "parent": "ai-uses-and-attribution",
+      "maps_to": [
+        "Integrate the Evipedia knowledgebase, attributed",
+        "Content structure aligned to the Evipedia / AI4L review model"
+      ],
+      "derived_from": [
+        "openspec/specs/ai-uses-and-attribution/spec.md"
+      ]
+    },
+    {
+      "id": "prior-work-register",
+      "level": "feature",
+      "label": "Register of reused work",
+      "definition": "A public register of reused work with licence, attribution and technical evaluation, and upstream projects are told.",
+      "inclusion_criteria": "Counts when the source shows a public list of the third-party work the entry builds on, with licences.",
+      "parent": "ai-uses-and-attribution",
+      "maps_to": [
+        "Previous-work and license register",
+        "Technical evaluation of reused open-source / open-data components",
+        "Notify upstreams of their inclusion"
+      ],
+      "derived_from": [
+        "openspec/specs/ai-uses-and-attribution/spec.md"
+      ]
+    },
+    {
+      "id": "related-initiatives",
+      "level": "capability",
+      "label": "Related initiatives",
+      "definition": "A public, maintained register of similar initiatives and the relationship to each.",
+      "inclusion_criteria": "Counts when the entry publishes a list of similar or related projects.",
+      "parent": "openness-and-interoperability",
+      "maps_to": [],
+      "derived_from": [
+        "openspec/specs/related-initiatives/spec.md"
+      ]
+    },
+    {
+      "id": "related-initiatives-register",
+      "level": "feature",
+      "label": "Register of related initiatives",
+      "definition": "A public register of similar initiatives, each with what it does and the relationship to it.",
+      "inclusion_criteria": "Counts when the source shows a maintained public list of related or competing projects.",
+      "parent": "related-initiatives",
+      "maps_to": [
+        "Maintain a register of similar initiatives",
+        "Classify the relationship",
+        "Prominently surfaced and current"
+      ],
+      "derived_from": [
+        "openspec/specs/related-initiatives/spec.md"
+      ]
+    },
+    {
+      "id": "tooling-and-infrastructure",
+      "level": "domain",
+      "label": "Tooling and infrastructure",
+      "definition": "Building blocks used by developers and researchers rather than by end users.",
+      "inclusion_criteria": "An entry belongs here when it is infrastructure, a library or a research tool that other software or researchers build on.",
+      "parent": null,
+      "maps_to": [],
+      "derived_from": []
+    },
+    {
+      "id": "data-infrastructure",
+      "level": "capability",
+      "label": "Data infrastructure",
+      "definition": "Services and software that give developers access to wearable or medical data.",
+      "inclusion_criteria": "Counts when the entry is offered to developers as a way to reach health data.",
+      "parent": "tooling-and-infrastructure",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Wearable data infrastructure\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Medical data infrastructure\""
+      ]
+    },
+    {
+      "id": "wearable-data-infrastructure",
+      "level": "feature",
+      "label": "Wearable data infrastructure",
+      "definition": "A developer-facing interface that gives access to data from several wearable devices.",
+      "inclusion_criteria": "Counts when the source shows an API or software for developers that reads data from more than one wearable device.",
+      "parent": "data-infrastructure",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Wearable data infrastructure\""
+      ]
+    },
+    {
+      "id": "medical-data-infrastructure",
+      "level": "feature",
+      "label": "Medical data infrastructure",
+      "definition": "A developer-facing interface that gives access to medical record data.",
+      "inclusion_criteria": "Counts when the source shows an API or software for developers that reads medical record data.",
+      "parent": "data-infrastructure",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Medical data infrastructure\""
+      ]
+    },
+    {
+      "id": "research-tooling",
+      "level": "capability",
+      "label": "Research tooling",
+      "definition": "Libraries and tools used for research work on biological data.",
+      "inclusion_criteria": "Counts when the entry is a library, toolkit or lab notebook used by researchers.",
+      "parent": "tooling-and-infrastructure",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Aging-clock libraries\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Bioinformatics toolkits\"",
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Wetlab / DIYbio ELN\""
+      ]
+    },
+    {
+      "id": "aging-clock-library",
+      "level": "feature",
+      "label": "Aging-clock library",
+      "definition": "A software library that computes aging clocks.",
+      "inclusion_criteria": "Counts when the source shows a library or package whose function is to compute one or more aging clocks.",
+      "parent": "research-tooling",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Aging-clock libraries\""
+      ]
+    },
+    {
+      "id": "bioinformatics-toolkit",
+      "level": "feature",
+      "label": "Bioinformatics toolkit",
+      "definition": "A toolkit for bioinformatics analysis.",
+      "inclusion_criteria": "Counts when the source shows a tool or language environment used for bioinformatics analysis.",
+      "parent": "research-tooling",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Bioinformatics toolkits\""
+      ]
+    },
+    {
+      "id": "wetlab-electronic-lab-notebook",
+      "level": "feature",
+      "label": "Wetlab electronic lab notebook",
+      "definition": "An electronic lab notebook (ELN) or protocol repository for wet-lab work.",
+      "inclusion_criteria": "Counts when the source shows an electronic lab notebook or a repository of laboratory protocols.",
+      "parent": "research-tooling",
+      "maps_to": [],
+      "derived_from": [
+        "docs/analysis/competitive-landscape.html § Category map, segment \"Wetlab / DIYbio ELN\""
+      ]
+    }
+  ]
+}

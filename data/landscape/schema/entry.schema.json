@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biohack.it/data/landscape/schema/entry.schema.json",
+  "title": "biohack.it software landscape — entry",
+  "description": "One entry of the landscape dataset, stored as data/landscape/entries/<segment>/<id>.json. Schema version 1.0.0 (2026-11-28), from openspec/changes/x02-landscape-taxonomy. Rule: every feature or facet value other than `unknown` carries a source URL, a fetch date and a verbatim quotation. A value is `unknown` when no evidence was read; it is never inferred.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "kind", "segment", "taxonomy_version", "facets", "features"],
+  "properties": {
+    "id": {
+      "description": "Stable lower-case id, unique in the dataset. The file name is `<id>.json`.",
+      "$ref": "#/$defs/slug"
+    },
+    "name": {
+      "description": "Name of the product, project, dataset, standard, initiative or model, as its own source writes it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "aka": {
+      "description": "Other names of the same entry.",
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "homepage": {
+      "description": "Main public URL of the entry.",
+      "$ref": "#/$defs/url"
+    },
+    "kind": {
+      "description": "What the entry is.",
+      "enum": ["product", "open-source-app", "library", "database", "standard", "research-initiative", "ai-model"]
+    },
+    "segment": {
+      "description": "Segment folder that holds the file. The list is fixed; see data/landscape/README.md.",
+      "enum": [
+        "biohacker-os",
+        "participatory-research",
+        "phr-aggregator",
+        "lab-first-commercial",
+        "consumer-tracker",
+        "peptide-tracker",
+        "quantified-self",
+        "bioage-leaderboard",
+        "cgm",
+        "sleep",
+        "nutrition",
+        "genomics",
+        "microbiome",
+        "neurofeedback",
+        "aging-clock-library",
+        "bioinformatics",
+        "wetlab-eln",
+        "wearable-infra",
+        "medical-infra",
+        "new",
+        "register-libraries",
+        "register-reference-data",
+        "register-standards",
+        "register-ai-and-initiatives"
+      ]
+    },
+    "taxonomy_version": {
+      "description": "Version of data/landscape/taxonomy.json the feature ids were taken from.",
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "facets": {
+      "description": "Analytic facets of the entry. All are required; a facet that was not researched has the value `unknown`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "licence",
+        "code_openness",
+        "data_openness",
+        "hosting_model",
+        "data_types",
+        "standards_supported",
+        "export",
+        "api",
+        "pricing_model",
+        "target_user",
+        "maintenance",
+        "privacy_posture",
+        "ai_use",
+        "reuse_decision"
+      ],
+      "properties": {
+        "licence": {
+          "description": "Licence of the entry: the SPDX identifier or expression where one exists, otherwise the licence name as the source states it.",
+          "$ref": "#/$defs/textFact"
+        },
+        "code_openness": {
+          "description": "Is the source code open?",
+          "$ref": "#/$defs/scaleFact"
+        },
+        "data_openness": {
+          "description": "Is the data open?",
+          "$ref": "#/$defs/scaleFact"
+        },
+        "hosting_model": {
+          "description": "How the entry is run. One item per hosting model found, or one item with the value `unknown`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {"$ref": "#/$defs/fact"},
+              {"properties": {"value": {"enum": ["saas", "self-hosted", "local-first", "unknown"]}}}
+            ]
+          }
+        },
+        "data_types": {
+          "description": "Kinds of data the entry handles. One item per data type found, or one item with the value `unknown`.",
+          "$ref": "#/$defs/textFactList"
+        },
+        "standards_supported": {
+          "description": "Standards the entry supports, for example FHIR, LOINC, UCUM, RxNorm, SNOMED, OMOP, IEEE 1752. One item per standard found, or one item with the value `unknown`.",
+          "$ref": "#/$defs/textFactList"
+        },
+        "export": {
+          "description": "Can a user export their data?",
+          "$ref": "#/$defs/scaleFact"
+        },
+        "api": {
+          "description": "Does the entry offer an API?",
+          "$ref": "#/$defs/scaleFact"
+        },
+        "pricing_model": {
+          "description": "How the entry is paid for, in the words of the source.",
+          "$ref": "#/$defs/textFact"
+        },
+        "target_user": {
+          "description": "Who the entry is made for, in the words of the source.",
+          "$ref": "#/$defs/textFact"
+        },
+        "maintenance": {
+          "description": "Maintenance signals. Each one has its own fetch date.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["last_release", "commit_activity", "maintainers"],
+          "properties": {
+            "last_release": {
+              "description": "Version and date of the last release.",
+              "$ref": "#/$defs/textFact"
+            },
+            "commit_activity": {
+              "description": "Recent commit activity, for example the date of the last commit.",
+              "$ref": "#/$defs/textFact"
+            },
+            "maintainers": {
+              "description": "Who maintains the entry: an organisation or a count. Individual people are not named, except as listed authors of a cited publication or repository.",
+              "$ref": "#/$defs/textFact"
+            }
+          }
+        },
+        "privacy_posture": {
+          "description": "What the entry states about privacy and the handling of personal data.",
+          "$ref": "#/$defs/textFact"
+        },
+        "ai_use": {
+          "description": "What the entry states about its use of AI.",
+          "$ref": "#/$defs/textFact"
+        },
+        "reuse_decision": {
+          "$ref": "#/$defs/reuseDecision"
+        }
+      }
+    },
+    "features": {
+      "description": "Feature cells. Each key is the id of a feature node of data/landscape/taxonomy.json. A feature that is not listed counts as `unknown`.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/slug"},
+      "additionalProperties": {"$ref": "#/$defs/cell"}
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://"
+    },
+    "date": {
+      "description": "Calendar date, YYYY-MM-DD.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "quote": {
+      "description": "Short quotation copied word for word from the page at `url`.",
+      "type": "string",
+      "minLength": 1
+    },
+    "fact": {
+      "description": "A value with its evidence. `url`, `fetched` and `quote` are required unless the value is `unknown`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": {"type": "string", "minLength": 1},
+        "url": {"$ref": "#/$defs/url"},
+        "fetched": {"$ref": "#/$defs/date"},
+        "quote": {"$ref": "#/$defs/quote"}
+      },
+      "if": {"properties": {"value": {"const": "unknown"}}},
+      "else": {"required": ["url", "fetched", "quote"]}
+    },
+    "textFact": {
+      "description": "A fact whose value is free text taken from the source, or `unknown`.",
+      "$ref": "#/$defs/fact"
+    },
+    "textFactList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/fact"}
+    },
+    "scaleFact": {
+      "description": "A fact on the scale yes, partial, no, unknown.",
+      "allOf": [
+        {"$ref": "#/$defs/fact"},
+        {"properties": {"value": {"enum": ["yes", "partial", "no", "unknown"]}}}
+      ]
+    },
+    "cell": {
+      "description": "One feature cell. `yes`, `partial` and `no` are claims read from a source. `unknown` means no evidence was read. `unverified-legacy` is a cell taken from docs/analysis/competitive-landscape.html and not yet re-verified; it keeps the old value in `legacy_value`. Every value other than `unknown` carries `url`, `fetched` and `quote`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": {"enum": ["yes", "partial", "no", "unknown", "unverified-legacy"]},
+        "url": {"$ref": "#/$defs/url"},
+        "fetched": {"$ref": "#/$defs/date"},
+        "quote": {"$ref": "#/$defs/quote"},
+        "legacy_value": {
+          "description": "The value of the old matrix cell. Only with `unverified-legacy`.",
+          "enum": ["yes", "no"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"value": {"const": "unknown"}}},
+          "else": {"required": ["url", "fetched", "quote"]}
+        },
+        {
+          "if": {"properties": {"value": {"const": "unverified-legacy"}}},
+          "then": {"required": ["legacy_value"]},
+          "else": {"not": {"required": ["legacy_value"]}}
+        }
+      ]
+    },
+    "reuseDecision": {
+      "description": "biohack.it's own reuse decision for this entry. It is a decision of the project, not a fact about the entry, so its evidence is the module scan that records it, not a quotation. `scan` and `decided` are required unless the value is `unknown`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value"],
+      "properties": {
+        "value": {"enum": ["adopt", "integrate", "learn-from", "watch", "avoid", "unknown"]},
+        "scan": {
+          "description": "Repository path of the module scan that records the decision.",
+          "type": "string",
+          "pattern": "^docs/ecosystem/[A-Za-z0-9._-]+\\.md$"
+        },
+        "decided": {
+          "description": "Date of the scan that records the decision.",
+          "$ref": "#/$defs/date"
+        }
+      },
+      "if": {"properties": {"value": {"const": "unknown"}}},
+      "else": {"required": ["scan", "decided"]}
+    }
+  }
+}
