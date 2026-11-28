@@ -269,8 +269,11 @@ def gates(wt: Path) -> tuple[bool, str]:
 
 
 def _gates(wt: Path) -> tuple[bool, str]:
-    rc, out = sh("bash tools/autodev2/gates.sh origin/main", cwd=wt, timeout=3600,
-                 env={"BASE_COVERED": str(covered_on_main())})
+    try:
+        rc, out = sh("bash tools/autodev2/gates.sh origin/main", cwd=wt, timeout=4 * 3600,
+                     env={"BASE_COVERED": str(covered_on_main())})
+    except subprocess.TimeoutExpired:
+        return False, "gates timed out after 4h (host busy); rerun them"
     tail = "\n".join(out.splitlines()[-120:])
     return rc == 0, tail
 
