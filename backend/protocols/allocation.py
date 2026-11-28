@@ -158,19 +158,13 @@ def _meal_distance_ok(c: Constraint, s: Slot, slots: list[Slot]) -> bool:
 def _solve(
     intakes: list[Intake],
     cands: dict[str, list[Slot]],
-    slots: list[Slot],
     rules: list[Constraint],
 ) -> dict[str, Slot] | None:
-    food = [c for c in rules if c.substance_b is None]
+    """Backtracking over pairwise rules only; unary food rules are already pruned from `cands`."""
     placed: dict[str, Slot] = {}
     by_key = {i.key: i for i in intakes}
 
     def fits(intake: Intake, slot: Slot) -> bool:
-        for c in food:
-            if c.substance_a == intake.substance_id and not _meal_distance_ok(
-                c, slot, slots
-            ):
-                return False
         for other_key, other_slot in placed.items():
             other = by_key[other_key]
             for c in rules:
@@ -195,17 +189,70 @@ def _solve(
     return placed if step(0) else None
 
 
+def _prune_by_food(
+    intake: Intake, found: list[Slot], slots: list[Slot], rules: list[Constraint]
+) -> tuple[list[Slot], tuple[int, ...]]:
+    """Keep slots that satisfy every food rule of the intake; on none, name those rules."""
+    food = [
+        c
+        for c in rules
+        if c.substance_b is None and c.substance_a == intake.substance_id
+    ]
+    kept = [s for s in found if all(_meal_distance_ok(c, s, slots) for c in food)]
+    return kept, (() if kept else tuple(c.id for c in food))
+
+
+def _groups(intakes: list[Intake], rules: list[Constraint]) -> list[list[Intake]]:
+    """Connected components of intakes linked by pairwise rules, each in canonical order."""
+    parent = {i.key: i.key for i in intakes}
+
+    def find(key: str) -> str:
+        while parent[key] != key:
+            parent[key] = parent[parent[key]]
+            key = parent[key]
+        return key
+
+    by_substance: dict[int, list[Intake]] = {}
+    for i in intakes:
+        by_substance.setdefault(i.substance_id, []).append(i)
+    for c in rules:
+        assert c.substance_b is not None
+        linked = by_substance.get(c.substance_a, []) + by_substance.get(
+            c.substance_b, []
+        )
+        for i in linked[1:]:
+            parent[find(i.key)] = find(linked[0].key)
+    grouped: dict[str, list[Intake]] = {}
+    for i in intakes:
+        grouped.setdefault(find(i.key), []).append(i)
+    return sorted(grouped.values(), key=lambda g: g[0].key)
+
+
 def _minimal_conflict(
-    intakes: list[Intake],
-    cands: dict[str, list[Slot]],
+    group: list[Intake],
+    base: dict[str, list[Slot]],
     slots: list[Slot],
     rules: list[Constraint],
 ) -> tuple[int, ...]:
-    """Deletion filter: drop each rule in id order unless the rest then becomes solvable."""
-    kept = list(rules)
-    for c in rules:
+    """Deletion filter over the group's food and pairwise rules, in id order. Candidates are
+    rebuilt from the unpruned lists for each subset, so food rules count as culprits too."""
+    substances = {i.substance_id for i in group}
+    relevant = [
+        c
+        for c in rules
+        if c.substance_a in substances
+        and (c.substance_b is None or c.substance_b in substances)
+    ]
+
+    def solvable(subset: list[Constraint]) -> bool:
+        cands = {i.key: _prune_by_food(i, base[i.key], slots, subset)[0] for i in group}
+        pairwise = [c for c in subset if c.substance_b is not None]
+        return _solve(group, cands, pairwise) is not None
+
+    kept = list(relevant)
+    for c in relevant:
         rest = [r for r in kept if r is not c]
-        if _solve(intakes, cands, slots, rest) is None:
+        if not solvable(rest):
             kept = rest
     return tuple(c.id for c in kept)
 
@@ -253,22 +300,32 @@ def allocate(
     unsourced = tuple(c.id for c in ordered_rules if not is_sourced(c))
     rules = [c for c in ordered_rules if is_sourced(c)]
 
+    pairwise = [c for c in rules if c.substance_b is not None]
     flags: list[Flag] = []
     cands: dict[str, list[Slot]] = {}
+    base: dict[str, list[Slot]] = {}
     placeable: list[Intake] = []
     for intake in ordered_intakes:
         found, flag = _candidates(intake, ordered_slots)
         if flag is not None:
             flags.append(Flag(flag, intake.key))
-        else:
-            cands[intake.key] = found
-            placeable.append(intake)
+            continue
+        base[intake.key] = found
+        found, blocking = _prune_by_food(intake, found, ordered_slots, rules)
+        if blocking:
+            flags.append(Flag(FlagCode.CONFLICT, intake.key, blocking))
+            continue
+        cands[intake.key] = found
+        placeable.append(intake)
 
-    placed = _solve(placeable, cands, ordered_slots, rules)
-    if placed is None:
-        ids = _minimal_conflict(placeable, cands, ordered_slots, rules)
-        flags.append(Flag(FlagCode.CONFLICT, None, ids))
-        return AllocationResult((), (), unsourced, tuple(flags))
+    placed: dict[str, Slot] = {}
+    for group in _groups(placeable, pairwise):
+        solved = _solve(group, cands, pairwise)
+        if solved is None:
+            ids = _minimal_conflict(group, base, ordered_slots, rules)
+            flags.append(Flag(FlagCode.CONFLICT, None, ids))
+            return AllocationResult((), (), unsourced, tuple(flags))
+        placed.update(solved)
     return AllocationResult(
         tuple(Assignment(i.key, placed[i.key].key) for i in placeable),
         _separations(placed, placeable, rules, ordered_slots),

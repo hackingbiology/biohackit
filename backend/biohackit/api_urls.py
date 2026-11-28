@@ -13,6 +13,7 @@ urlpatterns: list = [
     path("terminology/", include("terminology.urls")),
     path("labs/", include("core.urls")),
     path("protocols/", include("protocols.urls")),
+    path("daily-log/", include("protocols.daily_log_urls")),
     path("public/protocols/", include("protocols.public_urls")),
     path("substances/", include("substances.urls")),
 ]

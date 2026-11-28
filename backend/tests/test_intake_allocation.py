@@ -2,6 +2,7 @@
 """Deterministic daily allocation (M04 TG-c). Synthetic values only."""
 
 import random
+import time
 from pathlib import Path
 
 import pytest
@@ -177,6 +178,39 @@ def test_food_distance_and_away_from_meals() -> None:
     assert slot_of(result, "a") == "evening"
     assert slot_of(result, "m") not in {"breakfast", "lunch"}
     assert {s.other_slot_key for s in result.separations} == {"breakfast", "lunch"}
+
+
+def test_unplaceable_intake_does_not_make_allocate_exponential() -> None:
+    # Review 1795869067: a late intake with no feasible slot used to force a search of every
+    # placement of the intakes before it.
+    intakes = [Intake(f"a{n:02d}", n) for n in range(15)] + [Intake("z", 99)]
+    started = time.monotonic()
+    result = allocate(intakes, SLOTS, [dist(77, 99, None, 800)])
+    assert time.monotonic() - started < 2
+    assert {a.intake_key for a in result.assignments} == {
+        f"a{n:02d}" for n in range(15)
+    }
+    flagged = [f for f in result.flags if f.code == FlagCode.CONFLICT]
+    assert [(f.intake_key, f.constraint_ids) for f in flagged] == [("z", (77,))]
+
+
+def test_conflict_names_only_the_failing_group() -> None:
+    twins = [Slot("x", 600), Slot("y", 600)]
+    intakes = [Intake("a", 1), Intake("b", 2), Intake("c", 3), Intake("d", 4)]
+    result = allocate(intakes, twins, [sep(1, 1, 2), sep(2, 3, 4)])
+    flagged = [f for f in result.flags if f.code == FlagCode.CONFLICT]
+    assert len(flagged) == 1 and flagged[0].constraint_ids == (1,)
+
+
+def test_conflict_names_food_rules_that_narrowed_candidates() -> None:
+    slots = [Slot("breakfast", 480, is_meal=True), Slot("x", 1000), Slot("y", 1100)]
+    rules = [dist(10, 1, None, 600), dist(11, 2, None, 600), sep(12, 1, 2)]
+    result = allocate(
+        [Intake("a", 1), Intake("b", 2)], slots, [*rules, dist(13, 1, None, 10)]
+    )
+    assert result.assignments == ()
+    flagged = [f for f in result.flags if f.code == FlagCode.CONFLICT]
+    assert len(flagged) == 1 and flagged[0].constraint_ids == (10, 11, 12)
 
 
 def test_invalid_inputs_refused() -> None:

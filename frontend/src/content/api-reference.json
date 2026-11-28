@@ -67,6 +67,24 @@
       "title": "Accounts API"
     },
     {
+      "file": "docs/api-daily-log.md",
+      "sections": [
+        {
+          "anchor": "api-daily-log-get-api-daily-log-intakes-date-yyyy-mm-dd",
+          "body": "Lists the intake events due on `date`, grouped by slot. A missing or invalid `date` gives `400` with a message under `date`. Reading never changes a state and sends no push, email or other message.\n\n- `groups`: a list of `{slot, intakes}`. `slot` is the `schedule` text the intervention carries in its protocol version snapshot; intakes whose snapshot has none are in the last group with `slot` empty. Groups and rows are in a fixed order, so two calls return identical JSON. The query count does not depend on the number of events.\n- Each intake has `id`, `protocol`, `intervention_key`, `intervention` (name), `occurrence_index`, `dose` (`amount`, `unit`, `basis` (default `absolute`), `provenance` and `provenance_source` exactly as in the snapshot; empty text when the snapshot has none, never a default. A `per_body_weight` dose also has `absolute_dose: null`: no absolute dose is derived from it), `slot` and `state` (`null` while pending).\n- `reminders`: one entry per due event whose `state` is `null`, with `event_id`, `intervention`, `slot` and a plain `message`. They are shown in the app only.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/daily-log/intakes/"
+            }
+          ],
+          "heading": "`GET /api/daily-log/intakes/?date=YYYY-MM-DD`",
+          "level": 2
+        }
+      ],
+      "title": "Daily log API"
+    },
+    {
       "file": "docs/api-labs.md",
       "sections": [
         {
@@ -760,6 +778,11 @@
       "anchor": "api-accounts-post-api-auth-token-refresh",
       "method": "POST",
       "path": "/api/auth/token/refresh/"
+    },
+    {
+      "anchor": "api-daily-log-get-api-daily-log-intakes-date-yyyy-mm-dd",
+      "method": "GET",
+      "path": "/api/daily-log/intakes/"
     },
     {
       "anchor": "api-labs-get-api-labs-completeness",
