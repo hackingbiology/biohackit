@@ -6,7 +6,7 @@
 - [ ] Fabio decides deployment option A/B/C (QUESTIONS)
 
 ## Governance and political assessment (Fabio 2026-11-26: "it may be a political choice")
-- [ ] `docs/research/model-governance/README.md`: method and template, applicable to every model including Claude
+- [x] `docs/research/model-governance/README.md`: method and template, applicable to every model including Claude
 - [ ] LingSante governance record, each item from cited sources:
   - **Origin:** Ant Group / inclusionAI.
   - **Jurisdiction:** PRC laws relevant to a self-hosted open-weight model versus a hosted service (generative-AI service rules, data-export rules).
