@@ -80,8 +80,14 @@ def intervention_to_omop_drug_exposure(
     The amount, the formulation and the schedule go to no column (see the mapping document).
     """
     item = version.snapshot["interventions"][index]
-    row: dict[str, Any] = dict.fromkeys(DRUG_EXPOSURE_COLUMNS)
+    row = source_value_row(item)
     row["drug_exposure_start_date"] = _start_date(version, item)
+    return row
+
+
+def source_value_row(item: dict[str, Any]) -> dict[str, Any]:
+    """A row with only the three `*_source_value` columns set from a stored item."""
+    row: dict[str, Any] = dict.fromkeys(DRUG_EXPOSURE_COLUMNS)
     row["drug_source_value"] = item["name"]
     row["dose_unit_source_value"] = item["unit"] or None
     row["route_source_value"] = item.get("route") or None

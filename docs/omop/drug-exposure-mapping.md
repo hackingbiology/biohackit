@@ -49,3 +49,14 @@ Implemented by `intervention_to_omop_drug_exposure(version, index)` in `backend/
 | `drug_source_concept_id` | integer NULL | empty: no vocabulary loaded |
 | `route_source_value` | varchar(50) NULL | intervention `route` (a plain label from the closed list, Q130), as stored; empty if none |
 | `dose_unit_source_value` | varchar(50) NULL | intervention `unit`, as stored; empty if none |
+
+## Intake events (M04 TG-f)
+
+Implemented by `intake_event_to_omop_drug_exposure(event)`, `intake_event_to_fhir_administration(event)` and `export_owner_intake_events(owner, events)` in `backend/protocols/intake_export.py` (pure, no DB writes, no HTTP route). Nothing else is exported: no therapy, exercise or meal log (Q147).
+
+- **Which events (Q151).** Only `done` and `partial` events whose state the owner set explicitly (`state_set_by` equals the owner) give a DRUG_EXPOSURE row. `skipped`, `missed` and stateless events give no row and no administration (no `not-done` resource is written). No state is guessed or defaulted.
+- **Administration (Q151, Q164).** `done` gives status `completed`, `partial` gives `stopped`. The medication is text only (the stored name); no code, system or URL is added.
+- **State not in the row (Q155).** DRUG_EXPOSURE has no column for done versus partial; the state lives only in the administration status.
+- **Date.** `drug_exposure_start_date` is the event's own `due_date`, never the protocol-run start date used for interventions above. Two events of one intervention on different days give two rows with different dates.
+- **Quantity (Q152, Q158).** `quantity` is the amount the owner entered on that event, only when `entered_unit` is exactly equal to the `dose_unit_source_value` string and the intervention is not `per_body_weight`. Otherwise it is `None`; no unit is converted and the planned dose is never used. For a per-weight item `dose_unit_source_value` stays the stored per-weight unit (for example `mg/kg`).
+- All other columns follow the rules above (all concept ids `None`).

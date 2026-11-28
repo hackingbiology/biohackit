@@ -117,3 +117,4 @@ One entry per iteration: date · module · what was done · commit.
 2026-11-28 · M04 · TG-b IntakeEvent (one nullable owner-set state, UCUM unit string, migration 0006, services only, no endpoint) and Cadence.from_dict key/type check, Q160 · see git log
 2026-11-28 · M04 · TG-c deterministic allocation (backend/protocols/allocation.py, no solver), IntakeConstraint (migration 0007, nothing seeded), sourced/unsourced split, Q161 · see git log
 2026-11-28 · M04 · TG-e part 1 read-only daily intake schedule + in-app reminders (protocols/daily_schedule.py, /api/daily-log/intakes/), allocate pruning fix (review 1795869067), Q162-Q163 · see git log
+2026-11-28 · M04 · TG-f intake export by stored state (protocols/intake_export.py; DRUG_EXPOSURE + FHIR MedicationAdministration, no migration), Q164 · see git log
