@@ -329,7 +329,7 @@ def merge(wt: Path, task: dict) -> tuple[bool, str]:
 
 
 # ----------------------------------------------------------------------------- graph
-def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1) -> list[dict]:
+def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1, kind: str = "code") -> list[dict]:
     sync()
     _, matrix = sh("python3 tools/trace/matrix.py")
     ok_main, gate_tail = gates_on_main()
@@ -342,6 +342,7 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1) -
         "in_flight_parallel_lanes": [{k: t.get(k) for k in ("slug", "title", "change", "module", "tasks", "files")}
                                      for t in (in_flight or [])],
         "how_many": k,
+        "kind_wanted": kind,
     }
     out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 30 + 4 * k, "plan")
     j = extract_json(out)
@@ -358,6 +359,7 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1) -
             t["slug"] = f"{base[:46]}-{n}"
             n += 1
         busy.add(t["slug"])
+        t["kind"] = kind
     return items
 
 
@@ -564,16 +566,22 @@ def main() -> None:
                 time.sleep(1200)
                 continue
             want = b["lanes"] if b.get("burn") else 1
-            if len(running) < want:
-                k = max(1, min(int(runtime_cfg().get("planner_batch", 5)), want - len(running)))
-                tasks = plan(history, [t for _, t in running.values()], k)
+            rcfg = runtime_cfg()
+            # analysis lanes (specs, scans, research, docs): no test runs while working, scaled with the pace
+            want_a = (int(rcfg.get("analysis_lanes", 0)) * want) // max(1, rcfg.get("lanes_max", CFG["lanes_max"])) if b.get("burn") else 0
+            n_code = sum(1 for _, t in running.values() if t.get("kind") != "analysis")
+            n_an = len(running) - n_code
+            kind, free = ("code", want - n_code) if want - n_code > 0 else ("analysis", want_a - n_an)
+            if free > 0:
+                k = max(1, min(int(rcfg.get("planner_batch", 5)), free))
+                tasks = plan(history, [t for _, t in running.values()], k, kind)
                 if not tasks:
                     fails_in_row += 1
                     time.sleep(120)
                     continue
                 for task in tasks:
                     lane = min(set(range(100)) - {l for l, _ in running.values()})
-                    log(f"LANE {lane} <- {task['slug']} ({len(running) + 1}/{want} lanes)")
+                    log(f"LANE {lane} <- {task['slug']} [{kind}] ({len(running) + 1} running; code {want}, analysis {want_a})")
                     running[ex.submit(lane_task, task, lane)] = (lane, task)
                 continue  # plan the next lanes right away
             cf.wait(list(running), timeout=120, return_when=cf.FIRST_COMPLETED)

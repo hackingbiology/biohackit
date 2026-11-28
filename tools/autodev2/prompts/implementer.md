@@ -14,3 +14,5 @@ Do:
 6. Run `bash tools/autodev2/gates.sh origin/main` and iterate until it prints ALL GATES PASSED.
 7. `git add -A` and `git commit` with a clear message (what/why, Refs #N). Do not push.
 Finish with a 3-line summary: done / not done / evidence (the gates result line).
+
+If the task has `"kind": "analysis"`: change no backend/ or frontend/src code and no tests. Do NOT run gates.sh (the orchestrator runs it once at the end). Instead run `python3 tools/trace/matrix.py --strict`, and if you changed docs/ecosystem/ regenerate the page data with `python3 tools/ecosystem/export_page_data.py` and commit its output. Every fact you write carries its source (URL, fetch date, quotation); unknowns become questions with a default in docs/QUESTIONS.md.
