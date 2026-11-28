@@ -62,6 +62,11 @@ HIST_LOCK = threading.Lock()
 _tls = threading.local()
 
 
+def runtime_cfg() -> dict:
+    """state/scale.json overrides lanes_max / lanes_min / gate_slots / planner_batch without a restart."""
+    return jload(STATE / "scale.json", {})
+
+
 def burn_active() -> bool:
     return time.time() < dt.datetime.fromisoformat(CFG["burn_until"]).timestamp()
 
@@ -165,6 +170,7 @@ def budget_status() -> dict:
     allowed = min(CFG["weekly_share_pct"], CFG["weekly_share_pct"] * elapsed + CFG["pace_headroom_pct"])
     ok = share < allowed and (util is None or util < CFG["account_stop_pct"])
     burn = burn_active()
+    rc = runtime_cfg()
     lanes = 1
     if burn:
         # pace line: from the account level at burn start to burn_target_pct at burn_until
@@ -180,13 +186,13 @@ def budget_status() -> dict:
         allowed = 100.0
         ok = util is not None and util < CFG["burn_stop_pct"]
         if target is None or util is None:
-            lanes = CFG["lanes_min"]
+            lanes = rc.get("lanes_min", CFG["lanes_min"])
         elif util >= target + 6:
-            lanes = CFG["lanes_min"]
+            lanes = rc.get("lanes_min", CFG["lanes_min"])
         elif util >= target + 2:
-            lanes = max(CFG["lanes_min"], CFG["lanes_max"] // 2)
+            lanes = max(rc.get("lanes_min", CFG["lanes_min"]), rc.get("lanes_max", CFG["lanes_max"]) // 2)
         else:
-            lanes = CFG["lanes_max"]
+            lanes = rc.get("lanes_max", CFG["lanes_max"])
     return {"ok": ok, "burn": burn, "lanes": lanes, "share": round(share, 2), "allowed": round(allowed, 2), "account": util,
             "usd_week": round(usd, 2), "usd_per_pct": round(usd_per_pct, 2), "stale_usage": util is None}
 
@@ -242,7 +248,27 @@ def covered_on_main() -> int:
         return 0
 
 
+_gate_cv = threading.Condition()
+_gate_busy = [0]
+
+
+def gate_slots() -> int:
+    return int(runtime_cfg().get("gate_slots", 6))
+
+
 def gates(wt: Path) -> tuple[bool, str]:
+    with _gate_cv:  # bound concurrent orchestrator gate runs (CPU: 8 cores)
+        _gate_cv.wait_for(lambda: _gate_busy[0] < gate_slots(), timeout=7200)
+        _gate_busy[0] += 1
+    try:
+        return _gates(wt)
+    finally:
+        with _gate_cv:
+            _gate_busy[0] -= 1
+            _gate_cv.notify_all()
+
+
+def _gates(wt: Path) -> tuple[bool, str]:
     rc, out = sh("bash tools/autodev2/gates.sh origin/main", cwd=wt, timeout=3600,
                  env={"BASE_COVERED": str(covered_on_main())})
     tail = "\n".join(out.splitlines()[-120:])
@@ -303,7 +329,7 @@ def merge(wt: Path, task: dict) -> tuple[bool, str]:
 
 
 # ----------------------------------------------------------------------------- graph
-def plan(history: list[dict], in_flight: list[dict] | None = None) -> dict | None:
+def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1) -> list[dict]:
     sync()
     _, matrix = sh("python3 tools/trace/matrix.py")
     ok_main, gate_tail = gates_on_main()
@@ -315,19 +341,24 @@ def plan(history: list[dict], in_flight: list[dict] | None = None) -> dict | Non
         "recent_tasks": [{k: (str(v)[:400]) for k, v in h.items()} for h in history[-20:]],
         "in_flight_parallel_lanes": [{k: t.get(k) for k in ("slug", "title", "change", "module", "tasks", "files")}
                                      for t in (in_flight or [])],
+        "how_many": k,
     }
-    out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 30, "plan")
-    t = extract_json(out)
-    if not t or "slug" not in t:
+    out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 30 + 4 * k, "plan")
+    j = extract_json(out)
+    items = j.get("tasks") if isinstance(j, dict) and "tasks" in j else ([j] if isinstance(j, dict) else (j or []))
+    items = [t for t in items if isinstance(t, dict) and t.get("slug")][:k]
+    if not items:
         log("planner returned no task JSON")
-        return None
-    t["slug"] = re.sub(r"[^a-z0-9-]+", "-", t["slug"].lower())[:50].strip("-") or "task"
+        return []
     busy = {x["slug"] for x in (in_flight or [])}
-    base, n = t["slug"], 2
-    while t["slug"] in busy or (WT_BASE / t["slug"]).exists():
-        t["slug"] = f"{base[:46]}-{n}"
-        n += 1
-    return t
+    for t in items:
+        t["slug"] = re.sub(r"[^a-z0-9-]+", "-", t["slug"].lower())[:50].strip("-") or "task"
+        base, n = t["slug"], 2
+        while t["slug"] in busy or (WT_BASE / t["slug"]).exists():
+            t["slug"] = f"{base[:46]}-{n}"
+            n += 1
+        busy.add(t["slug"])
+    return items
 
 
 _main_gate_cache: dict = {}
@@ -464,6 +495,8 @@ def write_digest(history: list[dict]) -> None:
 
 # ----------------------------------------------------------------------------- main loop
 def lane_task(task: dict, lane: int) -> dict:
+    _tls.lane = None
+    ensure_lane_db(lane)
     _tls.lane = lane
     try:
         return run_task(task)
@@ -478,8 +511,13 @@ def lane_task(task: dict, lane: int) -> dict:
 
 
 def ensure_lane_dbs(n: int) -> None:
-    url = os.environ.get("DATABASE_URL", "")
     for lane in range(n + 1):
+        ensure_lane_db(lane)
+
+
+def ensure_lane_db(lane: int) -> None:
+    url = os.environ.get("DATABASE_URL", "")
+    if True:
         name = f"biohackit_lane{lane}"
         sh(f"backend/.venv/bin/python -c \"import psycopg,sys; c=psycopg.connect(sys.argv[1], autocommit=True); "
            f"c.execute('CREATE DATABASE {name}') if not c.execute('select 1 from pg_database where datname=%s',('{name}',)).fetchone() else None\" '{url}'")
@@ -494,7 +532,7 @@ def main() -> None:
     ensure_lane_dbs(CFG["lanes_max"])
     running: dict = {}  # future -> (lane, task)
     fails_in_row = 0
-    ex = cf.ThreadPoolExecutor(CFG["lanes_max"])
+    ex = cf.ThreadPoolExecutor(100)
     while True:
         try:
             # collect finished lanes
@@ -527,15 +565,17 @@ def main() -> None:
                 continue
             want = b["lanes"] if b.get("burn") else 1
             if len(running) < want:
-                lane = min(set(range(CFG["lanes_max"])) - {l for l, _ in running.values()})
-                task = plan(history, [t for _, t in running.values()])
-                if not task:
+                k = max(1, min(int(runtime_cfg().get("planner_batch", 5)), want - len(running)))
+                tasks = plan(history, [t for _, t in running.values()], k)
+                if not tasks:
                     fails_in_row += 1
                     time.sleep(120)
                     continue
-                log(f"LANE {lane} <- {task['slug']} ({len(running) + 1}/{want} lanes)")
-                running[ex.submit(lane_task, task, lane)] = (lane, task)
-                continue  # plan the next lane right away
+                for task in tasks:
+                    lane = min(set(range(100)) - {l for l, _ in running.values()})
+                    log(f"LANE {lane} <- {task['slug']} ({len(running) + 1}/{want} lanes)")
+                    running[ex.submit(lane_task, task, lane)] = (lane, task)
+                continue  # plan the next lanes right away
             cf.wait(list(running), timeout=120, return_when=cf.FIRST_COMPLETED)
         except Exception as e:  # keep the loop alive, never die silently
             log(f"ERROR {type(e).__name__}: {e}")
