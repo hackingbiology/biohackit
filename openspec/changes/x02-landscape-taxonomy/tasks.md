@@ -31,6 +31,7 @@ Analysis tasks (kind "analysis") can run in parallel lanes. Each one covers a di
 ## TG-c Reuse register entries (analysis)
 - [ ] c1 Libraries and frameworks from `docs/ecosystem/m00..m04*.md` (kind `library`)
 - [ ] c2 Databases, terminologies and reference datasets (LOINC, UCUM, RxNorm, SNOMED, OMOP vocabularies, FoodData Central, Open Food Facts, Ciqual, ...), each with licence terms, quoted
+  - c2 part 1 done 2026-11-29: 5 terminologies; part 2: food and activity datasets. Files `loinc.json`, `ucum.json`, `rxnorm.json`, `snomed-ct-gps.json`, `omop-standardized-vocabularies.json` in `data/landscape/entries/register-reference-data/`. 23 quotations, each found again in the saved page by a scratch check in the first round; all five files parse as JSON after the review fixes (the schema check was not run again; `tools/landscape/validate.py` does not exist yet). loinc.org returned HTTP 403 twice, so every LOINC facet is `unknown` (Q353). `reuse_decision` is `unknown` for LOINC, UCUM and RxNorm until Q351 fixes the mapping; UCUM `data_openness` is `partial` (Q352). Q351–Q357.
 - [ ] c3 Standards (FHIR R4/R5 resources used, OMOP CDM, IEEE 1752, Open mHealth)
 - [ ] c4 AI models and research initiatives (AI4L, Evipedia, LingSante, ...), linking to the ai02 governance record
 

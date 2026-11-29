@@ -1,0 +1,68 @@
+{
+  "id": "omop-standardized-vocabularies",
+  "name": "OHDSI Standardized Vocabularies",
+  "aka": ["OMOP Standardized Vocabularies", "ATHENA"],
+  "homepage": "https://athena.ohdsi.org/",
+  "kind": "database",
+  "segment": "register-reference-data",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "unknown",
+      "url": "https://github.com/OHDSI/Vocabulary-v5.0/wiki/General-Structure,-Download-and-Use",
+      "fetched": "2026-11-29",
+      "quote": "Licensed (proprietary) vocabularies cannot be selected. You need to show proof of a current active license. You cannot get a license from OHDSI. You need to obtain it from the license holder directly."
+    },
+    "code_openness": {"value": "unknown"},
+    "data_openness": {
+      "value": "partial",
+      "url": "https://github.com/OHDSI/Vocabulary-v5.0/wiki/General-Structure,-Download-and-Use",
+      "fetched": "2026-11-29",
+      "quote": "They are explicitly meant to be used for building an OMOP CDM and in some cases (such as for SNOMED) specific license restrictions limit its use to within an OMOP CDM."
+    },
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "vocabularies that are used for different aspects of recording healthcare information",
+        "url": "https://github.com/OHDSI/Vocabulary-v5.0/wiki/General-Structure,-Download-and-Use",
+        "fetched": "2026-11-29",
+        "quote": "The OHDSI Standardized Vocabularies combine a number of different vocabularies that are used for different aspects of recording healthcare information."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "OMOP CDM",
+        "url": "https://github.com/OHDSI/Vocabulary-v5.0/wiki/General-Structure,-Download-and-Use",
+        "fetched": "2026-11-29",
+        "quote": "They are explicitly meant to be used for building an OMOP CDM"
+      }
+    ],
+    "export": {
+      "value": "yes",
+      "url": "https://github.com/OHDSI/Vocabulary-v5.0/wiki/General-Structure,-Download-and-Use",
+      "fetched": "2026-11-29",
+      "quote": "you will receive an email with a link to a zip file. Click on the provided link to download the zip file."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "available to the community free of charge",
+      "url": "https://ohdsi.github.io/TheBookOfOhdsi/StandardizedVocabularies.html",
+      "fetched": "2026-11-29",
+      "quote": "The Standardized Vocabularies are available to the community free of charge and must be used for OMOP CDM instance as its mandatory reference table"
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {
+      "value": "learn-from",
+      "scan": "docs/ecosystem/m01-terminology.md",
+      "decided": "2026-11-24"
+    }
+  },
+  "features": {}
+}

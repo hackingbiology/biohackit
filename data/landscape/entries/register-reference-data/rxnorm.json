@@ -1,0 +1,61 @@
+{
+  "id": "rxnorm",
+  "name": "RxNorm",
+  "homepage": "https://www.nlm.nih.gov/research/umls/rxnorm/index.html",
+  "kind": "database",
+  "segment": "register-reference-data",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "public domain for the names and codes created by NLM; a free UMLS license for the full releases",
+      "url": "https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html",
+      "fetched": "2026-11-29",
+      "quote": "A free UMLS license is required to download the full RxNorm monthly and weekly releases. The RxNorm terminology normalized names and codes (e.g. RXCUI) within the RxNorm dataset is created by the National Library of Medicine (NLM) and is in the public domain as it is created by the U.S. government."
+    },
+    "code_openness": {"value": "unknown"},
+    "data_openness": {
+      "value": "partial",
+      "url": "https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html",
+      "fetched": "2026-11-29",
+      "quote": "Public domain information may be freely distributed and copied within and outside the U.S., but it is requested that in any subsequent use, NLM be given appropriate acknowledgement. The full RxNorm dataset includes proprietary data from various terminology providers"
+    },
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "normalized names for clinical drugs",
+        "url": "https://www.nlm.nih.gov/research/umls/rxnorm/index.html",
+        "fetched": "2026-11-29",
+        "quote": "RxNorm provides normalized names for clinical drugs and links its names to many of the drug vocabularies commonly used in pharmacy management and drug interaction software"
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "partial",
+      "url": "https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html",
+      "fetched": "2026-11-29",
+      "quote": "A free UMLS License is required to download the full RxNorm releases"
+    },
+    "api": {
+      "value": "yes",
+      "url": "https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html",
+      "fetched": "2026-11-29",
+      "quote": "The APIs (RxNorm, RxTerms, Prescribable RxNorm, and RxClass) may be used free-of-charge."
+    },
+    "pricing_model": {
+      "value": "a free UMLS license is required to download the full releases",
+      "url": "https://www.nlm.nih.gov/research/umls/rxnorm/docs/termsofservice.html",
+      "fetched": "2026-11-29",
+      "quote": "A free UMLS license is required to download the full RxNorm monthly and weekly releases."
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {}
+}

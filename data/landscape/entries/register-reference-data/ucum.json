@@ -1,0 +1,57 @@
+{
+  "id": "ucum",
+  "name": "Unified Code for Units of Measure",
+  "aka": ["UCUM", "UCUM Specification"],
+  "homepage": "https://ucum.org/",
+  "kind": "database",
+  "segment": "register-reference-data",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "UCUM License, Version 1.1",
+      "url": "https://ucum.org/license",
+      "fetched": "2026-11-29",
+      "quote": "Licensed under the UCUM License, Version 1.1 (the “License”); you may not use this file except in compliance with the License."
+    },
+    "code_openness": {"value": "unknown"},
+    "data_openness": {
+      "value": "partial",
+      "url": "https://ucum.org/license",
+      "fetched": "2026-11-29",
+      "quote": "Subject to the terms and conditions of this License, each Contributor hereby grants to You a worldwide, non-exclusive, no-charge, royalty-free, revocable license to reproduce, publicly display, publicly perform, and distribute the Work, and to use the Work for the purposes of developing and commercializing Software Applications that will communicate with and interoperate with the Work."
+    },
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "units of measures",
+        "url": "https://ucum.org/",
+        "fetched": "2026-11-29",
+        "quote": "Unified Code for Units of Measure (UCUM) is a code system intended to include all units of measures being contemporarily used in international science, engineering, and business."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://ucum.org/",
+      "fetched": "2026-11-29",
+      "quote": "View and download the specification and its source XML."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "no-charge, royalty-free",
+      "url": "https://ucum.org/license",
+      "fetched": "2026-11-29",
+      "quote": "a worldwide, non-exclusive, no-charge, royalty-free, revocable license"
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {}
+}

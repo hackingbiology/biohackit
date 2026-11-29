@@ -1,0 +1,30 @@
+{
+  "id": "loinc",
+  "name": "LOINC",
+  "aka": ["Logical Observation Identifiers Names and Codes"],
+  "homepage": "https://loinc.org",
+  "kind": "database",
+  "segment": "register-reference-data",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [{"value": "unknown"}],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {"value": "unknown"},
+    "pricing_model": {"value": "unknown"},
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {}
+}

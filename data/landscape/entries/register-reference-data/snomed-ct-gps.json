@@ -1,0 +1,62 @@
+{
+  "id": "snomed-ct-gps",
+  "name": "Global Patient Set",
+  "aka": ["GPS", "SNOMED CT Global Patient Set"],
+  "homepage": "https://www.snomed.org/gps",
+  "kind": "database",
+  "segment": "register-reference-data",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "Creative Commons Attribution-NoDerivatives 4.0 International License",
+      "url": "https://www.snomed.org/gps",
+      "fetched": "2026-11-29",
+      "quote": "The GPS is produced by SNOMED International under the terms of the Creative Commons Attribution-NoDerivatives 4.0 International License. Additional information about this license specific to SNOMED International’s release of the GPS: NoDerivatives — If you remix, transform, or build upon the material, you may not distribute the modified material without prior approval from SNOMED International."
+    },
+    "code_openness": {"value": "unknown"},
+    "data_openness": {
+      "value": "partial",
+      "url": "https://www.snomed.org/gps",
+      "fetched": "2026-11-29",
+      "quote": "NoDerivatives — If you remix, transform, or build upon the material, you may not distribute the modified material without prior approval from SNOMED International."
+    },
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "SNOMED CT unique identifiers, fully specified names (FSNs), preferred terms in international English, and active/inactive indicators",
+        "url": "https://www.snomed.org/gps",
+        "fetched": "2026-11-29",
+        "quote": "GPS offers global access to all SNOMED CT unique identifiers, fully specified names (FSNs), preferred terms in international English, and active/inactive indicators"
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://docs.snomed.org/implementation-guides/gps-implementation-guide/global-patient-set-content.md",
+      "fetched": "2026-11-29",
+      "quote": "The GPS is distributed as a tab-separated values (TSV) file with a \".txt\" extension, designed for independent use."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "made available at no cost to users",
+      "url": "https://www.snomed.org/gps",
+      "fetched": "2026-11-29",
+      "quote": "active/inactive indicators — made available at no cost to users."
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "SNOMED International",
+        "url": "https://www.snomed.org/gps",
+        "fetched": "2026-11-29",
+        "quote": "The right to maintain the GPS remains vested exclusively in SNOMED International."
+      }
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {}
+}
