@@ -460,3 +460,123 @@ class TherapySessionEvent(models.Model):
                 name="therapy_session_state_actor_time_together",
             ),
         ]
+
+
+class EatingPattern(models.TextChoices):
+    """The closed list of `nutrition-management` "Declare the typical eating schedule/pattern"."""
+
+    OMAD = "omad"
+    CALORIE_RESTRICTION = "calorie_restriction"
+    INTERMITTENT_FASTING = "intermittent_fasting"
+    CONVENTIONAL = "conventional"
+
+
+class NutritionPlan(models.Model):
+    """The owner's declared eating pattern, window and macro split (M04 TG-h).
+
+    Every value is what the user declared: no field has a default, and no food record is
+    stored (Q141, Q142, Q145). Only `protocols.nutrition.save_plan` writes a row.
+    """
+
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    pattern = models.CharField(max_length=30, choices=EatingPattern.choices)
+    # Local wall-clock times; an end before the start is a window that crosses midnight.
+    window_start = models.TimeField(null=True, blank=True)
+    window_end = models.TimeField(null=True, blank=True)
+    # Shares of the whole in percent, as declared by the user (Q453).
+    carbohydrate_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True
+    )
+    protein_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True
+    )
+    fat_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, null=True, blank=True
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(pattern__in=EatingPattern.values),
+                name="nutrition_plan_pattern_known",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(window_start__isnull=True, window_end__isnull=True)
+                    | (
+                        models.Q(window_start__isnull=False, window_end__isnull=False)
+                        & ~models.Q(window_start=models.F("window_end"))
+                    )
+                ),
+                name="nutrition_plan_window_both_or_neither",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        carbohydrate_percent__isnull=True,
+                        protein_percent__isnull=True,
+                        fat_percent__isnull=True,
+                    )
+                    # The explicit non-null tests matter: a comparison with NULL is
+                    # unknown, and a CHECK lets an unknown result through.
+                    | models.Q(
+                        carbohydrate_percent__isnull=False,
+                        protein_percent__isnull=False,
+                        fat_percent__isnull=False,
+                        carbohydrate_percent__gte=0,
+                        protein_percent__gte=0,
+                        fat_percent__gte=0,
+                        carbohydrate_percent=100
+                        - models.F("protein_percent")
+                        - models.F("fat_percent"),
+                    )
+                ),
+                name="nutrition_plan_macros_sum_to_100",
+            ),
+        ]
+
+
+class NutritionAdherenceState(models.TextChoices):
+    """The two names of `nutrition-management` "Log adherence to the nutrition plan".
+
+    Kept apart from the four `IntakeState` names: no mapping between them is decided (Q451).
+    """
+
+    FOLLOWED = "followed"
+    DEVIATED = "deviated"
+
+
+class NutritionAdherence(models.Model):
+    """One day of the owner's nutrition plan. A day with no row has no state.
+
+    Only `protocols.nutrition.set_adherence` writes a row, on the owner's explicit action.
+    `note` is the exception text of a deviated day.
+    """
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    day = models.DateField()
+    state = models.CharField(max_length=10, choices=NutritionAdherenceState.choices)
+    note = models.CharField(max_length=500, blank=True)
+    state_set_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["day"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "day"], name="nutrition_adherence_one_per_day"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(state__in=NutritionAdherenceState.values),
+                name="nutrition_adherence_state_known",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(note="")
+                | models.Q(state=NutritionAdherenceState.DEVIATED),
+                name="nutrition_adherence_note_only_when_deviated",
+            ),
+        ]

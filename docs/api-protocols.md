@@ -84,3 +84,23 @@ One of your therapies, in the same shape as the list.
 ## `POST /api/protocols/therapy-sessions/<id>/state/`
 
 `{state}` with `done`, `partial`, `skipped` or `missed` (Q150) sets the state of one of your sessions and records who set it and when. Nothing else ever sets a state: a session nobody marked stays `null`. A session records its state only, not the values actually used in that session (Q206).
+
+## Nutrition plan (M04 TG-h part 1)
+
+Source: `backend/protocols/nutrition.py`, `backend/protocols/nutrition_views.py`. Owner-only: no route takes a user id or a row id, so each one reads and writes your own rows only; what you have not stored is `404`. Everything stored is what you declared. Nothing is filled in, nothing is seeded, and no food or nutrient record from an external database is stored (Q141, Q142, Q145). All these routes share one rate limit per user (scope `nutrition`, 60 per minute by default, `NUTRITION_THROTTLE_RATE`); above it the answer is `429` (Q454). A refused body is `400` with the reason under `detail`. There is no screen, no calendar entry and no export for these rows yet.
+
+## `GET|PUT /api/protocols/nutrition/plan/`
+
+`PUT {pattern, window_start, window_end, carbohydrate_percent, protein_percent, fat_percent}` stores your plan and replaces the previous one as a whole; `GET` returns it with `updated_at`, or `404` if you have none. `pattern` is required and is one of `omad`, `calorie_restriction`, `intermittent_fasting`, `conventional`. The eating window is optional: give both `window_start` and `window_end` as 24-hour times such as `"12:00"`, or neither. An end before the start is a window that crosses midnight; equal times are refused. The split is optional: give all three shares or none. A share is a percent of the whole, as a whole number or a decimal string with at most two decimals (`40`, `"33.34"`). A negative share is refused, and so are shares that do not add up to exactly 100. Any other key, such as a food or a calorie target, is refused. A part you leave out is stored empty (`null`). Only one plan is kept: earlier plans are not kept (Q453).
+
+## `GET /api/protocols/nutrition/adherence/?from=<date>&to=<date>`
+
+Lists every day of the range (at most 31 days) as `{from, to, days: [{date, state, note, state_set_at}]}`. A day you did not log has `state: null`: no state is ever guessed, and reading writes nothing.
+
+## `GET|PUT|DELETE /api/protocols/nutrition/adherence/<date>/`
+
+`PUT {state, note}` logs one day against your plan. `state` is `followed` or `deviated`. `note` is optional, at most 500 characters, and only goes with `deviated`: it says what the exception was. These two names are stored as they are and are not turned into `done`, `partial`, `skipped` or `missed` (Q451). Sending `PUT` again changes the day. Refused: a day before you have a plan, a day more than 366 days back, a day later than tomorrow (Q454). `GET` returns the day, or `404` if you did not log it. `DELETE` removes your entry, so the day has no state again.
+
+## `GET /api/protocols/nutrition/tdee/`
+
+Always answers `{value: null, unit: null, formula: null, missing: [...]}`. No energy-expenditure (TDEE) number is given, because no formula with a cited source is stored (Q153). `missing` says what is absent, each entry with a `code` and a plain `message`: `formula_source` (always); `biological_profile` with `fields`, the empty ones among `date_of_birth`, `sex`, `ethnicity`, `height_cm`; `activity_level` (always, until an activity level is stored). The code holds no formula, no activity factor and no MET value (Q143, Q452).
