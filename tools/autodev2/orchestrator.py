@@ -372,7 +372,7 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1, k
     items = j.get("tasks") if isinstance(j, dict) and "tasks" in j else ([j] if isinstance(j, dict) else (j or []))
     items = [t for t in items if isinstance(t, dict) and t.get("slug")][:k]
     if not items:
-        log("planner returned no task JSON: " + (out or "<empty>")[-400:].replace("\n", " "))
+        log(f"planner returned no task JSON (parsed={type(j).__name__} keys={list(j)[:6] if isinstance(j, dict) else '-'} k={k} len={len(out or '')}): " + (out or "<empty>")[-300:].replace("\n", " "))
         (STATE / "last-planner-fail.txt").write_text(out or "")
         return []
     busy = {x["slug"] for x in (in_flight or [])}
