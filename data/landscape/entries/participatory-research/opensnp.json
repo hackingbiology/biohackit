@@ -1,0 +1,125 @@
+{
+  "id": "opensnp",
+  "name": "openSNP",
+  "homepage": "https://opensnp.github.io/",
+  "kind": "open-source-app",
+  "segment": "participatory-research",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "MIT",
+      "url": "https://api.github.com/repos/openSNP/snpr",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "code_openness": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/openSNP/snpr",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "data_openness": {
+      "value": "no",
+      "url": "https://opensnp.github.io/",
+      "fetched": "2026-11-29",
+      "quote": "With that we have deleted all the data that we had stored - this includes email addresses, passwords and genetic and phenotypic data."
+    },
+    "hosting_model": [
+      {
+        "value": "self-hosted",
+        "url": "https://raw.githubusercontent.com/openSNP/snpr/master/INSTALL.md",
+        "fetched": "2026-11-29",
+        "quote": "For development there's a small bash script called `serverscript` which starts the Rails server, the Redis server as well as the Sidekiq workers and Mailcatcher."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "genetic and phenotypic data (deleted when the project closed)",
+        "url": "https://opensnp.github.io/",
+        "fetched": "2026-11-29",
+        "quote": "this includes email addresses, passwords and genetic and phenotypic data."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "unknown"
+      }
+    ],
+    "export": {
+      "value": "unknown"
+    },
+    "api": {
+      "value": "unknown"
+    },
+    "pricing_model": {
+      "value": "unknown"
+    },
+    "target_user": {
+      "value": "unknown"
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "unknown"
+      },
+      "commit_activity": {
+        "value": "repository archived on GitHub",
+        "url": "https://api.github.com/repos/openSNP/snpr",
+        "fetched": "2026-11-29",
+        "quote": "\"archived\": true"
+      },
+      "maintainers": {
+        "value": "none: the project states it was closed (sunset) on April 10",
+        "url": "https://opensnp.github.io/",
+        "fetched": "2026-11-29",
+        "quote": "we have sunset openSNP on April 10"
+      }
+    },
+    "privacy_posture": {
+      "value": "states that openSNP and the data it hosted are not for sale",
+      "url": "https://opensnp.github.io/",
+      "fetched": "2026-11-29",
+      "quote": "We have always promised that openSNP along with the data it hosts is not for sale and want to be true to this to the end."
+    },
+    "ai_use": {
+      "value": "unknown"
+    },
+    "reuse_decision": {
+      "value": "unknown"
+    }
+  },
+  "features": {
+    "open-source": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/openSNP/snpr",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "open-data": {
+      "value": "no",
+      "url": "https://opensnp.github.io/",
+      "fetched": "2026-11-29",
+      "quote": "With that we have deleted all the data that we had stored - this includes email addresses, passwords and genetic and phenotypic data."
+    },
+    "standards-coding": {
+      "value": "unknown"
+    },
+    "intervention-biomarker-link": {
+      "value": "unknown"
+    },
+    "n-of-1-study": {
+      "value": "unknown"
+    },
+    "causal-inference": {
+      "value": "unknown"
+    },
+    "biological-clocks": {
+      "value": "unknown"
+    },
+    "self-hosting": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/openSNP/snpr/master/INSTALL.md",
+      "fetched": "2026-11-29",
+      "quote": "For development there's a small bash script called `serverscript` which starts the Rails server, the Redis server as well as the Sidekiq workers and Mailcatcher."
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "id": "open-humans",
+  "name": "Open Humans",
+  "homepage": "https://www.openhumans.org/",
+  "kind": "open-source-app",
+  "segment": "participatory-research",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "MIT",
+      "url": "https://api.github.com/repos/OpenHumans/open-humans",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "code_openness": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/about/",
+      "fetched": "2026-11-29",
+      "quote": "is an open source project, as are as other modules, packages, and code in our technical stack."
+    },
+    "data_openness": {
+      "value": "partial",
+      "url": "https://www.openhumans.org/public-data/",
+      "fetched": "2026-11-29",
+      "quote": "Open Humans allows members to publicly share data. Which data you share is up to you, and you can turn off sharing at any time."
+    },
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://www.openhumans.org/terms/",
+        "fetched": "2026-11-29",
+        "quote": "Open Humans is operated within the United States and complies with all applicable US laws, as well as the European Union General Data Protection Regulation."
+      },
+      {
+        "value": "self-hosted",
+        "url": "https://raw.githubusercontent.com/OpenHumans/open-humans/master/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Running this site requires a PostgreSQL database (even for local development)."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "genome, exome and genotyping data",
+        "url": "https://www.openhumans.org/add-data/",
+        "fetched": "2026-11-29",
+        "quote": "You can upload genome, exome, and genotyping data in VCF format."
+      },
+      {
+        "value": "activity tracker data",
+        "url": "https://www.openhumans.org/add-data/",
+        "fetched": "2026-11-29",
+        "quote": "Connect your Fitbit account to add data from your Fitbit activity trackers and other Fitbit devices."
+      },
+      {
+        "value": "diabetes data",
+        "url": "https://www.openhumans.org/add-data/",
+        "fetched": "2026-11-29",
+        "quote": "Upload your diabetes data from within AndroidAPS"
+      },
+      {
+        "value": "location history",
+        "url": "https://www.openhumans.org/add-data/",
+        "fetched": "2026-11-29",
+        "quote": "Upload your Google Location History archive"
+      },
+      {
+        "value": "HealthKit data",
+        "url": "https://www.openhumans.org/add-data/",
+        "fetched": "2026-11-29",
+        "quote": "to upload HealthKit data to Open Humans."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "VCF (file format)",
+        "url": "https://www.openhumans.org/add-data/",
+        "fetched": "2026-11-29",
+        "quote": "You can upload genome, exome, and genotyping data in VCF format."
+      }
+    ],
+    "export": {
+      "value": "unknown"
+    },
+    "api": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/public-data-api/",
+      "fetched": "2026-11-29",
+      "quote": "The Open Humans public data APIs allows you to retrieve JSON representations of publicly available data in Open Humans."
+    },
+    "pricing_model": {
+      "value": "creating a project is completely free",
+      "url": "https://www.openhumans.org/create/",
+      "fetched": "2026-11-29",
+      "quote": "You can get started immediately. It's completely free!"
+    },
+    "target_user": {
+      "value": "researchers; patients; data scientists; citizen scientists; any and all people who want to learn more about themselves",
+      "url": "https://www.openhumans.org/about/",
+      "fetched": "2026-11-29",
+      "quote": "There is no single user profile: we are researchers; patients; data scientists; citizen scientists; any and all people who want to learn more about themselves."
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "unknown"
+      },
+      "commit_activity": {
+        "value": "last commit on the default branch: 2025-02-21",
+        "url": "https://api.github.com/repos/OpenHumans/open-humans/commits?per_page=1",
+        "fetched": "2026-11-29",
+        "quote": "\"date\": \"2025-02-21T16:32:27Z\""
+      },
+      "maintainers": {
+        "value": "a small, full-remote formal staff",
+        "url": "https://www.openhumans.org/about/",
+        "fetched": "2026-11-29",
+        "quote": "Our formal staff is a small, full-remote team committed to making this community a success."
+      }
+    },
+    "privacy_posture": {
+      "value": "only the recipients a member selects get access to personal data",
+      "url": "https://www.openhumans.org/data-use/",
+      "fetched": "2026-11-29",
+      "quote": "Only the recipients you’ve selected will be granted access to your personal data."
+    },
+    "ai_use": {
+      "value": "unknown"
+    },
+    "reuse_decision": {
+      "value": "unknown"
+    }
+  },
+  "features": {
+    "open-source": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/OpenHumans/open-humans",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "open-data": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/create/",
+      "fetched": "2026-11-29",
+      "quote": "Get started right away with data sets some Open Humans members have generously chosen to share publicly!"
+    },
+    "standards-coding": {
+      "value": "unverified-legacy",
+      "legacy_value": "no",
+      "url": "https://claude.ai/share/70b73ac1-2843-460c-895b-e678453bfa66",
+      "fetched": "2026-08-20",
+      "quote": "Nessuno dei sette gruppi produce open data riutilizzabile, e nessuno codifica in RxNorm/LOINC/UCUM."
+    },
+    "intervention-biomarker-link": {
+      "value": "unknown"
+    },
+    "n-of-1-study": {
+      "value": "unverified-legacy",
+      "legacy_value": "yes",
+      "url": "https://claude.ai/share/70b73ac1-2843-460c-895b-e678453bfa66",
+      "fetched": "2026-08-20",
+      "quote": "notebook Jupyter condivisibili che permettono esperimenti n=1 riproducibili senza esporre i dati personali"
+    },
+    "causal-inference": {
+      "value": "unknown"
+    },
+    "biological-clocks": {
+      "value": "unknown"
+    },
+    "self-hosting": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/OpenHumans/open-humans/master/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Running this site requires a PostgreSQL database (even for local development)."
+    },
+    "genomic-data-import": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/add-data/",
+      "fetched": "2026-11-29",
+      "quote": "You can upload genome, exome, and genotyping data in VCF format."
+    },
+    "personal-health-record-aggregation": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/add-data/",
+      "fetched": "2026-11-29",
+      "quote": "Once you connect data sources, you can join projects that help you explore your data."
+    },
+    "research-export": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/create/",
+      "fetched": "2026-11-29",
+      "quote": "Invite members to share data with you. Data is immediately available via API, and you'll have ongoing access to updated data."
+    },
+    "account-and-sign-in": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/public-data/",
+      "fetched": "2026-11-29",
+      "quote": "To activate this feature, you first need to create an account or log in."
+    },
+    "public-profile": {
+      "value": "yes",
+      "url": "https://www.openhumans.org/data-use/",
+      "fetched": "2026-11-29",
+      "quote": "Your basic profile information on Open Humans is public information."
+    }
+  }
+}

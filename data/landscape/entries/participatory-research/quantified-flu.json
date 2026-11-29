@@ -1,0 +1,155 @@
+{
+  "id": "quantified-flu",
+  "name": "Quantified Flu",
+  "homepage": "https://quantifiedflu.org/",
+  "kind": "open-source-app",
+  "segment": "participatory-research",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "MIT",
+      "url": "https://api.github.com/repos/OpenHumans/quantified-flu",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "code_openness": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/OpenHumans/quantified-flu",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "data_openness": {
+      "value": "partial",
+      "url": "https://quantifiedflu.org/about/",
+      "fetched": "2026-11-29",
+      "quote": "You can opt-in to publicly share data via a random ID"
+    },
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://quantifiedflu.org/",
+        "fetched": "2026-11-29",
+        "quote": "Accounts are managed via Open Humans, which enables you to securely store, access, and manage your wearable data."
+      },
+      {
+        "value": "self-hosted",
+        "url": "https://raw.githubusercontent.com/OpenHumans/quantified-flu/master/README.md",
+        "fetched": "2026-11-29",
+        "quote": "The app will be available at `127.0.0.1:5000`"
+      }
+    ],
+    "data_types": [
+      {
+        "value": "wearable device data",
+        "url": "https://quantifiedflu.org/",
+        "fetched": "2026-11-29",
+        "quote": "Report when you got sick and share your wearable device data."
+      },
+      {
+        "value": "symptoms and viral test results",
+        "url": "https://quantifiedflu.org/",
+        "fetched": "2026-11-29",
+        "quote": "Sign up for daily check-ins to tell us if you got sick, as well as symptoms and viral test results."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "unknown"
+      }
+    ],
+    "export": {
+      "value": "unknown"
+    },
+    "api": {
+      "value": "unknown"
+    },
+    "pricing_model": {
+      "value": "unknown"
+    },
+    "target_user": {
+      "value": "unknown"
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "unknown"
+      },
+      "commit_activity": {
+        "value": "last commit on the default branch: 2024-11-22",
+        "url": "https://api.github.com/repos/OpenHumans/quantified-flu/commits?per_page=1",
+        "fetched": "2026-11-29",
+        "quote": "\"date\": \"2024-11-22T14:31:05Z\""
+      },
+      "maintainers": {
+        "value": "repository in the OpenHumans GitHub organisation",
+        "url": "https://api.github.com/repos/OpenHumans/quantified-flu",
+        "fetched": "2026-11-29",
+        "quote": "\"full_name\": \"OpenHumans/quantified-flu\""
+      }
+    },
+    "privacy_posture": {
+      "value": "individual data is shared only with the member's authorisation",
+      "url": "https://quantifiedflu.org/about/",
+      "fetched": "2026-11-29",
+      "quote": "We won't privately share individual data without your authorization."
+    },
+    "ai_use": {
+      "value": "unknown"
+    },
+    "reuse_decision": {
+      "value": "unknown"
+    }
+  },
+  "features": {
+    "open-source": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/OpenHumans/quantified-flu",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"MIT\""
+    },
+    "open-data": {
+      "value": "yes",
+      "url": "https://quantifiedflu.org/public-data/",
+      "fetched": "2026-11-29",
+      "quote": "Both of these are available in JSON and CSV formats."
+    },
+    "standards-coding": {
+      "value": "unknown"
+    },
+    "intervention-biomarker-link": {
+      "value": "unknown"
+    },
+    "n-of-1-study": {
+      "value": "unknown"
+    },
+    "causal-inference": {
+      "value": "unknown"
+    },
+    "biological-clocks": {
+      "value": "unknown"
+    },
+    "self-hosting": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/OpenHumans/quantified-flu/master/README.md",
+      "fetched": "2026-11-29",
+      "quote": "The app will be available at `127.0.0.1:5000`"
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://quantifiedflu.org/",
+      "fetched": "2026-11-29",
+      "quote": "Report when you got sick and share your wearable device data. We'll plot your data for you!"
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://quantifiedflu.org/",
+      "fetched": "2026-11-29",
+      "quote": "Sign up for daily check-ins to tell us if you got sick, as well as symptoms and viral test results."
+    },
+    "account-and-sign-in": {
+      "value": "yes",
+      "url": "https://quantifiedflu.org/",
+      "fetched": "2026-11-29",
+      "quote": "You can easily create an account as part of the login process."
+    }
+  }
+}

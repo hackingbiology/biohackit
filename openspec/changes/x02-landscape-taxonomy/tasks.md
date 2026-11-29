@@ -11,7 +11,8 @@ Analysis tasks (kind "analysis") can run in parallel lanes. Each one covers a di
 
 ## TG-b Product entries, one task per segment (analysis)
 - [ ] b01 Emerging Biohacker OS (Protocol, Aurboda, Outliyr, Trialist), plus get-based and other open "lab dashboard" apps found
-- [ ] b02 Participatory / n-of-1 research (Open Humans, Quantified Flu, openSNP, Personal Science Wiki, Bearable)
+- [x] b02 Participatory / n-of-1 research (Open Humans, Quantified Flu, openSNP, Personal Science Wiki, Bearable)
+  - Done 2026-11-29: five entries in `data/landscape/entries/participatory-research/` (taxonomy 1.0.0). 82 values with URL, date and quotation, 3 of them `unverified-legacy`; everything else `unknown`. openSNP is recorded as closed. No `reuse_decision` (no scan in `docs/ecosystem/` names these projects). Q301–Q307.
 - [ ] b03 PHR / health-data aggregators (Fasten Health, Mere Medical, Open mHealth, Heads Up Health, Guava, Android Health Connect)
 - [ ] b04 Lab-first commercial platforms (Function Health, Superpower, SiPhox, Mito, One Twenty, InsideTracker, Lifeforce)
 - [ ] b05 Consumer protocol/stack trackers (Biohackr, Biomarq, MyStack, Stackd)

@@ -1,0 +1,116 @@
+{
+  "id": "personal-science-wiki",
+  "name": "Personal Science Wiki",
+  "homepage": "https://wiki.openhumans.org/wiki/Main_Page",
+  "kind": "research-initiative",
+  "segment": "participatory-research",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "CC-BY-SA-3.0",
+      "url": "https://wiki.openhumans.org/wiki/Main_Page",
+      "fetched": "2026-11-29",
+      "quote": "Content is available under Creative Commons Attribution-ShareAlike 3.0 Unported unless otherwise noted."
+    },
+    "code_openness": {
+      "value": "unknown"
+    },
+    "data_openness": {
+      "value": "yes",
+      "url": "https://wiki.openhumans.org/wiki/Main_Page",
+      "fetched": "2026-11-29",
+      "quote": "Content is available under Creative Commons Attribution-ShareAlike 3.0 Unported unless otherwise noted."
+    },
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://wiki.openhumans.org/wiki/PersonalScienceWiki:About",
+        "fetched": "2026-11-29",
+        "quote": "The wiki's server, as well as weekly chats, are hosted by Open Humans Foundation, a 501c3 nonprofit based in the United States"
+      }
+    ],
+    "data_types": [
+      {
+        "value": "wiki pages on tools, topics, people and projects of personal science",
+        "url": "https://wiki.openhumans.org/wiki/PersonalScienceWiki:About",
+        "fetched": "2026-11-29",
+        "quote": "The scope of this wiki encompasses both general knowledge (tools and topics) as well as individual efforts (people and projects)."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "unknown"
+      }
+    ],
+    "export": {
+      "value": "unknown"
+    },
+    "api": {
+      "value": "yes",
+      "url": "https://wiki.openhumans.org/api.php?action=query&meta=siteinfo&siprop=general%7Crightsinfo%7Cstatistics&format=json",
+      "fetched": "2026-11-29",
+      "quote": "\"generator\":\"MediaWiki 1.42.1\""
+    },
+    "pricing_model": {
+      "value": "unknown"
+    },
+    "target_user": {
+      "value": "the personal science community",
+      "url": "https://wiki.openhumans.org/wiki/PersonalScienceWiki:About",
+      "fetched": "2026-11-29",
+      "quote": "This wiki has been co-designed by and for the personal science community."
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "unknown"
+      },
+      "commit_activity": {
+        "value": "home page last edited on 28 November 2026",
+        "url": "https://wiki.openhumans.org/wiki/Main_Page",
+        "fetched": "2026-11-29",
+        "quote": "This page was last edited on 28 November 2026, at 22:53."
+      },
+      "maintainers": {
+        "value": "consensus-driven governance, not highly defined",
+        "url": "https://wiki.openhumans.org/wiki/PersonalScienceWiki:About",
+        "fetched": "2026-11-29",
+        "quote": "Governance is not currently highly defined, following a consensus-driven approach within these communities."
+      }
+    },
+    "privacy_posture": {
+      "value": "unknown"
+    },
+    "ai_use": {
+      "value": "unknown"
+    },
+    "reuse_decision": {
+      "value": "unknown"
+    }
+  },
+  "features": {
+    "open-source": {
+      "value": "unknown"
+    },
+    "open-data": {
+      "value": "unknown"
+    },
+    "standards-coding": {
+      "value": "unknown"
+    },
+    "intervention-biomarker-link": {
+      "value": "unknown"
+    },
+    "n-of-1-study": {
+      "value": "unknown"
+    },
+    "causal-inference": {
+      "value": "unknown"
+    },
+    "biological-clocks": {
+      "value": "unknown"
+    },
+    "self-hosting": {
+      "value": "unknown"
+    }
+  }
+}

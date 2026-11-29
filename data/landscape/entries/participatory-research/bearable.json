@@ -1,0 +1,189 @@
+{
+  "id": "bearable",
+  "name": "Bearable",
+  "homepage": "https://bearable.app/",
+  "kind": "product",
+  "segment": "participatory-research",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "unknown"
+    },
+    "code_openness": {
+      "value": "unknown"
+    },
+    "data_openness": {
+      "value": "unknown"
+    },
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://bearable.app/privacy-policy/",
+        "fetched": "2026-11-29",
+        "quote": "Automatic backup to our secure servers. as well as the ability to restore and recover your account"
+      }
+    ],
+    "data_types": [
+      {
+        "value": "symptoms",
+        "url": "https://bearable.app/",
+        "fetched": "2026-11-29",
+        "quote": "Symptoms of any health condition"
+      },
+      {
+        "value": "mood",
+        "url": "https://bearable.app/",
+        "fetched": "2026-11-29",
+        "quote": "add their symptom severity, add their mood, track their habits"
+      },
+      {
+        "value": "medication",
+        "url": "https://bearable.app/science-research/",
+        "fetched": "2026-11-29",
+        "quote": "Medication & Supplements (with reminders)"
+      },
+      {
+        "value": "nutrition and meals",
+        "url": "https://bearable.app/",
+        "fetched": "2026-11-29",
+        "quote": "Nutrition and meals"
+      },
+      {
+        "value": "health measurements",
+        "url": "https://bearable.app/",
+        "fetched": "2026-11-29",
+        "quote": "Health measurements such as Steps, Heart rate, Blood pressure, Heart rate variability (HRV), Resting heart rate (RHR), Body temperature, Blood glucose, and Weight."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "unknown"
+      }
+    ],
+    "export": {
+      "value": "yes",
+      "url": "https://bearable.app/",
+      "fetched": "2026-11-29",
+      "quote": "You are in full control of your data and can export and delete everything at any time from within the app."
+    },
+    "api": {
+      "value": "partial",
+      "url": "https://bearable.app/science-research/",
+      "fetched": "2026-11-29",
+      "quote": "We can integrate with your system seamlessly via our API."
+    },
+    "pricing_model": {
+      "value": "free, with an optional subscription of $34.99 per year or $6.99 per month",
+      "url": "https://bearable.app/blog/pricing-and-principles/",
+      "fetched": "2026-11-29",
+      "quote": "However, we also have an optional subscription available for $34.99 per year or $6.99 per month."
+    },
+    "target_user": {
+      "value": "people with any chronic health issue or disorder",
+      "url": "https://bearable.app/",
+      "fetched": "2026-11-29",
+      "quote": "Quick and easy symptom tracking for any chronic health issue or disorder."
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "unknown"
+      },
+      "commit_activity": {
+        "value": "unknown"
+      },
+      "maintainers": {
+        "value": "BEARABLE Limited, a company registered in England and Wales",
+        "url": "https://bearable.app/privacy-policy/",
+        "fetched": "2026-11-29",
+        "quote": "BEARABLE Limited is a company registered in England and Wales with company registration number 12089632."
+      }
+    },
+    "privacy_posture": {
+      "value": "states it does not and will never sell personal data",
+      "url": "https://bearable.app/privacy-policy/",
+      "fetched": "2026-11-29",
+      "quote": "Bearable does not and will never sell any personal data."
+    },
+    "ai_use": {
+      "value": "unknown"
+    },
+    "reuse_decision": {
+      "value": "unknown"
+    }
+  },
+  "features": {
+    "open-source": {
+      "value": "unknown"
+    },
+    "open-data": {
+      "value": "unknown"
+    },
+    "standards-coding": {
+      "value": "unknown"
+    },
+    "intervention-biomarker-link": {
+      "value": "unverified-legacy",
+      "legacy_value": "yes",
+      "url": "https://chatgpt.com/share/6a8d627d-ea84-83ed-b7ea-9c057b6d2c54",
+      "fetched": "2026-08-20",
+      "quote": "symptom/N-of-1 tracker: interventi → comportamenti → sintomi → outcome, correlazioni."
+    },
+    "n-of-1-study": {
+      "value": "partial",
+      "url": "https://bearable.app/",
+      "fetched": "2026-11-29",
+      "quote": "additional features such as unlimited Goals, custom Experiments, Correlation reports"
+    },
+    "causal-inference": {
+      "value": "unknown"
+    },
+    "biological-clocks": {
+      "value": "unknown"
+    },
+    "self-hosting": {
+      "value": "unknown"
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://bearable.app/",
+      "fetched": "2026-11-29",
+      "quote": "you can sync a range of health metrics from Google Fit and Apple Health and we also have a direct integration with FitBit."
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://bearable.app/",
+      "fetched": "2026-11-29",
+      "quote": "add their symptom severity, add their mood, track their habits"
+    },
+    "intake-scheduling": {
+      "value": "partial",
+      "url": "https://bearable.app/science-research/",
+      "fetched": "2026-11-29",
+      "quote": "Medication & Supplements (with reminders)"
+    },
+    "doctor-protocol-sheet": {
+      "value": "unknown"
+    },
+    "research-export": {
+      "value": "yes",
+      "url": "https://bearable.app/science-research/",
+      "fetched": "2026-11-29",
+      "quote": "Easily Export data via CSV, filtering only what you want to see, for example selecting only data within a particular study/trial period."
+    },
+    "managing-user-role": {
+      "value": "unknown"
+    },
+    "forum-integration": {
+      "value": "yes",
+      "url": "https://bearable.app/",
+      "fetched": "2026-11-29",
+      "quote": "find out about upcoming experiments on the Bearable Discord Server (accessible via your profile page in the app)"
+    },
+    "account-and-sign-in": {
+      "value": "yes",
+      "url": "https://bearable.app/privacy-policy/",
+      "fetched": "2026-11-29",
+      "quote": "To register an account, you have to enter your email address and choose a password."
+    }
+  }
+}
