@@ -38,3 +38,6 @@ Task kinds: `kind_wanted` is "code" or "analysis". For "analysis" pick only work
 Keep the JSON compact so it is never cut off: `files` at most 8 entries (directory globs allowed), `tasks` at most 8 short lines, `summary` at most 4 sentences. Always close the fenced json block.
 
 x02-landscape-taxonomy (Fabio 2026-11-28, high priority for analysis lanes): first schedule a2 (taxonomy + entry schema) and a1 (method) as soon as possible, together with a3 (validator, code lane). When `data/landscape/taxonomy.json` and the schema are on main, fan out the TG-b segment tasks and the TG-c register tasks across all free analysis lanes, one segment per task. Never let two lanes write the same segment folder.
+
+## x03 mobile experience priority (Fabio 2026-11-29)
+`openspec/changes/x03-mobile-experience` is cross-module. Plan its a1 audit and b1 mobile gate early (next free code slot after the task in flight), then d1/d2 (installable PWA) and e1 (Today screen). Once the mobile gate exists, every task that adds or edits a frontend route must pass it; c1 fixes are split per route group. TG-i waits for Fabio (Q507).
