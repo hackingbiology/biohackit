@@ -1,0 +1,80 @@
+{
+  "id": "stackd",
+  "name": "Stackd",
+  "aka": ["Stackd - Supplement tracker"],
+  "homepage": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+  "kind": "product",
+  "segment": "consumer-tracker",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "supplements the user saves",
+        "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+        "fetched": "2026-11-29",
+        "quote": "Save your supplements and get a personalized daily schedule."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "in-app purchase \"Pro monthly $3.99\" (US App Store listing)",
+      "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+      "fetched": "2026-11-29",
+      "quote": "Pro monthly $3.99"
+    },
+    "target_user": {
+      "value": "people into fitness, longevity, or who just want to optimize their health",
+      "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+      "fetched": "2026-11-29",
+      "quote": "Whether you're into fitness, longevity, or just want to optimize your health, Stackd has you covered."
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "7STREAMS (named in the copyright line of the App Store listing)",
+        "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+        "fetched": "2026-11-29",
+        "quote": "© 7STREAMS 2026"
+      }
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "substance-catalog": {
+      "value": "partial",
+      "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+      "fetched": "2026-11-29",
+      "quote": "COMPLETE SUPPLEMENT DATABASE"
+    },
+    "protocol-authoring": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+      "fetched": "2026-11-29",
+      "quote": "Save your supplements and get a personalized daily schedule."
+    },
+    "intake-scheduling": {
+      "value": "partial",
+      "url": "https://apps.apple.com/us/app/stackd-supplement-tracker/id6758957017",
+      "fetched": "2026-11-29",
+      "quote": "Morning stack, night stack — we'll tell you exactly when to take what."
+    },
+    "interaction-and-critical-value-alerts": {"value": "unknown"}
+  }
+}

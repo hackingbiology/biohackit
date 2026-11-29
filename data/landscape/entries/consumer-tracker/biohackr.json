@@ -1,0 +1,116 @@
+{
+  "id": "biohackr",
+  "name": "Biohackr",
+  "aka": ["Biohacking Tracker: Biohackr"],
+  "homepage": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+  "kind": "product",
+  "segment": "consumer-tracker",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "local-first",
+        "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+        "fetched": "2026-11-29",
+        "quote": "All protocol details, supplement logs, and metric data are stored securely on your device."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "supplement log (any supplement, vitamin, nootropic or compound)",
+        "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+        "fetched": "2026-11-29",
+        "quote": "Log Anything: Your go-to supplement log for any supplement, vitamin (vitamin tracker), nootropic, or compound."
+      },
+      {
+        "value": "protocols set to run daily, weekly or on specific days",
+        "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+        "fetched": "2026-11-29",
+        "quote": "Flexible Scheduling: Set protocols to run daily, weekly, or on specific days that fit your routine."
+      },
+      {
+        "value": "manually logged health metrics such as sleep duration/quality and mood",
+        "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+        "fetched": "2026-11-29",
+        "quote": "Manual Metric Logging: Record crucial health metrics like sleep duration/quality (Sleep Tracker), mood (Mood Journal),"
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "in-app purchase \"Full App Access (Yearly) $24.99\" (US App Store listing)",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Full App Access (Yearly) $24.99"
+    },
+    "target_user": {
+      "value": "self-optimization and quantified self enthusiasts",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "the ultimate biohacking app for self-optimization and quantified self enthusiasts."
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {
+      "value": "does not collect, transmit or access the user's logging or tracking data",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "We do not collect, transmit, or access your personal data logging or wellness tracking data."
+    },
+    "ai_use": {
+      "value": "an AI Coach to chat with",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Chat with an AI Coach to guide you."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "protocol-authoring": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Define Custom Protocols: Design detailed biohacking protocols for any health optimization goal:"
+    },
+    "daily-intake-check-off": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Daily Checklist: Active supplements appear on your personal dashboard for easy adherence tracking"
+    },
+    "adherence-tracking": {
+      "value": "partial",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Track Your Streaks: Monitor daily adherence streaks for both protocols and supplements using this habit tracker"
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Manual Metric Logging: Record crucial health metrics like sleep duration/quality (Sleep Tracker), mood (Mood Journal),"
+    },
+    "data-quality-gamification": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/biohacking-tracker-biohackr/id6745122843",
+      "fetched": "2026-11-29",
+      "quote": "Track Your Streaks: Monitor daily adherence streaks for both protocols and supplements using this habit tracker"
+    },
+    "intake-scheduling": {"value": "unknown"}
+  }
+}

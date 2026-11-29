@@ -1,0 +1,163 @@
+{
+  "id": "biomarq",
+  "name": "Biomarq",
+  "homepage": "https://biomarq.ai/",
+  "kind": "product",
+  "segment": "consumer-tracker",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://biomarq.ai/privacy",
+        "fetched": "2026-11-29",
+        "quote": "When you delete your account, your data is permanently and irreversibly removed from our systems."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "lab results and biomarker data from uploaded PDFs",
+        "url": "https://biomarq.ai/privacy",
+        "fetched": "2026-11-29",
+        "quote": "Lab results and biomarker data from uploaded PDFs"
+      },
+      {
+        "value": "protocol details (compounds, dosages, schedules)",
+        "url": "https://biomarq.ai/privacy",
+        "fetched": "2026-11-29",
+        "quote": "Protocol details (compounds, dosages, schedules)"
+      },
+      {
+        "value": "injection logs and site rotation data",
+        "url": "https://biomarq.ai/privacy",
+        "fetched": "2026-11-29",
+        "quote": "Injection logs and site rotation data"
+      },
+      {
+        "value": "glucose, blood pressure, body composition and wearable data",
+        "url": "https://biomarq.ai/integrations",
+        "fetched": "2026-11-29",
+        "quote": "Connect your glucose, blood pressure, body composition, and wearable data to Biomarq for a complete view of your health."
+      },
+      {
+        "value": "photos of vitamin bottles and supplement labels",
+        "url": "https://biomarq.ai/",
+        "fetched": "2026-11-29",
+        "quote": "Upload photos of your vitamin bottles and supplement labels."
+      },
+      {
+        "value": "sleep data from a ResMed SD card",
+        "url": "https://biomarq.ai/",
+        "fetched": "2026-11-29",
+        "quote": "Upload your ResMed SD card and get a composite sleep score (A-F), nightly breakdowns, and trend charts"
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://biomarq.ai/privacy",
+      "fetched": "2026-11-29",
+      "quote": "Export your data in a portable format from your account settings"
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "start free, upgrade when you need more",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Start free, upgrade when you need more"
+    },
+    "target_user": {
+      "value": "people who take vitamins or run complex protocols",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Whether you take vitamins or run complex protocols"
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "Biomarq Protocol Tracker",
+        "url": "https://biomarq.ai/privacy",
+        "fetched": "2026-11-29",
+        "quote": "Biomarq Protocol Tracker (\"we\", \"our\", or \"us\")"
+      }
+    },
+    "privacy_posture": {
+      "value": "never sells, rents or shares user data",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "We never sell, rent, or share your data."
+    },
+    "ai_use": {
+      "value": "AI-assisted extraction of uploaded bloodwork, trend summaries and provider discussion notes",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Upload bloodwork for AI-assisted extraction, trend summaries, and provider discussion notes."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Upload bloodwork for AI-assisted extraction, trend summaries, and provider discussion notes."
+    },
+    "protocol-authoring": {
+      "value": "yes",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Track protocols your provider has prescribed or that you choose to log."
+    },
+    "peptide-tracking": {
+      "value": "yes",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Keep peptide schedules, TRT schedules, and supplement stacks organized"
+    },
+    "continuous-glucose-monitoring": {
+      "value": "yes",
+      "url": "https://biomarq.ai/integrations",
+      "fetched": "2026-11-29",
+      "quote": "Connect your Dexcom Clarity export or compatible data to see trends alongside your supplements and protocols in Biomarq."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://biomarq.ai/integrations",
+      "fetched": "2026-11-29",
+      "quote": "Connect your glucose, blood pressure, body composition, and wearable data to Biomarq for a complete view of your health."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Upload your ResMed SD card and get a composite sleep score (A-F), nightly breakdowns, and trend charts"
+    },
+    "interaction-and-critical-value-alerts": {
+      "value": "partial",
+      "url": "https://biomarq.ai/",
+      "fetched": "2026-11-29",
+      "quote": "Review possible supplement, medication, and compound interactions"
+    },
+    "managing-user-role": {
+      "value": "yes",
+      "url": "https://biomarq.ai/for/coaches",
+      "fetched": "2026-11-29",
+      "quote": "Biomarq gives coaches a single dashboard for client protocols, labs, adherence, and summaries so you can focus on coaching."
+    },
+    "intake-scheduling": {"value": "unknown"},
+    "doctor-protocol-sheet": {"value": "unknown"},
+    "supplier-neutrality": {"value": "unknown"}
+  }
+}
