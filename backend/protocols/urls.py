@@ -1,9 +1,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from django.urls import path
 
-from . import views
+from . import therapy_views, views
 
 urlpatterns = [
+    path("therapy-types/", therapy_views.TherapyTypeListCreateView.as_view()),
+    path("therapies/", therapy_views.TherapyListCreateView.as_view()),
+    path("therapies/<int:pk>/", therapy_views.TherapyDetailView.as_view()),
+    path("therapies/<int:pk>/sessions/", therapy_views.TherapySessionsView.as_view()),
+    path(
+        "therapy-sessions/<int:pk>/state/",
+        therapy_views.TherapySessionStateView.as_view(),
+    ),
     path("", views.ProtocolListCreateView.as_view()),
     path("<int:pk>/", views.ProtocolDetailView.as_view()),
     path("<int:pk>/versions/", views.VersionListView.as_view()),

@@ -60,3 +60,27 @@ The throttle is keyed by `REMOTE_ADDR`. Set `DRF_NUM_PROXIES` to the number of r
 Logged-in users only (`401` anonymous). Copies a published protocol into a new `draft` owned by the caller, with `origin: community` (also for a curated source) and the source's `level`. Only a protocol with an active publication can be forked; a draft, an unpublished, an unpublished-again or an unknown protocol is `404`, with no sign that it exists. A user may fork their own published protocol. The copy takes `interventions` and `measures` from the **pinned published version**, minus the items the owner withheld and minus genomic items; each copied item keeps `basis`, `provenance`, `provenance_source`, `route`, `formulation` and substance links. `product_id` (and `units_per_day`) is kept only if the product belongs to the caller, otherwise cleared. Cycles and goals are not copied. Returns `201` with the new protocol. Later edits version the copy only; the source, its versions, publication and change events never change (Q136-Q139).
 
 Owner serializers carry `forked_from`: `null`, or `{protocol, version, version_id}` (source protocol id, pinned version number and id). It does not change when the source publishes a newer version. If the source's owner erases their account, the lineage becomes `null` and the fork stays.
+
+## Therapies (M04 TG-g)
+
+Source: `backend/protocols/therapy.py`, `backend/protocols/therapy_views.py`. Owner-only: another user's therapy type, therapy or session is `404`, and the lists show only your own rows. No therapy type, parameter, value or range is seeded (Q148): the catalog is empty until you add a type, and a type is visible only to you (Q201). There is no reminder, calendar or export for sessions yet. A refused body is `400` with the reason under `detail` (or under the field name for a bad date or `therapy_type`).
+
+## `GET|POST /api/protocols/therapy-types/`
+
+`POST {name, parameters: [{name, unit}]}` adds a therapy type to your catalog; `GET` lists your types as `{id, name, parameters}`. A parameter has a name and a unit (a UCUM code stored as given, not validated or converted) and nothing else: any other key, such as a default, a minimum or a maximum, is refused. A blank name or unit, two parameters with the same name, or a type name you already use is refused. You can have at most 100 types, each with at most 50 parameters (Q211). A type and its parameters cannot be changed after creation (Q204).
+
+## `GET|POST /api/protocols/therapies/`
+
+`POST {therapy_type, cadence, start_date, values: [{parameter, value, unit}]}` configures a therapy. `therapy_type` is the id of one of your types. `cadence` is the typed cadence (`mode` `daily`, `days_of_week` or `interval`, with `times_per_day`, `days_of_week` as ISO weekdays 1–7, `interval_days`). `value` is a plain decimal string such as `"1.5"` or `"-3"` (at most 20 digits before and 10 after the point). A value may be below zero, for example a temperature: no parameter has a lowest or highest permitted value (Q209). Refused: a value for a parameter the type does not define; a value with a missing or blank unit; a unit that is not exactly the unit of the parameter definition (Q202); two values for one parameter. Values are optional: a parameter without a value is simply not stored, and nothing fills it in (Q205). `GET` lists your therapies as `{id, therapy_type, therapy_type_name, cadence, start_date, values}`. You can have at most 50 therapies (Q211). A therapy has no update route (Q204).
+
+## `GET /api/protocols/therapies/<id>/`
+
+One of your therapies, in the same shape as the list.
+
+## `GET|POST /api/protocols/therapies/<id>/sessions/`
+
+`POST {from, to}` (dates, at most 366 days) creates the sessions that the cadence makes due in that window and that do not exist yet, and returns the sessions of the window. Every new session is pending: `state` is `null`. Calling it again adds no duplicate and changes no state. A window that ends more than 366 days after today, or starts more than 366 days before today, is refused (the therapy's `start_date` itself may be older). A therapy stores at most 10,000 sessions; a request that would go over is refused and stores nothing (Q211). Creating sessions is limited to 10 requests per minute for each user (setting `THERAPY_SESSIONS_THROTTLE_RATE`); a request over the limit gets `429` (Q210). These are storage limits, not scientific ones. `GET` lists the stored sessions of the therapy in pages, oldest first: `{count, next, previous, results}`, with `page` and `page_size` (default 100, at most 500). A session is `{id, therapy, due_date, occurrence_index, state, state_set_at}`.
+
+## `POST /api/protocols/therapy-sessions/<id>/state/`
+
+`{state}` with `done`, `partial`, `skipped` or `missed` (Q150) sets the state of one of your sessions and records who set it and when. Nothing else ever sets a state: a session nobody marked stays `null`. A session records its state only, not the values actually used in that session (Q206).

@@ -323,3 +323,140 @@ class IntakeConstraint(models.Model):
                 raise ValidationError("separate_slots needs a second substance.")
         elif self.minutes is None:
             raise ValidationError("min_distance_minutes needs minutes.")
+
+
+class TherapyType(models.Model):
+    """One entry of an owner's therapy catalog. A new type is a new row, never a schema
+    change. Never seeded (Q148); visible to its owner only (Q201)."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    name = models.CharField(max_length=200)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "name"], name="therapy_type_owner_name"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(name=""), name="therapy_type_name_not_blank"
+            ),
+        ]
+
+
+class TherapyParameter(models.Model):
+    """A parameter a therapy type exposes: a name and a unit, nothing else. There is
+    deliberately no default, minimum or maximum field (Q148)."""
+
+    therapy_type = models.ForeignKey(
+        TherapyType, on_delete=models.CASCADE, related_name="parameters"
+    )
+    name = models.CharField(max_length=200)
+    # UCUM code stored as given; not converted or validated (Q158).
+    unit = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["therapy_type", "name"], name="therapy_parameter_type_name"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(name="") & ~models.Q(unit=""),
+                name="therapy_parameter_name_unit_not_blank",
+            ),
+        ]
+
+
+class Therapy(models.Model):
+    """An owner's configured therapy: a type, a typed cadence (`core.cadence` dict) and
+    parameter values. Written once by `configure_therapy`; no update path (Q204)."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    therapy_type = models.ForeignKey(
+        TherapyType, on_delete=models.RESTRICT, related_name="therapies"
+    )
+    cadence = models.JSONField()
+    start_date = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]
+
+
+class TherapyParameterValue(models.Model):
+    """A value the owner entered for one parameter, always with its unit."""
+
+    therapy = models.ForeignKey(
+        Therapy, on_delete=models.CASCADE, related_name="values"
+    )
+    parameter = models.ForeignKey(
+        TherapyParameter, on_delete=models.RESTRICT, related_name="+"
+    )
+    value = models.DecimalField(max_digits=30, decimal_places=10)
+    unit = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["therapy", "parameter"], name="therapy_value_one_per_parameter"
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(unit=""), name="therapy_value_needs_unit"
+            ),
+        ]
+
+
+class TherapySessionEvent(models.Model):
+    """One due session. `state` is null while pending; only `set_session_state` writes
+    it. The four names are those of `IntakeState` (Q150)."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    therapy = models.ForeignKey(
+        Therapy, on_delete=models.CASCADE, related_name="session_events"
+    )
+    due_date = models.DateField()
+    occurrence_index = models.PositiveIntegerField()
+    state = models.CharField(
+        max_length=10, choices=IntakeState.choices, null=True, blank=True
+    )
+    state_set_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    state_set_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["due_date", "occurrence_index", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["therapy", "due_date", "occurrence_index"],
+                name="therapy_session_unique_occurrence",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        state__isnull=True,
+                        state_set_by__isnull=True,
+                        state_set_at__isnull=True,
+                    )
+                    | models.Q(
+                        state__isnull=False,
+                        state_set_by__isnull=False,
+                        state_set_at__isnull=False,
+                    )
+                ),
+                name="therapy_session_state_actor_time_together",
+            ),
+        ]
