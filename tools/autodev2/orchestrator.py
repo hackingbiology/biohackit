@@ -369,7 +369,9 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1, k
     }
     out = agent("planner", prompt("planner", context=ctx), ROOT, READ_TOOLS, 60 + 6 * k, "plan")
     j = extract_json(out)
-    items = j.get("tasks") if isinstance(j, dict) and "tasks" in j else ([j] if isinstance(j, dict) else (j or []))
+    # a batch is {"tasks": [{...}, ...]}; a single task also has a "tasks" field (tasks.md ids, strings)
+    is_batch = isinstance(j, dict) and not j.get("slug") and isinstance(j.get("tasks"), list)
+    items = j["tasks"] if is_batch else ([j] if isinstance(j, dict) else (j if isinstance(j, list) else []))
     items = [t for t in items if isinstance(t, dict) and t.get("slug")][:k]
     if not items:
         log(f"planner returned no task JSON (parsed={type(j).__name__} keys={list(j)[:6] if isinstance(j, dict) else '-'} k={k} len={len(out or '')}): " + (out or "<empty>")[-300:].replace("\n", " "))
