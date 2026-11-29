@@ -59,5 +59,8 @@ python3 tools/mutmut/mutmut_gate.py || bad "mutmut"
 step "frontend pnpm audit"
 python3 tools/audit/pnpm_audit_gate.py || bad "pnpm audit"
 
+step "landscape"
+python3 tools/landscape/validate.py || bad "landscape dataset invalid or validator could not run"
+
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL

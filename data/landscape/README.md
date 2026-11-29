@@ -2,7 +2,7 @@
 
 This folder holds the biohack.it software landscape: products, open-source apps, libraries, databases, standards, research initiatives and AI models, each described with evidence. It belongs to the OpenSpec change `openspec/changes/x02-landscape-taxonomy`.
 
-Status on 2026-11-28: the taxonomy (version 1.0.0) and the entry schema exist. There are no entries yet.
+Status on 2026-11-29: the taxonomy (version 1.0.0), the entry schema and the validator exist. There are no entries yet.
 
 ## Layout
 
@@ -14,7 +14,7 @@ data/landscape/
   entries/<segment>/<id>.json   one file per entry (written by the segment tasks)
 ```
 
-The validator (`tools/landscape/`, task a3) and the method document (`docs/research/landscape-method.md`, task a1) are separate tasks and are not part of this folder.
+The validator is `tools/landscape/validate.py` (see "The validator" below). The method document (`docs/research/landscape-method.md`, task a1) is a separate task and is not part of this folder.
 
 ## The taxonomy
 
@@ -149,7 +149,46 @@ Individual people are not named in an entry, except as the listed authors of a c
 3. Fetch the product's own pages on the day (site, documentation, repository, licence file). For each facet and each feature you can decide from what you read, write the value with `url`, `fetched` and `quote`.
 4. Leave everything else `unknown`. Do not copy a value from the old matrix as `yes` or `no`; an old cell goes in only as `unverified-legacy`.
 5. Use only feature ids that exist in `taxonomy.json`, and set `taxonomy_version` to its version. If a feature you observe has no node, do not invent an id: record it as a question in `docs/QUESTIONS.md` so the taxonomy can get a new version.
-6. Check each file with `python3 -m json.tool <file>`, and with the validator of task a3 once it exists.
+6. Run `python3 tools/landscape/validate.py` and fix every finding before you commit. The gates run the same command.
+
+## The validator
+
+`python3 tools/landscape/validate.py` checks the whole dataset. It uses only the Python standard library. It reads `schema/entry.schema.json` at run time, so the schema stays the single source of the rules.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | the dataset is valid; a dataset with no entries is valid |
+| 1 | there are findings; each one is printed on its own line |
+| 2 | the validator could not run: the schema or the taxonomy is missing or broken, or the schema uses something the validator does not cover |
+
+A finding names the file, the entry id and the place, for example:
+
+```
+landscape: consumer-tracker/<id>.json: entry '<id>': feature 'open-source': missing 'url'
+```
+
+What it checks:
+
+- Every rule of the entry schema. This includes the evidence rule: a value other than `unknown` needs `url`, `fetched` and `quote`.
+- `fetched` and `decided` are real calendar dates. A URL has a host.
+- Every key of `features` is the id of a **feature** node in `taxonomy.json`. The id of a domain or a capability is refused.
+- An entry id is used once in the whole dataset. The file is named `<id>.json`.
+- The folder is one of the fixed segment folders, and the entry's `segment` is the name of its folder.
+- In `hosting_model`, `data_types` and `standards_supported`, `unknown` is the only item of its list.
+- A quotation is not blank: a `quote` made only of spaces is refused. The same holds for the `value` of a facet.
+- A JSON object does not repeat a key.
+- `entries/` holds only segment folders, and a segment folder holds only `.json` files.
+
+What it does not check (docs/QUESTIONS.md Q176–Q178):
+
+- It does not fetch a URL and does not compare a quotation with the page.
+- It does not compare `taxonomy_version` with the version of `taxonomy.json`.
+- It does not check that the `scan` file of a reuse decision exists.
+- It does not check the taxonomy itself.
+
+The validator covers only the schema keywords listed under "Checks run" below. If a later schema version uses another keyword, type or format, the validator stops with exit code 2 until it is extended. Tests: `backend/tests/test_landscape_validate.py`; they use a made-up product in a temporary folder.
+
+To check another copy of the dataset: `python3 tools/landscape/validate.py --dataset <folder>`.
 
 ## Checks run for version 1.0.0 (2026-11-28)
 
