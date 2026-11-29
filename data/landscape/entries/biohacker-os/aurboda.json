@@ -1,0 +1,172 @@
+{
+  "id": "aurboda",
+  "name": "Aurboda",
+  "homepage": "https://github.com/fiddur/aurboda",
+  "kind": "open-source-app",
+  "segment": "biohacker-os",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "AGPL-3.0",
+      "url": "https://api.github.com/repos/fiddur/aurboda",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"AGPL-3.0\""
+    },
+    "code_openness": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/fiddur/aurboda",
+      "fetched": "2026-11-29",
+      "quote": "\"name\": \"GNU Affero General Public License v3.0\""
+    },
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "self-hosted",
+        "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+        "fetched": "2026-11-29",
+        "quote": "A self-hosted personal data warehouse for quantified self."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "health, fitness, productivity, location, and nutrition data",
+        "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Aurboda unifies your health, fitness, productivity, location, and nutrition data"
+      },
+      {
+        "value": "lab reports (body composition scans, blood work, hair mineral analyses, and other lab tests)",
+        "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/docs/features/lab-reports.md",
+        "fetched": "2026-11-29",
+        "quote": "Lab Reports let you store structured measurements from body composition scans, blood work, hair mineral analyses, and other lab tests."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/docs/data-export.md",
+      "fetched": "2026-11-29",
+      "quote": "gives you a complete copy of it as a gzipped plain SQL dump"
+    },
+    "api": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Open **REST API** and **MCP** -- nothing is locked in."
+    },
+    "pricing_model": {"value": "unknown"},
+    "target_user": {
+      "value": "the self-hosting crowd",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "For the self-hosting crowd, the appeal is ownership:"
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "Aurboda 1.0.4078, published 2026-11-27",
+        "url": "https://api.github.com/repos/fiddur/aurboda/releases?per_page=2",
+        "fetched": "2026-11-29",
+        "quote": "\"name\": \"Aurboda 1.0.4078\", \"draft\": false, \"immutable\": false, \"prerelease\": false, \"created_at\": \"2026-11-27T14:46:44Z\", \"updated_at\": \"2026-11-27T14:52:01Z\", \"published_at\": \"2026-11-27T14:52:01Z\","
+      },
+      "commit_activity": {
+        "value": "last push 2026-11-28",
+        "url": "https://api.github.com/repos/fiddur/aurboda",
+        "fetched": "2026-11-29",
+        "quote": "\"pushed_at\": \"2026-11-28T10:15:41Z\""
+      },
+      "maintainers": {
+        "value": "4 contributors listed by the GitHub API, anonymous ones included (last page of a one-per-page list)",
+        "url": "https://api.github.com/repos/fiddur/aurboda/contributors?per_page=1&anon=1",
+        "fetched": "2026-11-29",
+        "quote": "contributors?per_page=1&anon=1&page=4>; rel=\"last\""
+      }
+    },
+    "privacy_posture": {
+      "value": "Your data stays on your machine -- no cloud account, no third party.",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Your data stays on your machine -- no cloud account, no third party."
+    },
+    "ai_use": {
+      "value": "Connect Claude or other MCP-compatible AI assistants to your self-hosted instance.",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Connect Claude or other MCP-compatible AI assistants to your self-hosted instance. The AI gets full access to query your health data, find correlations, and generate personalized insights."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {
+      "value": "yes",
+      "url": "https://api.github.com/repos/fiddur/aurboda",
+      "fetched": "2026-11-29",
+      "quote": "\"spdx_id\": \"AGPL-3.0\""
+    },
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "**Docker deployment** in minutes (see [Quick Start](#quick-start-docker))."
+    },
+    "agent-data-access": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "**AI access** -- full query access from Claude or any [MCP](docs/mcp-server.md) client (60+ tools)"
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "from Oura, Garmin, Strava, Android Health Connect, screen-time trackers, calendars, and more"
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Sleep stages/scores, readiness, resilience, cardiovascular age, HRV, heart rate, meditation, tags"
+    },
+    "manual-lab-entry": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/docs/features/lab-reports.md",
+      "fetched": "2026-11-29",
+      "quote": "Reports can be listed, viewed and added on the web at `/reports`"
+    },
+    "measurement-provenance": {
+      "value": "partial",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/docs/features/lab-reports.md",
+      "fetched": "2026-11-29",
+      "quote": "How it was measured (optional)"
+    },
+    "exercise-logging": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Strength workouts with per-set exercise, weight, reps, RPE and set type"
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Answers to your own check-in forms (scales, numbers, yes/no, choices) logged as metrics or activities (e.g. medication, supplements)"
+    },
+    "public-profile": {
+      "value": "partial",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Dashboards can also be published read-only under your public profile"
+    },
+    "account-and-sign-in": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/fiddur/aurboda/HEAD/README.md",
+      "fetched": "2026-11-29",
+      "quote": "[Passkey / WebAuthn login](docs/passkeys.md) for web and Android."
+    }
+  }
+}

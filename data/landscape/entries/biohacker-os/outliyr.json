@@ -1,0 +1,210 @@
+{
+  "id": "outliyr",
+  "name": "Outliyr",
+  "homepage": "https://get.outliyr.com/",
+  "kind": "product",
+  "segment": "biohacker-os",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://get.outliyr.com/llms.txt",
+        "fetched": "2026-11-29",
+        "quote": "It runs on iPhone, Android and the web with one account."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "wearable data (Oura, Whoop, Ultrahuman)",
+        "url": "https://get.outliyr.com/llms.txt",
+        "fetched": "2026-11-29",
+        "quote": "Direct connections: Oura, Whoop, Ultrahuman."
+      },
+      {
+        "value": "lab PDFs (bloodwork), raw DNA files and epigenetic age reports",
+        "url": "https://get.outliyr.com/llms.txt",
+        "fetched": "2026-11-29",
+        "quote": "Lab PDFs (bloodwork, read with OCR; up to 30 MB per upload), raw DNA files (AncestryDNA, 23andMe, GeneByGene) and epigenetic age reports."
+      },
+      {
+        "value": "CGM glucose through Apple Health and Health Connect",
+        "url": "https://get.outliyr.com/llms.txt",
+        "fetched": "2026-11-29",
+        "quote": "Apple Health (iPhone) and Health Connect (Android) intake for compatible devices and apps, including CGM glucose when your CGM app writes it there."
+      },
+      {
+        "value": "supplement stack, fasting, Daily Pulse check-ins, Voice Vitality, journal context and in-app tests",
+        "url": "https://get.outliyr.com/llms.txt",
+        "fetched": "2026-11-29",
+        "quote": "Your supplement stack (dose, timing, cost), fasting, Daily Pulse check-ins (Energy, Sleep, Calm, Drive, Body), Voice Vitality, journal context, and in-app tests (reaction, breath-hold, balance)."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "partial",
+      "url": "https://get.outliyr.com/llms.txt",
+      "fetched": "2026-11-29",
+      "quote": "Data Passport (a once-a-day export of your last 90 days for your doctor or your own AI)"
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "Free forever; Pro at $15/mo founder pricing, $25/mo after that",
+      "url": "https://get.outliyr.com/faq/",
+      "fetched": "2026-11-29",
+      "quote": "Free forever, Pro at $15/mo founder pricing while founder seats last, locked while you stay subscribed ($25/mo after that). Annual billing saves the equivalent of two months."
+    },
+    "target_user": {
+      "value": "high performers who want answers, not another dashboard",
+      "url": "https://get.outliyr.com/",
+      "fetched": "2026-11-29",
+      "quote": "Self-experimentation OS for high performers who want answers, not another dashboard."
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "iOS app version 1.1.213",
+        "url": "https://apps.apple.com/us/app/outliyr/id6762721148",
+        "fetched": "2026-11-29",
+        "quote": "Version 1.1.213"
+      },
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "Outliyr LLC",
+        "url": "https://apps.apple.com/us/app/outliyr/id6762721148",
+        "fetched": "2026-11-29",
+        "quote": "Outliyr LLC"
+      }
+    },
+    "privacy_posture": {
+      "value": "We do not sell your personal information. We do not share it for cross-context behavioral advertising.",
+      "url": "https://get.outliyr.com/privacy/",
+      "fetched": "2026-11-29",
+      "quote": "We do not sell your personal information. We do not share it for cross-context behavioral advertising."
+    },
+    "ai_use": {
+      "value": "Your Personal Scientist uses AI to summarize patterns in your own data, draft protocol suggestions, and answer questions in context.",
+      "url": "https://get.outliyr.com/faq/",
+      "fetched": "2026-11-29",
+      "quote": "Your Personal Scientist uses AI to summarize patterns in your own data, draft protocol suggestions, and answer questions in context."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Per-endpoint verdict: Improved / No change / Worsened / Inconclusive. Every metric you picked gets its own."
+    },
+    "n-of-1-study": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/faq/",
+      "fetched": "2026-11-29",
+      "quote": "Define a baseline window, a target metric, and watch metrics for unintended side-effects, then run for two to twelve weeks."
+    },
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/llms.txt",
+      "fetched": "2026-11-29",
+      "quote": "Lab PDFs (bloodwork, read with OCR; up to 30 MB per upload), raw DNA files (AncestryDNA, 23andMe, GeneByGene) and epigenetic age reports."
+    },
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Upload a lab PDF or an InBody body-composition sheet. Outliyr parses every marker, places each in your trend, flags drift outside range."
+    },
+    "genomic-data-import": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Upload raw DNA from AncestryDNA, 23andMe, or GeneByGene. Interpreted traits that turn into suggested experiments."
+    },
+    "genomic-interpretation": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Upload raw DNA from AncestryDNA, 23andMe, or GeneByGene. Interpreted traits that turn into suggested experiments."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Vendor-agnostic ingest. HRV, sleep, RHR, recovery, steps. Switch wearables, keep the trend."
+    },
+    "continuous-glucose-monitoring": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "CGM glucose flows in through Apple Health or Keto-Mojo import, overlaid on meals, fasts, and experiments."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Vendor-agnostic ingest. HRV, sleep, RHR, recovery, steps. Switch wearables, keep the trend."
+    },
+    "peptide-tracking": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Every supplement, peptide, sleep aid, device. Active, paused, tried, archived. Doses logged daily."
+    },
+    "protocol-authoring": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Every supplement, peptide, sleep aid, device. Active, paused, tried, archived. Doses logged daily."
+    },
+    "adherence-tracking": {
+      "value": "partial",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "One tap a day. Yes / no adherence. That is it."
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Five-dimensional check-in: Energy, Sleep, Calm, Drive, Body. Thirty seconds a day."
+    },
+    "uncertainty-and-effect-size": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "p=0.018 · n=21 · 95% CI [4, 20]"
+    },
+    "threats-to-validity": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/features/",
+      "fetched": "2026-11-29",
+      "quote": "Flags concurrent-trial confounds and any mid-trial stack changes that could muddy the read."
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://get.outliyr.com/faq/",
+      "fetched": "2026-11-29",
+      "quote": "Members pay for Pro. Outliyr may earn a commission when readers buy through product links."
+    },
+    "doctor-protocol-sheet": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/",
+      "fetched": "2026-11-29",
+      "quote": "export your data once per day as a readable brief for your doctor or your own AI. Pro covers your last 90 days."
+    },
+    "account-and-sign-in": {
+      "value": "yes",
+      "url": "https://get.outliyr.com/",
+      "fetched": "2026-11-29",
+      "quote": "Passkeys and two-factor sign-in are available with optional setup, sensitive data is encrypted at rest, and voice audio is discarded after processing."
+    }
+  }
+}

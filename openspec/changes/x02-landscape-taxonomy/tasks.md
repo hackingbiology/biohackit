@@ -10,7 +10,8 @@ Analysis tasks (kind "analysis") can run in parallel lanes. Each one covers a di
 - [ ] a3 (code) Validator `tools/landscape/validate.py` (stdlib), with tests: schema, taxonomy ids exist, every non-`unknown` cell has URL, date and quote, no duplicate ids, segment folder matches. Add a gate step appended to gates.sh.
 
 ## TG-b Product entries, one task per segment (analysis)
-- [ ] b01 Emerging Biohacker OS (Protocol, Aurboda, Outliyr, Trialist), plus get-based and other open "lab dashboard" apps found
+- [x] b01 Emerging Biohacker OS (Protocol, Aurboda, Outliyr, Trialist), plus get-based and other open "lab dashboard" apps found
+  - Done 2026-11-29: five files in `data/landscape/entries/biohacker-os/` (`outliyr`, `trialist`, `aurboda`, `get-based`, `protocol`). Product URLs are not in the repository; they were found by search and are a default (Q276). "Protocol" could not be identified: every value `unknown`, one `unverified-legacy` cell (Q277). Other apps seen are listed, not added (Q282). Each quotation was checked against the page fetched again the same day. Q276–Q285.
 - [x] b02 Participatory / n-of-1 research (Open Humans, Quantified Flu, openSNP, Personal Science Wiki, Bearable)
   - Done 2026-11-29: five entries in `data/landscape/entries/participatory-research/` (taxonomy 1.0.0). 82 values with URL, date and quotation, 3 of them `unverified-legacy`; everything else `unknown`. openSNP is recorded as closed. No `reuse_decision` (no scan in `docs/ecosystem/` names these projects). Q301–Q307.
 - [x] b03 PHR / health-data aggregators (Fasten Health, Mere Medical, Open mHealth, Heads Up Health, Guava, Android Health Connect)

@@ -1,0 +1,131 @@
+{
+  "id": "trialist",
+  "name": "Trialist",
+  "aka": ["Sleep Habits Lab — Trialist"],
+  "homepage": "https://gettrialist.app/",
+  "kind": "product",
+  "segment": "biohacker-os",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "local-first",
+        "url": "https://gettrialist.app/privacy",
+        "fetched": "2026-11-29",
+        "quote": "We do not run accounts or servers, and your health data never leaves your device."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "Apple Health metrics (sleep stages, HRV, resting heart rate, steps, VO₂ max, workouts)",
+        "url": "https://gettrialist.app/",
+        "fetched": "2026-11-29",
+        "quote": "Sleep stages, HRV, resting heart rate, steps, VO₂ max, workouts, and more from Apple Health."
+      },
+      {
+        "value": "journal entries (food, how you felt, symptoms) and day tags",
+        "url": "https://apps.apple.com/us/app/id6754047046",
+        "fetched": "2026-11-29",
+        "quote": "Capture what you ate, how you felt, or a gut symptom in a tap, and tag the day (sick, traveling, big meal, hard workout)."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://gettrialist.app/",
+      "fetched": "2026-11-29",
+      "quote": "On your device, privately. Export it as JSON or a PDF report whenever you want."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "Trialist Pro as a monthly or yearly auto-renewing subscription, or as a one-time lifetime purchase",
+      "url": "https://apps.apple.com/us/app/id6754047046",
+      "fetched": "2026-11-29",
+      "quote": "Trialist Pro is available as a monthly or yearly auto-renewing subscription, or as a one-time lifetime purchase."
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {
+        "value": "Version 1.5",
+        "url": "https://apps.apple.com/us/app/id6754047046",
+        "fetched": "2026-11-29",
+        "quote": "Version 1.5"
+      },
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {
+      "value": "We do not run accounts or servers, and your health data never leaves your device.",
+      "url": "https://gettrialist.app/privacy",
+      "fetched": "2026-11-29",
+      "quote": "We do not run accounts or servers, and your health data never leaves your device."
+    },
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {
+      "value": "yes",
+      "url": "https://gettrialist.app/",
+      "fetched": "2026-11-29",
+      "quote": "Start from a template or your own idea—magnesium, a caffeine curfew, cold showers. Trialist tracks the right metrics for it."
+    },
+    "n-of-1-study": {
+      "value": "yes",
+      "url": "https://gettrialist.app/",
+      "fetched": "2026-11-29",
+      "quote": "Once there's enough data, Trialist compares your intervention days to your baseline and tells you what actually changed."
+    },
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://gettrialist.app/privacy",
+      "fetched": "2026-11-29",
+      "quote": "sleep (duration/segments), heart rate, HRV, steps, workouts, and other metrics you approve."
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/id6754047046",
+      "fetched": "2026-11-29",
+      "quote": "Give the day a quick 1–10."
+    },
+    "adherence-tracking": {
+      "value": "partial",
+      "url": "https://apps.apple.com/us/app/id6754047046",
+      "fetched": "2026-11-29",
+      "quote": "A visual calendar of every trial, streaks, and adherence."
+    },
+    "observational-phrasing": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/id6754047046",
+      "fetched": "2026-11-29",
+      "quote": "Every result shows how much data is behind it (Limited / Good / Strong), calls associations what they are — associations, not proof — and lets you exclude sick or travel days so they don't skew your results."
+    },
+    "uncertainty-and-effect-size": {
+      "value": "partial",
+      "url": "https://apps.apple.com/us/app/id6754047046",
+      "fetched": "2026-11-29",
+      "quote": "Every result shows how much data is behind it (Limited / Good / Strong), calls associations what they are — associations, not proof — and lets you exclude sick or travel days so they don't skew your results."
+    },
+    "doctor-protocol-sheet": {
+      "value": "yes",
+      "url": "https://apps.apple.com/us/app/id6754047046",
+      "fetched": "2026-11-29",
+      "quote": "One-page trial reports to share with a doctor or coach"
+    },
+    "account-and-sign-in": {
+      "value": "no",
+      "url": "https://gettrialist.app/",
+      "fetched": "2026-11-29",
+      "quote": "No. There are no accounts and no cloud—nothing to sign up for."
+    }
+  }
+}

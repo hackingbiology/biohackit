@@ -1,0 +1,177 @@
+{
+  "id": "get-based",
+  "name": "getbased",
+  "aka": ["get-based"],
+  "homepage": "https://getbased.health/",
+  "kind": "open-source-app",
+  "segment": "biohacker-os",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "AGPL-3.0-or-later",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "getbased is licensed under **[AGPL-3.0-or-later](LICENSE)**."
+    },
+    "code_openness": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "**getbased** is an open-source, local-first health dashboard."
+    },
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "local-first",
+        "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Profile data stays in browser storage by default."
+      },
+      {
+        "value": "self-hosted",
+        "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+        "fetched": "2026-11-29",
+        "quote": "**getbased** is a pure PWA: all health records stay in your own browser storage, and you can run your own personal HTTPS copy with **no terminal required**."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "lab reports",
+        "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Import lab reports and review values, units, ranges and collection details before saving."
+      },
+      {
+        "value": "raw DNA, wearable data and manual body measurements; supplement, medication and cycle history",
+        "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Add raw DNA, wearable data and manual body measurements. Keep supplement, medication and cycle history alongside your records."
+      },
+      {
+        "value": "sun exposure, UV, indoor light, devices, room measurements and EMF assessments",
+        "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Track sun exposure, UV, indoor light, devices, room measurements and EMF assessments."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Export backups, optionally protect browser storage with a passphrase, sync encrypted profiles or share a password-protected copy."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {"value": "unknown"},
+    "target_user": {
+      "value": "people who take their health data seriously",
+      "url": "https://getbased.health/",
+      "fetched": "2026-11-29",
+      "quote": "Built for people who take their health data seriously."
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "v1.27.0, published 2026-11-02",
+        "url": "https://api.github.com/repos/elkimek/get-based/releases/latest",
+        "fetched": "2026-11-29",
+        "quote": "\"name\": \"v1.27.0 — Update your health records in chat\", \"draft\": false, \"immutable\": false, \"prerelease\": false, \"created_at\": \"2026-11-02T08:29:18Z\", \"updated_at\": \"2026-11-02T08:29:24Z\", \"published_at\": \"2026-11-02T08:29:24Z\","
+      },
+      "commit_activity": {
+        "value": "last push 2026-11-28",
+        "url": "https://api.github.com/repos/elkimek/get-based",
+        "fetched": "2026-11-29",
+        "quote": "\"pushed_at\": \"2026-11-28T18:32:58Z\""
+      },
+      "maintainers": {
+        "value": "16 contributors listed by the GitHub API, anonymous ones included (last page of a one-per-page list)",
+        "url": "https://api.github.com/repos/elkimek/get-based/contributors?per_page=1&anon=1",
+        "fetched": "2026-11-29",
+        "quote": "contributors?per_page=1&anon=1&page=16>; rel=\"last\""
+      }
+    },
+    "privacy_posture": {
+      "value": "Profile data stays in browser storage by default.",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Profile data stays in browser storage by default."
+    },
+    "ai_use": {
+      "value": "Optional AI questions using selected health context, your documents and interpretive lenses",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Ask optional AI questions using selected health context, your documents and interpretive lenses."
+    },
+    "reuse_decision": {
+      "value": "learn-from",
+      "scan": "docs/ecosystem/integrations.md",
+      "decided": "2026-11-24"
+    }
+  },
+  "features": {
+    "open-source": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "getbased is licensed under **[AGPL-3.0-or-later](LICENSE)**."
+    },
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {
+      "value": "partial",
+      "url": "https://getbased.health/",
+      "fetched": "2026-11-29",
+      "quote": "Log what you take — supplements, protocols, lifestyle changes. With labs before and after, getbased compares the time frames and gives you a short read on what shifted."
+    },
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "**getbased** is a pure PWA: all health records stay in your own browser storage, and you can run your own personal HTTPS copy with **no terminal required**."
+    },
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://getbased.health/",
+      "fetched": "2026-11-29",
+      "quote": "Drop any lab report — PDF, photo, or screenshot. Any format, any language. AI extracts every biomarker automatically."
+    },
+    "analyte-ranges-with-provenance": {
+      "value": "partial",
+      "url": "https://getbased.health/",
+      "fetched": "2026-11-29",
+      "quote": "See your markers over time with reference and optimal range bands."
+    },
+    "genomic-data-import": {
+      "value": "yes",
+      "url": "https://getbased.health/",
+      "fetched": "2026-11-29",
+      "quote": "Upload raw DNA from any major provider — 50+ SNPs across 13 health categories with APOE haplotype, plus mtDNA haplogroup with 39 sub-clades for mitochondrial context."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Add raw DNA, wearable data and manual body measurements."
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "On the official hosted app, cookieless anonymous pageview and outbound affiliate-click counts are enabled by default."
+    },
+    "prior-work-register": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "See [third-party notices](THIRD_PARTY_LICENSES.md) for bundled components."
+    },
+    "account-and-sign-in": {
+      "value": "no",
+      "url": "https://raw.githubusercontent.com/elkimek/get-based/main/README.md",
+      "fetched": "2026-11-29",
+      "quote": "one browser-based workspace, with no account required."
+    }
+  }
+}
