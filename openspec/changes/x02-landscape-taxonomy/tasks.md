@@ -3,7 +3,8 @@
 Analysis tasks (kind "analysis") can run in parallel lanes. Each one covers a disjoint set of entries and touches only its own files under data/landscape/entries/<segment>/.
 
 ## TG-a Foundations
-- [ ] a1 (analysis) Methodology `docs/research/landscape-method.md`: scope, entry kinds, inclusion criteria, evidence rules, the value scale, re-verification cadence, limits, and how to cite.
+- [x] a1 (analysis) Methodology `docs/research/landscape-method.md`: scope, entry kinds, inclusion criteria, evidence rules, the value scale, re-verification cadence, limits, and how to cite.
+  - Done 2026-11-29: method 1.0 with the 8 parts, restating schema 1.0.0 and `data/landscape/README.md` (7 kinds, 24 folders, 5 values, evidence triple, 90 days); no product assessed, no DOI and no citation string (Q165, Q167, d4). Legacy evidence stated as AI chat answers (Q258); an entry with no dated evidence is always due (Q259, for e1). Q251–Q259.
 - [x] a2 (analysis) Taxonomy v1 `data/landscape/taxonomy.json`, derived from `openspec/specs/*` capabilities and the competitive-landscape feature matrix. Each node has id, label, definition, inclusion criteria, parent, and `maps_to` (biohack.it requirement titles). Also a JSON Schema for entries in `data/landscape/schema/entry.schema.json`.
   - Done 2026-11-28: taxonomy 1.0.0 (9 domains, 32 capabilities, 99 features; all 158 requirement titles of `openspec/specs` mapped once; 14 features with no requirement), entry schema (draft 2020-12) and `data/landscape/README.md` (layout, 24 fixed segment folders, how a segment task adds entries, checks run). No entry and no cell value written. The old matrix has 9 columns, not ~25: 8 map to a node, "Target" to the `target_user` facet. Q173–Q175.
 - [ ] a3 (code) Validator `tools/landscape/validate.py` (stdlib), with tests: schema, taxonomy ids exist, every non-`unknown` cell has URL, date and quote, no duplicate ids, segment folder matches. Add a gate step appended to gates.sh.
