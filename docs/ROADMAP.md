@@ -41,6 +41,14 @@ until *everything* is done; then Fabio starts using it as first user.
 Fabio reviews each module's spec in `docs/QUESTIONS.md`; work does not block on him —
 reasonable defaults are taken and flagged, and reversed if he disagrees.
 
+## Final phase — ex-post review (Fabio 2026-11-29)
+- **Order:** autodev builds every module (M00–M13, plus x02/x03 and the research programmes) to completion first. Only then does the review start. No review framework is added to the build graph before that.
+- **Review:** a large ex-post review, module by module, run with the Superpowers skills library (`obra/superpowers`, pinned to a reviewed commit), covering:
+  1. methodology: re-working each module's approach and decisions (QUESTIONS.md defaults confirmed or reversed);
+  2. documentation: re-working specs, guides and research documents;
+  3. findings from Fabio's hands-on testing as product owner on staging.
+- **Output per module:** a review change in OpenSpec (`rv-mNN-...`) with the findings as tasks, then fixes through the normal graph.
+
 ## Research programmes (cross-module)
 
 ### R1 — Optimal ranges by age, sex, ancestry (Fabio 2026-11-24: a macro research theme)
