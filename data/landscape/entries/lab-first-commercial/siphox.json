@@ -1,0 +1,148 @@
+{
+  "id": "siphox",
+  "name": "SiPhox Health",
+  "aka": ["SiPhox"],
+  "homepage": "https://siphoxhealth.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://siphoxhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Delete your personal information from our servers at any time."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "blood biomarkers",
+        "url": "https://siphoxhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "60+ biomarkers across 10 health categories."
+      },
+      {
+        "value": "wearable data: sleep, activity and glucose",
+        "url": "https://siphoxhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Connect your wearables to track sleep, activity & glucose."
+      },
+      {
+        "value": "uploaded lab reports",
+        "url": "https://siphoxhealth.com/upload-results",
+        "fetched": "2026-11-29",
+        "quote": "Upload a report from Quest, Labcorp or any lab."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/partner",
+      "fetched": "2026-11-29",
+      "quote": "Use SiPhox software to manage patients, orders, testing status, results, and longitudinal biomarker data, or integrate testing into your existing clinical ecosystem through API."
+    },
+    "pricing_model": {
+      "value": "a plan that renews monthly, quarterly or every 6 months",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Choose monthly, quarterly, or every 6 months. Your plan renews on the cadence you pick."
+    },
+    "target_user": {
+      "value": "everyday people",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Our mission is to empower everyday people to test their health painlessly at home and live healthier, longer."
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "SiPhox, Inc.",
+        "url": "https://siphoxhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "© 2026 SiPhox, Inc."
+      }
+    },
+    "privacy_posture": {
+      "value": "does not sell personal or health information; may sell Aggregated Data for medical research/bio tech research purposes",
+      "url": "https://siphoxhealth.com/policies/privacy-policy",
+      "fetched": "2026-11-29",
+      "quote": "We do not sell your personal or health information. […] selling Aggregated Data for medical research/bio tech research purposes."
+    },
+    "ai_use": {
+      "value": "Sai, an AI longevity expert the user can chat with",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Track changes over time and chat with Sai, our AI longevity expert, about your health."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {
+      "value": "partial",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Estimates use the biomarkers targeted by your active actions."
+    },
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/upload-results",
+      "fetched": "2026-11-29",
+      "quote": "Upload a report from Quest, Labcorp or any lab. We pull out every biomarker and tell you what it means"
+    },
+    "manual-lab-entry": {
+      "value": "partial",
+      "url": "https://siphoxhealth.com/upload-results",
+      "fetched": "2026-11-29",
+      "quote": "Or upload your biomarkers manually"
+    },
+    "microbiome-data": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "An at-home, mess-free gut microbiome test using deep-shotgun metagenomics for strain-level precision. Tracks bacteria, Candida, parasites, and inflammation markers, then delivers a personalized health report with dietary and lifestyle recommendations."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Wearable Sync Connect your wearables to track sleep, activity & glucose."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Connect your wearables to track sleep, activity & glucose."
+    },
+    "biomarker-dashboard": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Biomarkers, wearables, lab uploads, supplements, insights, actions and more, all in one dashboard."
+    },
+    "doctor-protocol-sheet": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Share results with your doctor They see new reports when you do"
+    },
+    "managing-user-role": {
+      "value": "yes",
+      "url": "https://siphoxhealth.com/partner",
+      "fetched": "2026-11-29",
+      "quote": "Use SiPhox software to manage patients, orders, testing status, results, and longitudinal biomarker data"
+    }
+  }
+}

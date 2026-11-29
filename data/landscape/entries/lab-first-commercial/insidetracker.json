@@ -1,0 +1,113 @@
+{
+  "id": "insidetracker",
+  "name": "InsideTracker",
+  "homepage": "https://www.insidetracker.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "blood biomarkers",
+        "url": "https://store.insidetracker.com/",
+        "fetched": "2026-11-29",
+        "quote": "Test looks at up to 54 biomarkers"
+      },
+      {
+        "value": "DNA, fitness tracker and other lifestyle inputs",
+        "url": "https://www.insidetracker.com/science",
+        "fetched": "2026-11-29",
+        "quote": "We pull in additional data from your DNA, fitness tracker, and other lifestyle inputs."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "membership with an annual platform fee, sold with blood tests",
+      "url": "https://store.insidetracker.com/",
+      "fetched": "2026-11-29",
+      "quote": "Membership + Ultimate Blood Test $489 Includes annual platform fee"
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "Segterra, Inc.",
+        "url": "https://store.insidetracker.com/",
+        "fetched": "2026-11-29",
+        "quote": "© 2009-2026 Segterra, Inc. All rights reserved. InsideTracker is a personalized nutrition model by Segterra."
+      }
+    },
+    "privacy_posture": {
+      "value": "states it is fully HIPAA compliant and SOC2 Type II certified; default settings keep all data private unless the user joins with a team",
+      "url": "https://www.insidetracker.com/security",
+      "fetched": "2026-11-29",
+      "quote": "InsideTracker is fully HIPAA compliant and SOC2 Type II certified […] Unless you join the InsideTracker platform with your team, your default settings keep all your data private."
+    },
+    "ai_use": {
+      "value": "an AI called SegterraX that distills data into health recommendations",
+      "url": "https://www.insidetracker.com/science",
+      "fetched": "2026-11-29",
+      "quote": "Artificial intelligence (AI) comes in many flavors. We call ours SegterraX, and it has one job: Distill a tremendous amount of data into life-changing health recommendations."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {
+      "value": "unverified-legacy",
+      "legacy_value": "no",
+      "url": "https://claude.ai/share/70b73ac1-2843-460c-895b-e678453bfa66",
+      "fetched": "2026-08-20",
+      "quote": "Nessuno dei sette gruppi produce open data riutilizzabile, e nessuno codifica in RxNorm/LOINC/UCUM."
+    },
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://blog.insidetracker.com/what-is-innerage-2.0",
+      "fetched": "2026-11-29",
+      "quote": "InsideTracker’s InnerAge 2.0 is a biological age score that tells you how efficiently your body is aging given your chronological age."
+    },
+    "self-hosting": {"value": "unknown"},
+    "analyte-ranges-with-provenance": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://store.insidetracker.com/",
+      "fetched": "2026-11-29",
+      "quote": "Upload your blood tests and DNA results"
+    },
+    "genomic-data-import": {
+      "value": "yes",
+      "url": "https://store.insidetracker.com/",
+      "fetched": "2026-11-29",
+      "quote": "Upload your blood tests and DNA results"
+    },
+    "genomic-interpretation": {
+      "value": "yes",
+      "url": "https://www.insidetracker.com/science",
+      "fetched": "2026-11-29",
+      "quote": "For example, you might have an above-average risk of high cholesterol, but also a greater potential to build muscle. InsideTracker can show you how to take advantage of these unique traits."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://www.insidetracker.com/science",
+      "fetched": "2026-11-29",
+      "quote": "InsideTracker works with wearable devices like Fitbit, Garmin, and Apple Watch. By gathering real-time data on your sleep, movement, and exercise, we’re able to offer daily tips and long-term recommendations that align with your habits."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://www.insidetracker.com/science",
+      "fetched": "2026-11-29",
+      "quote": "By gathering real-time data on your sleep, movement, and exercise, we’re able to offer daily tips and long-term recommendations that align with your habits."
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "id": "superpower",
+  "name": "Superpower",
+  "homepage": "https://superpower.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://superpower.com/faqs",
+        "fetched": "2026-11-29",
+        "quote": "All of your personal data is securely encrypted, stored in HIPAA compliant systems, and is never sold to third parties or shared for marketing purposes."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "blood biomarkers",
+        "url": "https://superpower.com/",
+        "fetched": "2026-11-29",
+        "quote": "Get 100+ biomarkers from one blood draw and a personalized protocol for feeling your best."
+      },
+      {
+        "value": "whole genome testing",
+        "url": "https://superpower.com/",
+        "fetched": "2026-11-29",
+        "quote": "A 100+ biomarker blood test and whole genome testing for $299, with one plan built from both."
+      },
+      {
+        "value": "uploaded past labs and wearable data",
+        "url": "https://superpower.com/",
+        "fetched": "2026-11-29",
+        "quote": "Upload past labs and sync your wearables (Oura, Whoop, Apple Health and more)."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://superpower.com/faqs",
+      "fetched": "2026-11-29",
+      "quote": "Who owns my data? You do. You can download or delete your data at any time."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "membership at $199/year",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "$199/year covers your annual 100+ biomarker test, a personalized action plan, your health dashboard, and 24/7 care team access."
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "Superpower Health, Inc.",
+        "url": "https://superpower.com/",
+        "fetched": "2026-11-29",
+        "quote": "2026 Superpower Health, Inc. All rights reserved"
+      }
+    },
+    "privacy_posture": {
+      "value": "does not sell Personal Information to other businesses for use in advertising their own products or services; may de-identify information and use, create and sell such de-identified information",
+      "url": "https://superpower.com/legal/privacy",
+      "fetched": "2026-11-29",
+      "quote": "We do not sell your Personal Information to other businesses for use in advertising their own products or services. […] We may de-identify your information and use, create, and sell such de-identified information for any business or other purpose not prohibited by applicable law."
+    },
+    "ai_use": {
+      "value": "Superpower AI uses lab results, uploaded medical records and connected wearable data, alongside the protocol and goals",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "Superpower AI is built around your health. It uses your lab results, uploaded medical records and connected wearable data, alongside your protocol and goals, to make answers relevant to you."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {
+      "value": "unverified-legacy",
+      "legacy_value": "no",
+      "url": "https://claude.ai/share/70b73ac1-2843-460c-895b-e678453bfa66",
+      "fetched": "2026-08-20",
+      "quote": "Nessuno dei sette gruppi produce open data riutilizzabile, e nessuno codifica in RxNorm/LOINC/UCUM."
+    },
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "Your biological age See how fast you are aging, with a score for every system in your body."
+    },
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "Health data upload Upload external bloodwork reports"
+    },
+    "genomic-interpretation": {
+      "value": "yes",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "Your genome adds insight into your inherited risks and traits."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "Upload past labs and sync your wearables (Oura, Whoop, Apple Health and more). Connect the dots across all your data and spot trends early."
+    },
+    "biomarker-dashboard": {
+      "value": "partial",
+      "url": "https://superpower.com/",
+      "fetched": "2026-11-29",
+      "quote": "Your dashboard shows what’s working, what needs attention, and where to focus."
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://superpower.com/faqs",
+      "fetched": "2026-11-29",
+      "quote": "Member pricing on diagnostics, supplements, and prescriptions"
+    }
+  }
+}

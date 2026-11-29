@@ -1,0 +1,124 @@
+{
+  "id": "mito-health",
+  "name": "Mito Health",
+  "aka": ["Mito"],
+  "homepage": "https://mitohealth.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://mitohealth.com/privacy",
+        "fetched": "2026-11-29",
+        "quote": "When Providers/labs disclose your health information to us to support care (e.g., EHR hosting, coordination, messaging), we act under a business associate agreement and handle such information per HIPAA and that agreement."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "biomarkers from lab tests, scans and at-home kits",
+        "url": "https://mitohealth.com/index.md",
+        "fetched": "2026-11-29",
+        "quote": "It allows you to test over 2,000 biomarkers across lab tests, scans and at-home kits in all 50 states, with no doctor visit needed."
+      },
+      {
+        "value": "uploaded lab reports from other providers",
+        "url": "https://mitohealth.com/faq",
+        "fetched": "2026-11-29",
+        "quote": "Members can upload PDF lab reports from other providers (like your annual physical or previous tests) to have all their health data in one place."
+      },
+      {
+        "value": "logged wearable data, symptoms and daily changes",
+        "url": "https://mitohealth.com/membership.md",
+        "fetched": "2026-11-29",
+        "quote": "Log wearable data, symptoms, and daily changes. Mito connects them to your biomarkers to show what's moving in the right direction."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "partial",
+      "url": "https://mitohealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "When and how will I get my scan or fitness test results? + Your results are uploaded to your Mito dashboard, where you can view and download them."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "membership at $9/month or $99/year; members pay cost on tests; anyone can order at the non-member price",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "Mito membership is $9/month or $99/year, cancel anytime, and members pay our cost on tests. […] Anyone can order at the non-member price."
+    },
+    "target_user": {
+      "value": "someone who wants to order specific labs, scans or at-home kits without a doctor visit, at published cash prices",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "Order specific labs, scans or at-home kits without a doctor visit, at published cash prices"
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "MITO HEALTH INC.",
+        "url": "https://mitohealth.com/privacy",
+        "fetched": "2026-11-29",
+        "quote": "This Privacy Policy describes how MITO HEALTH INC. and its affiliates (collectively, “Mito,” “we,” “us,” or “our”) collect, use, disclose, retain, and protect personal information"
+      }
+    },
+    "privacy_posture": {
+      "value": "never sells health data",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "Every result is reviewed by a clinician, and Mito never sells your health data."
+    },
+    "ai_use": {
+      "value": "Mito Concierge, an AI health concierge that knows the member's results, with the care team stepping in when needed",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "Members can text Mito Concierge anytime: an AI health concierge that knows your results, with your care team stepping in when needed."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "Every result in one health vault, with trends and biological age tracking"
+    },
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://mitohealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "Mito reads your file and adds every biomarker it can identify to your Data page, and we email you when results are added."
+    },
+    "wearable-data-analytics": {
+      "value": "partial",
+      "url": "https://mitohealth.com/membership.md",
+      "fetched": "2026-11-29",
+      "quote": "Log wearable data, symptoms, and daily changes. Mito connects them to your biomarkers to show what's moving in the right direction."
+    },
+    "interaction-and-critical-value-alerts": {
+      "value": "partial",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "A clinician still reviews every result and contacts you directly about any critical result."
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://mitohealth.com/index.md",
+      "fetched": "2026-11-29",
+      "quote": "clinician-vetted, practitioner-grade brands such as Thorne and Pure Encapsulations, members-only at our cost."
+    }
+  }
+}

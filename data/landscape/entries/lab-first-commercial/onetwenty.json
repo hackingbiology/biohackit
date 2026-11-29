@@ -1,0 +1,138 @@
+{
+  "id": "onetwenty",
+  "name": "OneTwenty",
+  "aka": ["One Twenty"],
+  "homepage": "https://onetwenty.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://onetwenty.com/privacy-policy",
+        "fetched": "2026-11-29",
+        "quote": "we do not disclose or transfer it to third parties except to the service providers described in Section 3 that host and operate the Services on our behalf."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "lab markers",
+        "url": "https://onetwenty.com/",
+        "fetched": "2026-11-29",
+        "quote": "A 101-marker baseline, then three panels of about 50 markers chosen from your results."
+      },
+      {
+        "value": "sleep, HRV and resting heart rate from a ring or watch",
+        "url": "https://onetwenty.com/",
+        "fetched": "2026-11-29",
+        "quote": "Sleep, HRV and resting heart rate, every morning. Oura, WHOOP, Apple Watch, Garmin, Fitbit."
+      },
+      {
+        "value": "weight and body composition from a scale",
+        "url": "https://onetwenty.com/",
+        "fetched": "2026-11-29",
+        "quote": "Weight and body composition from every weigh-in."
+      },
+      {
+        "value": "blood pressure readings from a cuff",
+        "url": "https://onetwenty.com/",
+        "fetched": "2026-11-29",
+        "quote": "Blood pressure […] Readings from your cuff, averaged by the week."
+      },
+      {
+        "value": "glucose from a CGM",
+        "url": "https://onetwenty.com/",
+        "fetched": "2026-11-29",
+        "quote": "Glucose from a CGM if you wear one, next to your lab results."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "annual membership, $499 a year ($749 a year in New York and New Jersey)",
+      "url": "https://onetwenty.com/",
+      "fetched": "2026-11-29",
+      "quote": "Annual membership $ 499 / year […] $749 a year in New York and New Jersey."
+    },
+    "target_user": {
+      "value": "people who are generally healthy and want to stay that way",
+      "url": "https://onetwenty.com/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "The focus is optimization and prevention for people who are generally healthy and want to stay that way, not the treatment of disease."
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "OneTwenty Health, Inc.",
+        "url": "https://onetwenty.com/",
+        "fetched": "2026-11-29",
+        "quote": "© 2026 OneTwenty Health, Inc."
+      }
+    },
+    "privacy_posture": {
+      "value": "does not sell personal information; lab, telehealth and prescription records are handled by licensed providers under healthcare privacy law; the user can ask to access, correct or delete their information",
+      "url": "https://onetwenty.com/privacy-policy",
+      "fetched": "2026-11-29",
+      "quote": "We do not sell your personal information. Lab, telehealth and prescription records are handled by licensed providers under healthcare privacy law. You can ask to access, correct or delete your information."
+    },
+    "ai_use": {
+      "value": "an AI-powered view of biomarkers and trends over time",
+      "url": "https://onetwenty.com/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "Your membership includes quarterly lab testing, integration of your wearable data, and an AI-powered view of your biomarkers and trends over time."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://onetwenty.com/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "Lab uploads are unlimited, so you can import your full history from any lab, doctor or testing programme, including Function Health, and it is not capped at a certain number of results or years."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://onetwenty.com/",
+      "fetched": "2026-11-29",
+      "quote": "Sleep, HRV and resting heart rate, every morning. Oura, WHOOP, Apple Watch, Garmin, Fitbit."
+    },
+    "continuous-glucose-monitoring": {
+      "value": "yes",
+      "url": "https://onetwenty.com/",
+      "fetched": "2026-11-29",
+      "quote": "Glucose from a CGM if you wear one, next to your lab results."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://onetwenty.com/",
+      "fetched": "2026-11-29",
+      "quote": "Sleep, HRV and resting heart rate, every morning. Oura, WHOOP, Apple Watch, Garmin, Fitbit."
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://onetwenty.com/",
+      "fetched": "2026-11-29",
+      "quote": "custom supplement packs built from your labs (from $30 a month)"
+    },
+    "onboarding-from-existing-reports": {
+      "value": "yes",
+      "url": "https://onetwenty.com/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "Imported results sit on the same graphs as the ones we run, so your baseline starts with the history you already built rather than with the day you joined."
+    }
+  }
+}

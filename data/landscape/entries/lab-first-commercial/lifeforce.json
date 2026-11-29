@@ -1,0 +1,89 @@
+{
+  "id": "lifeforce",
+  "name": "Lifeforce",
+  "homepage": "https://www.mylifeforce.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [{"value": "unknown"}],
+    "data_types": [
+      {
+        "value": "blood biomarkers",
+        "url": "https://www.mylifeforce.com/",
+        "fetched": "2026-11-29",
+        "quote": "We send a licensed phlebotomist to your home to conduct a blood draw measuring 50+ biomarkers."
+      },
+      {
+        "value": "wearables data and an onboarding questionnaire",
+        "url": "https://www.mylifeforce.com/",
+        "fetched": "2026-11-29",
+        "quote": "You’ll integrate any wearables you use, and complete an onboarding questionnaire, covering your history, lifestyle, and goals for the future."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {"value": "unknown"},
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "membership starting at $149",
+      "url": "https://www.mylifeforce.com/pages/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "Starting at just $149, Lifeforce Membership includes:"
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "Lifeforce Digital, Inc.",
+        "url": "https://www.mylifeforce.com/",
+        "fetched": "2026-11-29",
+        "quote": "Lifeforce Digital, Inc. does not itself provide any professional medical or clinical services."
+      }
+    },
+    "privacy_posture": {
+      "value": "the website collects no personally identifiable information unless the visitor provides it voluntarily",
+      "url": "https://www.mylifeforce.com/privacy-policy",
+      "fetched": "2026-11-29",
+      "quote": "When you visit our Website, we will not collect any personally identifiable information about you unless you provide it to us voluntarily."
+    },
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://www.mylifeforce.com/",
+      "fetched": "2026-11-29",
+      "quote": "We apply a proprietary, evidence-based algorithm to calculate your Lifescore — a single metric clarifying the overall state of your health. We also measure your quality of life, risk of dying early, and speed of aging."
+    },
+    "self-hosting": {"value": "unknown"},
+    "wearable-data-analytics": {
+      "value": "partial",
+      "url": "https://www.mylifeforce.com/",
+      "fetched": "2026-11-29",
+      "quote": "You’ll integrate any wearables you use, and complete an onboarding questionnaire, covering your history, lifestyle, and goals for the future."
+    },
+    "biomarker-dashboard": {
+      "value": "partial",
+      "url": "https://www.mylifeforce.com/pages/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "Health Tracking Customized dashboard so you can see improvements daily and over time"
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://www.mylifeforce.com/pages/how-it-works",
+      "fetched": "2026-11-29",
+      "quote": "Supplement Discounts 30% off high-potency, US-made supplements formulated specifically for your needs"
+    }
+  }
+}

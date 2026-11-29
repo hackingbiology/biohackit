@@ -1,0 +1,137 @@
+{
+  "id": "function-health",
+  "name": "Function Health",
+  "aka": ["Function"],
+  "homepage": "https://www.functionhealth.com/",
+  "kind": "product",
+  "segment": "lab-first-commercial",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://www.functionhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Available 24/7 Ask in the app or web anytime. Constantly refreshes with your data."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "lab tests",
+        "url": "https://www.functionhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Function is a membership that gives you access to 160+ lab tests, doctor-reviewed insights, and a personalized health plan so you can understand your results and take action over time."
+      },
+      {
+        "value": "MRI and CT imaging",
+        "url": "https://www.functionhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Access to Annual MRI & CTs at exclusive prices"
+      },
+      {
+        "value": "health history and wearables",
+        "url": "https://www.functionhealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Connects all your Function data, including labs, health history, wearables, and more."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "yes",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "Once your results are ready, you can log in and download them as a PDF to share with your healthcare provider."
+    },
+    "api": {"value": "unknown"},
+    "pricing_model": {
+      "value": "membership charged annually at $365",
+      "url": "https://www.functionhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Charged annually at $365. Cancel anytime."
+    },
+    "target_user": {"value": "unknown"},
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "Function Health, Inc.",
+        "url": "https://www.functionhealth.com/legal/privacy-policy",
+        "fetched": "2026-11-29",
+        "quote": "This Privacy Policy describes how Function Health, Inc. and certain of its corporate affiliates"
+      }
+    },
+    "privacy_posture": {
+      "value": "all health information is encrypted; the user controls who can see the data; never sold or shared with advertisers or data brokers",
+      "url": "https://www.functionhealth.com/security",
+      "fetched": "2026-11-29",
+      "quote": "All health information is encrypted. You control who can see your data. We never sell or share it with advertisers or data brokers."
+    },
+    "ai_use": {
+      "value": "connection to vetted AI partners including ChatGPT, Claude and Perplexity, and an in-product Private AI Chat",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "You can securely connect Function to vetted AI partners including ChatGPT, Claude, and Perplexity. You can also stay in Function with our Private AI Chat."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {
+      "value": "unverified-legacy",
+      "legacy_value": "no",
+      "url": "https://claude.ai/share/70b73ac1-2843-460c-895b-e678453bfa66",
+      "fetched": "2026-08-20",
+      "quote": "Nessuno dei sette gruppi produce open data riutilizzabile, e nessuno codifica in RxNorm/LOINC/UCUM."
+    },
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://www.functionhealth.com/what-we-test",
+      "fetched": "2026-11-29",
+      "quote": "Biological Age 2x [CALCULATION DERIVED FROM LAB TESTS]"
+    },
+    "self-hosting": {"value": "unknown"},
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "What if I also have lab results from my doctor? Great. Upload your results to Function so you can track everything in one place over time."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "Can I connect my wearables to Function? Yes. You can log into Function and connect supported apps to sync your health data—all in one place."
+    },
+    "interaction-and-critical-value-alerts": {
+      "value": "partial",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "What happens with urgent test results? If any result is critical, a healthcare provider will call you right away."
+    },
+    "doctor-protocol-sheet": {
+      "value": "yes",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "Can I share results with my doctor? Yes. Once your results are ready, you can log in and download them as a PDF to share with your healthcare provider."
+    },
+    "supplier-neutrality": {
+      "value": "no",
+      "url": "https://www.functionhealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "SuppCo is now part of Function. Shop supplements you can trust—tailored to you."
+    },
+    "agent-data-access": {
+      "value": "partial",
+      "url": "https://www.functionhealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "Connecting Function brings your lab results and clinician-reviewed notes into those conversations—for more personalized, relevant responses."
+    }
+  }
+}
