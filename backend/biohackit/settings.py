@@ -229,6 +229,9 @@ REST_FRAMEWORK = {
             "SUBSTANCE_EXTRACTION_THROTTLE_RATE", default="60/min"
         ),
         "therapy_sessions": env("THERAPY_SESSIONS_THROTTLE_RATE", default="10/min"),
+        "daily_therapy_sessions": env(
+            "DAILY_THERAPY_SESSIONS_THROTTLE_RATE", default="60/min"
+        ),
     },
 }
 

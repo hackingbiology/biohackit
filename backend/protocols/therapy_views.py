@@ -61,14 +61,7 @@ def _therapy_data(therapy: Therapy) -> dict[str, Any]:
         "therapy_type_name": therapy.therapy_type.name,
         "cadence": therapy.cadence,
         "start_date": therapy.start_date.isoformat(),
-        "values": [
-            {
-                "parameter": v.parameter.name,
-                "value": format(v.value.normalize(), "f"),
-                "unit": v.unit,
-            }
-            for v in therapy.values.all()
-        ],
+        "values": services.value_rows(therapy),
     }
 
 

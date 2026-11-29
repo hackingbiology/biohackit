@@ -188,6 +188,18 @@ def configure_therapy(
     return therapy
 
 
+def value_rows(therapy: Therapy) -> list[dict[str, str]]:
+    """The stored values of a therapy, each with its parameter name and unit, as entered."""
+    return [
+        {
+            "parameter": v.parameter.name,
+            "value": format(v.value.normalize(), "f"),
+            "unit": v.unit,
+        }
+        for v in therapy.values.all()
+    ]
+
+
 def _check_window(window_start: date, window_end: date) -> None:
     today = timezone.localdate()
     horizon = today + timedelta(days=SESSION_HORIZON_DAYS)

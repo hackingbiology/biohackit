@@ -63,7 +63,7 @@ Owner serializers carry `forked_from`: `null`, or `{protocol, version, version_i
 
 ## Therapies (M04 TG-g)
 
-Source: `backend/protocols/therapy.py`, `backend/protocols/therapy_views.py`. Owner-only: another user's therapy type, therapy or session is `404`, and the lists show only your own rows. No therapy type, parameter, value or range is seeded (Q148): the catalog is empty until you add a type, and a type is visible only to you (Q201). There is no reminder, calendar or export for sessions yet. A refused body is `400` with the reason under `detail` (or under the field name for a bad date or `therapy_type`).
+Source: `backend/protocols/therapy.py`, `backend/protocols/therapy_views.py`. Owner-only: another user's therapy type, therapy or session is `404`, and the lists show only your own rows. No therapy type, parameter, value or range is seeded (Q148): the catalog is empty until you add a type, and a type is visible only to you (Q201). Due sessions and their in-app reminders are read from `GET /api/daily-log/therapy-sessions/` (see `docs/api-daily-log.md`); there is no calendar model or export for sessions yet. A refused body is `400` with the reason under `detail` (or under the field name for a bad date or `therapy_type`).
 
 ## `GET|POST /api/protocols/therapy-types/`
 
