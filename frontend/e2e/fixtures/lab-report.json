@@ -1,0 +1,58 @@
+{
+  "description": "Stored report for /labs/reports/9, so the mobile gate renders the result table and the validation buttons instead of the signed-out message. Same placeholder values as src/__tests__/lab-report-view.test.tsx: the LOINC code, units, laboratory and source are not real.",
+  "responses": [
+    {
+      "pathname": "/api/labs/reports/9/",
+      "status": 200,
+      "body": {
+        "id": 9,
+        "origin": "import",
+        "laboratory": "Lab A",
+        "original_retained": true,
+        "results": [
+          {
+            "id": 1,
+            "loinc_code": "0000-0",
+            "laboratory": "Lab A",
+            "method": "Method M",
+            "device": "",
+            "collected_at": "2026-01-02T03:04:05Z",
+            "reported_at": null,
+            "reported_value": "5.10",
+            "reported_unit": "xa/L",
+            "normalised_value": null,
+            "normalised_unit": "",
+            "validation_state": "entered",
+            "aggregation_eligible": false,
+            "plausibility": { "status": "not_checked", "range_source": null }
+          },
+          {
+            "id": 2,
+            "loinc_code": "0000-0",
+            "laboratory": "Lab A",
+            "method": "Method M",
+            "device": "",
+            "collected_at": "2026-01-02T03:04:05Z",
+            "reported_at": null,
+            "reported_value": "5.10",
+            "reported_unit": "xa/L",
+            "normalised_value": "5.1",
+            "normalised_unit": "ya/L",
+            "validation_state": "user_confirmed",
+            "aggregation_eligible": true,
+            "plausibility": {
+              "status": "outside",
+              "range_source": {
+                "name": "Source X",
+                "version": "1",
+                "licence": "CC0",
+                "url": "https://example.org/x",
+                "retrieved_at": "2026-01-01"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

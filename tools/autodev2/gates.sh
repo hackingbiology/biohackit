@@ -62,5 +62,8 @@ python3 tools/audit/pnpm_audit_gate.py || bad "pnpm audit"
 step "landscape"
 python3 tools/landscape/validate.py || bad "landscape dataset invalid or validator could not run"
 
+step "mobile"
+python3 tools/mobile/mobile_gate.py "$BASE" || bad "mobile gate: a route fails at 320/375/768 px, the allowlist grew, or the gate could not run"
+
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL

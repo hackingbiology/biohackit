@@ -1,0 +1,21 @@
+[
+  { "route": "/", "path": "/" },
+  { "route": "/docs", "path": "/docs" },
+  { "route": "/docs/ai-surfaces", "path": "/docs/ai-surfaces" },
+  { "route": "/docs/api", "path": "/docs/api" },
+  { "route": "/docs/architecture", "path": "/docs/architecture" },
+  { "route": "/docs/changelog", "path": "/docs/changelog" },
+  { "route": "/docs/user-guide", "path": "/docs/user-guide" },
+  { "route": "/ecosystem", "path": "/ecosystem" },
+  { "route": "/labs/import", "path": "/labs/import" },
+  { "route": "/labs/new", "path": "/labs/new" },
+  {
+    "route": "/labs/reports/[id]",
+    "path": "/labs/reports/9",
+    "fixture": "lab-report.json",
+    "expect": "table"
+  },
+  { "route": "/onboarding", "path": "/onboarding" },
+  { "route": "/sign-in", "path": "/sign-in" },
+  { "route": "/sign-up", "path": "/sign-up" }
+]

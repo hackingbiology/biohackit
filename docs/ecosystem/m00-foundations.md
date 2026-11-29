@@ -189,3 +189,22 @@ Not in scope of this scan: a PWA/service-worker library (none is in `frontend/pa
 - **Last activity:** 2026-11-19
 - **Decision:** adopt as dependency
 - **Verified:** pinned `mutmut==3.8.1` (latest on PyPI), added with `uv run --project <scratch copy of backend> --isolated --frozen --with mutmut==3.8.1` by `tools/mutmut/mutmut_gate.py`, so it never enters `backend/.venv` (the licence gate scans it) or `backend/uv.lock`. Sources, fetched 2026-11-25: https://pypi.org/pypi/mutmut/json (3.8.1, `license_expression` BSD-3-Clause, requires Python >=3.10, repository https://github.com/boxed/mutmut) and https://api.github.com/repos/boxed/mutmut (spdx BSD-3-Clause, pushed 2026-11-19, not archived). The gate runs mutmut in a scratch copy of backend/ in a temp dir, with pytest-django project discovery off so the mutated copy is the one imported.
+
+### Playwright
+- **URL:** https://github.com/microsoft/playwright
+- **Licence:** Apache-2.0
+- **AGPL-compatible:** yes (Apache-2.0); dev dependency of the mobile gate, not shipped to users (Q501)
+- **Provisional:** yes, the pinned version is not the latest one (Q526)
+- **Last activity:** 2026-11-27
+- **Decision:** adopt as dependency
+- **Verified:** `@playwright/test` pinned to `1.61.1` in `frontend/package.json` devDependencies. It is the newest release whose `engines.node` is `>=18`; `1.62.0` and later, up to the latest `1.65.1`, say `>=20`, and the host runs Node 18.19.1. Sources, fetched 2026-11-29: https://registry.npmjs.org/@playwright/test (1.61.1, licence Apache-2.0, published 2026-06-23, depends on `playwright` 1.61.1), https://registry.npmjs.org/playwright/1.61.1 and https://registry.npmjs.org/playwright-core/1.61.1 (both Apache-2.0, `>=18`), https://api.github.com/repos/microsoft/playwright (spdx Apache-2.0, pushed 2026-11-27, not archived). Run only by `tools/mobile/mobile_gate.py` in a scratch copy of `frontend/`; `playwright install --only-shell chromium` downloaded "Chrome Headless Shell 149.0.7827.55" from cdn.playwright.dev into `~/.cache/ms-playwright` and it launched on this host on 2026-11-29.
+- **Licence note:** The licence of the downloaded Chromium build was not fetched; it is a test tool on the developer machine and in CI and is not distributed with biohack.it.
+
+### axe-core
+- **URL:** https://github.com/dequelabs/axe-core
+- **Licence:** MPL-2.0
+- **AGPL-compatible:** yes (MPL-2.0); dev dependency of the mobile gate, not shipped to users (Q501)
+- **Provisional:** yes, the pinned version is not the latest one (Q526)
+- **Last activity:** 2026-11-25
+- **Decision:** adopt as dependency
+- **Verified:** `@axe-core/playwright` pinned to `4.13.0` in `frontend/package.json` devDependencies; it brings `axe-core` 4.13.0. `4.14.0` and the latest `4.14.1` declare `engines.node >=22.12.0`; 4.13.0 declares none. Sources, fetched 2026-11-29: https://registry.npmjs.org/@axe-core/playwright (4.13.0, licence MPL-2.0, published 2026-08-11, depends on `axe-core ~4.13.0`, peer `playwright-core >= 1.0.0`, repository https://github.com/dequelabs/axe-core-npm), https://registry.npmjs.org/axe-core/4.13.0 (MPL-2.0), https://api.github.com/repos/dequelabs/axe-core (spdx MPL-2.0, pushed 2026-11-25, not archived) and https://api.github.com/repos/dequelabs/axe-core-npm (spdx MPL-2.0, pushed 2026-11-24, not archived). The touch-target check reuses the axe rule `target-size` instead of custom code: in the installed `axe.js` of 4.13.0 the rule has `enabled: false`, tags `wcag22aa` and `wcag258`, `matches: 'widget-not-inline-matches'` and the checks `target-size` (`minSize: 24`) and `target-offset` (`minOffset: 24`); the gate turns it on by name (Q527).

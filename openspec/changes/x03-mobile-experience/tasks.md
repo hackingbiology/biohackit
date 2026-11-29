@@ -6,7 +6,7 @@ Cross-module: once TG-b is merged, every later frontend task must pass the mobil
 - [ ] a1 (analysis) Inventory every frontend route and render it at 320/375/768 px; record horizontal scroll, small targets and axe findings per route in `docs/analysis/mobile-audit.md`; list missing icons. No code change.
 
 ## TG-b Mobile gate
-- [ ] b1 (code) Add `@playwright/test` and `@axe-core/playwright` as dev dependencies (Q501), a route list derived from `frontend/src/app`, and tests for the three checks at the widths of Q502. Add a `mobile` step to `tools/autodev2/gates.sh` and to `.github/workflows/ci.yml`. Pages that fail today are listed in an allowlist file that may only shrink.
+- [x] b1 (code) Add `@playwright/test` and `@axe-core/playwright` as dev dependencies (Q501), a route list derived from `frontend/src/app`, and tests for the three checks at the widths of Q502. Add a `mobile` step to `tools/autodev2/gates.sh` and to `.github/workflows/ci.yml`. Pages that fail today are listed in an allowlist file that may only shrink. Done 2026-11-29: `tools/mobile/mobile_gate.py`, docs/mobile-gate.md; no route fails today, the allowlist is empty (Q526-Q530). The CI job has not run on GitHub yet.
 
 ## TG-c Make existing pages pass
 - [ ] c1 (code) Fix the routes in the allowlist, one route group per task (auth, onboarding, labs, docs, ecosystem); remove each from the allowlist as it passes.

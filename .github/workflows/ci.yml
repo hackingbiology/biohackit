@@ -93,3 +93,36 @@ jobs:
 
       - name: Test — jest
         run: pnpm test:ci
+
+  mobile:
+    name: Mobile gate (Playwright + axe at 320/375/768 px)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The gate compares the allowlist with the merge base of origin/main.
+          fetch-depth: 0
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium and its system libraries
+        working-directory: frontend
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+
+      - name: Mobile gate
+        run: python3 tools/mobile/mobile_gate.py origin/main
