@@ -580,3 +580,105 @@ class NutritionAdherence(models.Model):
                 name="nutrition_adherence_note_only_when_deviated",
             ),
         ]
+
+
+class ExerciseKind(models.TextChoices):
+    """The planned activities of `exercise-reporting` "Define the exercise activity profile".
+
+    HIIT is not a kind: the spec asks only whether it is performed (Q476).
+    """
+
+    STRENGTH = "strength"
+    CARDIO = "cardio"
+    MOBILITY = "mobility"
+
+
+def _cadence_needs_activity(kind: str) -> models.CheckConstraint:
+    return models.CheckConstraint(
+        condition=models.Q((f"{kind}_cadence__isnull", True)) | models.Q((kind, True)),
+        name=f"exercise_profile_{kind}_cadence_needs_activity",
+    )
+
+
+class ExerciseProfile(models.Model):
+    """The owner's declared exercise activity (M04 TG-j part 1).
+
+    Each answer is what the user declared: no field has a default. A cadence is the typed
+    cadence of `core.cadence` and says when the activity is planned; nothing else about a
+    session is stored. Only `protocols.exercise.save_profile` writes a row.
+    """
+
+    owner = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    strength = models.BooleanField()
+    cardio = models.BooleanField()
+    mobility = models.BooleanField()
+    hiit = models.BooleanField()
+    strength_cadence = models.JSONField(null=True, blank=True)
+    cardio_cadence = models.JSONField(null=True, blank=True)
+    mobility_cadence = models.JSONField(null=True, blank=True)
+    # The day the cadences count from; set if and only if a cadence is given.
+    start_date = models.DateField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            *(_cadence_needs_activity(kind) for kind in ExerciseKind.values),
+            models.CheckConstraint(
+                condition=models.Q(
+                    start_date__isnull=True,
+                    strength_cadence__isnull=True,
+                    cardio_cadence__isnull=True,
+                    mobility_cadence__isnull=True,
+                )
+                | (
+                    models.Q(start_date__isnull=False)
+                    & (
+                        models.Q(strength_cadence__isnull=False)
+                        | models.Q(cardio_cadence__isnull=False)
+                        | models.Q(mobility_cadence__isnull=False)
+                    )
+                ),
+                name="exercise_profile_start_date_with_a_cadence",
+            ),
+        ]
+
+
+class ExerciseSessionEvent(models.Model):
+    """One planned session the owner marked. A due session with no row has no state.
+
+    Only `protocols.exercise.set_session_state` writes a row, on the owner's explicit
+    action. The four names are those of `IntakeState` (Q150).
+    """
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    kind = models.CharField(max_length=10, choices=ExerciseKind.choices)
+    due_date = models.DateField()
+    occurrence_index = models.PositiveIntegerField()
+    state = models.CharField(max_length=10, choices=IntakeState.choices)
+    note = models.CharField(max_length=500, blank=True)
+    state_set_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["due_date", "kind", "occurrence_index"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "kind", "due_date", "occurrence_index"],
+                name="exercise_session_unique_occurrence",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(kind__in=ExerciseKind.values),
+                name="exercise_session_kind_known",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(state__in=IntakeState.values),
+                name="exercise_session_state_known",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(occurrence_index__gte=1),
+                name="exercise_session_occurrence_from_one",
+            ),
+        ]

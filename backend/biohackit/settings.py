@@ -233,6 +233,7 @@ REST_FRAMEWORK = {
             "DAILY_THERAPY_SESSIONS_THROTTLE_RATE", default="60/min"
         ),
         "nutrition": env("NUTRITION_THROTTLE_RATE", default="60/min"),
+        "exercise": env("EXERCISE_THROTTLE_RATE", default="60/min"),
     },
 }
 

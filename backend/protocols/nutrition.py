@@ -22,6 +22,7 @@ from core.cadence import MAX_WINDOW_DAYS
 
 from .models import (
     EatingPattern,
+    ExerciseProfile,
     NutritionAdherence,
     NutritionAdherenceState,
     NutritionPlan,
@@ -46,6 +47,8 @@ ADHERENCE_PAST_DAYS = MAX_WINDOW_DAYS
 ADHERENCE_AHEAD_DAYS = 1
 # The stored profile traits of `accounts-and-profiles` "Required biological profile".
 PROFILE_FIELDS = ("date_of_birth", "sex", "ethnicity", "height_cm")
+# The yes/no answers of the declared exercise profile (`ExerciseProfile`, M04 TG-j).
+ACTIVITY_FIELDS = ("strength", "cardio", "mobility", "hiit")
 
 
 def _clock(raw: Any, field: str) -> time:
@@ -224,13 +227,23 @@ def _blank_profile_fields(owner: AbstractBaseUser) -> list[str]:
     ]
 
 
+def _declared_activities(owner: AbstractBaseUser) -> dict[str, str] | None:
+    """The owner's declared exercise activities as words; None if nothing is declared."""
+    profile = ExerciseProfile.objects.filter(owner_id=owner.pk).first()
+    if profile is None:
+        return None
+    return {key: "yes" if getattr(profile, key) else "no" for key in ACTIVITY_FIELDS}
+
+
 def tdee_status(owner: AbstractBaseUser) -> dict[str, Any]:
     """No TDEE number: no formula with a cited source is stored (Q153).
 
-    `missing` names the absent source and inputs. No activity level is stored anywhere yet
-    (exercise profile, M04 TG-j), so it is always listed. This function holds no formula,
-    no factor and no constant, and reads no profile value: it only looks for blanks.
+    `missing` names the absent source and inputs. The activity level is what the owner
+    declared in their exercise profile (M04 TG-j), given as words; it is listed as missing
+    until a profile is declared. This function holds no formula, no factor, no MET value
+    and no constant, and turns no declaration into a number or a scale (Q143, Q477).
     """
+    declared = _declared_activities(owner)
     missing: list[dict[str, Any]] = [
         {
             "code": "formula_source",
@@ -246,7 +259,14 @@ def tdee_status(owner: AbstractBaseUser) -> dict[str, Any]:
                 "message": "These parts of your biological profile are empty.",
             }
         )
-    missing.append(
-        {"code": "activity_level", "message": "No activity level is stored."}
-    )
-    return {"value": None, "unit": None, "formula": None, "missing": missing}
+    if declared is None:
+        missing.append(
+            {"code": "activity_level", "message": "No activity level is stored."}
+        )
+    return {
+        "value": None,
+        "unit": None,
+        "formula": None,
+        "activity_level": declared,
+        "missing": missing,
+    }
