@@ -122,20 +122,39 @@ def jsave(p: Path, obj) -> None:
     tmp.replace(p)
 
 
+def _fix_escapes(t: str) -> str:
+    """Double any backslash that does not start a valid JSON escape (e.g. grep '\\*' in a string)."""
+    return re.sub(r'\\(["\\/bfnrtu])|\\', lambda m: m.group(0) if m.group(1) else "\\\\", t)
+
+
 def extract_json(text: str):
-    """Last fenced ```json block, else last {...} object."""
-    blocks = re.findall(r"```json\s*(.*?)```", text, re.S)
-    for cand in reversed(blocks):
-        try:
-            return json.loads(cand)
-        except Exception:
-            pass
-    for m in reversed(list(re.finditer(r"\{.*\}", text, re.S))):
-        try:
-            return json.loads(m.group(0))
-        except Exception:
-            pass
-    return None
+    """Last fenced ```json block, else the last outermost decodable {...} task object (lenient)."""
+    text = text or ""
+    dec = json.JSONDecoder(strict=False)
+
+    def decode_at(src: str):
+        for cand in (src, _fix_escapes(src)):
+            try:
+                return dec.raw_decode(cand)
+            except Exception:
+                pass
+        return None, 0
+
+    for cand in reversed(re.findall(r"```json\s*(.*?)\n```", text, re.S)):
+        obj, _ = decode_at(cand.strip())
+        if obj is not None:
+            return obj
+    best, i = None, 0
+    while True:
+        i = text.find("{", i)
+        if i < 0:
+            return best
+        obj, end = decode_at(text[i:])
+        if isinstance(obj, dict) and ("tasks" in obj or "slug" in obj):
+            best = obj
+            i += max(end, 1)  # skip nested objects of this one
+        else:
+            i += 1
 
 
 # ----------------------------------------------------------------------------- budget
@@ -354,6 +373,7 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1, k
     items = [t for t in items if isinstance(t, dict) and t.get("slug")][:k]
     if not items:
         log("planner returned no task JSON: " + (out or "<empty>")[-400:].replace("\n", " "))
+        (STATE / "last-planner-fail.txt").write_text(out or "")
         return []
     busy = {x["slug"] for x in (in_flight or [])}
     for t in items:
