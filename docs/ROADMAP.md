@@ -37,6 +37,7 @@ until *everything* is done; then Fabio starts using it as first user.
 | 11 | Procurement/inventory, management & delegation, agent access | procurement-and-inventory, management-and-delegation, agent-access | todo |
 | 12 | Community, analytics & open data (OMOP/FHIR export, consent, de-id) | community-and-social, analytics-and-open-data | todo |
 | 13 | Hardening: a11y audit, security review, i18n, docs, first-user onboarding | all | todo |
+| 14 | Ex-post review with Superpowers, module by module: methodology and documentation rework, findings from Fabio's product-owner testing (see "Final phase" below) | all | todo — starts only after 0–13 are done |
 
 Fabio reviews each module's spec in `docs/QUESTIONS.md`; work does not block on him —
 reasonable defaults are taken and flagged, and reversed if he disagrees.
