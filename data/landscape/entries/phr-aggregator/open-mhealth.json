@@ -1,0 +1,122 @@
+{
+  "id": "open-mhealth",
+  "name": "Open mHealth",
+  "aka": ["OMH"],
+  "homepage": "https://www.openmhealth.org/",
+  "kind": "open-source-app",
+  "segment": "phr-aggregator",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {
+      "value": "Apache-2.0",
+      "url": "https://www.openmhealth.org/organization/about/",
+      "fetched": "2026-11-29",
+      "quote": "Code produced by Open mHealth is open-sourced through the Apache 2.0 license"
+    },
+    "code_openness": {
+      "value": "yes",
+      "url": "https://www.openmhealth.org/organization/about/",
+      "fetched": "2026-11-29",
+      "quote": "Code produced by Open mHealth is open-sourced through the Apache 2.0 license"
+    },
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "self-hosted",
+        "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/README.md",
+        "fetched": "2026-11-29",
+        "quote": "You can build all the code from source and run it natively or in Docker."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "patient-generated health data",
+        "url": "https://www.openmhealth.org/",
+        "fetched": "2026-11-29",
+        "quote": "Use the open data standard and tools to change how patient-generated health data is used."
+      },
+      {
+        "value": "health data from third-party APIs (the Shimmer application)",
+        "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/README.md",
+        "fetched": "2026-11-29",
+        "quote": "Shimmer is an application that makes it easy to pull health data from popular third-party APIs like Runkeeper and Fitbit."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "Open mHealth data format",
+        "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/README.md",
+        "fetched": "2026-11-29",
+        "quote": "It converts that data into an [Open mHealth](http://www.openmhealth.org) compliant format, letting your application work with clean and clinically meaningful data."
+      }
+    ],
+    "export": {"value": "unknown"},
+    "api": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/README.md",
+      "fetched": "2026-11-29",
+      "quote": "The *resource server* exposes an API to retrieve data points."
+    },
+    "pricing_model": {
+      "value": "non-profit, sustained by grants and sponsorship",
+      "url": "https://www.openmhealth.org/organization/about/",
+      "fetched": "2026-11-29",
+      "quote": "As a non-profit, Open mHealth is sustained in three ways: grants and sponsorship"
+    },
+    "target_user": {
+      "value": "developers and health organizations",
+      "url": "https://www.openmhealth.org/",
+      "fetched": "2026-11-29",
+      "quote": "Are you a developer or health organization that wants to use OMH?"
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "Shimmer v0.6.0, published 2017-10-06",
+        "url": "https://api.github.com/repos/openmhealth/shimmer/releases/latest",
+        "fetched": "2026-11-29",
+        "quote": "\"tag_name\":\"v0.6.0\" […] \"published_at\":\"2017-10-06T14:36:15Z\""
+      },
+      "commit_activity": {
+        "value": "Shimmer: last commit 2021-05-18",
+        "url": "https://api.github.com/repos/openmhealth/shimmer/commits?per_page=1",
+        "fetched": "2026-11-29",
+        "quote": "\"date\":\"2021-05-18T15:42:56Z\""
+      },
+      "maintainers": {
+        "value": "Open mHealth, a non-profit; GitHub organisation with 30 public repositories",
+        "url": "https://api.github.com/orgs/openmhealth",
+        "fetched": "2026-11-29",
+        "quote": "\"name\":\"Open mHealth\" […] \"public_repos\":30"
+      }
+    },
+    "privacy_posture": {"value": "unknown"},
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/LICENSE",
+      "fetched": "2026-11-29",
+      "quote": "Apache License Version 2.0, January 2004"
+    },
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/README.md",
+      "fetched": "2026-11-29",
+      "quote": "You can download and run pre-built Docker images."
+    },
+    "wearable-data-infrastructure": {
+      "value": "yes",
+      "url": "https://raw.githubusercontent.com/openmhealth/shimmer/master/README.md",
+      "fetched": "2026-11-29",
+      "quote": "Shimmer is an application that makes it easy to pull health data from popular third-party APIs like Runkeeper and Fitbit."
+    }
+  }
+}

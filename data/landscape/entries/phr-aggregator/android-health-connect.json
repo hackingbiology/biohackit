@@ -1,0 +1,139 @@
+{
+  "id": "android-health-connect",
+  "name": "Health Connect",
+  "aka": ["Android Health Connect"],
+  "homepage": "https://developer.android.com/health-and-fitness/health-connect",
+  "kind": "product",
+  "segment": "phr-aggregator",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "local-first",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/architecture",
+        "fetched": "2026-11-29",
+        "quote": "The Health Connect APK is the main substance of the Health Connect API, and contains both its Permissions Management and Data Management components. The Health Connect APK is made available directly on the user's device."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "activity",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "This captures any activity that a user does. It can include health and fitness activities like running and swimming."
+      },
+      {
+        "value": "body measurement",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "This captures common data related to the body, such as a user's weight and their basal metabolic rate."
+      },
+      {
+        "value": "cycle tracking",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "This captures menstrual cycles and related data points, such as the binary result of an ovulation test."
+      },
+      {
+        "value": "nutrition and hydration",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "This captures hydration and nutrition data types."
+      },
+      {
+        "value": "sleep",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "This captures interval data related to a user's length and type of sleep."
+      },
+      {
+        "value": "vitals: body temperature, blood glucose, blood pressure, blood oxygen saturation",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "It includes data such as body temperature, blood glucose, blood pressure, and blood oxygen saturation."
+      },
+      {
+        "value": "wellness (mental health and well-being)",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/data-types",
+        "fetched": "2026-11-29",
+        "quote": "This captures data related to a user's mental health and well-being."
+      },
+      {
+        "value": "medical records",
+        "url": "https://developer.android.com/health-and-fitness/health-connect",
+        "fetched": "2026-11-29",
+        "quote": "The Medical Records feature extends Health Connect to include basic medical data in the Fast Healthcare Interoperability Resources (FHIR®) format."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "HL7 FHIR R4 (v4.0.1) and R4B (v4.3.0)",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/medical-records/data-format",
+        "fetched": "2026-11-29",
+        "quote": "Medical Records data is stored in the HL7 FHIR format. Medical Records supports the following Fast Health Interoperable Resources (FHIR) versions: R4 (v4.0.1) R4B (v4.3.0)"
+      },
+      {
+        "value": "LOINC (used to map Observation resources to categories)",
+        "url": "https://developer.android.com/health-and-fitness/health-connect/medical-records/data-format",
+        "fetched": "2026-11-29",
+        "quote": "Observation resources are mapped based on content such as Logical Observation Identifiers Names and Codes (LOINC) codes and FHIR categories."
+      }
+    ],
+    "export": {"value": "unknown"},
+    "api": {
+      "value": "yes",
+      "url": "https://developer.android.com/health-and-fitness/health-connect",
+      "fetched": "2026-11-29",
+      "quote": "It provides APIs for applications to read and write medical data, along with a user interface for browsing the data and managing permissions."
+    },
+    "pricing_model": {"value": "unknown"},
+    "target_user": {
+      "value": "developers of health and fitness client apps",
+      "url": "https://developer.android.com/health-and-fitness/health-connect/architecture",
+      "fetched": "2026-11-29",
+      "quote": "Health Connect is designed to facilitate fast, convenient integration between client apps and the Health Connect API."
+    },
+    "maintenance": {
+      "last_release": {
+        "value": "Jetpack library androidx.health.connect:connect-client 1.2.0-alpha06, August 26, 2026",
+        "url": "https://developer.android.com/jetpack/androidx/releases/health-connect",
+        "fetched": "2026-11-29",
+        "quote": "Version 1.2.0-alpha06 August 26, 2026 androidx.health.connect:connect-client:1.2.0-alpha06"
+      },
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {
+      "value": "apps must request the user's permission to read and write health and fitness data, app by app",
+      "url": "https://developer.android.com/health-and-fitness/health-connect/architecture",
+      "fetched": "2026-11-29",
+      "quote": "Health Connect requires you to request the user's permission to read and write their health and fitness data on a per-app basis."
+    },
+    "ai_use": {"value": "unknown"},
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {
+      "value": "yes",
+      "url": "https://developer.android.com/health-and-fitness/health-connect/medical-records/data-format",
+      "fetched": "2026-11-29",
+      "quote": "Medical Records data is stored in the HL7 FHIR format."
+    },
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "medical-data-infrastructure": {
+      "value": "yes",
+      "url": "https://developer.android.com/health-and-fitness/health-connect",
+      "fetched": "2026-11-29",
+      "quote": "It provides APIs for applications to read and write medical data, along with a user interface for browsing the data and managing permissions."
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "id": "heads-up-health",
+  "name": "Heads Up Health",
+  "aka": ["Heads Up"],
+  "homepage": "https://headsuphealth.com/",
+  "kind": "product",
+  "segment": "phr-aggregator",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://headsuphealth.com/product",
+        "fetched": "2026-11-29",
+        "quote": "Secure browser based platform to review trends, compare data sources, and manage clients from any workstation."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "labs, wearables, medical devices and EHR data",
+        "url": "https://headsuphealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "Unify labs, wearables, medical devices and EHR data in one AI-assisted workspace, so your team walks into every visit prepared."
+      },
+      {
+        "value": "CGM, scales, blood pressure cuffs, sleep trackers",
+        "url": "https://headsuphealth.com/product",
+        "fetched": "2026-11-29",
+        "quote": "Aggregates CGM, wearables, scales, blood pressure cuffs, sleep trackers, medical devices, and more into a clean unified view."
+      },
+      {
+        "value": "medications and supplements",
+        "url": "https://headsuphealth.com/product",
+        "fetched": "2026-11-29",
+        "quote": "Keeps prescriptions and over-the-counter supplements in one list with a daily schedule."
+      },
+      {
+        "value": "nutrition, symptoms and mood logged by clients",
+        "url": "https://headsuphealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "iOS/Android apps so clients log nutrition, symptoms and mood alongside objective metrics."
+      }
+    ],
+    "standards_supported": [{"value": "unknown"}],
+    "export": {
+      "value": "partial",
+      "url": "https://headsuphealth.com/pricing",
+      "fetched": "2026-11-29",
+      "quote": "Advanced White Labeling, SSO and API Support, Custom Health Score Card and Derived Metrics, Custom Integrations, Custom AI Agents, Custom Data Export."
+    },
+    "api": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/product",
+      "fetched": "2026-11-29",
+      "quote": "Provides flexible APIs and developer tools to connect Heads Up with your EHR, CRM, billing, and custom applications."
+    },
+    "pricing_model": {
+      "value": "month-to-month plans: a base fee plus a per-active-client add-on, a required one-time onboarding setup fee, and token-based usage costs for AI features",
+      "url": "https://headsuphealth.com/pricing",
+      "fetched": "2026-11-29",
+      "quote": "Month-to-month plans, no long-term contracts, and no “contact us” wall. […] Onboarding is a required one-time setup fee: $1,000 for Professional and $3,500 for Premier. […] Each plan includes a base fee plus a small per-active-client add-on, so your cost scales with your practice rather than a big upfront commitment. […] AI features like Lab & Diagnostic Transcription, Community Agents, and Custom Agents incur token-based usage costs from third-party LLM providers."
+    },
+    "target_user": {
+      "value": "longevity, concierge and functional medicine practices",
+      "url": "https://headsuphealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "For longevity, concierge and functional medicine practices"
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {
+        "value": "HeadsUp Health LLC",
+        "url": "https://headsuphealth.com/",
+        "fetched": "2026-11-29",
+        "quote": "© 2026 HeadsUp Health LLC. All Rights Reserved."
+      }
+    },
+    "privacy_posture": {
+      "value": "never sells personal data; health data, prompts and content are not used to train AI models; US patient health data is governed by the clinic's Notice of Privacy Practices and a Business Associate Agreement",
+      "url": "https://headsuphealth.com/legal/privacy-notice",
+      "fetched": "2026-11-29",
+      "quote": "We never sell your personal data. We do not use your health data, prompts, or content to train AI models. Health data of US patients is governed by your clinic's Notice of Privacy Practices and our Business Associate Agreement with your clinic."
+    },
+    "ai_use": {
+      "value": "AI features like Lab & Diagnostic Transcription, Community Agents and Custom Agents, with token-based usage costs from third-party LLM providers",
+      "url": "https://headsuphealth.com/pricing",
+      "fetched": "2026-11-29",
+      "quote": "AI features like Lab & Diagnostic Transcription, Community Agents, and Custom Agents incur token-based usage costs from third-party LLM providers."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {"value": "unknown"},
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/solutions/longevity",
+      "fetched": "2026-11-29",
+      "quote": "Track epigenetic age, ApoB, VO₂ max, glucose and hormones over time, the metrics longevity clients care about."
+    },
+    "self-hosting": {"value": "unknown"},
+    "personal-health-record-aggregation": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/solutions/longevity",
+      "fetched": "2026-11-29",
+      "quote": "Pull records from a client's other providers through Human API."
+    },
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/product",
+      "fetched": "2026-11-29",
+      "quote": "Import lab results from any PDF"
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/product",
+      "fetched": "2026-11-29",
+      "quote": "Aggregates CGM, wearables, scales, blood pressure cuffs, sleep trackers, medical devices, and more into a clean unified view."
+    },
+    "continuous-glucose-monitoring": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Aggregate wearables, CGM, blood work and device data into visual trends, not static numbers."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Sleep stages, HRV and readiness from Oura, Apple Watch and WHOOP"
+    },
+    "daily-intake-check-off": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/product",
+      "fetched": "2026-11-29",
+      "quote": "Keeps prescriptions and over-the-counter supplements in one list with a daily schedule."
+    },
+    "adherence-tracking": {
+      "value": "partial",
+      "url": "https://headsuphealth.com/product",
+      "fetched": "2026-11-29",
+      "quote": "Clients log each dose as taken or skipped, so you can review adherence since the last visit before deciding whether to adjust a protocol."
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/product",
+      "fetched": "2026-11-29",
+      "quote": "Lets clients log symptoms, mood, events, and notes right next to their objective data."
+    },
+    "cohort-aggregation": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Track key biomarkers by client, protocol, and program. Compare cohorts to understand which interventions move the needle."
+    },
+    "managing-user-role": {
+      "value": "yes",
+      "url": "https://headsuphealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Review client trends, compare data sources, and manage patients from one unified interface."
+    }
+  }
+}

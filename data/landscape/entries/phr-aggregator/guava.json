@@ -1,0 +1,179 @@
+{
+  "id": "guava",
+  "name": "Guava",
+  "aka": ["Guava Health"],
+  "homepage": "https://guavahealth.com/",
+  "kind": "product",
+  "segment": "phr-aggregator",
+  "taxonomy_version": "1.0.0",
+  "facets": {
+    "licence": {"value": "unknown"},
+    "code_openness": {"value": "unknown"},
+    "data_openness": {"value": "unknown"},
+    "hosting_model": [
+      {
+        "value": "saas",
+        "url": "https://guavahealth.com/privacy",
+        "fetched": "2026-11-29",
+        "quote": "This includes the cloud services that Guava uses to store and handle data, such as Amazon Web Services, Cloudflare, and OpenAI."
+      }
+    ],
+    "data_types": [
+      {
+        "value": "medical records",
+        "url": "https://guavahealth.com/faq",
+        "fetched": "2026-11-29",
+        "quote": "Blood tests, doctor visits and appointments, X-rays, MRIs, conditions, medications, procedures, vaccinations, and much more."
+      },
+      {
+        "value": "fitness device and app metrics",
+        "url": "https://guavahealth.com/faq",
+        "fetched": "2026-11-29",
+        "quote": "Steps, heart rate, sleep, weight, body fat and composition, glucose, blood pressure, cycle/period, food, workouts, and much more."
+      },
+      {
+        "value": "daily logging inputs",
+        "url": "https://guavahealth.com/faq",
+        "fetched": "2026-11-29",
+        "quote": "Symptoms, medication and supplement usage, cycle and pregnancy, mood and energy, activities, weight/height/head-circumference, food, caffeine, alcohol, bowel movements and urination, journaling, lifestyle habits, custom types, and more."
+      },
+      {
+        "value": "health documents: PDF, CCDA, DICOM, genetics, images",
+        "url": "https://guavahealth.com/api",
+        "fetched": "2026-11-29",
+        "quote": "PDF, CCDA, DICOM, genetics, images and more. Guava extracts uploads into structured data."
+      }
+    ],
+    "standards_supported": [
+      {
+        "value": "HL7 FHIR",
+        "url": "https://guavahealth.com/api",
+        "fetched": "2026-11-29",
+        "quote": "Guava uses interoperable data and security standards including HL7 FHIR, C-CDA, OAuth 2.1, TEFCA, and JSON over REST."
+      },
+      {
+        "value": "C-CDA",
+        "url": "https://guavahealth.com/api",
+        "fetched": "2026-11-29",
+        "quote": "Guava uses interoperable data and security standards including HL7 FHIR, C-CDA, OAuth 2.1, TEFCA, and JSON over REST."
+      },
+      {
+        "value": "DICOM",
+        "url": "https://guavahealth.com/api",
+        "fetched": "2026-11-29",
+        "quote": "PDF, CCDA, DICOM, genetics, images and more. Guava extracts uploads into structured data."
+      }
+    ],
+    "export": {
+      "value": "partial",
+      "url": "https://guavahealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "For a .csv file of all entries you've manually logged into Guava, visit your Settings and find the Download / Export button."
+    },
+    "api": {
+      "value": "yes",
+      "url": "https://guavahealth.com/api",
+      "fetched": "2026-11-29",
+      "quote": "Accessing your own data is free, and API access can be included in Provider Dashboard contracts."
+    },
+    "pricing_model": {
+      "value": "Free Plan and a paid Premium Plan, with a family plan",
+      "url": "https://guavahealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "You can use most of Guava's features at no cost with our Free Plan, including patient portal and device syncing, tracking, unlimited correlations that you run yourself, sharing, and unlimited document uploads. […] We also offer a Premium Plan for those who are serious about tracking their health, which adds automatic correlations, Guava Assistant, including voice logging, automatic import of uploaded lab results, and Photo AI for food. […] There's also a family plan for a multi-profile discount."
+    },
+    "target_user": {
+      "value": "people managing chronic conditions, caring for loved ones, searching for a diagnosis or trying to boost their overall health",
+      "url": "https://guavahealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Perfect if you're... […] Managing chronic conditions […] Caring for loved ones […] Searching for a diagnosis […] Trying to boost your overall health"
+    },
+    "maintenance": {
+      "last_release": {"value": "unknown"},
+      "commit_activity": {"value": "unknown"},
+      "maintainers": {"value": "unknown"}
+    },
+    "privacy_posture": {
+      "value": "follows HIPAA and GDPR; does not sell data; the user controls who the profile is shared with",
+      "url": "https://guavahealth.com/privacy-and-security",
+      "fetched": "2026-11-29",
+      "quote": "Guava follows HIPAA, GDPR, and applicable federal and state law to keep your information secure. […] We do not sell your data, and you are in complete control of who you share your profile with."
+    },
+    "ai_use": {
+      "value": "Guava Assistant uses generative AI; user data is not used for AI training",
+      "url": "https://guavahealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "We do not sell your data or use it for AI training. […] Guava Assistant uses generative AI and is not always perfect, so always discuss health decisions with a professional."
+    },
+    "reuse_decision": {"value": "unknown"}
+  },
+  "features": {
+    "open-source": {"value": "unknown"},
+    "open-data": {"value": "unknown"},
+    "standards-coding": {
+      "value": "yes",
+      "url": "https://guavahealth.com/api",
+      "fetched": "2026-11-29",
+      "quote": "Guava uses interoperable data and security standards including HL7 FHIR, C-CDA, OAuth 2.1, TEFCA, and JSON over REST."
+    },
+    "intervention-biomarker-link": {"value": "unknown"},
+    "n-of-1-study": {"value": "unknown"},
+    "causal-inference": {"value": "unknown"},
+    "biological-clocks": {"value": "unknown"},
+    "self-hosting": {"value": "unknown"},
+    "personal-health-record-aggregation": {
+      "value": "yes",
+      "url": "https://guavahealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Stay organized with all your health records in one spot, with information from all of your patient portals."
+    },
+    "lab-report-import": {
+      "value": "yes",
+      "url": "https://guavahealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Upload photos or PDFs of your reports, or sync them from your health portals."
+    },
+    "genomic-data-import": {
+      "value": "yes",
+      "url": "https://guavahealth.com/api",
+      "fetched": "2026-11-29",
+      "quote": "PDF, CCDA, DICOM, genetics, images and more. Guava extracts uploads into structured data."
+    },
+    "wearable-data-analytics": {
+      "value": "yes",
+      "url": "https://guavahealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "Supported sources include Fitbit, Garmin, Withings, Oura, Google, Apple, WHOOP, iHealth, MyFitnessPal, Cronometer, and many more."
+    },
+    "sleep-and-recovery-tracking": {
+      "value": "yes",
+      "url": "https://guavahealth.com/health-insights",
+      "fetched": "2026-11-29",
+      "quote": "Sync your fitness devices […] Pull in activities, sleep, heart rate, and more"
+    },
+    "subjective-wellness-check": {
+      "value": "yes",
+      "url": "https://guavahealth.com/faq",
+      "fetched": "2026-11-29",
+      "quote": "You can also log meds, mood, energy, sleep, food, your cycle, and custom factors, then look for correlations between them."
+    },
+    "doctor-protocol-sheet": {
+      "value": "yes",
+      "url": "https://guavahealth.com/",
+      "fetched": "2026-11-29",
+      "quote": "Easily generate a printable summary to share with your doctor"
+    },
+    "managing-user-role": {
+      "value": "yes",
+      "url": "https://guavahealth.com/provider-dashboard",
+      "fetched": "2026-11-29",
+      "quote": "Clinics use Guava to simplify labs, connect records, and build stronger relationships."
+    },
+    "medical-data-infrastructure": {
+      "value": "yes",
+      "url": "https://guavahealth.com/api",
+      "fetched": "2026-11-29",
+      "quote": "Allow your users to connect their health data to your use case."
+    }
+  }
+}
