@@ -12,7 +12,7 @@ Cross-module: once TG-b is merged, every later frontend task must pass the mobil
 - [ ] c1 (code) Fix the routes in the allowlist, one route group per task (auth, onboarding, labs, docs, ecosystem); remove each from the allowlist as it passes.
 
 ## TG-d Installable PWA
-- [ ] d1 (code) Icons generated from `brand/` sources (192, 512, maskable 512) in `frontend/public/icons/`; manifest test.
+- [x] d1 (code) Icons generated from `brand/` sources (192, 512, maskable 512) in `frontend/public/icons/`; manifest test.
 - [ ] d2 (code) Service worker without a new runtime dependency: app-shell and static caching, offline page, no caching of `/api/` responses with user data (Q503); install prompt the user can dismiss for good.
 
 ## TG-e Today screen
