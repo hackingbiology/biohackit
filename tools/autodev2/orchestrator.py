@@ -307,7 +307,11 @@ def make_worktree(slug: str) -> Path:
         rc, out = sh(f"git worktree add -q -b autodev/{slug} {wt} origin/main")
     if rc:
         raise RuntimeError(out)
-    for rel in ("backend/.venv", "frontend/node_modules"):
+    # Q34: each worktree gets its own frontend/node_modules from the lockfile (pnpm hardlinks from
+    # its store, ~3 s), so lanes never share or break one install and new dev dependencies are present.
+    rc_fe, _ = sh("pnpm --dir frontend install --frozen-lockfile --prefer-offline", cwd=wt)
+    links = ("backend/.venv",) if rc_fe == 0 else ("backend/.venv", "frontend/node_modules")
+    for rel in links:
         if (ROOT / rel).exists() and not (wt / rel).exists():
             (wt / rel).symlink_to(ROOT / rel)
     return wt
