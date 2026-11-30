@@ -482,7 +482,13 @@ def run_task(task: dict) -> dict:
             sh(f"git commit -q -F {mf}", cwd=wt)
             ok, why = merge(wt, task)
         mf.unlink(missing_ok=True)
-        result.update(status="merged" if ok else "failed-merge", detail=why[-3000:])
+        status = "merged" if ok else "failed-merge"
+        if ok:  # a merge that only records questions did not do the task: say so, so the planner does not retry blindly
+            _, names = sh("git diff --name-only HEAD~1 HEAD", cwd=wt)
+            changed = [n for n in names.split() if n]
+            if changed and all(n in ("docs/QUESTIONS.md", "docs/AUTODEV-LOG.md") for n in changed):
+                status = "merged-questions-only"
+        result.update(status=status, detail=why[-3000:])
         if ok and confirmed:
             file_ticket(f"[review] Residual medium findings on {slug}", json.dumps(confirmed, indent=1))
         return result
@@ -517,7 +523,7 @@ def write_digest(history: list[dict]) -> None:
     _, mx = sh("python3 tools/trace/matrix.py")
     _, commits = sh(f"git log --since=@{int(since)} --no-merges --format='- %h %s' origin/main | grep -v -E 'ledger|tickets:|digest' | head -60")
     day = [h for h in history if h.get("end", "") >= (n - dt.timedelta(days=1)).isoformat()]
-    failed = [h for h in day if h.get("status") != "merged"]
+    failed = [h for h in day if not str(h.get("status", "")).startswith("merged")]
     b = budget_status()
     qpath = ROOT / "docs/QUESTIONS.md"
     q_new = ""
@@ -605,7 +611,7 @@ def main() -> None:
                     history.append(res)
                     jsave(hist_p, history[-500:])
                 log(f"RESULT {res['slug']}: {res['status']} (lane {lane})")
-                fails_in_row = 0 if res["status"] == "merged" else fails_in_row + 1
+                fails_in_row = 0 if res["status"].startswith("merged") else fails_in_row + 1
             if (D / "STOP").exists():
                 log("STOP file present; not starting new tasks")
                 time.sleep(300)

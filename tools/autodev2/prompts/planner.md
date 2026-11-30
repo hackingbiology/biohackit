@@ -41,3 +41,5 @@ x02-landscape-taxonomy (Fabio 2026-11-28, high priority for analysis lanes): fir
 
 ## x03 mobile experience priority (Fabio 2026-11-29)
 `openspec/changes/x03-mobile-experience` is cross-module. Plan its a1 audit and b1 mobile gate early (next free code slot after the task in flight), then d1/d2 (installable PWA) and e1 (Today screen). Once the mobile gate exists, every task that adds or edits a frontend route must pass it; c1 fixes are split per route group. TG-i waits for Fabio (Q507).
+
+Blocked attempts: `recent_tasks` entries with status `merged-questions-only` merged nothing but questions (usually a tool or permission the lane does not have). Do not schedule the same task again until docs/QUESTIONS.md holds an answer to that question; pick other work.
