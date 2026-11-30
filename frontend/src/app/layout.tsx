@@ -5,6 +5,7 @@
 
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { BottomNav } from "@/components/BottomNav";
 
 export const metadata: Metadata = {
   title: "biohack.it",
@@ -25,9 +26,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-background text-foreground antialiased">
+    <html lang="en" className="scroll-pb-16">
+      <body className="min-h-screen bg-background text-foreground pb-16 antialiased">
         {children}
+        <BottomNav />
       </body>
     </html>
   );

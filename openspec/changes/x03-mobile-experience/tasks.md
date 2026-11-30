@@ -17,7 +17,7 @@ Cross-module: once TG-b is merged, every later frontend task must pass the mobil
 
 ## TG-e Today screen
 - [x] e1a (code) Today API: GET /api/daily-log/today/?date= merges due intakes, therapy sessions and exercise sessions (reusing their schedules); POST /api/daily-log/intakes/<id>/state/ marks one intake via set_intake_state. Measurements are left out until M05 exists. `backend/protocols/today.py`, `backend/tests/test_today_api.py`
-- [ ] e1b (code) Frontend Today page with one-tap marking and a bottom navigation entry, on the e1a API; planned measurements when M05 is present.
+- [x] e1b (code) Frontend Today page with one-tap marking and a bottom navigation entry, on the e1a API. Done 2026-11-30: `frontend/src/app/today`, `lib/today.ts`, `components/BottomNav.tsx`; `/today` is in the mobile gate route list; planned measurements wait for M05.
 
 ## TG-f Offline queue
 - [ ] f1 (code) Queue in IndexedDB for daily-log marks (Q504), idempotency key per mark so a replay stores one mark, "not yet sent" state, conflict view.

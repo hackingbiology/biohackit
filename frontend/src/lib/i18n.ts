@@ -689,6 +689,67 @@ export const labStrings: Record<Locale, LabStrings> = {
   zh: labEn,
 };
 
+export interface TodayStrings {
+  title: string;
+  loading: string;
+  signedOut: string;
+  signIn: string;
+  empty: string;
+  loadError: string;
+  noSetTime: string;
+  notMarked: string;
+  done: string;
+  markDone: string;
+  markError: string;
+  groups: { intake: string; therapy_session: string; exercise_session: string };
+  states: Record<string, string>;
+}
+
+const todayEn: TodayStrings = {
+  title: "Today",
+  loading: "Loading…",
+  signedOut: "Sign in to see what is due today.",
+  signIn: "Sign in",
+  empty: "Nothing is due today.",
+  loadError: "We could not load today's list. Please try again.",
+  noSetTime: "No set time",
+  notMarked: "Not marked",
+  done: "Done",
+  markDone: "Mark as done",
+  markError: "We could not save that. Please try again.",
+  groups: {
+    intake: "Intakes",
+    therapy_session: "Therapy sessions",
+    exercise_session: "Exercise sessions",
+  },
+  states: {
+    done: "Done",
+    partial: "Partly done",
+    skipped: "Skipped",
+    missed: "Missed",
+  },
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const todayStrings: Record<Locale, TodayStrings> = {
+  en: todayEn,
+  it: todayEn,
+  zh: todayEn,
+};
+
+export interface NavStrings {
+  label: string;
+  today: string;
+}
+
+const navEn: NavStrings = { label: "Main", today: "Today" };
+
+export const navStrings: Record<Locale, NavStrings> = {
+  en: navEn,
+  it: navEn,
+  zh: navEn,
+};
+
 export function pickLocale(lang: string | undefined): Locale {
   const l = (lang ?? "en").toLowerCase();
   if (l.startsWith("it")) return "it";
