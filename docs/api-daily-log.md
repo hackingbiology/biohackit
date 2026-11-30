@@ -10,6 +10,18 @@ Lists the intake events due on `date`, grouped by slot. A missing or invalid `da
 - Each intake has `id`, `protocol`, `intervention_key`, `intervention` (name), `occurrence_index`, `dose` (`amount`, `unit`, `basis` (default `absolute`), `provenance` and `provenance_source` exactly as in the snapshot; empty text when the snapshot has none, never a default. A `per_body_weight` dose also has `absolute_dose: null`: no absolute dose is derived from it), `slot` and `state` (`null` while pending).
 - `reminders`: one entry per due event whose `state` is `null`, with `event_id`, `intervention`, `slot` and a plain `message`. They are shown in the app only.
 
+## `GET /api/daily-log/today/?date=YYYY-MM-DD`
+
+Source: `backend/protocols/today.py`. Everything due for you on `date`, in one list. A missing or invalid `date` gives `400`. Reading writes nothing and sets no state. It reuses the intake schedule, the therapy session list and the exercise session computation; no schedule is computed a second way. Planned measurements are not listed until M05 exists.
+
+- `date`: the date read.
+- `items`: intakes first, then therapy sessions, then exercise sessions, each in the order of its own list. Each has `kind` (`intake`, `therapy_session` or `exercise_session`), `id` (intakes and therapy sessions) or `key` (exercise sessions, `date/kind/occurrence`), `name`, `time` (the intake's slot text, or `null`), `state` (`null` until you mark it) and `mark_url`.
+- `mark_url`: an intake is marked with `POST` on its URL (below), a therapy session with `POST /api/protocols/therapy-sessions/<id>/state/`, an exercise session with `PUT` on `/api/protocols/exercise/sessions/<date>/<kind>/<occurrence>/`.
+
+## `POST /api/daily-log/intakes/<id>/state/`
+
+Source: `backend/protocols/daily_log_views.py`, `backend/protocols/intake.py`. Marks one of your intakes. Body: `{state, amount?, unit?}` with `state` one of `done`, `partial`, `skipped`, `missed`; an amount needs a unit and is allowed only with `done` or `partial`. Any other key, an unknown state or a bad amount gives `400` with the reason; another user's id gives `404`. The answer is `{id, state, amount, unit}`. Only that event changes.
+
 ## `GET /api/daily-log/therapy-sessions/?date=YYYY-MM-DD` or `?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
 Source: `backend/protocols/therapy_schedule.py`. Lists your stored therapy sessions due on one day (`date`) or in a range (`from` and `to`, both included, at most 31 days, Q376). The range form is what a calendar view reads; there is no separate calendar model yet (Q377). Give either `date` or both `from` and `to`: anything else, an invalid date, a `to` before `from` or a longer range gives `400`. Reading creates no session, never changes a state and sends no push, email or other message. Only sessions already created with `POST /api/protocols/therapies/<id>/sessions/` are listed.

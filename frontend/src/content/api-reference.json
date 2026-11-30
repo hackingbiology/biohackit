@@ -82,6 +82,30 @@
           "level": 2
         },
         {
+          "anchor": "api-daily-log-get-api-daily-log-today-date-yyyy-mm-dd",
+          "body": "Source: `backend/protocols/today.py`. Everything due for you on `date`, in one list. A missing or invalid `date` gives `400`. Reading writes nothing and sets no state. It reuses the intake schedule, the therapy session list and the exercise session computation; no schedule is computed a second way. Planned measurements are not listed until M05 exists.\n\n- `date`: the date read.\n- `items`: intakes first, then therapy sessions, then exercise sessions, each in the order of its own list. Each has `kind` (`intake`, `therapy_session` or `exercise_session`), `id` (intakes and therapy sessions) or `key` (exercise sessions, `date/kind/occurrence`), `name`, `time` (the intake's slot text, or `null`), `state` (`null` until you mark it) and `mark_url`.\n- `mark_url`: an intake is marked with `POST` on its URL (below), a therapy session with `POST /api/protocols/therapy-sessions/<id>/state/`, an exercise session with `PUT` on `/api/protocols/exercise/sessions/<date>/<kind>/<occurrence>/`.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/daily-log/today/"
+            }
+          ],
+          "heading": "`GET /api/daily-log/today/?date=YYYY-MM-DD`",
+          "level": 2
+        },
+        {
+          "anchor": "api-daily-log-post-api-daily-log-intakes-id-state",
+          "body": "Source: `backend/protocols/daily_log_views.py`, `backend/protocols/intake.py`. Marks one of your intakes. Body: `{state, amount?, unit?}` with `state` one of `done`, `partial`, `skipped`, `missed`; an amount needs a unit and is allowed only with `done` or `partial`. Any other key, an unknown state or a bad amount gives `400` with the reason; another user's id gives `404`. The answer is `{id, state, amount, unit}`. Only that event changes.",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/daily-log/intakes/<id>/state/"
+            }
+          ],
+          "heading": "`POST /api/daily-log/intakes/<id>/state/`",
+          "level": 2
+        },
+        {
           "anchor": "api-daily-log-get-api-daily-log-therapy-sessions-date-yyyy-mm-dd-or-from-yyyy-mm-dd-to-yyyy-mm-dd",
           "body": "Source: `backend/protocols/therapy_schedule.py`. Lists your stored therapy sessions due on one day (`date`) or in a range (`from` and `to`, both included, at most 31 days, Q376). The range form is what a calendar view reads; there is no separate calendar model yet (Q377). Give either `date` or both `from` and `to`: anything else, an invalid date, a `to` before `from` or a longer range gives `400`. Reading creates no session, never changes a state and sends no push, email or other message. Only sessions already created with `POST /api/protocols/therapies/<id>/sessions/` are listed.\n\nThe list is paged: 100 sessions per page, `page_size` up to 500, `page` from 1 (a page past the end gives `404`). The read is rate limited per user (scope `daily_therapy_sessions`, 60 per minute by default, `DAILY_THERAPY_SESSIONS_THROTTLE_RATE`); above it the answer is `429`. Both numbers are engineering defaults, not measured (Q376).\n\n- `from`, `to`: the dates read (equal when `date` was given).\n- `count`: how many sessions the range holds in all. `next`, `previous`: the address of the next and previous page, or `null`.\n- `sessions`: the sessions of this page. Each has `id`, `therapy`, `therapy_type` (the name of the therapy type), `due_date`, `occurrence_index` and `state` (`done`, `partial`, `skipped`, `missed`, or `null` while pending). The order is fixed: by due date, then therapy type name, then therapy, then occurrence. The query count does not depend on the number of sessions.\n- `therapies`: one entry per therapy that has a session on this page, keyed by the therapy id (as text). Each has `therapy_type` and `values` (a list of `{parameter, value, unit}` exactly as you entered them; a parameter without a value is absent, nothing is filled in). The values are given here once, not on every session.\n- `reminders`: one entry per session of this page whose `state` is `null`, with `event_id`, `therapy_type`, `due_date` and a plain `message` that names the therapy type. A session with any of the four states has none. They are shown in the app only.",
           "endpoints": [
@@ -998,9 +1022,19 @@
       "path": "/api/daily-log/intakes/"
     },
     {
+      "anchor": "api-daily-log-post-api-daily-log-intakes-id-state",
+      "method": "POST",
+      "path": "/api/daily-log/intakes/<id>/state/"
+    },
+    {
       "anchor": "api-daily-log-get-api-daily-log-therapy-sessions-date-yyyy-mm-dd-or-from-yyyy-mm-dd-to-yyyy-mm-dd",
       "method": "GET",
       "path": "/api/daily-log/therapy-sessions/"
+    },
+    {
+      "anchor": "api-daily-log-get-api-daily-log-today-date-yyyy-mm-dd",
+      "method": "GET",
+      "path": "/api/daily-log/today/"
     },
     {
       "anchor": "api-labs-get-api-labs-completeness",

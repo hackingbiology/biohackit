@@ -1,5 +1,12 @@
 ## ADDED Requirements
 
+### Requirement: One read lists what is due, one call marks an intake
+The API SHALL return, for one date and the signed-in user only, every due intake, therapy session and exercise session with its kind, name, time (or none), state (null until the user marks it) and the URL that marks it, and SHALL mark one intake through the existing owner-only state rule. Planned measurements SHALL be left out until M05 exists. No state SHALL be set by default.
+
+#### Scenario: Due items are listed and marked in one tap
+- **WHEN** the user has a due intake, therapy session and exercise session on a date and marks one intake as done
+- **THEN** the list holds all three with state null, only that intake changes, another user's items are never listed and another user's intake id is a 404
+
 ### Requirement: Every page is usable on a phone
 Every frontend route SHALL be usable at 320, 375 and 768 CSS px viewport width without horizontal scrolling, with every interactive target at least 24×24 CSS px, with text zoomable to 200 % without loss of content, and with no axe-core violation.
 

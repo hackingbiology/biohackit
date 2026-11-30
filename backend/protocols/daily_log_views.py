@@ -3,6 +3,7 @@
 
 from datetime import date
 
+from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.request import Request  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.response import Response  # type: ignore[import-untyped]  # DRF ships no stubs
@@ -10,8 +11,11 @@ from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
 
 from .daily_schedule import daily_intake_schedule
+from .intake import set_intake_state
+from .models import IntakeEvent
 from .therapy_schedule import due_therapy_sessions, page_payload
-from .therapy_views import TherapySessionPagination
+from .therapy_views import TherapySessionPagination, _body, _or_400
+from .today import today_items
 
 RANGE_HINT = "Give either date, or both from and to."
 
@@ -40,6 +44,51 @@ class DailyIntakesView(APIView):
 
     def get(self, request: Request) -> Response:
         return Response(daily_intake_schedule(request.user, _date(request, "date")))
+
+
+class TodayView(APIView):
+    """Everything due on one date for the signed-in user; read-only."""
+
+    http_method_names = ["get", "head", "options"]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "daily_today"
+
+    def get(self, request: Request) -> Response:
+        return Response(today_items(request.user, _date(request, "date")))
+
+
+class IntakeStateView(APIView):
+    """Mark one intake of the signed-in user; another user's id is a 404."""
+
+    http_method_names = ["post", "options"]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "intake_state"
+
+    def post(self, request: Request, pk: int) -> Response:
+        event = get_object_or_404(IntakeEvent, pk=pk, owner=request.user)
+        body = _body(request)
+        unknown = sorted(k for k in body if k not in ("state", "amount", "unit"))
+        if unknown:
+            raise ValidationError({"detail": f"unknown key: {unknown[0]}"})
+        updated = _or_400(
+            lambda: set_intake_state(
+                event,
+                request.user,
+                body.get("state"),
+                body.get("amount"),
+                body.get("unit"),
+            )
+        )
+        return Response(
+            {
+                "id": updated.pk,
+                "state": updated.state,
+                "amount": None
+                if updated.entered_amount is None
+                else str(updated.entered_amount),
+                "unit": updated.entered_unit,
+            }
+        )
 
 
 class DailyTherapySessionsView(APIView):
