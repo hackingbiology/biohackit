@@ -6,7 +6,7 @@ FROZEN criteria (docs/ROADMAP.md) — never relax:
 2. Scientific-grade data: every stored or seeded value carries provenance; NEVER invent data, ranges, doses, citations, codes, URLs, package names or APIs. If you cannot verify something, leave it out and record a question.
 3. WCAG 2.2 AA, mobile-first, i18n (EN then IT/ZH), plain language for end users.
 4. AI (AI4L) writes words only, labelled and cached, listed in the AI surfaces map; numbers are deterministic code.
-5. Stack: Django + PostgreSQL/TimescaleDB, Next.js PWA, FHIR/OMOP, LOINC/UCUM, RxNorm/ATC/PubChem/UNII, Evipedia MCP, AI4L.
+5. Stack: Django + SQLite by default (x04 self-contained runtime: one process, one data directory; never add PostgreSQL/TimescaleDB-specific code, `django.contrib.postgres` or `RunSQL` outside the search adapter, or a new service), Next.js PWA as static export, FHIR/OMOP, LOINC/UCUM, RxNorm/ATC/PubChem/UNII, Evipedia MCP, AI4L.
 6. Every SHALL scenario has a test that declares it with a comment `scenario: <capability>::<scenario-slug>` (ids: run `python3 tools/trace/matrix.py --json`). CI green.
 
 Anti-hallucination discipline: every claim you make must be backed by something you actually ran or read in this repo (file:line, command output). Do not report work as done unless the command proving it succeeded. Say "unknown" rather than guess.

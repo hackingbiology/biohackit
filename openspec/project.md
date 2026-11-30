@@ -71,4 +71,4 @@ Each capability lives under `specs/<capability>/spec.md`. Module codes (M1–M13
 
 ## Tech context (from spec §8, not re-decided here)
 
-Backend Python/Django · PostgreSQL (+TimescaleDB) · Next.js/React PWA · HL7 FHIR internal vocabulary, OMOP export · LOINC + UCUM for analytes · RxNorm/ATC/PubChem/UNII for substances · Discourse (Rapamycin News) for community · component reuse from `get-based` (AGPL) · external evidence from **Evipedia** (Forever Healthy, CC BY 4.0) via `evipedia-mcp` · AI review generation via **AI4L** (MIT, audit-based prompting).
+Backend Python/Django · SQLite by default, one data directory, one process (x04; PostgreSQL optional and ORM-portable only, no TimescaleDB) · Next.js/React PWA built as a static export served by Django · HL7 FHIR internal vocabulary, OMOP export · LOINC + UCUM for analytes · RxNorm/ATC/PubChem/UNII for substances · Discourse (Rapamycin News) for community · component reuse from `get-based` (AGPL) · external evidence from **Evipedia** (Forever Healthy, CC BY 4.0) via `evipedia-mcp` · AI review generation via **AI4L** (MIT, audit-based prompting).

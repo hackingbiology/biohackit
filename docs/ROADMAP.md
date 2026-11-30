@@ -17,7 +17,8 @@ until *everything* is done; then Fabio starts using it as first user.
    narration, reviews, explanations, summaries; deterministic code for every number,
    threshold, mapping and statistic. Every AI output labelled + cached + listed in the AI
    surfaces map (`ai-uses-and-attribution`).
-5. Stack (project.md): Django + PostgreSQL/TimescaleDB · Next.js PWA · FHIR/OMOP · AGPL-3.0.
+5. Stack (project.md): Django + SQLite (one file; PostgreSQL optional, ORM-portable only) · Next.js PWA as a static export served by Django · FHIR/OMOP · AGPL-3.0.
+   **Self-contained runtime (Fabio 2026-11-30, design principle):** the whole application runs as ONE process with ONE data directory, installable and runnable on a personal desktop; no orchestration of several services, no database server, no Node.js server, no broker. TimescaleDB is dropped. See `openspec/changes/x04-self-contained-runtime/`.
 6. Tests for every requirement scenario (SHALL ⇒ test). CI green before moving on.
 
 ## Module order (dependency-driven)

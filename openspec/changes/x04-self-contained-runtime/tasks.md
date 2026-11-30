@@ -1,0 +1,27 @@
+# Tasks — x04 self-contained runtime
+
+Design principle (Fabio 2026-11-30): one process, one data directory, runs on a desktop, no orchestration of many services. HIGH priority: it changes the base every other module builds on. From now on no task may add PostgreSQL/TimescaleDB-specific code or a new service.
+
+## TG-a Inventory
+- [ ] a1 (analysis) List every PostgreSQL/TimescaleDB-specific construct, every server-side Next.js feature (rewrites, middleware, server components reading cookies/headers, dynamic routes) and every external service the code assumes; record them with file:line and the portable replacement in `docs/analysis/self-contained-inventory.md`.
+
+## TG-b Embedded database
+- [ ] b1 (code) Default `DATABASE_URL` to an SQLite file in the data directory (WAL, `transaction_mode="IMMEDIATE"`, busy timeout); remove `django-timescaledb` and the engine override; the hypertable migration becomes a no-op on SQLite and an index on (subject, time) is added; CI and gates run the suite on SQLite (Q726).
+- [ ] b2 (code) Search adapter: move `SearchVector`/`pg_trgm`/GIN use into `terminology/search_backends/`; SQLite FTS5 tables (unicode61 and trigram tokenizers) kept in sync on import; same ranking contract and limits; remove `django.contrib.postgres` from INSTALLED_APPS.
+- [ ] b3 (code) Portability gate in `gates.sh` and CI: fails on `django.contrib.postgres` or `RunSQL` outside the adapter, on a TimescaleDB dependency, and on a new service in docker-compose.
+- [ ] b4 (code) LOINC import on SQLite in minutes: batched inserts in one transaction, FTS rebuild at the end (merges with the LOINC release task 2 speed target; COPY is not portable).
+
+## TG-c Static frontend
+- [ ] c1 (code) `output: "export"`; remove rewrites and the middleware (client-side guard); dynamic routes fetch in the browser; locale from the client (Q729).
+- [ ] c2 (code) Django serves the export (WhiteNoise or a small static view) with the correct fallback for client routes; one origin for UI and API.
+
+## TG-d One process
+- [ ] d1 (code) `biohackit serve`: data directory (Q732), migrate on start, production WSGI server in-process (Q728), print/open the URL; `biohackit` console entry point in `backend/pyproject.toml`.
+- [ ] d2 (code) In-process background jobs from a jobs table (Q730, Q110 answer); no broker.
+- [ ] d3 (code) Optional services: e-mail file backend by default, AI and OCR report "not configured".
+
+## TG-e Packaging and hosting
+- [ ] e1 (code) Build one Python package that contains the static frontend; `pipx install` / `uv tool install` then `biohackit serve`; a clean-machine smoke test in CI.
+- [ ] e2 (code) Docker: one container, one volume; reduce `docker-compose*.yml` to it; staging moved with `dumpdata`/`loaddata` (demo data only).
+- [ ] e3 (docs) "Run biohack.it on your desktop" guide (EN, then IT/ZH), two commands.
+- [ ] e4 (analysis) Single-file desktop binary options (PyInstaller, Briefcase, others): size, signing, licence; recommendation only (Q731).

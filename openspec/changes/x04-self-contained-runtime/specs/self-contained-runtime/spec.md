@@ -1,0 +1,51 @@
+## ADDED Requirements
+
+### Requirement: The whole application runs as one process
+The system SHALL start its API, user interface and background jobs with a single command (`biohackit serve`) in one operating-system process, with no database server, Node.js server, message broker or other service to install or start, and SHALL apply pending database migrations on start.
+
+#### Scenario: Fresh desktop start
+- **WHEN** a user installs the package on a machine with only Python and runs `biohackit serve` with an empty data directory
+- **THEN** one process creates the database file, applies all migrations, serves the user interface and the API on one local URL, and the sign-in page loads
+
+#### Scenario: No second service is needed
+- **WHEN** the application runs with its default settings
+- **THEN** no TCP connection is opened to a database server, a Node.js server or a broker, and the full test suite passes against the default database
+
+### Requirement: Data lives in one data directory
+The system SHALL keep all its persistent state — the database file, uploaded files and imported reference releases — under one data directory, configurable by one setting, with a per-user default for each operating system.
+
+#### Scenario: Backup is a copy of the directory
+- **WHEN** the process is stopped, the data directory is copied to another machine and `biohackit serve` is started there with that directory
+- **THEN** the same users, measurements, uploads and terminology are present
+
+### Requirement: Database-portable code
+The code SHALL use only database features available through the Django ORM on SQLite; any database-specific code (full-text search) SHALL live behind one adapter module, and no TimescaleDB feature SHALL be used.
+
+#### Scenario: Portability gate
+- **WHEN** a change imports `django.contrib.postgres` or uses `RunSQL` outside the search adapter, or adds a TimescaleDB dependency
+- **THEN** the gate fails and names the file
+
+#### Scenario: Measurements without a hypertable
+- **WHEN** measurements of one subject are listed for a time window on the default database
+- **THEN** the result equals the previous hypertable behaviour (same rows, same order) and uses the (subject, time) index
+
+### Requirement: Terminology search works on the embedded database
+The LOINC and substance search SHALL return ranked matches for whole words and for partial names (at least three characters) on the default database, with the same throttling and length limits as before.
+
+#### Scenario: Partial name match
+- **WHEN** a user searches "chol" with the LOINC 2.83 core table imported
+- **THEN** terms whose names contain "cholesterol" are returned, ranked, within the existing limits
+
+### Requirement: The interface is served without a JavaScript server
+The frontend SHALL be built as static files that the same process serves on the same origin as the API; pages that need server data SHALL fetch it in the browser; no route SHALL depend on a Node.js runtime.
+
+#### Scenario: Every route works from the static build
+- **WHEN** the static build is served by `biohackit serve` and each frontend route is opened, including dynamic routes such as `/labs/reports/<id>`
+- **THEN** each page renders, signed-out access to a protected page leads to sign-in, and no request goes to a Node.js process
+
+### Requirement: No external service is required to run
+E-mail, AI narration, OCR and any third-party API SHALL be optional; with none configured, every core feature (accounts, data entry, import, export, search) SHALL work, and each optional feature SHALL say plainly in the interface that it is not configured.
+
+#### Scenario: Offline desktop
+- **WHEN** the application runs on a machine without network access and without e-mail or AI settings
+- **THEN** sign-up confirmation is written to the local mail file, data entry and export work, and AI-only features show "not configured" instead of an error
