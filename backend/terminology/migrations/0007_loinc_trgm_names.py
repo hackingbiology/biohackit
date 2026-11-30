@@ -2,13 +2,17 @@
 import django.contrib.postgres.indexes
 from django.db import migrations
 
+from biohackit.migration_ops import PostgresOnly
 
-def _trgm(model: str, field: str, name: str) -> migrations.AddIndex:
-    return migrations.AddIndex(
-        model_name=model,
-        index=django.contrib.postgres.indexes.GinIndex(
-            fields=[field], name=name, opclasses=["gin_trgm_ops"]
-        ),
+
+def _trgm(model: str, field: str, name: str) -> PostgresOnly:
+    return PostgresOnly(
+        migrations.AddIndex(
+            model_name=model,
+            index=django.contrib.postgres.indexes.GinIndex(
+                fields=[field], name=name, opclasses=["gin_trgm_ops"]
+            ),
+        )
     )
 
 

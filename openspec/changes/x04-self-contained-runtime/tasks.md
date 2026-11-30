@@ -6,7 +6,8 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 - [ ] a1 (analysis) List every PostgreSQL/TimescaleDB-specific construct, every server-side Next.js feature (rewrites, middleware, server components reading cookies/headers, dynamic routes) and every external service the code assumes; record them with file:line and the portable replacement in `docs/analysis/self-contained-inventory.md`.
 
 ## TG-b Embedded database
-- [ ] b1 (code) Default `DATABASE_URL` to an SQLite file in the data directory (WAL, `transaction_mode="IMMEDIATE"`, busy timeout); remove `django-timescaledb` and the engine override; the hypertable migration becomes a no-op on SQLite and an index on (subject, time) is added; CI and gates run the suite on SQLite (Q726).
+- [x] b1 part 1 (code) Unset `DATABASE_URL` means an SQLite file in the data directory (WAL, `transaction_mode="IMMEDIATE"`, busy timeout); `django-timescaledb` and the engine override removed; the hypertable migration is a no-op and an index on (user, time) is added; the Postgres-only LOINC index steps are skipped on SQLite so `migrate` succeeds.
+- [ ] b1 part 2 (code) CI and gates run the suite on SQLite (Q726), after or together with b2 (search queries are still Postgres-only until then); remove the Postgres service from CI.
 - [ ] b2 (code) Search adapter: move `SearchVector`/`pg_trgm`/GIN use into `terminology/search_backends/`; SQLite FTS5 tables (unicode61 and trigram tokenizers) kept in sync on import; same ranking contract and limits; remove `django.contrib.postgres` from INSTALLED_APPS.
 - [ ] b3 (code) Portability gate in `gates.sh` and CI: fails on `django.contrib.postgres` or `RunSQL` outside the adapter, on a TimescaleDB dependency, and on a new service in docker-compose.
 - [ ] b4 (code) LOINC import on SQLite in minutes: batched inserts in one transaction, FTS rebuild at the end (merges with the LOINC release task 2 speed target; COPY is not portable).

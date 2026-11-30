@@ -6,6 +6,8 @@ import django.db.models.functions.text
 from django.contrib.postgres.operations import TrigramExtension
 from django.db import migrations, models
 
+from biohackit.migration_ops import PostgresOnly
+
 
 class Migration(migrations.Migration):
     dependencies = [
@@ -13,30 +15,36 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        TrigramExtension(),
-        migrations.AddIndex(
-            model_name="loincterm",
-            index=django.contrib.postgres.indexes.GinIndex(
-                fields=["long_common_name"],
-                name="loinc_trgm_long_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
+        PostgresOnly(TrigramExtension()),
+        PostgresOnly(
+            migrations.AddIndex(
+                model_name="loincterm",
+                index=django.contrib.postgres.indexes.GinIndex(
+                    fields=["long_common_name"],
+                    name="loinc_trgm_long_idx",
+                    opclasses=["gin_trgm_ops"],
+                ),
+            )
         ),
-        migrations.AddIndex(
-            model_name="loincterm",
-            index=django.contrib.postgres.indexes.GinIndex(
-                fields=["short_name"],
-                name="loinc_trgm_short_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
+        PostgresOnly(
+            migrations.AddIndex(
+                model_name="loincterm",
+                index=django.contrib.postgres.indexes.GinIndex(
+                    fields=["short_name"],
+                    name="loinc_trgm_short_idx",
+                    opclasses=["gin_trgm_ops"],
+                ),
+            )
         ),
-        migrations.AddIndex(
-            model_name="loincterm",
-            index=django.contrib.postgres.indexes.GinIndex(
-                fields=["component"],
-                name="loinc_trgm_comp_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
+        PostgresOnly(
+            migrations.AddIndex(
+                model_name="loincterm",
+                index=django.contrib.postgres.indexes.GinIndex(
+                    fields=["component"],
+                    name="loinc_trgm_comp_idx",
+                    opclasses=["gin_trgm_ops"],
+                ),
+            )
         ),
         migrations.AddIndex(
             model_name="loincterm",
@@ -45,13 +53,15 @@ class Migration(migrations.Migration):
                 name="loinc_num_upper_idx",
             ),
         ),
-        migrations.AddIndex(
-            model_name="loincterm",
-            index=django.contrib.postgres.indexes.GinIndex(
-                django.contrib.postgres.search.SearchVector(
-                    "long_common_name", "short_name", "component", config="simple"
+        PostgresOnly(
+            migrations.AddIndex(
+                model_name="loincterm",
+                index=django.contrib.postgres.indexes.GinIndex(
+                    django.contrib.postgres.search.SearchVector(
+                        "long_common_name", "short_name", "component", config="simple"
+                    ),
+                    name="loinc_fts_idx",
                 ),
-                name="loinc_fts_idx",
-            ),
+            )
         ),
     ]

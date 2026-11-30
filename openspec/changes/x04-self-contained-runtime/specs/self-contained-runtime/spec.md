@@ -14,6 +14,10 @@ The system SHALL start its API, user interface and background jobs with a single
 ### Requirement: Data lives in one data directory
 The system SHALL keep all its persistent state — the database file, uploaded files and imported reference releases — under one data directory, configurable by one setting, with a per-user default for each operating system.
 
+#### Scenario: Database defaults to the data directory
+- **WHEN** `DATABASE_URL` is unset and `manage.py migrate` runs
+- **THEN** the SQLite file `biohackit.sqlite3` is created in the data directory in WAL mode with every migration applied, and a set `DATABASE_URL` still selects that database
+
 #### Scenario: Backup is a copy of the directory
 - **WHEN** the process is stopped, the data directory is copied to another machine and `biohackit serve` is started there with that directory
 - **THEN** the same users, measurements, uploads and terminology are present

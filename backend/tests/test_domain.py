@@ -89,21 +89,37 @@ def test_measurement_aggregation_eligibility(user, biomarker):
     assert none.is_aggregation_eligible is False
 
 
-def test_measurement_hypertable_insert(user, biomarker):
+# scenario: self-contained-runtime::measurements-without-a-hypertable
+def test_measurements_listed_for_a_time_window(user, biomarker):
     now = timezone.now()
-    make(user, biomarker, time=now)
-    hit = Measurement.objects.filter(
-        time__gte=now - timedelta(hours=1), time__lte=now + timedelta(hours=1)
+    other = User.objects.create_user(
+        email="o@example.com", password="correct-horse-battery-9"
     )
-    assert hit.count() == 1
+    inside = [
+        make(user, biomarker, time=now - timedelta(minutes=m)) for m in (30, 10, 20)
+    ]
+    make(user, biomarker, time=now - timedelta(days=2))
+    make(other, biomarker, time=now - timedelta(minutes=15))
+    hit = Measurement.objects.filter(
+        user=user, time__gte=now - timedelta(hours=1), time__lte=now
+    ).order_by("time")
+    assert [m.pk for m in hit] == [
+        inside[0].pk,
+        inside[2].pk,
+        inside[1].pk,
+    ]
+    assert "measurement_user_time_idx" in _plan(hit)
 
 
-def test_measurement_table_is_hypertable(db):
+def _plan(queryset) -> str:
+    sql, params = queryset.query.sql_with_params()
     with connection.cursor() as c:
-        c.execute(
-            "SELECT count(*) FROM timescaledb_information.hypertables WHERE hypertable_name='core_measurement'"
-        )
-        assert c.fetchone()[0] == 1
+        if connection.vendor == "postgresql":
+            c.execute("SET LOCAL enable_seqscan = off")
+            c.execute(f"EXPLAIN {sql}", params)
+        else:
+            c.execute(f"EXPLAIN QUERY PLAN {sql}", params)
+        return "\n".join(str(row) for row in c.fetchall())
 
 
 def test_biomarker_roles_distinct():

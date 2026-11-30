@@ -19,7 +19,6 @@ dependencies = [
     { name = "django" },
     { name = "django-allauth", extra = ["mfa"] },
     { name = "django-environ" },
-    { name = "django-timescaledb" },
     { name = "djangorestframework" },
     { name = "djangorestframework-simplejwt" },
     { name = "gunicorn" },
@@ -51,7 +50,6 @@ requires-dist = [
     { name = "django", specifier = ">=5.0,<6.0" },
     { name = "django-allauth", extras = ["mfa"], specifier = ">=0.61" },
     { name = "django-environ", specifier = ">=0.11" },
-    { name = "django-timescaledb", specifier = ">=0.2.6" },
     { name = "djangorestframework", specifier = ">=3.15" },
     { name = "djangorestframework-simplejwt", specifier = ">=5.3" },
     { name = "factory-boy", marker = "extra == 'dev'", specifier = ">=3.3" },
@@ -382,12 +380,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/57/e1/4c4ddcf6e90f023e8
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1a/fe/67b423fc30f16d10259e901320fbc121746bf168aaaad9043e6ebb0110c1/django_environ-0.14.0-py3-none-any.whl", hash = "sha256:8dbe8a57f0a540ab8abd6f54f230de5e99e3a2c9d797cb9caecb037bca3d47d8", size = 20934, upload-time = "2026-06-18T22:49:54.355Z" },
 ]
-
-[[package]]
-name = "django-timescaledb"
-version = "0.2.13"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/85/9f/88107d46771b0236a80db0ab4324650b73973187141f214b24f46b7c4cf2/django-timescaledb-0.2.13.tar.gz", hash = "sha256:3a2dcdf224af318c6c813c7fbf323fa73ae9bd12d33cdf7540e34344ae62f739", size = 13264, upload-time = "2023-02-07T13:15:57.529Z" }
 
 [[package]]
 name = "djangorestframework"

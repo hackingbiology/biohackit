@@ -13,7 +13,6 @@ dependencies = [
     "django-allauth[mfa,socialaccount]>=65.0",
     "psycopg[binary]>=3.1",
     "django-environ>=0.11",
-    "django-timescaledb>=0.2.6",
     "whitenoise>=6.6",
     "gunicorn>=27.0",
 ]

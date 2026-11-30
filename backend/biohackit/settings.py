@@ -3,12 +3,18 @@
 # Copyright (C) HackingBiology 2026 — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+import os
+import sys
 from datetime import timedelta
 from pathlib import Path
 
 import environ
 
-from biohackit.dboptions import with_trgm_threshold
+from biohackit.dboptions import (
+    default_data_dir,
+    sqlite_database,
+    with_trgm_threshold,
+)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -19,7 +25,6 @@ env = environ.Env(
     CSRF_TRUSTED_ORIGINS=(list, []),
     NOINDEX=(bool, False),
     EMAIL_BACKEND=(str, "django.core.mail.backends.smtp.EmailBackend"),
-    DATABASE_URL=(str, "postgres://biohackit:biohackit@localhost:5432/biohackit"),
 )
 # Read .env file if present; CI/production inject env vars directly.
 environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
@@ -96,20 +101,22 @@ TEMPLATES = [
 WSGI_APPLICATION = "biohackit.wsgi.application"
 
 # --- Database --------------------------------------------------------------- #
-# django-timescaledb backend wraps the standard PostgreSQL backend and adds
-# TimescaleDB extension management (create_hypertable etc.).
-DATABASES = {
-    "default": env.db(
-        "DATABASE_URL",
-        default="postgres://biohackit:biohackit@localhost:5432/biohackit",
-    )
-}
-DATABASES["default"]["ENGINE"] = "timescale.db.backends.postgresql"
-# Cut-off used by the indexable `<%` word-similarity operator of the LOINC search
-# (terminology/search.py). pg_trgm's default 0.6 would miss a one-letter typo of a
-# six-letter word ("glucse" scores 0.571), so it is lowered for every connection.
-_db_options = DATABASES["default"].setdefault("OPTIONS", {})
-_db_options["options"] = with_trgm_threshold(str(_db_options.get("options", "")))
+# Default: one SQLite file in the data directory (x04). DATABASE_URL still selects
+# PostgreSQL (or any other engine) explicitly.
+if env.str("DATABASE_URL", default=""):
+    DATABASES = {"default": env.db("DATABASE_URL")}
+else:
+    DATABASES = {
+        "default": sqlite_database(
+            default_data_dir(sys.platform, os.environ, Path.home())
+        )
+    }
+if DATABASES["default"]["ENGINE"].endswith("postgresql"):
+    # Cut-off used by the indexable `<%` word-similarity operator of the LOINC search
+    # (terminology/search.py). pg_trgm's default 0.6 would miss a one-letter typo of a
+    # six-letter word ("glucse" scores 0.571), so it is lowered for every connection.
+    _db_options = DATABASES["default"].setdefault("OPTIONS", {})
+    _db_options["options"] = with_trgm_threshold(str(_db_options.get("options", "")))
 
 # --- Auth ------------------------------------------------------------------- #
 # Custom user model is added in TG2 (accounts app).  AUTH_USER_MODEL will be

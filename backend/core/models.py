@@ -151,8 +151,8 @@ class Biomarker(models.Model):
 
 
 class Measurement(models.Model):
-    """Time-series value with provenance. Backed by a TimescaleDB hypertable on `time`
-    (migration 0002; PK is composite (id, time) at DB level)."""
+    """Time-series value with provenance; listed by subject and time window via the
+    (user, time) index."""
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     biomarker = models.ForeignKey(Biomarker, on_delete=models.PROTECT)
@@ -163,6 +163,11 @@ class Measurement(models.Model):
     laboratory = models.CharField(max_length=200, null=True, blank=True)
     method = models.CharField(max_length=200, null=True, blank=True)
     is_aggregation_eligible = models.BooleanField(default=False)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["user", "time"], name="measurement_user_time_idx")
+        ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
         # The analyte must be coded; the unit must be stored and equal to the analyte
