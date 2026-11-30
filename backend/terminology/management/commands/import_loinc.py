@@ -8,23 +8,27 @@ from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
-from terminology.loinc_importer import DEFAULT_DIR, LoincImportError, import_release
+from terminology.loinc_importer import DEFAULT_DIR, LoincImportError, import_path
 
 
 class Command(BaseCommand):
     help = (
-        "Idempotently import the user-supplied LOINC core table (Loinc.csv) and the "
+        "Idempotently import a user-supplied LOINC release, as the unpacked folder "
+        "(LoincTable/Loinc.csv, AccessoryFiles/...) or as Loinc_<version>.zip: the "
+        "core table (Loinc.csv) and the "
         "optional ConsumerName, LinguisticVariants (it-IT, zh-CN), Part, LoincPartLink_Primary, "
         "AnswerList and LoincAnswerListLink files."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
-        parser.add_argument("dir", nargs="?", default=str(DEFAULT_DIR))
+        parser.add_argument(
+            "dir", nargs="?", default=str(DEFAULT_DIR), help="release folder or .zip"
+        )
         parser.add_argument("--release-version", default="")
 
     def handle(self, *args: Any, **options: Any) -> None:
         try:
-            summary = import_release(Path(options["dir"]), options["release_version"])
+            summary = import_path(Path(options["dir"]), options["release_version"])
         except LoincImportError as exc:
             raise CommandError(str(exc)) from exc
         out = self.stdout.write

@@ -9,9 +9,12 @@ docs/ecosystem/m01-terminology.md. Nothing from LOINC is stored in the repositor
 
 import csv
 import re
+import stat
+import tempfile
+import zipfile
 from dataclasses import dataclass, field
 from datetime import date
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist
@@ -33,7 +36,10 @@ from terminology.models import (
 DEFAULT_DIR = Path(settings.BASE_DIR).parent / "data" / "vendor" / "loinc"
 FILENAME = "Loinc.csv"
 SOURCE_URL = "https://loinc.org/license/"
-SOURCE_LICENCE = "LOINC licence terms unverified (Q10)"
+SOURCE_LICENCE = (
+    "LOINC licence 5.8 (verified, Q10): free use and distribution with the notice (s9, s10); "
+    "Group 1 fields unchanged (s2); no competing standard (s1)"
+)
 
 # CSV column -> LoincTerm field
 COLUMNS = {
@@ -104,9 +110,10 @@ ANSWER_LINK_COLUMNS = {
 
 ABSENT_HELP = (
     "LOINC release not found in {directory}. Obtain the LOINC release yourself "
-    "(licence: https://loinc.org/license/), unpack it, and place Loinc.csv in "
-    "data/vendor/loinc/ (git-ignored), or pass the directory: "
-    "manage.py import_loinc <dir> --release-version <version>."
+    "(licence: https://loinc.org/license/) and place it, unpacked "
+    "(LoincTable/Loinc.csv, AccessoryFiles/...) or as the Loinc_<version>.zip, in "
+    "data/vendor/loinc/ (git-ignored), or pass the folder or the zip: "
+    "manage.py import_loinc <dir-or-zip> --release-version <version>."
 )
 
 
@@ -140,6 +147,49 @@ class Row:
     line: str
     key: str
     values: dict[str, str]
+
+
+def check_zip_members(archive: zipfile.ZipFile, name: str) -> None:
+    """Refuse absolute, '..', backslash/drive and symlink members before extracting."""
+    for info in archive.infolist():
+        member = info.filename
+        pure = PurePosixPath(member)
+        unsafe = (
+            pure.is_absolute()
+            or ".." in pure.parts
+            or "\\" in member
+            or stat.S_ISLNK(info.external_attr >> 16)
+        )
+        if unsafe:
+            raise LoincImportError(f"{name}: unsafe member {member!r}, import aborted")
+
+
+def release_root(directory: Path) -> Path:
+    """The folder holding the release: itself, or its single top-level folder
+    (a zip may wrap everything in one)."""
+    if (directory / "LoincTable" / FILENAME).is_file() or (
+        directory / FILENAME
+    ).is_file():
+        return directory
+    folders = [p for p in directory.iterdir() if p.is_dir()]
+    if len(folders) == 1:
+        return folders[0]
+    return directory
+
+
+def import_path(path: Path, release_version: str) -> ImportSummary:
+    """Import a release given as a folder (official layout) or as the release .zip."""
+    if path.suffix.lower() != ".zip":
+        return import_release(path, release_version)
+    if not path.is_file():
+        raise LoincImportError(ABSENT_HELP.format(directory=path))
+    try:
+        with zipfile.ZipFile(path) as archive, tempfile.TemporaryDirectory() as tmp:
+            check_zip_members(archive, path.name)
+            archive.extractall(tmp)
+            return import_release(release_root(Path(tmp)), release_version)
+    except zipfile.BadZipFile as exc:
+        raise LoincImportError(f"{path.name}: not a readable zip file") from exc
 
 
 def find_table(directory: Path) -> Path:
@@ -508,7 +558,7 @@ def import_release(directory: Path, release_version: str) -> ImportSummary:
     )
     created = updated = 0
     with transaction.atomic():
-        source, _ = Source.objects.get_or_create(
+        source, source_created = Source.objects.get_or_create(
             name="LOINC",
             version=release_version,
             defaults={
@@ -517,6 +567,9 @@ def import_release(directory: Path, release_version: str) -> ImportSummary:
                 "retrieved_at": date.today(),
             },
         )
+        if not source_created and source.licence != SOURCE_LICENCE:
+            source.licence = SOURCE_LICENCE
+            source.save(update_fields=["licence"])
         for row in rows:
             _, was_created = LoincTerm.objects.update_or_create(
                 loinc_num=row.key, defaults={**row.values, "source": source}

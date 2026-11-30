@@ -8,7 +8,7 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-from terminology.loinc_importer import DEFAULT_DIR
+from terminology.loinc_importer import DEFAULT_DIR, SOURCE_LICENCE
 from terminology.models import LoincTerm, Source
 from terminology.seed_loader import SEED_DIR, inspect_seed_dir
 
@@ -105,7 +105,7 @@ def test_import_records_version_as_source(db):
     run(FIXTURE, version="TEST-9")
     source = Source.objects.get(name="LOINC", version="TEST-9")
     assert source.url == "https://loinc.org/license/"
-    assert "unverified" in source.licence
+    assert source.licence == SOURCE_LICENCE
     assert source.retrieved_at is not None
     assert set(LoincTerm.objects.values_list("source_id", flat=True)) == {source.pk}
 

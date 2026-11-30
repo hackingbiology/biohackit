@@ -85,13 +85,31 @@ The system SHALL NOT ship SNOMED or the full LOINC table; it SHALL load them onl
 - **THEN** they contain only openly licensed or explicitly permitted content, with licence noted in `Source`
 
 ### Requirement: Full LOINC release is imported from user-supplied files
-The system SHALL import the LOINC core table (Loinc.csv) from user-supplied files with `manage.py import_loinc`, idempotently and in one transaction, SHALL link every imported term to a `Source` recording the release version, and SHALL NOT commit any LOINC content to the repository.
+The system SHALL import the LOINC core table (Loinc.csv) from user-supplied files, given either as a folder in the official release layout (`LoincTable/Loinc.csv`, `AccessoryFiles/...`, no symlink needed) or as the release `.zip` itself, with `manage.py import_loinc`, idempotently and in one transaction, SHALL link every imported term to a `Source` recording the release version, and SHALL NOT commit any LOINC content to the repository.
 
 #### Scenario: LOINC release absent
 - **WHEN** `import_loinc` runs and the release directory or Loinc.csv is absent
 - **THEN** the command fails with a non-zero exit and no traceback
 - **AND** the message names `data/vendor/loinc/` and how to obtain the release
 - **AND** nothing is written
+
+#### Scenario: LOINC release read from the official layout without symlink
+- **WHEN** `import_loinc` runs on a folder that has `LoincTable/Loinc.csv` and accessory files but no `Loinc.csv` at its top
+- **THEN** the core table and the accessory files are imported
+
+#### Scenario: LOINC release read from the zip
+- **WHEN** `import_loinc` runs on a `.zip` of the release, with the table at the zip root or under one top-level folder
+- **THEN** the result is the same as for the unpacked folder
+- **AND** the version is taken only from `--release-version`
+
+#### Scenario: Unsafe zip member aborts the import
+- **WHEN** the zip has a member with an absolute path, a `..` component or a symlink
+- **THEN** the import fails naming the member, before anything is extracted or written
+
+#### Scenario: LOINC Source records the verified licence terms
+- **WHEN** `import_loinc` runs (again) for a release version
+- **THEN** its `Source(name='LOINC', version)` licence states the verified terms (LOINC licence 5.8: free use and distribution with the notice, Group 1 fields unchanged, no competing standard)
+- **AND** a Source row imported earlier with other licence text is updated, not duplicated
 
 #### Scenario: LOINC import is idempotent
 - **WHEN** `import_loinc` runs twice on the same release
