@@ -703,6 +703,7 @@ export interface TodayStrings {
   markError: string;
   groups: { intake: string; therapy_session: string; exercise_session: string };
   states: Record<string, string>;
+  exerciseKinds: Record<string, string>;
 }
 
 const todayEn: TodayStrings = {
@@ -727,6 +728,11 @@ const todayEn: TodayStrings = {
     partial: "Partly done",
     skipped: "Skipped",
     missed: "Missed",
+  },
+  exerciseKinds: {
+    strength: "Strength",
+    cardio: "Cardio",
+    mobility: "Mobility",
   },
 };
 

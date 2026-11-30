@@ -6,7 +6,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { todayStrings, pickLocale, type TodayStrings } from "@/lib/i18n";
 import {
@@ -25,31 +25,44 @@ function TodayRow({
   item,
   t,
   failed,
+  pending,
   onDone,
 }: {
   item: TodayItem;
   t: TodayStrings;
   failed: boolean;
-  onDone: () => void;
+  pending: boolean;
+  onDone: () => Promise<boolean>;
 }) {
+  const statusRef = useRef<HTMLParagraphElement>(null);
   const state = item.state ? (t.states[item.state] ?? item.state) : t.notMarked;
-  const isDone = item.state === "done";
+  const name =
+    item.kind === "exercise_session" ? (t.exerciseKinds[item.name] ?? item.name) : item.name;
   return (
     <li className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
-      <p className="font-semibold">{item.name}</p>
+      <p className="font-semibold">{name}</p>
       <p className="text-sm">{item.time ?? t.noSetTime}</p>
-      <p role="status" className="text-sm">
+      <p ref={statusRef} tabIndex={-1} role="status" className="text-sm">
         {state}
       </p>
-      <Button
-        variant="secondary"
-        className="mt-2 min-h-11"
-        aria-label={`${t.markDone}: ${item.name}`}
-        aria-disabled={isDone}
-        onClick={isDone ? undefined : onDone}
-      >
-        {t.done}
-      </Button>
+      {item.state === null && (
+        <Button
+          variant="secondary"
+          className="mt-2 min-h-11 min-w-11"
+          aria-label={`${t.markDone}: ${name}`}
+          aria-disabled={pending}
+          onClick={
+            pending
+              ? undefined
+              : async () => {
+                  // The Done button unmounts on success: keep focus in the row (WCAG 2.4.3).
+                  if (await onDone()) statusRef.current?.focus();
+                }
+          }
+        >
+          {t.done}
+        </Button>
+      )}
       {failed && (
         <p role="alert" className="mt-2 text-sm">
           {t.markError}
@@ -64,6 +77,7 @@ export default function TodayPage() {
   const [load, setLoad] = useState<Load>("loading");
   const [items, setItems] = useState<TodayItem[]>([]);
   const [failedUrl, setFailedUrl] = useState("");
+  const [pending, setPending] = useState<string[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -83,16 +97,21 @@ export default function TodayPage() {
     };
   }, []);
 
-  async function done(item: TodayItem) {
+  async function done(item: TodayItem): Promise<boolean> {
+    if (pending.includes(item.mark_url)) return false;
     setFailedUrl("");
-    const ok = await markDone(item).catch(() => false);
+    setPending((p) => [...p, item.mark_url]);
+    const ok = await markDone(item)
+      .catch(() => false)
+      .finally(() => setPending((p) => p.filter((u) => u !== item.mark_url)));
     if (!ok) {
       setFailedUrl(item.mark_url);
-      return;
+      return false;
     }
     setItems((all) =>
       all.map((i) => (i.mark_url === item.mark_url ? { ...i, state: "done" } : i)),
     );
+    return true;
   }
 
   return (
@@ -123,6 +142,7 @@ export default function TodayPage() {
                     item={item}
                     t={t}
                     failed={failedUrl === item.mark_url}
+                    pending={pending.includes(item.mark_url)}
                     onDone={() => done(item)}
                   />
                 ))}

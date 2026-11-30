@@ -81,11 +81,54 @@ test("one tap marks only that item, with one request to its mark_url", async () 
   expect(marks[0].body).toBe(JSON.stringify({ state: "done" }));
   const row = screen.getByText("Creatine").closest("li") as HTMLElement;
   expect(within(row).getByRole("status")).toHaveTextContent("Done");
-  const button = within(row).getByRole("button", { name: "Mark as done: Creatine" });
-  expect(button).toHaveAttribute("aria-disabled", "true");
-  expect(button).toHaveFocus();
+  expect(within(row).queryByRole("button")).toBeNull();
+  expect(document.activeElement).not.toBe(document.body);
+  expect(row.contains(document.activeElement)).toBe(true);
+});
+
+// scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap
+test("a double tap while the request is in flight sends one mark", async () => {
+  mockApi({ status: 200, body: { items: ITEMS } });
+  const base = global.fetch;
+  global.fetch = jest.fn((url: string, init?: RequestInit) => {
+    if (init?.method && init.method !== "GET") {
+      calls.push({ url, method: init.method, body: init.body });
+      return new Promise<Response>(() => {});
+    }
+    return base(url, init);
+  }) as unknown as typeof fetch;
+  render(<TodayPage />);
+  const button = await screen.findByRole("button", { name: "Mark as done: Creatine" });
+  await userEvent.click(button);
   await userEvent.click(button);
   expect(calls.filter((c) => c.method !== "GET")).toHaveLength(1);
+  expect(button).toHaveAttribute("aria-disabled", "true");
+});
+
+// scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap
+test("partial and skipped items offer no Done button", async () => {
+  const marked = [
+    { ...ITEMS[0], state: "partial" },
+    { ...ITEMS[1], state: "skipped" },
+  ];
+  mockApi({ status: 200, body: { items: marked } });
+  render(<TodayPage />);
+  expect(await screen.findByText("Partly done")).toBeInTheDocument();
+  expect(screen.getByText("Skipped")).toBeInTheDocument();
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(calls.filter((c) => c.method !== "GET")).toHaveLength(0);
+});
+
+// scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap
+test("an exercise session shows a translated kind name", async () => {
+  const item = { ...ITEMS[2], name: "strength" };
+  mockApi({ status: 200, body: { items: [item] } });
+  render(<TodayPage />);
+  expect(await screen.findByText("Strength")).toBeInTheDocument();
+  expect(screen.queryByText("strength")).toBeNull();
+  expect(
+    screen.getByRole("button", { name: "Mark as done: Strength" }),
+  ).toBeInTheDocument();
 });
 
 // scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap
