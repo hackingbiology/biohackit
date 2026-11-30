@@ -5,6 +5,7 @@
 
 import { apiFetch } from "./api";
 import { logoutSession } from "./allauth";
+import { clearUserCaches } from "./sw-routing";
 
 export interface TokenPair {
   access: string;
@@ -48,5 +49,10 @@ export async function refreshToken(refresh: string): Promise<{ access: string }>
 export async function logout(): Promise<void> {
   // The browser session lives in allauth's session cookie; the headless
   // API ends it (allauth answers 401 once the session is gone, which is fine).
-  await logoutSession();
+  // Caches are cleared even when the sign-out request fails (Q503).
+  try {
+    await logoutSession();
+  } finally {
+    await clearUserCaches();
+  }
 }

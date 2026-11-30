@@ -15,6 +15,7 @@
     "fixture": "lab-report.json",
     "expect": "table"
   },
+  { "route": "/offline", "path": "/offline" },
   { "route": "/onboarding", "path": "/onboarding" },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },

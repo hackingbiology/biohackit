@@ -6,6 +6,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BottomNav } from "@/components/BottomNav";
+import { InstallPrompt } from "@/components/InstallPrompt";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   title: "biohack.it",
@@ -30,6 +32,8 @@ export default function RootLayout({
       <body className="min-h-screen bg-background text-foreground pb-16 antialiased">
         {children}
         <BottomNav />
+        <InstallPrompt />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

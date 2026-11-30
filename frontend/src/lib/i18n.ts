@@ -756,6 +756,54 @@ export const navStrings: Record<Locale, NavStrings> = {
   zh: navEn,
 };
 
+export interface OfflineStrings {
+  title: string;
+  body: string;
+  works: string;
+  retry: string;
+}
+
+export const offlineStrings: Record<Locale, OfflineStrings> = {
+  en: {
+    title: "You are offline",
+    body: "There is no internet connection right now, so this page cannot load.",
+    works: "Pages you already opened may still work. Check your connection and try again.",
+    retry: "Try again",
+  },
+  it: {
+    title: "Sei offline",
+    body: "Al momento non c'è connessione a internet, quindi questa pagina non può caricarsi.",
+    works:
+      "Le pagine che hai già aperto potrebbero funzionare ancora. Controlla la connessione e riprova.",
+    retry: "Riprova",
+  },
+  zh: {
+    title: "您已离线",
+    body: "当前没有网络连接，因此无法加载此页面。",
+    works: "您已打开过的页面可能仍可使用。请检查网络连接后重试。",
+    retry: "重试",
+  },
+};
+
+export interface InstallStrings {
+  text: string;
+  install: string;
+  dismiss: string;
+}
+
+const installEn: InstallStrings = {
+  text: "Install biohack.it on your device for quick access.",
+  install: "Install",
+  dismiss: "Do not show again",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const installStrings: Record<Locale, InstallStrings> = {
+  en: installEn,
+  it: installEn,
+  zh: installEn,
+};
+
 export function pickLocale(lang: string | undefined): Locale {
   const l = (lang ?? "en").toLowerCase();
   if (l.startsWith("it")) return "it";

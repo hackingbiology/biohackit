@@ -13,7 +13,7 @@ Cross-module: once TG-b is merged, every later frontend task must pass the mobil
 
 ## TG-d Installable PWA
 - [x] d1 (code) Icons generated from `brand/` sources (192, 512, maskable 512) in `frontend/public/icons/`; manifest test.
-- [ ] d2 (code) Service worker without a new runtime dependency: app-shell and static caching, offline page, no caching of `/api/` responses with user data (Q503); install prompt the user can dismiss for good.
+- [x] d2 (code) Service worker without a new runtime dependency: app-shell and static caching, offline page, no caching of `/api/` responses with user data (Q503); install prompt the user can dismiss for good. Done 2026-11-30: `frontend/public/sw.js`, `sw-routing.js`, `/offline`, install prompt; see docs/pwa.md (Q676).
 
 ## TG-e Today screen
 - [x] e1a (code) Today API: GET /api/daily-log/today/?date= merges due intakes, therapy sessions and exercise sessions (reusing their schedules); POST /api/daily-log/intakes/<id>/state/ marks one intake via set_intake_state. Measurements are left out until M05 exists. `backend/protocols/today.py`, `backend/tests/test_today_api.py`
