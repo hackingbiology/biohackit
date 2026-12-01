@@ -43,6 +43,9 @@ until *everything* is done; then Fabio starts using it as first user.
 Fabio reviews each module's spec in `docs/QUESTIONS.md`; work does not block on him —
 reasonable defaults are taken and flagged, and reversed if he disagrees.
 
+## Product walkthrough before the later backends (Fabio 2026-12-01)
+Build order change (criteria unchanged): after x04 up to c1/c2, every module still without an OpenSpec change (M05–M13) is specified first; then, module by module, an API contract, the real pages and flows on clearly marked demo data, and Fabio's functional and interaction review on staging. Backends follow, implementing reviewed contracts. Change: `openspec/changes/x05-product-walkthrough/`.
+
 ## Final phase — ex-post review (Fabio 2026-11-29)
 - **Order:** autodev builds every module (M00–M13, plus x02/x03 and the research programmes) to completion first. Only then does the review start. No review framework is added to the build graph before that.
 - **Review:** a large ex-post review, module by module, run with the Superpowers skills library (`obra/superpowers`, pinned to a reviewed commit), covering:

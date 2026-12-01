@@ -51,3 +51,5 @@ M03 unblocked (Fabio 2026-11-30): read "Answers (Fabio 2026-11-30) — M03 block
 
 
 x04 self-contained runtime (Fabio 2026-11-30, design principle, HIGHEST priority after fix-main and the LOINC task in flight): openspec/changes/x04-self-contained-runtime/. Order: a1, b1, b2, b3, then c1/c2, d1, d2, d3, e1, e2, e3, e4. Until b1 is merged, do not start new tasks that add database queries specific to PostgreSQL. Every later task must respect the portability rule in _rules.md.
+
+x05 product walkthrough (Fabio 2026-12-01, overrides the order above for everything after x04 c2): openspec/changes/x05-product-walkthrough/. Order: x04 a1, b1 part 2, b3, b4, c1, c2 → x05 a1, a2, a3, a4 → x05 TG-b spec tasks M05..M13 in order (ecosystem scan first if missing) → per module, in roadmap order: c (contract), d (pages on demo data), e (walkthrough + question ticket). Only after x05 (or for a module whose walkthrough Fabio has answered): x04 d1–e4, LOINC tasks 2–4, M03 unblocked items, x03, M04 and later backends. Demo data rules in the x05 spec are mandatory: fixtures only in frontend/demo/, "demo": true, never read by backend code, never used as reference data.

@@ -581,3 +581,13 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Q731** · Single-file desktop application (double-click, no Python). Default taken: **later; e4 only evaluates options**.
 **Q732** · Data directory. Default taken: **`~/.local/share/biohackit` (Linux), `~/Library/Application Support/biohackit` (macOS), `%APPDATA%\biohackit` (Windows), overridable by `BIOHACKIT_DATA_DIR`**.
 **Q733** · Hosted biohack.it on SQLite: one writer at a time. Default taken: **acceptable for the community instance (writes are small and short); revisit with Q727 if load grows**.
+
+## x05 — Product walkthrough (2026-12-01, Fabio's decision)
+**Answer (Fabio 2026-12-01):** asked whether to specify (almost) everything and then build every web interface and workflow on dummy but realistic data, with a functional and interaction review on top, Fabio approved this order: finish x04 up to c1/c2; write the OpenSpec change of every module M05–M13; per module an API contract, then pages on a mock layer, then his review on staging; backends afterwards. Change: `openspec/changes/x05-product-walkthrough/`.
+**Q836** · Mock layer. Default taken: **hand-written in the frontend API client, no MSW or other dependency**.
+**Q837** · What demo data may contain. Default taken: **real vocabulary (LOINC codes and names, UCUM units, substance names) with invented values; never real people or real measurements; every fixture marked `"demo": true`; never used as reference data, seed, range or export**.
+**Q838** · Staging. Default taken: **staging serves the demo build until module backends exist; the banner is always shown**.
+**Q839** · Review cadence. Default taken: **one walkthrough per module in roadmap order; not blocking — the next module proceeds with defaults while you review**.
+**Q840** · Contracts. Default taken: **OpenAPI 3.1 written by hand per module, checked by a standard-library validator; they become the backend's acceptance tests**.
+**Q841** · Demo personas. Default taken: **three — a self-tracker, a person on a clinician-guided protocol, a researcher running an n-of-1 study**.
+**Q842** · Sign-in in the demo. Default taken: **none; a fixed demo user, so anyone with the staging link can click through**.
