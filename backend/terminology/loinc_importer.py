@@ -12,9 +12,11 @@ import re
 import stat
 import tempfile
 import zipfile
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist
@@ -31,8 +33,10 @@ from terminology.models import (
     LoincPartLink,
     LoincTerm,
     Source,
+    SourcedModel,
 )
 
+BATCH_SIZE = 500  # rows per INSERT/UPDATE statement, below SQLite's variable limit
 DEFAULT_DIR = Path(settings.BASE_DIR).parent / "data" / "vendor" / "loinc"
 FILENAME = "Loinc.csv"
 SOURCE_URL = "https://loinc.org/license/"
@@ -279,28 +283,109 @@ def resolve_term(row: Row, terms: dict[str, LoincTerm]) -> LoincTerm:
     return term
 
 
+Key = tuple[object, ...]
+
+
+def load_existing(
+    model: type[SourcedModel], key_fields: tuple[str, ...]
+) -> dict[Key, Any]:
+    """One query: every stored row of the table, by its natural key."""
+    return {
+        tuple(getattr(o, f) for f in key_fields): o
+        for o in model._default_manager.all()
+    }
+
+
+def key_of(values: dict[str, Any], key_fields: tuple[str, ...]) -> Key:
+    """The natural key of a row given as model kwargs ('term_id' read from 'term')."""
+    return tuple(
+        values[f] if f in values else values[f.removesuffix("_id")].pk
+        for f in key_fields
+    )
+
+
+def differs(obj: Any, field: str, value: Any) -> bool:
+    """Whether the stored field differs; a related object is compared by its id, so
+    no lazy query runs per stored row."""
+    if isinstance(value, Model):
+        return bool(getattr(obj, f"{field}_id") != value.pk)
+    return bool(getattr(obj, field) != value)
+
+
+def upsert(
+    model: type[SourcedModel],
+    key_fields: tuple[str, ...],
+    update_fields: tuple[str, ...],
+    entries: Iterable[dict[str, Any]],
+    existing: dict[Key, Any],
+) -> tuple[Counts, set[Key]]:
+    """Insert new rows and update changed ones in BATCH_SIZE batches (the caller's
+    transaction). Counts follow row order: the first sight of a new key is created,
+    any later sight of a stored or repeated key is an update. Returns the counts and
+    the keys the file holds."""
+    to_create: list[Any] = []
+    to_update: dict[Key, Any] = {}
+    seen: dict[Key, Any] = {}
+    created = updated = 0
+    for values in entries:
+        key = key_of(values, key_fields)
+        obj = seen.get(key) or existing.get(key)
+        if obj is None:
+            obj = model(**values)
+            to_create.append(obj)
+            created += 1
+        else:
+            updated += 1
+            if any(differs(obj, f, values[f]) for f in update_fields):
+                for f in update_fields:
+                    setattr(obj, f, values[f])
+                if obj.pk is not None:
+                    to_update[key] = obj
+        seen[key] = obj
+    model._default_manager.bulk_create(to_create, batch_size=BATCH_SIZE)
+    if to_update:
+        model._default_manager.bulk_update(
+            list(to_update.values()), list(update_fields), batch_size=BATCH_SIZE
+        )
+    return Counts(created, updated), set(seen)
+
+
+def delete_stale(stale: list[Any], model: type[Model]) -> None:
+    """Delete the given stored rows, BATCH_SIZE primary keys per query."""
+    ids = [o.pk for o in stale]
+    for start in range(0, len(ids), BATCH_SIZE):
+        model._default_manager.filter(pk__in=ids[start : start + BATCH_SIZE]).delete()
+
+
 def import_consumer_names(
     rows: list[Row], terms: dict[str, LoincTerm], source: Source, replace: bool
 ) -> Counts:
     """Upsert consumer names. With replace (the file is present), names of the
     release's terms that are not in the file any more are deleted, so a renamed
     consumer name does not leave the old one behind."""
-    created = updated = 0
-    kept: list[int] = []
-    for row in rows:
-        obj, was_created = LoincConsumerName.objects.update_or_create(
-            term=resolve_term(row, terms),
-            consumer_name=row.values["consumer_name"],
-            defaults={"source": source},
-        )
-        kept.append(obj.pk)
-        created += was_created
-        updated += not was_created
+    keys = ("term_id", "consumer_name")
+    term_ids = {t.pk for t in terms.values()}
+    existing = load_existing(LoincConsumerName, keys)
+    counts, kept = upsert(
+        LoincConsumerName,
+        keys,
+        ("source",),
+        (
+            {
+                "term": resolve_term(row, terms),
+                "consumer_name": row.values["consumer_name"],
+                "source": source,
+            }
+            for row in rows
+        ),
+        existing,
+    )
     if replace:
-        LoincConsumerName.objects.filter(term__in=terms.values()).exclude(
-            pk__in=kept
-        ).delete()
-    return Counts(created, updated)
+        delete_stale(
+            [o for k, o in existing.items() if k not in kept and k[0] in term_ids],
+            LoincConsumerName,
+        )
+    return counts
 
 
 def import_variants(
@@ -308,35 +393,50 @@ def import_variants(
 ) -> Counts:
     """Upsert variants. For each language file present, variants of the release's
     terms that the file no longer has are deleted (withdrawn labels do not linger)."""
+    keys = ("term_id", "language")
+    term_ids = {t.pk for t in terms.values()}
+    existing = load_existing(LoincLinguisticVariant, keys)
     created = updated = 0
     for language, rows in by_language.items():
-        kept: list[int] = []
-        for row in rows:
-            obj, was_created = LoincLinguisticVariant.objects.update_or_create(
-                term=resolve_term(row, terms),
-                language=language,
-                defaults={**row.values, "source": source},
-            )
-            kept.append(obj.pk)
-            created += was_created
-            updated += not was_created
-        LoincLinguisticVariant.objects.filter(
-            language=language, term__in=terms.values()
-        ).exclude(pk__in=kept).delete()
+        counts, kept = upsert(
+            LoincLinguisticVariant,
+            keys,
+            (*VARIANT_COLUMNS.values(), "source"),
+            (
+                {
+                    "term": resolve_term(row, terms),
+                    "language": language,
+                    **row.values,
+                    "source": source,
+                }
+                for row in rows
+            ),
+            existing,
+        )
+        created += counts.created
+        updated += counts.updated
+        delete_stale(
+            [
+                o
+                for k, o in existing.items()
+                if k[1] == language and k not in kept and k[0] in term_ids
+            ],
+            LoincLinguisticVariant,
+        )
     return Counts(created, updated)
 
 
 def import_parts(rows: list[Row], source: Source) -> Counts:
     """Upsert parts by part_number. Parts are never deleted: they are shared
     vocabulary, not owned by one release's terms."""
-    created = updated = 0
-    for row in rows:
-        _, was_created = LoincPart.objects.update_or_create(
-            part_number=row.key, defaults={**row.values, "source": source}
-        )
-        created += was_created
-        updated += not was_created
-    return Counts(created, updated)
+    counts, _ = upsert(
+        LoincPart,
+        ("part_number",),
+        (*PART_COLUMNS.values(), "source"),
+        ({"part_number": row.key, **row.values, "source": source} for row in rows),
+        load_existing(LoincPart, ("part_number",)),
+    )
+    return counts
 
 
 def import_part_links(
@@ -345,28 +445,31 @@ def import_part_links(
     """Upsert primary part links. With replace (the file is present), links of the
     release's terms that the file no longer has are deleted."""
     parts = {p.part_number: p for p in LoincPart.objects.all()}
-    created = updated = 0
-    kept: list[int] = []
-    for row in rows:
-        number = row.values["part"]
-        part = parts.get(number)
-        if part is None:
-            raise LoincImportError(f"{row.line}: unknown part number {number!r}")
-        obj, was_created = LoincPartLink.objects.update_or_create(
-            term=resolve_term(row, terms),
-            part=part,
-            link_type_name=row.values["link_type_name"],
-            property=row.values["property"],
-            defaults={"source": source},
-        )
-        kept.append(obj.pk)
-        created += was_created
-        updated += not was_created
+
+    def entries() -> Iterator[dict[str, Any]]:
+        for row in rows:
+            number = row.values["part"]
+            part = parts.get(number)
+            if part is None:
+                raise LoincImportError(f"{row.line}: unknown part number {number!r}")
+            yield {
+                "term": resolve_term(row, terms),
+                "part": part,
+                "link_type_name": row.values["link_type_name"],
+                "property": row.values["property"],
+                "source": source,
+            }
+
+    keys = ("term_id", "part_id", "link_type_name", "property")
+    term_ids = {t.pk for t in terms.values()}
+    existing = load_existing(LoincPartLink, keys)
+    counts, kept = upsert(LoincPartLink, keys, ("source",), entries(), existing)
     if replace:
-        LoincPartLink.objects.filter(term__in=terms.values()).exclude(
-            pk__in=kept
-        ).delete()
-    return Counts(created, updated)
+        delete_stale(
+            [o for k, o in existing.items() if k not in kept and k[0] in term_ids],
+            LoincPartLink,
+        )
+    return counts
 
 
 def parse_sequence(row: Row) -> int:
@@ -408,46 +511,60 @@ def check_answer_rows(rows: list[Row]) -> None:
         parse_optional_sequence(row)
 
 
+def first_row_per_list(rows: list[Row]) -> list[Row]:
+    """One row per answer list: later rows only add answers to it."""
+    first: dict[str, Row] = {}
+    for row in rows:
+        first.setdefault(row.key, row)
+    return list(first.values())
+
+
 def import_answer_lists(rows: list[Row], source: Source) -> tuple[Counts, Counts]:
     """Upsert answer lists by id and their answers by (list, answer code); rows
     without an AnswerStringId only define the list. Answers of a listed answer list
     that the file no longer has are deleted; lists themselves are never deleted."""
-    lists_created = lists_updated = created = updated = 0
-    lists: dict[str, LoincAnswerList] = {}
-    kept: list[int] = []
-    for row in rows:
-        answer_list = lists.get(row.key)
-        if answer_list is None:
-            answer_list, was_created = LoincAnswerList.objects.update_or_create(
-                answer_list_id=row.key,
-                defaults={
-                    **{k: row.values[k] for k in ANSWER_LIST_FIELDS},
-                    "source": source,
-                },
-            )
-            lists[row.key] = answer_list
-            lists_created += was_created
-            lists_updated += not was_created
-        code = row.values["answer_code"]
-        if not code:
-            continue
-        answer, was_created = LoincAnswer.objects.update_or_create(
-            answer_list=answer_list,
-            answer_code=code,
-            defaults={
+    list_key = ("answer_list_id",)
+    list_counts, _ = upsert(
+        LoincAnswerList,
+        list_key,
+        (*ANSWER_LIST_FIELDS, "source"),
+        (
+            {
+                "answer_list_id": row.key,
+                **{k: row.values[k] for k in ANSWER_LIST_FIELDS},
+                "source": source,
+            }
+            for row in first_row_per_list(rows)
+        ),
+        load_existing(LoincAnswerList, list_key),
+    )
+    lists = {a.answer_list_id: a for a in LoincAnswerList.objects.all()}
+    keys = ("answer_list_id", "answer_code")
+    existing = load_existing(LoincAnswer, keys)
+    answer_counts, kept = upsert(
+        LoincAnswer,
+        keys,
+        ("local_answer_code", "sequence", "display_text", "source"),
+        (
+            {
+                "answer_list": lists[row.key],
+                "answer_code": row.values["answer_code"],
                 "local_answer_code": row.values["local_answer_code"],
                 "sequence": parse_optional_sequence(row),
                 "display_text": row.values["display_text"],
                 "source": source,
-            },
-        )
-        kept.append(answer.pk)
-        created += was_created
-        updated += not was_created
-    LoincAnswer.objects.filter(answer_list__in=lists.values()).exclude(
-        pk__in=kept
-    ).delete()
-    return Counts(lists_created, lists_updated), Counts(created, updated)
+            }
+            for row in rows
+            if row.values["answer_code"]
+        ),
+        existing,
+    )
+    listed = {lists[row.key].pk for row in rows}
+    delete_stale(
+        [o for k, o in existing.items() if k not in kept and k[0] in listed],
+        LoincAnswer,
+    )
+    return list_counts, answer_counts
 
 
 def import_answer_list_links(
@@ -457,27 +574,30 @@ def import_answer_list_links(
     With replace (the file is present), links of the release's terms that the file no
     longer has are deleted."""
     lists = {a.answer_list_id: a for a in LoincAnswerList.objects.all()}
-    created = updated = 0
-    kept: list[int] = []
-    for row in rows:
-        list_id = row.values["answer_list"]
-        answer_list = lists.get(list_id)
-        if answer_list is None:
-            raise LoincImportError(f"{row.line}: unknown answer list {list_id!r}")
-        obj, was_created = LoincAnswerListLink.objects.update_or_create(
-            term=resolve_term(row, terms),
-            answer_list=answer_list,
-            link_type=row.values["link_type"],
-            defaults={"source": source},
-        )
-        kept.append(obj.pk)
-        created += was_created
-        updated += not was_created
+
+    def entries() -> Iterator[dict[str, Any]]:
+        for row in rows:
+            list_id = row.values["answer_list"]
+            answer_list = lists.get(list_id)
+            if answer_list is None:
+                raise LoincImportError(f"{row.line}: unknown answer list {list_id!r}")
+            yield {
+                "term": resolve_term(row, terms),
+                "answer_list": answer_list,
+                "link_type": row.values["link_type"],
+                "source": source,
+            }
+
+    keys = ("term_id", "answer_list_id", "link_type")
+    term_ids = {t.pk for t in terms.values()}
+    existing = load_existing(LoincAnswerListLink, keys)
+    counts, kept = upsert(LoincAnswerListLink, keys, ("source",), entries(), existing)
     if replace:
-        LoincAnswerListLink.objects.filter(term__in=terms.values()).exclude(
-            pk__in=kept
-        ).delete()
-    return Counts(created, updated)
+        delete_stale(
+            [o for k, o in existing.items() if k not in kept and k[0] in term_ids],
+            LoincAnswerListLink,
+        )
+    return counts
 
 
 def read_optional(
@@ -556,7 +676,6 @@ def import_release(directory: Path, release_version: str) -> ImportSummary:
         LoincAnswerListLink,
         missing,
     )
-    created = updated = 0
     with transaction.atomic():
         source, source_created = Source.objects.get_or_create(
             name="LOINC",
@@ -570,14 +689,17 @@ def import_release(directory: Path, release_version: str) -> ImportSummary:
         if not source_created and source.licence != SOURCE_LICENCE:
             source.licence = SOURCE_LICENCE
             source.save(update_fields=["licence"])
-        for row in rows:
-            _, was_created = LoincTerm.objects.update_or_create(
-                loinc_num=row.key, defaults={**row.values, "source": source}
-            )
-            created += was_created
-            updated += not was_created
+        term_counts, _ = upsert(
+            LoincTerm,
+            ("loinc_num",),
+            (*COLUMNS.values(), "source"),
+            ({"loinc_num": row.key, **row.values, "source": source} for row in rows),
+            load_existing(LoincTerm, ("loinc_num",)),
+        )
         codes = {row.key for row in rows}
-        terms = {t.loinc_num: t for t in LoincTerm.objects.filter(loinc_num__in=codes)}
+        terms = {
+            t.loinc_num: t for t in LoincTerm.objects.all() if t.loinc_num in codes
+        }
         consumer = import_consumer_names(
             consumer_rows, terms, source, replace=consumer_present
         )
@@ -589,8 +711,8 @@ def import_release(directory: Path, release_version: str) -> ImportSummary:
             answer_link_rows, terms, source, replace=answer_links_present
         )
     return ImportSummary(
-        created,
-        updated,
+        term_counts.created,
+        term_counts.updated,
         consumer,
         variants,
         parts,

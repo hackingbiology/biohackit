@@ -12,7 +12,7 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 - [x] b2 part 2 (code) Remove `GinIndex`/`SearchVector` from models.py and `django.contrib.postgres` from INSTALLED_APPS.
 - [x] b3 (code) Portability gate in `gates.sh` and CI: fails on `django.contrib.postgres` or `RunSQL` outside the adapter, on a TimescaleDB dependency, and on a new service in docker-compose. The gate must allowlist or rewrite the historical migrations `terminology/migrations/0005_loinc_search.py` and `0007_loinc_trgm_names.py`, which still import `django.contrib.postgres`.
 - [x] b1 part 3 (code) Exact decimals: stored_exactly guards product amount, normalised_value, UnitConversion.factor and ReferenceRange low/high; Q843 corrected.
-- [ ] b4 (code) LOINC import on SQLite in minutes: batched inserts in one transaction, FTS rebuild at the end (merges with the LOINC release task 2 speed target; COPY is not portable).
+- [x] b4 (code) LOINC import on SQLite in minutes: batched inserts in one transaction, FTS rebuild at the end (merges with the LOINC release task 2 speed target; COPY is not portable).
 
 ## TG-c Static frontend
 - [ ] c1 (code) `output: "export"`; remove rewrites and the middleware (client-side guard); dynamic routes fetch in the browser; locale from the client (Q729).

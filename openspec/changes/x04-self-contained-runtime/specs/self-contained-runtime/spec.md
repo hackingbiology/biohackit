@@ -40,6 +40,17 @@ The LOINC and substance search SHALL return ranked matches for whole words and f
 - **WHEN** a user searches "chol" with the LOINC 2.83 core table imported
 - **THEN** terms whose names contain "cholesterol" are returned, ranked, within the existing limits
 
+### Requirement: LOINC import is fast on the embedded database
+The LOINC import SHALL write each table in fixed-size batches inside its one transaction, so that the number of database queries grows with the number of batches and not with the number of rows, and the search index SHALL be rebuilt once after the import.
+
+#### Scenario: Import queries do not grow per row
+- **WHEN** a release with twice the rows is imported into an empty database
+- **THEN** the number of queries grows by at most the number of extra batches per table, not by the number of extra rows
+
+#### Scenario: Batched re-import keeps the same result
+- **WHEN** the same release is imported a second time
+- **THEN** nothing is created, every row is counted as updated, the stored rows and the search result are unchanged, and the search index is rebuilt once
+
 ### Requirement: The interface is served without a JavaScript server
 The frontend SHALL be built as static files that the same process serves on the same origin as the API; pages that need server data SHALL fetch it in the browser; no route SHALL depend on a Node.js runtime.
 

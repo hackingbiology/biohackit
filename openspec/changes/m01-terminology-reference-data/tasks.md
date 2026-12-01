@@ -33,6 +33,7 @@
 - [x] (part B: search over long/short/component names + API done; consumer/variant names: part C2)
 - [x] part C2: search over consumer names and linguistic variants (term ids UNIONed per source table, trigram GIN indexes in 0007)
 - [ ] (part A: core table + synthetic fixture) Test with a tiny synthetic fixture in LOINC file format (no real table in git); if `data/vendor/loinc/` is absent, the importer exits cleanly with instructions
+- [ ] (x04 b4 done) LOINC release task 2 inherits the batched import (`BATCH_SIZE` writes in one transaction, search index rebuilt once) as its speed path on SQLite; measured time in docs/analysis/loinc-import-sqlite.md
 - [x] (part B2) Search hardening: q longer than 200 characters rejected with HTTP 400 and a plain-language message; LoincSearchView has DRF ScopedRateThrottle scope `loinc_search` (rate in settings, Q51 default); pg_trgm.word_similarity_threshold appended to any existing DATABASE_URL `options` instead of replacing them
 ## TG-SNOMED
   - Scan decision: Snowstorm (Apache-2.0) and HAPI FHIR are read as references for RF2 / CodeSystem handling only; not adopted
