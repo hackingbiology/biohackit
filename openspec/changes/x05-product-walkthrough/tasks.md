@@ -1,34 +1,37 @@
 # Tasks — x05 product walkthrough
 
-Fabio 2026-12-01: specify (almost) everything, then build every web interface and workflow on dummy but realistic demo data, with a functional and interaction review on top; backends afterwards. Order: x04 up to c2 first, then this change, then backends. Rules: demo data marked and isolated (spec), no new dependency without the licence gate, AI writes words only.
+Fabio 2026-12-01: specify (almost) everything, then build every web interface and workflow on realistic demo data, with a functional and interaction review per module (screenshots + staging links); deep logic afterwards. Answers Q836–Q842 in docs/QUESTIONS.md. Order: x04 up to d1 and e2 first (one process, one container), then this change.
 
-## TG-a Demo infrastructure (after x04 c1/c2)
-- [ ] a1 (code) Demo build flag and mock layer in `frontend/src/lib/demo/` (hand-written, no dependency, Q836); fixed demo user (Q842); the banner on every page in demo mode (EN/IT/ZH, accessible); the real build contains no fixture.
-- [ ] a2 (code) Fixture and contract check (`tools/demo/check.py`, standard library only) in gates.sh and CI: `"demo": true` on every fixture, no `frontend/demo` reference under `backend/`, contracts parse and resolve their references, fixtures validate against the contract, walkthrough coverage.
-- [ ] a3 (data) Demo personas (Q841) and their base fixtures: profile, a year of lab results with real LOINC codes and invented values, intakes, protocols; every file says how its values were made.
-- [ ] a4 (code) Staging serves the demo build (Q838).
+## TG-a Demo data from public posts
+- [ ] a1 (analysis) Sources and terms: robots.txt and terms of use of rapamycin.news and lifespan.io, public endpoints, rate limits, what may be stored; record in `docs/analysis/crawl-sources.md`. Stop and ask if the terms forbid automated access.
+- [ ] a2 (code) `tools/crawl/`: repeatable crawler (Discourse /search.json and /t/<id>.json, WordPress /wp-json/wp/v2/posts), generic user agent, rate limit, robots.txt; raw snapshots in git-ignored `data/vendor/crawl/` with URL, date, hash. Shared with the M03 peptide ranking (Q111).
+- [ ] a3 (code) Deterministic extraction, no AI: lab values (analyte name/synonym → LOINC via the terminology tables, value, unit → UCUM, sex/age when stated) and therapies (substance → registry, dose, unit, frequency); output per-analyte and per-therapy distributions with corpus-level provenance only (Q843).
+- [ ] a4 (code) `backend/demo/`: persona generator (3 personas, Q841) by seeded sampling from the distributions; `manage.py load_demo` into a demo data directory; demo users marked; refuse demo mode on a database with non-demo users; nightly reset.
 
-## TG-b Specifications (one task per module, roadmap order; ecosystem scan first if missing)
-- [ ] b05 (spec) M05 daily log, adherence, measurement planning
-- [ ] b06 (spec) M06 n-of-1 studies, statistics, scientific method
-- [ ] b07 (spec) M07 evidence layer and AI narration
-- [ ] b08 (spec) M08 safety guardrails
-- [ ] b09 (spec) M09 dashboards and doctor view
-- [ ] b10 (spec) M10 genomics
-- [ ] b11 (spec) M11 procurement and inventory, management and delegation, agent access
-- [ ] b12 (spec) M12 community, analytics and open data
-- [ ] b13 (spec) M13 hardening, onboarding (product side: first-run journey, help)
+## TG-b Demo mode
+- [ ] b1 (code) Demo mode setting; `/demo` entry page with the three personas filling the sign-in form (Q842); banner on every page (EN/IT/ZH, accessible); 404 outside demo mode.
+- [ ] b2 (code) `DEMO-STUB(<task>)` helper (raises outside demo mode) and the gate's stub inventory; demo identity check on the dataset.
+- [ ] b3 (code) Staging runs the single container in demo mode (needs x04 e2).
 
-## TG-c Contracts (one task per module; M00–M04 describe existing endpoints)
-- [ ] c00 (spec) contracts for M00–M02 existing endpoints
-- [ ] c03 (spec) M03–M04 contracts (existing plus planned)
-- [ ] c05 … c13 (spec) one task per module M05–M13, each after its b task
+## TG-c Specifications (one task per module, roadmap order; ecosystem scan first if missing)
+- [ ] c05 (spec) M05 daily log, adherence, measurement planning
+- [ ] c06 (spec) M06 n-of-1 studies, statistics, scientific method
+- [ ] c07 (spec) M07 evidence layer and AI narration
+- [ ] c08 (spec) M08 safety guardrails
+- [ ] c09 (spec) M09 dashboards and doctor view
+- [ ] c10 (spec) M10 genomics
+- [ ] c11 (spec) M11 procurement and inventory, management and delegation, agent access
+- [ ] c12 (spec) M12 community, analytics and open data
+- [ ] c13 (spec) M13 hardening, onboarding (product side)
 
-## TG-d Interfaces on demo data (one or more tasks per module, after its c task)
-- [ ] d02 (code) M02 gaps: every M02 journey clickable in demo mode
-- [ ] d03 (code) M03 catalogue and protocols
-- [ ] d04 (code) M04 pills, therapeutics, nutrition, exercise
-- [ ] d05 … d13 (code) one group per module M05–M13; every page with unit tests, axe check, EN/IT/ZH strings
+## TG-d Contracts (Q840)
+- [ ] d0 (code) Contract check (standard library: parse, references, `x-fhir`/`x-omop`/`x-mapping`) and contract-test helper that validates API responses in pytest.
+- [ ] d02 (spec) Contracts for the existing M00–M02 endpoints, with mappings.
+- [ ] d03 (spec) Contracts for M03–M04.
+- [ ] d05 … d13 (spec) one per module, after its c task.
 
-## TG-e Review (per module, after its d tasks)
-- [ ] e-mNN (docs) Walkthrough checklist `docs/review/walkthrough-mNN.md` for each module; a ticket with label `question` asks Fabio to review it on staging. Fabio's findings arrive as answers in docs/QUESTIONS.md and become spec deltas and tasks (planner rule).
+## TG-e Module slices (per module, roadmap order, after its d task)
+- [ ] e-mNN (code) Real models, migrations, serializers, endpoints (contract tests green) and pages for every journey of the module; logic not yet built as DEMO-STUBs; unit tests, axe, EN/IT/ZH. Start with the M02–M04 gaps, then M05…M13.
+
+## TG-f Review (per module, after its e task)
+- [ ] f-mNN (docs) `docs/review/walkthrough-mNN.md`: journeys, scenarios covered, staging link per step, Playwright screenshots mobile + desktop in git-ignored `data/review/mNN/`; a `question` ticket asks Fabio to review. The operator session sends screenshots and links to Fabio. His findings become answers in docs/QUESTIONS.md, then spec deltas and tasks.

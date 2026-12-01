@@ -591,3 +591,13 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Q840** · Contracts. Default taken: **OpenAPI 3.1 written by hand per module, checked by a standard-library validator; they become the backend's acceptance tests**.
 **Q841** · Demo personas. Default taken: **three — a self-tracker, a person on a clinician-guided protocol, a researcher running an n-of-1 study**.
 **Q842** · Sign-in in the demo. Default taken: **none; a fixed demo user, so anyone with the staging link can click through**.
+**Answers (Fabio 2026-12-01) — x05 product walkthrough:**
+- **Q836:** "maximise code reuse" → no frontend mock layer. The demo runs on the real backend: each module's models, serializers, endpoints and pages are built for real; computations not yet built are `DEMO-STUB(<task>)` functions returning a recorded result, callable only in demo mode and listed by the gates.
+- **Q837:** demo data must be real-realistic. A repeatable crawler (same tool as the Q111 peptide crawler) over public posts on rapamycin.news and lifespan.io extracts lab values and therapies deterministically (no AI on numbers); the script works from public posts, whose authors are identifiable, so see Q843.
+- **Q838:** dummy but credible values within observed ranges: personas are sampled from the extracted distributions.
+- **Q839:** not blocking; Fabio wants screenshots and links to navigate the interfaces so he can give feedback: each walkthrough has staging links and mobile/desktop screenshots, sent to him by the operator session.
+- **Q840:** API and data structure both well defined, scientifically compatible where possible: OpenAPI 3.1 per module, every resource mapped to FHIR R4 and/or OMOP CDM (`x-fhir`, `x-omop`), coded fields carry their system; contract tests validate the real API.
+- **Q841:** the three personas confirmed.
+- **Q842:** three demo users; a `/demo` entry page listing the profiles fills login and password.
+**Q843** · Identities in crawled posts. Lab values and therapies posted publicly are health data of identifiable people (GDPR art. 9; public does not mean free to re-publish). Default taken: **identities stay only in the git-ignored raw snapshots; the demo dataset holds per-analyte/per-therapy distributions and corpus-level provenance, never a username or a per-post URL; personas are sampled, so no value belongs to a real person**. Should individual posts ever be cited, or raw snapshots deleted after extraction?
+**Q844** · Other sources for the demo crawler (e.g. public subreddits, Longevity forums). Default taken: **only rapamycin.news and lifespan.io until you name others; each new source needs its terms checked first (task a1)**.

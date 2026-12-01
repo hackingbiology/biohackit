@@ -42,3 +42,4 @@ frontend/next-env.d.ts
 *.tsbuildinfo
 .coverage
 backend/.coverage*
+data/review/
