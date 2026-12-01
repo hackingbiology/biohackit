@@ -20,6 +20,10 @@ from terminology.models import (
 )
 from terminology.search import search_loinc
 
+postgres_only = pytest.mark.skipif(
+    connection.vendor != "postgresql", reason="pg_trgm and GIN indexes are PostgreSQL"
+)
+
 URL = "/api/terminology/loinc/"
 SOURCE_KEYS = {"name", "version", "licence", "url", "retrieved_at"}
 RESULT_KEYS = {
@@ -133,6 +137,23 @@ def test_search_is_paginated_and_bounded(api, source):
     assert len(small["results"]) == 5
 
 
+# scenario: self-contained-runtime::partial-name-match
+def test_partial_name_search_respects_page_and_length_limits(api, source):
+    LoincTerm.objects.bulk_create(
+        LoincTerm(
+            loinc_num=f"99998-{i}",
+            long_common_name="Synthetic cholesterol paged",
+            source=source,
+        )
+        for i in range(101)
+    )
+    data = api.get(URL, {"q": "chol"}).json()
+    assert data["count"] == 101
+    assert len(data["results"]) == 20
+    assert len(api.get(URL, {"q": "chol", "page_size": 1000}).json()["results"]) == 100
+    assert api.get(URL, {"q": "c" * 201}).status_code == 400
+
+
 # scenario: terminology-reference-data::loinc-search-rejects-an-empty-query
 @pytest.mark.parametrize("params", [{}, {"q": ""}, {"q": "   "}])
 def test_empty_query_rejected(api, params):
@@ -162,6 +183,7 @@ def test_ordering_is_deterministic(api, source):
     assert codes(api.get(URL, {"q": "tie"})) == ["99997-1", "99997-2", "99997-3"]
 
 
+@postgres_only
 def test_trigram_and_fulltext_branches_use_indexes(source):
     LoincTerm.objects.bulk_create(
         LoincTerm(
@@ -238,6 +260,7 @@ def test_with_trgm_threshold(given, expected):
     assert with_trgm_threshold(given) == expected
 
 
+@postgres_only
 def test_connection_threshold_is_applied(db):
     with connection.cursor() as cur:
         cur.execute("SHOW pg_trgm.word_similarity_threshold")

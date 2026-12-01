@@ -9,6 +9,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from terminology.loinc_importer import DEFAULT_DIR, LoincImportError, import_path
+from terminology.search_backends import rebuild_index
 
 
 class Command(BaseCommand):
@@ -31,6 +32,7 @@ class Command(BaseCommand):
             summary = import_path(Path(options["dir"]), options["release_version"])
         except LoincImportError as exc:
             raise CommandError(str(exc)) from exc
+        rebuild_index()
         out = self.stdout.write
         out(f"LoincTerm: created {summary.created}, updated {summary.updated}")
         names = summary.consumer_names
