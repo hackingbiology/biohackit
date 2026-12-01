@@ -3,6 +3,7 @@ from typing import Any
 
 from django.apps import AppConfig
 from django.db import connections
+from django.db.backends.signals import connection_created
 from django.db.models.signals import post_migrate
 
 
@@ -20,4 +21,7 @@ class TerminologyConfig(AppConfig):
     name = "terminology"
 
     def ready(self) -> None:
+        from terminology.search_backends import sqlite
+
+        connection_created.connect(sqlite.register_functions)
         post_migrate.connect(ensure_search_index, sender=self)

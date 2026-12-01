@@ -3,8 +3,6 @@
 
 from typing import Any
 
-from django.contrib.postgres.indexes import GinIndex
-from django.contrib.postgres.search import SearchVector
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Upper
@@ -200,28 +198,7 @@ class LoincTerm(SourcedModel):
 
     class Meta:
         indexes = [
-            GinIndex(
-                fields=["long_common_name"],
-                name="loinc_trgm_long_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
-            GinIndex(
-                fields=["short_name"],
-                name="loinc_trgm_short_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
-            GinIndex(
-                fields=["component"],
-                name="loinc_trgm_comp_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
             models.Index(Upper("loinc_num"), name="loinc_num_upper_idx"),
-            GinIndex(
-                SearchVector(
-                    "long_common_name", "short_name", "component", config="simple"
-                ),
-                name="loinc_fts_idx",
-            ),
         ]
 
     def __str__(self) -> str:
@@ -252,13 +229,6 @@ class LoincConsumerName(SourcedModel):
                 fields=["term", "consumer_name"], name="uniq_loinc_consumer_name"
             )
         ]
-        indexes = [
-            GinIndex(
-                fields=["consumer_name"],
-                name="loinc_trgm_cn_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
-        ]
 
     def __str__(self) -> str:
         return self.consumer_name
@@ -287,28 +257,6 @@ class LoincLinguisticVariant(SourcedModel):
             models.UniqueConstraint(
                 fields=["term", "language"], name="uniq_loinc_variant_term_language"
             )
-        ]
-        indexes = [
-            GinIndex(
-                fields=["long_common_name"],
-                name="loinc_trgm_lv_long_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
-            GinIndex(
-                fields=["short_name"],
-                name="loinc_trgm_lv_short_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
-            GinIndex(
-                fields=["component"],
-                name="loinc_trgm_lv_comp_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
-            GinIndex(
-                fields=["display_name"],
-                name="loinc_trgm_lv_disp_idx",
-                opclasses=["gin_trgm_ops"],
-            ),
         ]
 
     def __str__(self) -> str:

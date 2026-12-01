@@ -35,16 +35,9 @@ def fts_alias(django_db_blocker) -> Iterator[str]:
         connections.databases[ALIAS] = settings[ALIAS]
         conn = connections[ALIAS]
         models = list(apps.get_models())
-        kept = {m: m._meta.indexes for m in models}
-        for m in models:  # Postgres-only GIN indexes (removed in b2 part 2)
-            m._meta.indexes = []
-        try:
-            with conn.schema_editor() as editor:
-                for m in models:
-                    editor.create_model(m)
-        finally:
-            for m, indexes in kept.items():
-                m._meta.indexes = indexes
+        with conn.schema_editor() as editor:
+            for m in models:
+                editor.create_model(m)
         sqlite.create_index(conn)
         yield ALIAS
         connections[ALIAS].close()
@@ -189,3 +182,40 @@ def test_dispatch_follows_the_connection_vendor(monkeypatch):
         search_backends.search_loinc("x")
         rebuild_index()
     assert calls == ["s", "r", "p"]
+
+
+# scenario: self-contained-runtime::partial-name-match
+def test_typos_are_scored_with_pg_trgm_word_padding(source):
+    _term(source, "99999-1", "Synthetic calcium analyte")
+    _term(source, "99999-2", "Synthetic lipid analyte")
+    assert _codes("calxium") == ["99999-1"]
+    assert _codes("lipjd") == ["99999-2"]
+
+
+# scenario: self-contained-runtime::partial-name-match
+def test_three_letter_word_matches_with_its_boundary_trigrams(source):
+    _term(source, "99999-1", "Synthetic cal analyte")
+    _term(source, "99999-2", "Synthetic calcium analyte")
+    _term(source, "99999-3", "Synthetic sodium analyte")
+    # pg_trgm: "cal" = {"  c", " ca", "cal", "al "}; "calcium" holds three of four
+    assert sqlite._trigrams("cal") == ["  c", " ca", "al ", "cal"]
+    assert _codes("cal") == ["99999-1", "99999-2"]
+
+
+# scenario: self-contained-runtime::partial-name-match
+def test_punctuation_breaks_words_like_pg_trgm(source):
+    _term(source, "99999-1", "Calcium.ionized")
+    _term(source, "99999-2", "Synthetic [Mass/volume] analyte")
+    assert sqlite._trigrams("a.b[c]") == sqlite._trigrams("a b c")
+    assert _codes("ionizxd") == ["99999-1"]
+    assert _codes("volumx") == ["99999-2"]
+
+
+# scenario: self-contained-runtime::partial-name-match
+def test_every_ascii_punctuation_breaks_words_in_names(source):
+    _term(source, "99999-1", "Glucose^2H post dose")
+    grams = sqlite._trigrams("glucose")
+    sql = sqlite._share("long_common_name", grams)
+    with connections[ALIAS].cursor() as cur:
+        cur.execute(f"SELECT {sql} FROM terminology_loincterm", grams)
+        assert cur.fetchone()[0] == 1.0  # "se " is found: '^' is a word break

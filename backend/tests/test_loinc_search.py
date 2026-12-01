@@ -19,6 +19,7 @@ from terminology.models import (
     Source,
 )
 from terminology.search import search_loinc
+from terminology.search_backends import postgres
 
 postgres_only = pytest.mark.skipif(
     connection.vendor != "postgresql", reason="pg_trgm and GIN indexes are PostgreSQL"
@@ -206,6 +207,17 @@ def test_trigram_and_fulltext_branches_use_indexes(source):
         "loinc_fts_idx",
     ):
         assert index in plan
+    with connection.cursor() as cur:
+        cur.execute("SELECT indexname FROM pg_indexes WHERE indexname LIKE 'loinc_%'")
+        present = {name for (name,) in cur.fetchall()}
+    assert present >= {name for name, _, _ in postgres._INDEXES}
+
+
+@postgres_only
+@pytest.mark.django_db
+def test_install_indexes_is_idempotent():
+    postgres.install_indexes(connection)
+    postgres.install_indexes(connection)
 
 
 @pytest.fixture(autouse=True)

@@ -3,15 +3,18 @@
 
 from typing import Any
 
+from django.contrib.postgres.lookups import TrigramWordSimilar
 from django.contrib.postgres.search import (
     SearchQuery,
     SearchRank,
     SearchVector,
     TrigramWordSimilarity,
 )
+from django.db.backends.base.base import BaseDatabaseWrapper
 from django.db.models import (
     BooleanField,
     Case,
+    CharField,
     F,
     FloatField,
     Manager,
@@ -20,6 +23,7 @@ from django.db.models import (
     Q,
     QuerySet,
     Subquery,
+    TextField,
     Value,
     When,
 )
@@ -38,6 +42,42 @@ from terminology.models import LoincConsumerName, LoincLinguisticVariant, LoincT
 # many names match, and each arm can still use its trigram/full-text index.
 # Variant fields also match by case-insensitive substring, so CJK text matches whatever
 # pg_trgm does with multibyte characters. related_names is not searched.
+
+# django.contrib.postgres is not an installed app, so its trigram lookup is registered here.
+CharField.register_lookup(TrigramWordSimilar)
+TextField.register_lookup(TrigramWordSimilar)
+
+_TERM = "terminology_loincterm"
+_CONSUMER = "terminology_loincconsumername"
+_VARIANT = "terminology_loinclinguisticvariant"
+_FTS_DOC = (
+    "COALESCE(long_common_name, '') || ' ' || COALESCE(short_name, '') "
+    "|| ' ' || COALESCE(component, '')"
+)
+# Physical indexes (name, table, definition). The models do not declare them because they
+# are database-specific; migration 0011 calls install_indexes.
+_INDEXES = (
+    ("loinc_trgm_long_idx", _TERM, "gin (long_common_name gin_trgm_ops)"),
+    ("loinc_trgm_short_idx", _TERM, "gin (short_name gin_trgm_ops)"),
+    ("loinc_trgm_comp_idx", _TERM, "gin (component gin_trgm_ops)"),
+    ("loinc_fts_idx", _TERM, f"gin (to_tsvector('simple'::regconfig, {_FTS_DOC}))"),
+    ("loinc_trgm_cn_idx", _CONSUMER, "gin (consumer_name gin_trgm_ops)"),
+    ("loinc_trgm_lv_long_idx", _VARIANT, "gin (long_common_name gin_trgm_ops)"),
+    ("loinc_trgm_lv_short_idx", _VARIANT, "gin (short_name gin_trgm_ops)"),
+    ("loinc_trgm_lv_comp_idx", _VARIANT, "gin (component gin_trgm_ops)"),
+    ("loinc_trgm_lv_disp_idx", _VARIANT, "gin (display_name gin_trgm_ops)"),
+)
+
+
+def install_indexes(connection: BaseDatabaseWrapper) -> None:
+    """Create the pg_trgm extension and the GIN indexes that are still missing."""
+    with connection.cursor() as cur:
+        cur.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
+        for name, table, definition in _INDEXES:
+            cur.execute(
+                f"CREATE INDEX IF NOT EXISTS {name} ON {table} USING {definition}"
+            )
+
 
 _NAME_FIELDS = ("long_common_name", "short_name", "component")
 _VARIANT_FIELDS = (*_NAME_FIELDS, "display_name")

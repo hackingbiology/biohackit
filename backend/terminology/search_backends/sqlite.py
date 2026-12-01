@@ -15,6 +15,7 @@ has no word breaks). Scoring lower-cases with SQLite `lower()`, which folds ASCI
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from django.db import DEFAULT_DB_ALIAS
 from django.db.backends.base.base import BaseDatabaseWrapper
@@ -166,18 +167,52 @@ def _word_query(text: str) -> str:
     return " ".join(_quote(w) for w in re.findall(r"\w+", text.lower()))
 
 
+_WORD = re.compile(r"[^\W_]+")  # a word: a run of alphanumerics, as pg_trgm sees it
+_PAD_FUNCTION = "trgm_pad"
+
+
+def _padded(text: str) -> str:
+    """`text` as pg_trgm pads it: every word with two leading spaces and one trailing."""
+    return "".join(f"  {word} " for word in _WORD.findall(text.lower()))
+
+
+def register_functions(connection: BaseDatabaseWrapper, **kwargs: Any) -> None:
+    """Give a new SQLite connection the padding function `_share` scores with."""
+    if connection.vendor == "sqlite":
+        connection.connection.create_function(
+            _PAD_FUNCTION, 1, _padded, deterministic=True
+        )
+
+
 def _trigrams(text: str) -> list[str]:
-    """Distinct 3-character groups inside each word of `text`, sorted."""
-    found = {
-        word[i : i + 3] for word in text.lower().split() for i in range(len(word) - 2)
-    }
+    """Distinct pg_trgm trigrams of `text`, sorted.
+
+    Each word is padded with two leading spaces and one trailing space, as pg_trgm
+    does, so word starts and ends count ("calxium" shares " ca" and "um " with
+    "calcium"). Words shorter than one character give nothing.
+    """
+    found: set[str] = set()
+    for word in _WORD.findall(text.lower()):
+        padded = f"  {word} "
+        found.update(padded[i : i + 3] for i in range(len(padded) - 2))
     return sorted(found)
 
 
+def _inword(grams: Sequence[str]) -> list[str]:
+    """The trigrams without padding: the only ones the FTS5 trigram index can find."""
+    return [g for g in grams if " " not in g]
+
+
 def _share(column: str, grams: Sequence[str]) -> str:
-    """SQL for the share of `grams` found in `column` (one %s per gram)."""
-    hits = " + ".join(f"(instr(lower({column}), %s) > 0)" for _ in grams)
-    return f"(({hits}) * 1.0 / {len(grams)})"
+    """SQL for the share of padded `grams` found in `column` (one %s per gram).
+
+    The column is padded like pg_trgm: words break at every non-alphanumeric character,
+    exactly as for the query grams.
+    """
+    padded = f"{_PAD_FUNCTION}({column})"
+    hits = " + ".join("(instr(p, %s) > 0)" for _ in grams)
+    # padded once in a subquery: repeating it per gram overflows SQLite's parser stack
+    return f"(SELECT ({hits}) * 1.0 / {len(grams)} FROM (SELECT {padded} AS p))"
 
 
 def _best_share(columns: Sequence[str], grams: Sequence[str]) -> tuple[str, list[str]]:
@@ -196,7 +231,7 @@ def _ids_by_words(spec: _Indexed, words: str) -> tuple[str, list[str]]:
 
 def _ids_by_grams(spec: _Indexed, grams: Sequence[str]) -> tuple[str, list[str]]:
     share, params = _best_share(spec.columns, grams)
-    query = " OR ".join(_quote(g) for g in grams)
+    query = " OR ".join(_quote(g) for g in _inword(grams))
     return (
         f"SELECT {spec.key} FROM {spec.table} WHERE id IN "
         f"(SELECT rowid FROM {spec.grams} WHERE {spec.grams} MATCH %s) "
@@ -224,7 +259,7 @@ def _candidates(text: str, words: str, grams: Sequence[str]) -> RawSQL:
     arms = [_ids_by_substring(text)]
     if words:
         arms += [_ids_by_words(s, words) for s in _ALL]
-    if grams:
+    if _inword(grams):
         arms += [_ids_by_grams(s, grams) for s in _ALL]
     sql = " UNION ".join(s for s, _ in arms)
     params = [p for _, ps in arms for p in ps]
