@@ -12,6 +12,7 @@ from django.db import models, transaction
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 
+from core.decimal_storage import SQLITE_SIGNIFICANT_DIGITS, stored_exactly
 from terminology.models import SourcedModel, Unit
 from terminology.services import normalize_value
 
@@ -407,6 +408,13 @@ class LabResult(models.Model):
                 {
                     "reported_value": "reported_value allows at most "
                     f"{max_digits - places} digits before the decimal point."
+                }
+            )
+        if not stored_exactly(value):
+            raise ValidationError(
+                {
+                    "reported_value": "reported_value allows at most "
+                    f"{SQLITE_SIGNIFICANT_DIGITS} significant digits on this database."
                 }
             )
         return value

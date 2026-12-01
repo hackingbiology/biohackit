@@ -9,6 +9,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from decimals import write_wide
 from django.conf import settings
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -404,17 +405,70 @@ def test_value_refusals(owner) -> None:
         with pytest.raises(ValueError, match=message):
             configure_therapy(owner, hbot, WEEKLY, START, values)
     assert Therapy.objects.count() == 0
+    msg = "value must be a plain decimal"
     edge = "1" * 19 + "." + "1" * 10
-    therapy = configure_therapy(
-        owner, hbot, WEEKLY, START, [{**ok, "value": f" {edge} ", "unit": " [atm] "}]
+    therapy = write_wide(
+        lambda: configure_therapy(
+            owner,
+            hbot,
+            WEEKLY,
+            START,
+            [{**ok, "value": f" {edge} ", "unit": " [atm] "}],
+        ),
+        edge,
+        msg,
     )
-    value = therapy.values.get()
-    assert (str(value.value), value.unit) == (edge, "[atm]")
-    whole = configure_therapy(owner, hbot, WEEKLY, START, [{**ok, "value": "1" * 20}])
-    assert str(whole.values.get().value) == "1" * 20 + ".0000000000"
+    if therapy is not None:
+        value = therapy.values.get()
+        assert value.value == Decimal(edge)
+        assert value.unit == "[atm]"
+    whole = write_wide(
+        lambda: configure_therapy(
+            owner, hbot, WEEKLY, START, [{**ok, "value": "1" * 20}]
+        ),
+        "1" * 20,
+        msg,
+    )
+    if whole is not None:
+        assert whole.values.get().value == Decimal("1" * 20)
     widest = "-" + "1" * 20 + "." + "1" * 10
-    low = configure_therapy(owner, hbot, WEEKLY, START, [{**ok, "value": widest}])
-    assert str(low.values.get().value) == widest
+    low = write_wide(
+        lambda: configure_therapy(
+            owner, hbot, WEEKLY, START, [{**ok, "value": widest}]
+        ),
+        widest,
+        msg,
+    )
+    if low is not None:
+        assert low.values.get().value == Decimal(widest)
+
+
+def test_value_of_15_digits_is_stored_exactly_on_every_engine(owner) -> None:
+    hbot = create_therapy_type(owner, "HBOT", HBOT)
+    exact = "-12345.1234567890"
+    therapy = configure_therapy(
+        owner,
+        hbot,
+        WEEKLY,
+        START,
+        [{"parameter": "pressure", "value": exact, "unit": "[atm]"}],
+    )
+    assert therapy.values.get().value == Decimal(exact)
+
+
+def test_value_wider_than_the_engine_is_refused_not_rounded(owner) -> None:
+    hbot = create_therapy_type(owner, "HBOT", HBOT)
+    wide = "1" * 16 + ".1"
+    body = [{"parameter": "pressure", "value": wide, "unit": "[atm]"}]
+    result = write_wide(
+        lambda: configure_therapy(owner, hbot, WEEKLY, START, body),
+        wide,
+        "value must be a plain decimal",
+    )
+    if result is None:
+        assert not Therapy.objects.exists()
+    else:
+        assert result.values.get().value == Decimal(wide)
 
 
 def test_negative_value_is_stored(owner) -> None:

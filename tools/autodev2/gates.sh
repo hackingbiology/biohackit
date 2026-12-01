@@ -68,5 +68,7 @@ python3 tools/mobile/mobile_gate.py "$BASE" || bad "mobile gate: a route fails a
 step "portability"
 python3 tools/portability/check.py --base "$BASE" || bad "portability: postgres-specific code, a TimescaleDB dependency, a new compose service, a grown baseline or allowlist, or the gate could not run"
 
+step "backend pytest (sqlite default)"; env -u DATABASE_URL backend/.venv/bin/pytest -q -p no:cacheprovider backend 2>&1 | tail -25; [ "${PIPESTATUS[0]}" = 0 ] || bad "pytest on the default SQLite database"
+
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL

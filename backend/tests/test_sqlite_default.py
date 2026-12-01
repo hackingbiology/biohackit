@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The default database is one SQLite file in the data directory (x04)."""
 
+import json
 import os
 import sqlite3
 import subprocess
@@ -82,3 +83,50 @@ def test_sqlite_database_options(tmp_path: Path) -> None:
     assert cfg["OPTIONS"]["transaction_mode"] == "IMMEDIATE"
     assert "journal_mode=WAL" in cfg["OPTIONS"]["init_command"]
     assert cfg["OPTIONS"]["timeout"] > 0
+
+
+# scenario: self-contained-runtime::no-second-service-is-needed
+def test_default_settings_use_sqlite_in_data_dir_without_tcp_host(
+    tmp_path: Path,
+) -> None:
+    env = {k: v for k, v in os.environ.items() if k != "DATABASE_URL"}
+    env["BIOHACKIT_DATA_DIR"] = str(tmp_path)
+    env.setdefault("SECRET_KEY", "test-only")
+    env["DJANGO_SETTINGS_MODULE"] = "biohackit.settings"
+    code = (
+        "import json; from django.conf import settings; "
+        "print(json.dumps(settings.DATABASES['default']))"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=BACKEND,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert done.returncode == 0, done.stderr
+    config = json.loads(done.stdout.strip().splitlines()[-1])
+    assert config["ENGINE"] == "django.db.backends.sqlite3"
+    assert Path(config["NAME"]).parent == tmp_path
+    assert not config.get("HOST")
+    assert not config.get("PORT")
+
+
+def test_stored_exactly_depends_on_the_engine(monkeypatch) -> None:
+    """Q843: SQLite keeps 15 significant digits; other engines keep every digit."""
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    from core import decimal_storage
+
+    wide = Decimal("1234567890123.4567")  # 17 significant digits
+    assert decimal_storage.significant_digits(Decimal("0")) == 1
+    assert decimal_storage.significant_digits(wide) == 17
+    monkeypatch.setattr(decimal_storage, "connection", SimpleNamespace(vendor="sqlite"))
+    assert not decimal_storage.stored_exactly(wide)
+    assert decimal_storage.stored_exactly(Decimal("123456789012345"))
+    monkeypatch.setattr(
+        decimal_storage, "connection", SimpleNamespace(vendor="postgresql")
+    )
+    assert decimal_storage.stored_exactly(wide)

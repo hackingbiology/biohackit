@@ -11,6 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.cadence import Cadence, due_events
+from core.decimal_storage import stored_exactly
 
 from .facets import AMOUNT_HINT, MAX_AMOUNT, PLAIN_AMOUNT
 from .models import IntakeEvent, IntakeState, ProtocolVersion
@@ -81,7 +82,10 @@ def _clean_amount(amount: Any, unit: Any, state: str) -> tuple[Decimal | None, s
     whole, _, fraction = text.partition(".")
     if len(whole) > AMOUNT_WHOLE_DIGITS or len(fraction) > AMOUNT_FRACTION_DIGITS:
         raise ValueError(f"amount {AMOUNT_HINT}")
-    return Decimal(text), unit
+    value = Decimal(text)
+    if not stored_exactly(value):
+        raise ValueError(f"amount {AMOUNT_HINT}")
+    return value, unit
 
 
 def set_intake_state(

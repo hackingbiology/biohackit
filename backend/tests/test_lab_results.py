@@ -9,6 +9,7 @@ import pytest
 from django.core.exceptions import ValidationError
 
 from accounts.models import User
+from core.decimal_storage import stored_exactly
 from core.models import (
     Biomarker,
     BiomarkerRole,
@@ -271,3 +272,16 @@ def test_float_input_has_no_binary_noise(report, analyte):
     row = result(report, analyte, reported_value=0.1)
     row.refresh_from_db()
     assert row.reported_value == Decimal("0.1")
+
+
+def test_value_the_engine_cannot_keep_exactly_is_refused_not_rounded(report, analyte):
+    # scenario: biomarkers-and-labs::a-stored-result-keeps-the-reported-value
+    wide = "12345678901234.123456"  # 20 significant digits
+    if stored_exactly(Decimal(wide)):
+        row = result(report, analyte, reported_value=wide)
+        row.refresh_from_db()
+        assert row.reported_value == Decimal(wide)
+        return
+    with pytest.raises(ValidationError, match="significant digits"):
+        result(report, analyte, reported_value=wide)
+    assert not LabResult.objects.filter(report=report).exists()

@@ -9,21 +9,6 @@ jobs:
   backend:
     name: Backend (ruff + pytest)
     runs-on: ubuntu-latest
-    services:
-      db:
-        image: timescale/timescaledb:latest-pg16
-        env:
-          POSTGRES_USER: biohackit
-          POSTGRES_PASSWORD: biohackit
-          POSTGRES_DB: biohackit_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-          --health-start-period 30s
     defaults:
       run:
         working-directory: backend
@@ -51,6 +36,53 @@ jobs:
 
       - name: Lint — ruff format
         run: uv run ruff format --check .
+
+      - name: Test — pytest
+        env:
+          SECRET_KEY: ci-testing-secret-key-not-for-production
+          ALLOWED_HOSTS: localhost,127.0.0.1
+          DEBUG: "false"
+        run: uv run pytest
+
+  backend-postgres:
+    name: Backend (pytest on plain PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: biohackit
+          POSTGRES_PASSWORD: biohackit
+          POSTGRES_DB: biohackit_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+          --health-start-period 10s
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "0.4.x"
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Install Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --frozen
 
       - name: Test — pytest
         env:

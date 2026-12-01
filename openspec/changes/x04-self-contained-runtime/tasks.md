@@ -7,7 +7,7 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 
 ## TG-b Embedded database
 - [x] b1 part 1 (code) Unset `DATABASE_URL` means an SQLite file in the data directory (WAL, `transaction_mode="IMMEDIATE"`, busy timeout); `django-timescaledb` and the engine override removed; the hypertable migration is a no-op and an index on (user, time) is added; the Postgres-only LOINC index steps are skipped on SQLite so `migrate` succeeds.
-- [ ] b1 part 2 (code) CI and gates run the suite on SQLite (Q726), after or together with b2 (search queries are still Postgres-only until then); remove the Postgres service from CI.
+- [x] b1 part 2 (code) CI and gates run the suite on SQLite (Q726), after or together with b2 (search queries are still Postgres-only until then); remove the Postgres service from CI.
 - [x] b2 part 1 (code) Search adapter: `terminology/search_backends/` picks postgres.py (today's code, unchanged) or sqlite.py by `connection.vendor`; SQLite FTS5 tables (unicode61 and trigram) kept in sync by triggers (migration 0010 calls the adapter) and rebuilt at the end of `import_loinc`; same ranking contract and limits.
 - [x] b2 part 2 (code) Remove `GinIndex`/`SearchVector` from models.py and `django.contrib.postgres` from INSTALLED_APPS.
 - [x] b3 (code) Portability gate in `gates.sh` and CI: fails on `django.contrib.postgres` or `RunSQL` outside the adapter, on a TimescaleDB dependency, and on a new service in docker-compose. The gate must allowlist or rewrite the historical migrations `terminology/migrations/0005_loinc_search.py` and `0007_loinc_trgm_names.py`, which still import `django.contrib.postgres`.

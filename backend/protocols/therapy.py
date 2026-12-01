@@ -17,6 +17,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core.cadence import MAX_WINDOW_DAYS, Cadence, due_events
+from core.decimal_storage import stored_exactly
 
 from .intake import AMOUNT_FRACTION_DIGITS, AMOUNT_WHOLE_DIGITS, MAX_UNIT
 from .models import (
@@ -88,7 +89,10 @@ def _decimal(raw: Any) -> Decimal:
         or len(match[3] or "") > AMOUNT_FRACTION_DIGITS
     ):
         raise ValueError(f"value {VALUE_HINT}")
-    return Decimal(text)
+    value = Decimal(text)
+    if not stored_exactly(value):
+        raise ValueError(f"value {VALUE_HINT}")
+    return value
 
 
 def _parameter_pairs(parameters: Any) -> list[tuple[str, str]]:

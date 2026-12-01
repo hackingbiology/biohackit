@@ -2,13 +2,16 @@
 """Intake event state (M04 TG-b). Synthetic values only."""
 
 from datetime import date
+from decimal import Decimal
 
 import pytest
+from decimals import write_wide
 from django.db import IntegrityError, transaction
 from rest_framework.test import APIClient
 
 from accounts.models import User
 from core.cadence import Cadence
+from core.decimal_storage import stored_exactly
 from protocols.intake import generate_intake_events, set_intake_state
 from protocols.models import IntakeEvent, ProtocolVersion
 
@@ -95,9 +98,18 @@ def test_amount_must_fit_the_column_exactly(version, owner) -> None:
     for too_precise in ("0.00000000001", "1" * 21):
         with pytest.raises(ValueError, match="amount"):
             set_intake_state(event, owner, "done", too_precise, "mg")
-    set_intake_state(event, owner, "done", "1" * 19 + "." + "1" * 10, "mg")
+    set_intake_state(event, owner, "done", "12345.123456789", "mg")
     event.refresh_from_db()
-    assert str(event.entered_amount) == "1" * 19 + "." + "1" * 10
+    assert event.entered_amount == Decimal("12345.123456789")
+    wide = "1" * 19 + "." + "1" * 10
+    write_wide(
+        lambda: set_intake_state(event, owner, "done", wide, "mg"), wide, "amount"
+    )
+    event.refresh_from_db()
+    kept = (
+        Decimal(wide) if stored_exactly(Decimal(wide)) else Decimal("12345.123456789")
+    )
+    assert event.entered_amount == kept
 
 
 def test_unknown_intervention_key_refused(version) -> None:
