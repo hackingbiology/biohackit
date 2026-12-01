@@ -1,0 +1,4 @@
+[
+  "backend/terminology/migrations/0005_loinc_search.py",
+  "backend/terminology/migrations/0007_loinc_trgm_names.py"
+]

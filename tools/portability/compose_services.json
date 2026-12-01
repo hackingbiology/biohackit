@@ -1,0 +1,4 @@
+{
+  "docker-compose.yml": ["backend", "db", "frontend"],
+  "docker-compose.staging.yml": ["backend", "db", "frontend"]
+}

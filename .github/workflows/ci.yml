@@ -126,3 +126,16 @@ jobs:
 
       - name: Mobile gate
         run: python3 tools/mobile/mobile_gate.py origin/main
+
+  portability:
+    name: Portability gate (no PostgreSQL/TimescaleDB-specific code)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The gate compares the baseline and allowlist with the merge base of origin/main.
+          fetch-depth: 0
+
+      - name: Portability gate
+        run: python3 tools/portability/check.py --base origin/main

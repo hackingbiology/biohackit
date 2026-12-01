@@ -65,5 +65,8 @@ python3 tools/landscape/validate.py || bad "landscape dataset invalid or validat
 step "mobile"
 python3 tools/mobile/mobile_gate.py "$BASE" || bad "mobile gate: a route fails at 320/375/768 px, the allowlist grew, or the gate could not run"
 
+step "portability"
+python3 tools/portability/check.py --base "$BASE" || bad "portability: postgres-specific code, a TimescaleDB dependency, a new compose service, a grown baseline or allowlist, or the gate could not run"
+
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL

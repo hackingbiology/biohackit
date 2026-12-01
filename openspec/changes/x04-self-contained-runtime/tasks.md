@@ -10,7 +10,7 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 - [ ] b1 part 2 (code) CI and gates run the suite on SQLite (Q726), after or together with b2 (search queries are still Postgres-only until then); remove the Postgres service from CI.
 - [x] b2 part 1 (code) Search adapter: `terminology/search_backends/` picks postgres.py (today's code, unchanged) or sqlite.py by `connection.vendor`; SQLite FTS5 tables (unicode61 and trigram) kept in sync by triggers (migration 0010 calls the adapter) and rebuilt at the end of `import_loinc`; same ranking contract and limits.
 - [x] b2 part 2 (code) Remove `GinIndex`/`SearchVector` from models.py and `django.contrib.postgres` from INSTALLED_APPS.
-- [ ] b3 (code) Portability gate in `gates.sh` and CI: fails on `django.contrib.postgres` or `RunSQL` outside the adapter, on a TimescaleDB dependency, and on a new service in docker-compose. The gate must allowlist or rewrite the historical migrations `terminology/migrations/0005_loinc_search.py` and `0007_loinc_trgm_names.py`, which still import `django.contrib.postgres`.
+- [x] b3 (code) Portability gate in `gates.sh` and CI: fails on `django.contrib.postgres` or `RunSQL` outside the adapter, on a TimescaleDB dependency, and on a new service in docker-compose. The gate must allowlist or rewrite the historical migrations `terminology/migrations/0005_loinc_search.py` and `0007_loinc_trgm_names.py`, which still import `django.contrib.postgres`.
 - [ ] b4 (code) LOINC import on SQLite in minutes: batched inserts in one transaction, FTS rebuild at the end (merges with the LOINC release task 2 speed target; COPY is not portable).
 
 ## TG-c Static frontend
