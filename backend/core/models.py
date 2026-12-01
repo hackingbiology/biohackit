@@ -438,6 +438,8 @@ class LabResult(models.Model):
             )
         except ValidationError:  # no stored conversion: keep as reported
             return
+        if not stored_exactly(result.value):  # never stored rounded (Q843)
+            return
         self.normalised_value = result.value
         self.normalised_unit = result.unit
         self.normalised_source_id = result.source_id

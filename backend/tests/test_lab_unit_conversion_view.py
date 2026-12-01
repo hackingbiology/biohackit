@@ -8,7 +8,6 @@ import pytest
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from core.decimal_storage import stored_exactly
 from core.models import (
     Biomarker,
     BiomarkerRole,
@@ -171,25 +170,21 @@ def test_nothing_is_written(user, result, units, source):
 
 def test_conversion_is_exact_beyond_28_digits(user, analyte, units, source):
     report = LabReport.objects.create(owner=user, origin=LabReportOrigin.MANUAL)
-    # SQLite refuses more than 15 significant digits rather than rounding them (Q843).
-    wide = "12345678901234.123456"
-    reported = wide if stored_exactly(Decimal(wide)) else "12345678901234.1"
+    # Both inputs fit 15 significant digits, so every database stores them exactly (Q843).
+    reported = "12345678901234.1"
+    factor = "123456789012.123"
     big = LabResult.objects.create(
         report=report,
         biomarker=analyte,
         reported_value=reported,
         reported_unit="xa/L",
     )
-    factor = "123456789012345678.123456789012"
     UnitConversion.objects.create(
         from_unit=units["xa/L"], to_unit=units["xb/L"], factor=factor, source=source
     )
     data = convert(user, big, "xb/L").json()
-    # Multiply what the database holds (the factor is reference data, rounded on SQLite).
-    big.refresh_from_db()
-    stored_factor = UnitConversion.objects.get().factor
     with localcontext() as ctx:
         ctx.prec = 100
-        expected = big.reported_value * stored_factor
+        expected = Decimal(reported) * Decimal(factor)
     assert len(expected.as_tuple().digits) > 28
     assert Decimal(data["value"]) == expected

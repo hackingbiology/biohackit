@@ -10,6 +10,7 @@ from typing import Any
 from django.db import transaction
 
 from accounts.models import User
+from core.decimal_storage import SQLITE_SIGNIFICANT_DIGITS, stored_exactly
 
 from .models import Product, ProductIngredient, Substance
 from .services import NAME_MAX, SOURCE_MAX, SubstanceError, _date, _text
@@ -39,7 +40,15 @@ def _amount(raw: Any) -> Decimal | None:
         return None
     if not isinstance(raw, str) or not PLAIN_AMOUNT.fullmatch(raw.strip()):
         raise SubstanceError({"amount_per_unit": f"Send it as text: it {AMOUNT_HINT}"})
-    return Decimal(raw.strip())
+    value = Decimal(raw.strip())
+    if not stored_exactly(value):
+        raise SubstanceError(
+            {
+                "amount_per_unit": "allows at most "
+                f"{SQLITE_SIGNIFICANT_DIGITS} significant digits on this database."
+            }
+        )
+    return value
 
 
 def _unit(data: dict[str, Any]) -> str | None:

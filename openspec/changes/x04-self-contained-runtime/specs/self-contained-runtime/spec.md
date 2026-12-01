@@ -47,6 +47,13 @@ The frontend SHALL be built as static files that the same process serves on the 
 - **WHEN** the static build is served by `biohackit serve` and each frontend route is opened, including dynamic routes such as `/labs/reports/<id>`
 - **THEN** each page renders, signed-out access to a protected page leads to sign-in, and no request goes to a Node.js process
 
+### Requirement: Exact decimals
+The system SHALL never store a decimal rounded: on a database that cannot hold a decimal digit for digit (SQLite keeps 15 significant digits), every write path of a wide DecimalField (product ingredient amount, lab reported and normalised value, therapy parameter, intake amount, unit conversion factor, reference range bounds) SHALL refuse the value with a field error or leave the derived value empty, and PostgreSQL SHALL keep the full column width.
+
+#### Scenario: Decimals are never stored rounded
+- **WHEN** a value with more than 15 significant digits is written to such a field on the default SQLite database
+- **THEN** a field error names the field and nothing is stored, and a derived value that would not be exact stays empty instead of being stored rounded
+
 ### Requirement: No external service is required to run
 E-mail, AI narration, OCR and any third-party API SHALL be optional; with none configured, every core feature (accounts, data entry, import, export, search) SHALL work, and each optional feature SHALL say plainly in the interface that it is not configured.
 

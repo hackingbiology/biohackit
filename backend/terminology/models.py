@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Terminology & reference data (M01 TG2). Every row carries a Source; no invented values."""
 
+from decimal import Decimal
 from typing import Any
 
 from django.core.exceptions import ValidationError
@@ -8,6 +9,7 @@ from django.db import models
 from django.db.models.functions import Upper
 
 from accounts.models import Sex
+from core.decimal_storage import SQLITE_SIGNIFICANT_DIGITS, stored_exactly
 
 
 class Source(models.Model):
@@ -42,6 +44,19 @@ class SourcedModel(models.Model):
         super().save(*args, **kwargs)
 
 
+def require_exact(model: models.Model, *fields: str) -> None:
+    """Refuse a value the active database would store rounded (Q843)."""
+    for name in fields:
+        value = getattr(model, name)  # may still be the str/int the caller passed
+        if value is not None and not stored_exactly(Decimal(str(value))):
+            raise ValidationError(
+                {
+                    name: f"{name} allows at most {SQLITE_SIGNIFICANT_DIGITS} "
+                    "significant digits on this database."
+                }
+            )
+
+
 class Unit(SourcedModel):
     ucum_code = models.CharField(max_length=64, unique=True)
     display = models.CharField(max_length=100)
@@ -72,6 +87,10 @@ class UnitConversion(SourcedModel):
                 nulls_distinct=False,
             )
         ]
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        require_exact(self, "factor")
+        super().save(*args, **kwargs)
 
 
 class RangeBase(SourcedModel):
@@ -113,6 +132,7 @@ class RangeBase(SourcedModel):
         if self.source_id is None:
             raise ValidationError(f"{type(self).__name__} requires a source")
         self.clean()
+        require_exact(self, "low", "high")
         super().save(*args, **kwargs)
 
 

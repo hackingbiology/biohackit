@@ -14,6 +14,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import DatabaseError, transaction
 
+from core.decimal_storage import stored_exactly
 from core.models import (
     GETBASED_CALCULATED_PREFIX,
     GETBASED_COMMIT_PATTERN,
@@ -100,6 +101,8 @@ def _parse_factor(value: Any) -> Decimal | None:
         if -int(factor.as_tuple().exponent) > FACTOR_DECIMALS:
             return None
     if factor.adjusted() + 1 > FACTOR_INT_DIGITS:
+        return None
+    if not stored_exactly(factor):
         return None
     return factor
 
