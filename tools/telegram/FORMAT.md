@@ -7,7 +7,7 @@ escape &, < and > in text).
 
 ## Daily
 ```
-📋 <b>biohack.it — activity of Tuesday 2 December</b>
+📋 <b>biohack.it — activity of Wednesday 2 December</b>
 
 🧱 <b>Self-contained runtime</b>
 • <b>Plain-language title</b> — 1–2 sentences: what changed and why it matters to a user.
@@ -19,6 +19,7 @@ escape &, < and > in text).
 
 📚 <a href="https://github.com/hackingbiology/biohackit/blob/main/docs/digest/2026-12-02.md">Full daily log</a>
 ```
+- Take the weekday from `date +%A` (never from this example).
 - One section per area that had activity, in this order and with these emoji:
   🧱 Self-contained runtime (x04) · 🧭 Product walkthrough (x05) · 📱 Mobile app (x03) ·
   🧪 Lab tests & terminology (M01/M02) · 💊 Interventions & protocols (M03/M04) ·
