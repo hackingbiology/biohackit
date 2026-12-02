@@ -3,16 +3,12 @@ import { test, expect, jest, beforeEach } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { render as plainRender, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { PathParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
-import LabReportPage from "@/app/labs/reports/[id]/page";
+import { LabReportView as LabReportPage } from "@/components/LabReportView";
 
-// The page reads its id from the route; supply it through Next's own context.
+// The view reads its id from the browser URL.
 function render(ui: React.ReactElement) {
-  return plainRender(
-    <PathParamsContext.Provider value={{ id: "9" }}>
-      {ui}
-    </PathParamsContext.Provider>,
-  );
+  window.history.pushState({}, "", "/labs/reports/9");
+  return plainRender(ui);
 }
 
 interface Reply {

@@ -105,7 +105,7 @@ export default function SignInForm({
                 onClick={() =>
                   startProviderLogin(
                     p.id,
-                    `${window.location.origin}/dashboard`,
+                    `${window.location.origin}/today`,
                   )
                 }
               >

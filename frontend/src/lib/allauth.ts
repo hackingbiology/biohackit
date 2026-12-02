@@ -82,6 +82,17 @@ export function isAuthenticated(r: AllauthResult): boolean {
   return r.status === 200 && r.body?.meta?.is_authenticated === true;
 }
 
+/** Current allauth session; 401 means signed out. */
+export async function getSession(): Promise<AllauthResult> {
+  return call("GET", "/auth/session");
+}
+
+/** True when the session check says no one is signed in. */
+export function isSignedOut(r: AllauthResult): boolean {
+  if (r.status === 401 || r.status === 403) return true;
+  return r.status === 200 && r.body?.meta?.is_authenticated !== true;
+}
+
 /** Social login is a top-level form POST so the provider can redirect back. */
 export function startProviderLogin(providerId: string, callbackUrl: string) {
   const form = document.createElement("form");

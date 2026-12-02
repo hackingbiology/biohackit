@@ -7,7 +7,7 @@ import type { NextConfig } from "next";
 
 // Rewrites and headers are evaluated at build time in standalone output, so
 // BACKEND_INTERNAL_URL and NOINDEX must be set when `next build` runs.
-const nextConfig: NextConfig = {
+const standaloneConfig: NextConfig = {
   output: "standalone",
   // Django routes need their trailing slash; without this Next 308-strips it
   // and Django APPEND_SLASH re-adds it, looping.
@@ -34,5 +34,18 @@ const nextConfig: NextConfig = {
     ];
   },
 };
+
+// x04 static export: Django will serve out/ and /api is same-origin, so there
+// are no rewrites or headers (neither is supported by `output: "export"`).
+export const exportConfig: NextConfig = {
+  output: "export",
+  skipTrailingSlashRedirect: true,
+  experimental: {
+    typedRoutes: false,
+  },
+};
+
+const nextConfig: NextConfig =
+  process.env.BIOHACKIT_STATIC_EXPORT === "1" ? exportConfig : standaloneConfig;
 
 export default nextConfig;

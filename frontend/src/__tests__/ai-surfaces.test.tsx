@@ -1,20 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { test, expect, jest } from "@jest/globals";
+import { test, expect } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { render, screen, within } from "@testing-library/react";
 import data from "@/content/ai-surfaces.json";
 import { aiSurfacesStrings } from "@/lib/i18n";
-
-jest.doMock("next/headers", () => ({
-  headers: async () => ({ get: () => null }),
-}));
 
 const t = aiSurfacesStrings.en;
 
 // scenario: ai-uses-and-attribution::the-numbers-are-not-ai
 test("both tables render with headers and every row labelled AI or deterministic", async () => {
   const { default: Page } = await import("@/app/docs/ai-surfaces/page");
-  render(await Page());
+  render(<Page />);
   const tables = screen.getAllByRole("table");
   expect(tables).toHaveLength(2);
   for (const table of tables) {
@@ -38,7 +34,7 @@ test("both tables render with headers and every row labelled AI or deterministic
 // scenario: ai-uses-and-attribution::the-numbers-are-not-ai
 test("the docs index links to the AI surfaces map", async () => {
   const { default: Docs } = await import("@/app/docs/page");
-  render(await Docs());
+  render(<Docs />);
   expect(screen.getByRole("link", { name: t.title })).toHaveAttribute(
     "href",
     "/docs/ai-surfaces",

@@ -14,7 +14,8 @@ import {
   type FieldErrors,
   type ManualResultInput,
 } from "@/lib/labs";
-import { labStrings, pickLocale } from "@/lib/i18n";
+import { labStrings } from "@/lib/i18n";
+import { useBrowserLocale } from "@/lib/browser-locale";
 
 const button =
   "inline-flex items-center justify-center rounded-lg bg-slate-900 dark:bg-slate-100 px-5 py-3 text-sm font-semibold text-white dark:text-slate-900 disabled:opacity-50";
@@ -52,14 +53,7 @@ function toInput(d: Draft): ManualResultInput {
 
 export default function LabNewPage() {
   const router = useRouter();
-  const t =
-    labStrings[
-      pickLocale(
-        typeof document === "undefined"
-          ? undefined
-          : document.documentElement.lang,
-      )
-    ];
+  const t = labStrings[useBrowserLocale()];
   const [laboratory, setLaboratory] = useState("");
   const [drafts, setDrafts] = useState<Draft[]>([blank(0)]);
   const [nextKey, setNextKey] = useState(1);

@@ -3,11 +3,13 @@
 // Copyright (C) HackingBiology 2026 — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+"use client";
+
 import Link from "next/link";
 import data from "@/content/api-reference.json";
 import { apiReferenceStrings } from "@/lib/i18n";
 import { blocks } from "@/lib/markdown-blocks";
-import { requestLocale } from "@/lib/request-locale";
+import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100";
@@ -90,13 +92,9 @@ function Body({ body }: { body: string }) {
   );
 }
 
-export async function generateMetadata() {
-  const t = apiReferenceStrings[await requestLocale()];
-  return { title: `${t.title} — biohack.it` };
-}
-
-export default async function ApiReferencePage() {
-  const t = apiReferenceStrings[await requestLocale()];
+export default function ApiReferencePage() {
+  const t = apiReferenceStrings[useBrowserLocale()];
+  useDocumentTitle(`${t.title} — biohack.it`);
   return (
     <main className="mx-auto max-w-4xl space-y-10 p-4 sm:p-8">
       <header className="space-y-3">

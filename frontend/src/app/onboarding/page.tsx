@@ -26,7 +26,7 @@ export default function OnboardingPage() {
           </li>
         </ul>
         <Link
-          href="/dashboard"
+          href="/today"
           className="inline-flex items-center justify-center rounded-lg bg-slate-900 dark:bg-slate-100 px-6 py-3 text-sm font-semibold text-white dark:text-slate-900 hover:opacity-90 transition-opacity"
         >
           Continue →

@@ -15,7 +15,8 @@ import {
   type PreviewRow,
 } from "@/lib/labs";
 import { RangeCheck } from "@/components/RangeCheck";
-import { labImportStrings, labStrings, pickLocale } from "@/lib/i18n";
+import { useBrowserLocale } from "@/lib/browser-locale";
+import { labImportStrings, labStrings } from "@/lib/i18n";
 
 const button =
   "inline-flex items-center justify-center rounded-lg bg-slate-900 dark:bg-slate-100 px-5 py-3 text-sm font-semibold text-white dark:text-slate-900 disabled:opacity-50";
@@ -23,22 +24,9 @@ const button =
 type Message = "" | "signIn" | "genericError" | "confirmRefused" | "noFile" | "undoFailed";
 
 export default function LabImportPage() {
-  const t =
-    labImportStrings[
-      pickLocale(
-        typeof document === "undefined"
-          ? undefined
-          : document.documentElement.lang,
-      )
-    ];
-  const lab =
-    labStrings[
-      pickLocale(
-        typeof document === "undefined"
-          ? undefined
-          : document.documentElement.lang,
-      )
-    ];
+  const locale = useBrowserLocale();
+  const t = labImportStrings[locale];
+  const lab = labStrings[locale];
   const [file, setFile] = useState<File | null>(null);
   const [rows, setRows] = useState<PreviewRow[] | null>(null);
   const [report, setReport] = useState<ConfirmedReport | null>(null);

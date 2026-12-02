@@ -1,20 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { test, expect, jest } from "@jest/globals";
+import { test, expect } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { render, screen, within } from "@testing-library/react";
 import data from "@/content/api-reference.json";
 import { apiReferenceStrings } from "@/lib/i18n";
-
-jest.doMock("next/headers", () => ({
-  headers: async () => ({ get: () => null }),
-}));
 
 const t = apiReferenceStrings.en;
 
 // scenario: dev-process::api-reference-page-in-sync
 test("heading, every endpoint row and every section render from the generated data", async () => {
   const { default: Page } = await import("@/app/docs/api/page");
-  render(await Page());
+  render(<Page />);
   expect(screen.getByRole("heading", { level: 1, name: t.title })).toBeInTheDocument();
   const table = screen.getByRole("table", { name: t.overviewCaption });
   const rows = within(table).getAllByRole("row").slice(1);
@@ -35,7 +31,7 @@ test("heading, every endpoint row and every section render from the generated da
 // scenario: dev-process::api-reference-page-in-sync
 test("a Markdown table in a body renders as a real table with column headers", async () => {
   const { default: Page } = await import("@/app/docs/api/page");
-  render(await Page());
+  render(<Page />);
   const tables = screen.getAllByRole("table");
   expect(tables.length).toBeGreaterThan(1);
   expect(within(tables[1]).getAllByRole("columnheader").length).toBeGreaterThan(0);
@@ -44,6 +40,6 @@ test("a Markdown table in a body renders as a real table with column headers", a
 // scenario: dev-process::api-reference-page-in-sync
 test("the docs index links to the API reference", async () => {
   const { default: Docs } = await import("@/app/docs/page");
-  render(await Docs());
+  render(<Docs />);
   expect(screen.getByRole("link", { name: t.title })).toHaveAttribute("href", "/docs/api");
 });

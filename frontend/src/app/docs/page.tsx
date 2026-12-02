@@ -3,6 +3,8 @@
 // Copyright (C) HackingBiology 2026 — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+"use client";
+
 import Link from "next/link";
 import {
   aiSurfacesStrings,
@@ -11,19 +13,15 @@ import {
   changelogStrings,
   userGuideStrings,
 } from "@/lib/i18n";
-import { requestLocale } from "@/lib/request-locale";
+import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 
 const focus =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 dark:focus-visible:outline-slate-100";
 
-export async function generateMetadata() {
-  const t = aiSurfacesStrings[await requestLocale()];
-  return { title: `${t.docsIndex} — biohack.it` };
-}
-
-export default async function DocsIndex() {
-  const locale = await requestLocale();
+export default function DocsIndex() {
+  const locale = useBrowserLocale();
   const t = aiSurfacesStrings[locale];
+  useDocumentTitle(`${t.docsIndex} — biohack.it`);
   const a = architectureStrings[locale];
   const u = userGuideStrings[locale];
   const c = changelogStrings[locale];

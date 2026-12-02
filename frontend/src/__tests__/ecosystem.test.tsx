@@ -1,23 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { test, expect, jest, beforeEach } from "@jest/globals";
+import { test, expect, jest, afterEach } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { render, screen, within } from "@testing-library/react";
 import data from "@/content/ecosystem.json";
 import { ecosystemStrings } from "@/lib/i18n";
 
-let mockAcceptLanguage: string | null = null;
-
-beforeEach(() => {
-  mockAcceptLanguage = null;
+afterEach(() => {
+  jest.restoreAllMocks();
 });
-
-jest.doMock("next/headers", () => ({
-  headers: async () => ({ get: () => mockAcceptLanguage }),
-}));
 
 async function renderPage() {
   const { default: EcosystemPage } = await import("@/app/ecosystem/page");
-  render(await EcosystemPage());
+  render(<EcosystemPage />);
 }
 
 // scenario: ecosystem-reuse::page-lists-every-scan-entry
@@ -87,8 +81,8 @@ test("give-back rows, statuses and the approval sentence are shown", async () =>
 });
 
 // scenario: ecosystem-reuse::page-lists-every-scan-entry
-test("interface language follows Accept-Language", async () => {
-  mockAcceptLanguage = "it-IT,it;q=0.9,en;q=0.8";
+test("interface language follows the browser language", async () => {
+  jest.spyOn(window.navigator, "languages", "get").mockReturnValue(["it-IT", "en"]);
   await renderPage();
   expect(
     screen.getByRole("heading", { level: 1, name: ecosystemStrings.it.title }),

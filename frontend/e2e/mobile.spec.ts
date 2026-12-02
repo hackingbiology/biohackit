@@ -25,13 +25,16 @@ import {
 
 const RESULTS_DIR = process.env.MOBILE_GATE_RESULTS;
 const CANARY_PRESENT = process.env.MOBILE_GATE_CANARY === "1";
+const SESSION_PATH = "/_allauth/browser/v1/auth/session";
 const API_PATH = /^\/(api|_allauth)\//;
 const MAX_NODES_NAMED = 3;
 const TARGETS = ":is(a[href], button, input, select, textarea, summary)";
 
 /**
  * No backend runs in the gate. A fixture answers the requests it lists; every other
- * API request gets 401, so pages render what a signed-out visitor sees.
+ * API request gets 401, so pages render their signed-out data state. The session
+ * check of RequireSignIn answers "signed in" so guarded pages are rendered, not
+ * redirected to /sign-in.
  */
 async function stubApi(page: Page, entry: RouteEntry): Promise<void> {
   const responses = entry.fixture ? loadFixture(entry.fixture) : [];
@@ -39,6 +42,9 @@ async function stubApi(page: Page, entry: RouteEntry): Promise<void> {
     (url) => API_PATH.test(url.pathname),
     (route) => {
       const { pathname } = new URL(route.request().url());
+      if (pathname === SESSION_PATH) {
+        return route.fulfill({ status: 200, json: { meta: { is_authenticated: true } } });
+      }
       const match = responses.find((response) => response.pathname === pathname);
       return route.fulfill({ status: match?.status ?? 401, json: match?.body ?? {} });
     },

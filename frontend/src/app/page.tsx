@@ -3,12 +3,14 @@
 // Copyright (C) HackingBiology 2026 — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+"use client";
+
 import Link from "next/link";
 import { aiSurfacesStrings, ecosystemStrings, labImportStrings } from "@/lib/i18n";
-import { requestLocale } from "@/lib/request-locale";
+import { useBrowserLocale } from "@/lib/browser-locale";
 
-export default async function Home() {
-  const locale = await requestLocale();
+export default function Home() {
+  const locale = useBrowserLocale();
   const t = ecosystemStrings[locale];
   const docs = aiSurfacesStrings[locale];
   const lab = labImportStrings[locale];
