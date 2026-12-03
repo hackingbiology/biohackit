@@ -58,6 +58,14 @@ The frontend SHALL be built as static files that the same process serves on the 
 - **WHEN** the static build is served by `biohackit serve` and each frontend route is opened, including dynamic routes such as `/labs/reports/<id>`
 - **THEN** each page renders, signed-out access to a protected page leads to sign-in, and no request goes to a Node.js process
 
+#### Scenario: Client routes fall back to the exported page
+- **WHEN** the export folder is set and `/today`, `/labs/reports/42` and an unknown path are requested
+- **THEN** `/today` returns `today.html`, `/labs/reports/42` returns the pre-rendered report shell, the unknown path returns `404.html` with status 404, `_next/static/` files are cacheable as immutable, and a path leaving the folder returns 404
+
+#### Scenario: Backend paths are never shadowed
+- **WHEN** `/api/`, `/_allauth/`, `/admin/`, `/accounts/` or `/static/` paths are requested while the export folder is set
+- **THEN** Django's own views answer them, never the exported pages, and with the setting unset no catch-all route exists
+
 ### Requirement: Exact decimals
 The system SHALL never store a decimal rounded: on a database that cannot hold a decimal digit for digit (SQLite keeps 15 significant digits), every write path of a wide DecimalField (product ingredient amount, lab reported and normalised value, therapy parameter, intake amount, unit conversion factor, reference range bounds) SHALL refuse the value with a field error or leave the derived value empty, and PostgreSQL SHALL keep the full column width.
 

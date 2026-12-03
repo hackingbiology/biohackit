@@ -144,6 +144,9 @@ ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
 ACCOUNT_LOGIN_BY_CODE_ENABLED = True
 SITE_ID = 1
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
+# Optional: folder of a built Next.js static export (out/) that Django serves on the
+# API origin (x04 c2). Empty means no UI route is added.
+BIOHACKIT_FRONTEND_DIR = env("BIOHACKIT_FRONTEND_DIR", default="")
 
 # Headless API (/_allauth/browser/v1/...) used by the Next.js sign-in page.
 HEADLESS_ONLY = False

@@ -3,8 +3,11 @@
 # Copyright (C) HackingBiology 2026 — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+from django.conf import settings
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+
+from biohackit.frontend_views import BACKEND_PREFIX_PATTERN, serve_frontend
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -14,3 +17,9 @@ urlpatterns = [
     # Placeholder so that /api/ returns a 404 rather than a 500 on boot.
     path("api/", include("biohackit.api_urls")),
 ]
+
+if settings.BIOHACKIT_FRONTEND_DIR:
+    # Last, and never for a backend prefix: the exported UI shares the API origin.
+    urlpatterns.append(
+        re_path(rf"^(?!{BACKEND_PREFIX_PATTERN})(?P<path>.*)$", serve_frontend)
+    )

@@ -17,7 +17,7 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 ## TG-c Static frontend
 - [ ] c1 (code) `output: "export"`; remove rewrites and the middleware (client-side guard); dynamic routes fetch in the browser; locale from the client (Q729).
 - [ ] c1 split: part 1 (done, this line) makes the frontend export-ready behind BIOHACKIT_STATIC_EXPORT=1 (client locale, client sign-in guard, one report shell, middleware removed); part 2 = flip the default to export + c2 + staging compose.
-- [ ] c2 (code) Django serves the export (WhiteNoise or a small static view) with the correct fallback for client routes; one origin for UI and API.
+- [x] c2 (code) Django serves the export (WhiteNoise or a small static view) with the correct fallback for client routes; one origin for UI and API.
 
 ## TG-d One process
 - [ ] d1 (code) `biohackit serve`: data directory (Q732), migrate on start, production WSGI server in-process (Q728), print/open the URL; `biohackit` console entry point in `backend/pyproject.toml`.
