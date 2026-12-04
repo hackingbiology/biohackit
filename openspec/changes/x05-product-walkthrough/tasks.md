@@ -12,7 +12,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 ## TG-b Demo mode
 - [ ] b1 (code) Demo mode setting; `/demo` entry page with the three personas filling the sign-in form (Q842); banner on every page (EN/IT/ZH, accessible); 404 outside demo mode.
 - [ ] b2 (code) `DEMO-STUB(<task>)` helper (raises outside demo mode) and the gate's stub inventory; demo identity check on the dataset.
-- [ ] b3 (code) Staging runs the single container in demo mode (needs x04 e2).
+- [ ] b3 (code) Staging runs in demo mode with `load_demo` on the current compose (Fabio 2026-12-04: do not wait for x04 e2); after x04 e2 the single container takes over.
 
 ## TG-c Specifications (one task per module, roadmap order; ecosystem scan first if missing)
 - [ ] c05 (spec) M05 daily log, adherence, measurement planning
