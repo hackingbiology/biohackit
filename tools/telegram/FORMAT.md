@@ -51,5 +51,9 @@ third-party data.
 
 ## Other projects
 hackingbiology.com and biohack funding use the same layout with their own sections and
-repositories; when a day has no activity, one short line in the same style
-(`📋 <b>… — activity of …</b>` then `No changes today.`).
+repositories.
+
+## No activity: do not post
+Fabio, 2026-12-07 ("se non ci sono cambiamenti non postare"): when a day (or a week) has no
+real activity, nothing is posted, for all three projects. Ticket-sync, digest and
+review-ticket commits are not activity. One exception: a broken live site is news.
