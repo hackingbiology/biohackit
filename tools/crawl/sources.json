@@ -1,0 +1,16 @@
+{
+  "rapamycin.news": {
+    "base_url": "https://rapamycin.news",
+    "kind": "discourse",
+    "queries": [],
+    "delay": 2.0,
+    "max_pages": 3
+  },
+  "lifespan.io": {
+    "base_url": "https://lifespan.io",
+    "kind": "wordpress",
+    "queries": [],
+    "delay": 2.0,
+    "max_pages": 3
+  }
+}

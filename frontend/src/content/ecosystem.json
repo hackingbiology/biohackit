@@ -1277,6 +1277,11 @@
       ],
       "file": "m04-pills-therapeutics-nutrition-exercise.md",
       "title": "Ecosystem scan — M04 Pills, therapeutics, nutrition and exercise"
+    },
+    {
+      "entries": [],
+      "file": "x05-crawler.md",
+      "title": "Ecosystem decision — x05 demo crawler (`tools/crawl/`)"
     }
   ]
 }

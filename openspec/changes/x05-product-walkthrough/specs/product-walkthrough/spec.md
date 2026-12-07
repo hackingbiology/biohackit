@@ -90,3 +90,22 @@ A feature SHALL count as complete only when the demo dataset exercises it (Fabio
 #### Scenario: Incoherent cross-module reference
 - **WHEN** a demo record refers to a persona, substance, protocol or lab report that does not exist in the demo dataset, or dates outside that persona's timeline
 - **THEN** the demo check fails and names the record
+
+### Requirement: The demo crawler is polite and its snapshots are traceable
+The demo crawler (`tools/crawl/`) SHALL use only the Python standard library, send a generic user agent that carries no project or personal contact, check `robots.txt` per host before every fetch, wait at least one second between requests to a host (honouring `Retry-After` on HTTP 429), and stop paginating at a configured maximum. It SHALL write one raw snapshot per fetched URL, with the URL, the UTC fetch date, the SHA-256 of the body and the HTTP status, to the git-ignored `data/vendor/crawl/`, and list it in an `index.jsonl` manifest.
+
+#### Scenario: Robots-disallowed path not fetched
+- **WHEN** `robots.txt` of a host disallows a path the crawler would visit
+- **THEN** the crawler does not request that URL, logs the skip, and writes no snapshot for it
+
+#### Scenario: Rate limit between requests
+- **WHEN** the crawler makes consecutive requests to the same host
+- **THEN** at least the configured delay, never below one second, passes between them, and after HTTP 429 it waits the `Retry-After` time before retrying
+
+#### Scenario: Snapshot records URL, date, hash
+- **WHEN** a URL is fetched with HTTP 200
+- **THEN** its snapshot file holds the URL, the UTC fetch date, the SHA-256 of the body, the HTTP status and the raw body, and the manifest has a matching line
+
+#### Scenario: Recrawl skips unchanged snapshot
+- **WHEN** a URL is fetched again and the SHA-256 of the body equals that of its existing snapshot
+- **THEN** the snapshot file and the manifest are not rewritten
