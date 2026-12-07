@@ -36,3 +36,4 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 
 ## TG-f Review (per module, after its e task)
 - [ ] f-mNN (docs) `docs/review/walkthrough-mNN.md`: journeys, scenarios covered, staging link per step, Playwright screenshots mobile + desktop in git-ignored `data/review/mNN/`; a `question` ticket asks Fabio to review. The operator session sends screenshots and links to Fabio. His findings become answers in docs/QUESTIONS.md, then spec deltas and tasks.
+- [ ] g1 (code) Demo coherence check: every walkthrough feature maps to demo records; cross-module references and persona timelines are consistent (Fabio 2026-12-07). Each module slice (TG-e) extends the shared demo dataset for its features in the same change.

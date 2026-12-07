@@ -79,3 +79,14 @@ Each module SHALL have a walkthrough listing its user journeys with a staging li
 #### Scenario: Scenario not reachable
 - **WHEN** a spec scenario of the module is not linked to any journey in its walkthrough
 - **THEN** the walkthrough check reports it as uncovered
+
+### Requirement: Every feature is shown by coherent demo data
+A feature SHALL count as complete only when the demo dataset exercises it (Fabio 2026-12-07). Demo data SHALL be produced coherently across all modules: the same three personas and one consistent timeline, so that records in one module refer to records in the others (lab reports, protocols, intakes, daily logs, studies, dashboards, genomics, inventory, community). Each module's walkthrough SHALL map every feature to the demo records that show it.
+
+#### Scenario: Feature without demo data
+- **WHEN** a feature listed in a module's walkthrough has no demo record that exercises it
+- **THEN** the demo check fails and names the module and the feature
+
+#### Scenario: Incoherent cross-module reference
+- **WHEN** a demo record refers to a persona, substance, protocol or lab report that does not exist in the demo dataset, or dates outside that persona's timeline
+- **THEN** the demo check fails and names the record

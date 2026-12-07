@@ -38,6 +38,7 @@ until *everything* is done; then Fabio starts using it as first user.
 | 11 | Procurement/inventory, management & delegation, agent access | procurement-and-inventory, management-and-delegation, agent-access | todo |
 | 12 | Community, analytics & open data (OMOP/FHIR export, consent, de-id) | community-and-social, analytics-and-open-data | todo |
 | 13 | Hardening: a11y audit, security review, i18n, docs, first-user onboarding | all | todo |
+| 13b | Fable architectural re-analysis and refactoring (maintainability, modularity, security; not scalability), after full functionality — see below | all | todo |
 | 14 | Ex-post review with Superpowers, module by module: methodology and documentation rework, findings from Fabio's product-owner testing (see "Final phase" below) | all | todo — starts only after 0–13 are done |
 
 Fabio reviews each module's spec in `docs/QUESTIONS.md`; work does not block on him —
@@ -45,6 +46,16 @@ reasonable defaults are taken and flagged, and reversed if he disagrees.
 
 ## Product walkthrough before the later backends (Fabio 2026-12-01)
 Build order change (criteria unchanged): after x04 up to c1/c2, every module still without an OpenSpec change (M05–M13) is specified first; then, module by module, an API contract, the real pages and flows on clearly marked demo data, and Fabio's functional and interaction review on staging. Backends follow, implementing reviewed contracts. Change: `openspec/changes/x05-product-walkthrough/`.
+
+## Definition of done: every feature, shown in the demo data (Fabio 2026-12-07)
+- **Complete implementation** means every feature of every module (M00–M13, x02/x03, research programmes) is built **and** is exercised by the demo dataset. A feature with no demo data that shows it is not done.
+- The demo is a showcase of the system's capabilities: its data SHALL be produced **coherently** across modules (the same three personas, one consistent timeline: lab reports, protocols, intakes, daily logs, studies, dashboards, genomics, inventory, community… all refer to each other), not as unrelated samples per screen.
+- Every module's walkthrough (x05 TG-f) SHALL list, per feature, the demo records that show it; the demo check fails on a feature with none.
+
+## After full functionality — Fable architectural re-analysis (Fabio 2026-12-07) — TODO
+- **When:** only once the overall functionality above is reached (all modules done and demonstrated). Not before.
+- **What:** a complete re-analysis of the software run with Fable, with a request for architectural refactoring where needed, judged on **maintainability, modularity and security**. Scalability is explicitly **not** a criterion.
+- **Output:** a refactoring change in OpenSpec (`rf-...`) with findings as tasks, executed through the normal graph; the Superpowers ex-post review (below) follows or is merged with it, as Fabio decides then.
 
 ## Final phase — ex-post review (Fabio 2026-11-29)
 - **Order:** autodev builds every module (M00–M13, plus x02/x03 and the research programmes) to completion first. Only then does the review start. No review framework is added to the build graph before that.
