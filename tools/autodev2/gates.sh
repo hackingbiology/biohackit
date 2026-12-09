@@ -70,5 +70,9 @@ python3 tools/portability/check.py --base "$BASE" || bad "portability: postgres-
 
 step "backend pytest (sqlite default)"; env -u DATABASE_URL backend/.venv/bin/pytest -q -p no:cacheprovider backend 2>&1 | tail -25; [ "${PIPESTATUS[0]}" = 0 ] || bad "pytest on the default SQLite database"
 
+step "demo stubs + dataset"
+python3 tools/demo/stubs.py || bad "demo stub inventory: a DEMO-STUB names a task id missing from tasks.md"
+python3 tools/demo/check_dataset.py || bad "demo dataset check failed"
+
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL

@@ -171,3 +171,8 @@ jobs:
 
       - name: Portability gate
         run: python3 tools/portability/check.py --base origin/main
+
+      - name: Demo stub inventory and dataset check
+        run: |
+          python3 tools/demo/stubs.py
+          python3 tools/demo/check_dataset.py

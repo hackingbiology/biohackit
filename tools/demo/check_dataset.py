@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Check the demo dataset holds nothing beyond the pseudonym and post link.
+
+Usage: check_dataset.py [dataset-dir [removals-file]]
+(defaults data/demo/ and backend/demo/removals.txt; a missing dir passes).
+Fails and names the file on: an e-mail address, an avatar/gravatar URL, a
+record without both post_url and snapshot_hash, a pseudonym listed in the
+removals file (searched in the raw text of every file, case-insensitive, whole
+word), or a file that is not .json/.jsonl. A record is defined by position:
+each element of a top-level .json array and each .jsonl line. Standard library
+only.
+"""
+
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+AVATAR = re.compile(r"avatar", re.IGNORECASE)
+GRAVATAR = re.compile(r"gravatar", re.IGNORECASE)
+
+
+def load_removals(path: Path) -> set[str]:
+    if not path.is_file():
+        return set()
+    rows = (r.strip() for r in path.read_text(encoding="utf-8").splitlines())
+    return {r.lower() for r in rows if r and not r.startswith("#")}
+
+
+def parse(path: Path, text: str) -> list[object]:
+    if path.suffix == ".jsonl":
+        return [json.loads(row) for row in text.splitlines() if row.strip()]
+    top = json.loads(text)
+    if not isinstance(top, list):
+        raise ValueError("a .json data file must be a top-level array of records")
+    return list(top)
+
+
+def record_errors(records: list[object]) -> list[str]:
+    errors: list[str] = []
+    for index, record in enumerate(records, 1):
+        if not isinstance(record, dict):
+            errors.append(f"record {index} is not a JSON object")
+        elif not record.get("post_url") or not record.get("snapshot_hash"):
+            errors.append(f"record {index} lacks post_url and snapshot_hash")
+    return errors
+
+
+def fold(text: str) -> str:
+    return unicodedata.normalize("NFC", text).casefold()
+
+
+def decoded(path: Path, text: str) -> str:
+    """Text with JSON escapes (\\u00e9, \\u0040) decoded, so they cannot hide data."""
+    try:
+        if path.suffix == ".jsonl":
+            rows = (json.loads(r) for r in text.splitlines() if r.strip())
+            return "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)
+        if path.suffix == ".json":
+            return json.dumps(json.loads(text), ensure_ascii=False)
+    except ValueError:
+        pass
+    return text
+
+
+def removed_names(text: str, removals: set[str]) -> list[str]:
+    folded = fold(text)
+    return [
+        "holds a pseudonym listed in removals.txt: " + name
+        for name in sorted(removals)
+        if re.search(r"(?<!\w)" + re.escape(fold(name)) + r"(?!\w)", folded)
+    ]
+
+
+def check_file(path: Path, removals: set[str]) -> list[str]:
+    raw = path.read_text(encoding="utf-8", errors="ignore")
+    text = decoded(path, raw)
+    errors: list[str] = []
+    if EMAIL.search(text):
+        errors.append("contains an e-mail address")
+    if AVATAR.search(text) or GRAVATAR.search(text):
+        errors.append("contains an avatar URL or key")
+    errors.extend(removed_names(text, removals))
+    if path.suffix not in {".json", ".jsonl"}:
+        return [*errors, "is not a .json or .jsonl data file"]
+    try:
+        errors.extend(record_errors(parse(path, raw)))
+    except ValueError as exc:  # json.JSONDecodeError is a ValueError
+        errors.append("is not valid record data: " + str(exc))
+    return errors
+
+
+def main(argv: list[str]) -> int:
+    dataset = Path(argv[1]) if len(argv) > 1 else ROOT / "data/demo"
+    removals_path = (
+        Path(argv[2]) if len(argv) > 2 else ROOT / "backend/demo/removals.txt"
+    )
+    if not dataset.is_dir():
+        print(f"demo dataset check: {dataset} not found, nothing to check")
+        return 0
+    removals = load_removals(removals_path)
+    failed = 0
+    for path in sorted(p for p in dataset.rglob("*") if p.is_file()):
+        for error in dict.fromkeys(check_file(path, removals)):
+            print(f"{path}: {error}")
+            failed += 1
+    print(f"demo dataset check: {failed} problem(s)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

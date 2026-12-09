@@ -49,7 +49,7 @@ Demo data SHALL be loaded only into a demo database, every demo record SHALL be 
 - **THEN** the attempt is refused and no non-demo user is created, so the startup check keeps passing on restart
 
 ### Requirement: Unfinished computations are listed stubs
-A computation not yet implemented SHALL be a function marked `DEMO-STUB(<task id>)` returning a recorded demo result, and SHALL be callable only in demo mode.
+A computation not yet implemented SHALL be a function marked in a comment `DEMO-STUB(<change-id>#<task-id>)` (e.g. `DEMO-STUB(x05-product-walkthrough#a4)`) and decorated with `demo_stub` from `backend/demo/stubs.py`, returning a recorded demo result, and SHALL be callable only in demo mode. The id SHALL resolve to a `- [ ] <task-id>` or `- [x] <task-id>` line in `openspec/changes/<change-id>/tasks.md`.
 
 #### Scenario: Stub outside demo mode
 - **WHEN** a stubbed function is called with demo mode off

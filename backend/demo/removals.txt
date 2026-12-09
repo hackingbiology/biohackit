@@ -1,0 +1,4 @@
+# Takedown list (x05). One forum pseudonym per line, exactly as published.
+# Lines starting with # and blank lines are ignored; matching is case-insensitive.
+# A pseudonym listed here is dropped from the demo dataset on the next build,
+# and tools/demo/check_dataset.py fails if it still appears in the dataset.
