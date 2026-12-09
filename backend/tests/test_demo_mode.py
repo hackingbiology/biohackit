@@ -22,7 +22,9 @@ def client():
 
 
 def make_user(email: str, *, demo: bool) -> User:
-    user = User.objects.create_user(email=email, password=PW, is_demo=demo)
+    user = User.objects.create_user(
+        email=email, password=PW, is_demo=demo, username=email.split("@")[0]
+    )
     Profile.objects.create(user=user, display_name=email.split("@")[0])
     return user
 
@@ -123,7 +125,7 @@ def test_personas_list_has_no_email(settings, client):
     assert r.json() == [
         {
             "display_name": "persona",
-            "username": "persona@example.com",
+            "username": "persona",
             "password": "demo-pass",
         }
     ]
@@ -140,7 +142,7 @@ def test_seed_demo_passes_guard_and_is_listed(settings, client, monkeypatch):
     call_command("seed_demo")
     check_demo_database()
     rows = client.get("/api/demo/personas").json()
-    assert [r["username"] for r in rows] == ["seeded@example.com"]
+    assert [r["username"] for r in rows] == ["demo-user"]
 
 
 @pytest.mark.django_db

@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
-from django.db import transaction
+from django.contrib.auth import login
+from django.db import IntegrityError, transaction
 from django.http import Http404
+from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -10,6 +13,7 @@ from rest_framework.views import APIView
 
 from .models import Profile, User
 from .serializers import MeSerializer, ProfileSerializer, RegisterSerializer
+from .usernames import MESSAGES, unique_username, username_problem
 
 
 class RegisterView(APIView):
@@ -42,18 +46,86 @@ class DemoPersonasView(APIView):
             [
                 {
                     "display_name": u.profile.display_name,
-                    "username": u.get_username(),
+                    "username": u.username,
                     "password": settings.BIOHACKIT_DEMO_PASSWORD,
                 }
                 for u in users.order_by("pk")
-                if hasattr(u, "profile")
+                if hasattr(u, "profile") and u.username
             ]
         )
+
+
+class DemoLoginView(APIView):
+    """Demo sign-in by username and password (demo users only); 404 outside demo mode.
+
+    The browser session it starts is the one allauth's session check reads."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    def post(self, request):
+        if not settings.BIOHACKIT_DEMO_MODE:
+            raise Http404
+        username = request.data.get("username")
+        password = request.data.get("password")
+        user = (
+            User.objects.filter(is_demo=True, username__iexact=username).first()
+            if isinstance(username, str) and username
+            else None
+        )
+        if user is None or not user.check_password(str(password)) or not user.is_active:
+            return Response(
+                {"detail": "Wrong username or password."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        get_token(request)  # sets the csrftoken cookie the app sends back
+        return Response({"is_authenticated": True})
 
 
 class MeView(APIView):
     def get(self, request):
         return Response(MeSerializer(request.user).data)
+
+
+def social_handle_suggestion(user: User) -> str | None:
+    """A free username from the user's social sign-in handle, if they have one."""
+    for account in SocialAccount.objects.filter(user=user).order_by("pk"):
+        handle = account.extra_data.get("username")
+        if isinstance(handle, str) and handle:
+            return unique_username(handle, user=user)
+    return None
+
+
+class UsernameView(APIView):
+    """The signed-in user's username: read it (with a suggestion while unset) or change it."""
+
+    def get(self, request):
+        user = request.user
+        return Response(
+            {
+                "username": user.username,
+                "suggestion": None if user.username else social_handle_suggestion(user),
+            }
+        )
+
+    def patch(self, request):
+        value = request.data.get("username")
+        value = value.strip() if isinstance(value, str) else ""
+        problem = username_problem(value, user=request.user)
+        if problem is None:
+            request.user.username = value
+            try:
+                with transaction.atomic():
+                    request.user.save(update_fields=["username", "updated_at"])
+            except IntegrityError:  # someone took it between the check and the save
+                problem = "taken"
+        if problem is not None:
+            return Response(
+                {"code": problem, "detail": MESSAGES[problem]},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({"username": value})
 
 
 class PublicProfileView(APIView):

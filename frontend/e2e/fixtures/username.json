@@ -1,0 +1,10 @@
+{
+  "description": "Username state for /welcome/username, so the mobile gate renders the chooser form pre-filled with a suggestion. The username is a placeholder, not a real person's.",
+  "responses": [
+    {
+      "pathname": "/api/me/username",
+      "status": 200,
+      "body": { "username": null, "suggestion": "example-user" }
+    }
+  ]
+}

@@ -12,7 +12,7 @@ def ensure_profile(user, hint: str = "") -> Profile:
     existing = Profile.objects.filter(user=user).first()
     if existing:
         return existing
-    base = slugify(hint or user.email.split("@")[0])[:40] or f"user-{user.pk}"
+    base = slugify(hint or user.username or "")[:40] or f"user-{user.pk}"
     name, n = base, 1
     while Profile.objects.filter(display_name=name).exists():
         n += 1

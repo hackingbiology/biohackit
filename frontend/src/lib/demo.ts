@@ -38,3 +38,17 @@ export function useDemoPersonas(): DemoPersona[] | null | undefined {
   }, []);
   return personas;
 }
+
+/** Demo sign-in by username (demo users only); true when a session was started. */
+export async function demoLogin(
+  username: string,
+  password: string,
+): Promise<boolean> {
+  const res = await fetch(`${API_URL}/api/demo/login`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  return res.ok;
+}

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
+from django.db.models.functions import Lower
 
 
 class UserManager(BaseUserManager):
@@ -26,9 +27,11 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    """Email-primary account; no username. Public by default."""
+    """E-mail sign-in account with a chosen public username (Q1095)."""
 
-    username = None
+    # Null until the user picks one (e-mail sign-in) or a social sign-in fills it
+    # in. Unique ignoring case; the rules are in accounts/usernames.py.
+    username = models.CharField(max_length=30, null=True, blank=True)
     email = models.EmailField(unique=True)
     is_public = models.BooleanField(default=True)
     is_demo = models.BooleanField(default=False)
@@ -38,6 +41,13 @@ class User(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS: list[str] = []
     objects = UserManager()
+
+    class Meta(AbstractUser.Meta):
+        constraints = [
+            models.UniqueConstraint(
+                Lower("username"), name="accounts_user_username_ci_unique"
+            )
+        ]
 
     def __str__(self):
         return self.email

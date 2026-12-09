@@ -10,14 +10,11 @@ const notFoundMock = jest.fn(() => {
 });
 
 const pushMock = jest.fn();
-const loginMock = jest.fn(async (..._args: unknown[]) => ({
-  status: 200,
-  body: { meta: { is_authenticated: true } },
-}));
+const loginMock = jest.fn(async (..._args: unknown[]) => true);
 
-jest.doMock("@/lib/allauth", () => ({
-  ...(jest.requireActual("@/lib/allauth") as object),
-  loginWithPassword: (...args: unknown[]) => loginMock(...args),
+jest.doMock("@/lib/demo", () => ({
+  ...(jest.requireActual("@/lib/demo") as object),
+  demoLogin: (...args: unknown[]) => loginMock(...args),
 }));
 
 jest.doMock("next/navigation", () => ({

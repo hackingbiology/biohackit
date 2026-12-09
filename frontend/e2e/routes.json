@@ -20,5 +20,11 @@
   { "route": "/onboarding", "path": "/onboarding" },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },
-  { "route": "/today", "path": "/today" }
+  { "route": "/today", "path": "/today" },
+  {
+    "route": "/welcome/username",
+    "path": "/welcome/username",
+    "fixture": "username.json",
+    "expect": "input#username"
+  }
 ]

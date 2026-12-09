@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Idempotent staging seed: one demo account and nothing else.
 
-DEMO_USERNAME is used as the account's sign-in e-mail address (the user model
-has no username). No measurements, ranges, doses or other health values are
+DEMO_USERNAME is used as the account's sign-in e-mail address; the account's
+username (Q1095, the demo sign-in identifier) is "demo-user" (made unique). No measurements, ranges, doses or other health values are
 created here; see docs/QUESTIONS.md (staging demo data).
 """
 
@@ -15,6 +15,9 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from accounts.models import Profile, User
+from accounts.usernames import unique_username
+
+DEMO_HANDLE = "demo-user"
 
 
 class Command(BaseCommand):
@@ -45,8 +48,11 @@ class Command(BaseCommand):
                     "refusing to mark it as demo"
                 )
             self.stdout.write("seed_demo: demo user exists")
+        if not user.username:
+            user.username = unique_username(DEMO_HANDLE, user=user)
+            user.save(update_fields=["username", "updated_at"])
         Profile.objects.get_or_create(
-            user=user, defaults={"display_name": email.split("@")[0][:50]}
+            user=user, defaults={"display_name": user.username[:50]}
         )
         # Mandatory e-mail verification would otherwise block sign-in.
         EmailAddress.objects.get_or_create(

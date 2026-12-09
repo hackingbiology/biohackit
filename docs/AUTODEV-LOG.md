@@ -165,3 +165,4 @@ One entry per iteration: date · module · what was done · commit.
 2026-12-09 · X05 · b1 (v2) review fixes 2: banner no longer sets html lang, seed_demo refuses existing non-demo accounts, staging compose passes BIOHACKIT_DEMO_PASSWORD · see git log
 2026-12-09 · X05 · b2 demo_stub helper (backend/demo), tools/demo/stubs.py inventory gate and check_dataset.py, removals.txt, gates.sh + CI step; 3 scenarios tested; no new dependency · see git log
 2026-12-09 · X05 · a2b Discourse crawler lists topics by tag/category (paged, never /search), www.rapamycin.news, default tags; 5 scenario tests; no new dependency · see git log
+2026-12-09 · X05 · b1b usernames (Q1095): unique case-insensitive username, backfill migration, GET/PATCH /api/me/username, social pre-fill, /welcome/username guard, demo login by username; no new dependency · see git log

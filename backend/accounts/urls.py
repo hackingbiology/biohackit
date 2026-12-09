@@ -10,6 +10,8 @@ urlpatterns = [
     path("auth/token/refresh/", TokenRefreshView.as_view()),
     path("auth/me/", views.MeView.as_view()),
     path("auth/me/erase/", views.EraseAccountView.as_view()),
+    path("me/username", views.UsernameView.as_view()),
     path("demo/personas", views.DemoPersonasView.as_view()),
+    path("demo/login", views.DemoLoginView.as_view()),
     path("profiles/<slug:display_name>/", views.PublicProfileView.as_view()),
 ]

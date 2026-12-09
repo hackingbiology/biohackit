@@ -17,6 +17,10 @@
       "requirement": "accounts-and-profiles/Low-friction sign-in"
     },
     {
+      "feature": "A username that other people see instead of your e-mail address",
+      "requirement": "accounts-and-profiles/Every user has a chosen username"
+    },
+    {
       "feature": "A dashboard page, which sign-in already points to",
       "requirement": "dashboards-and-doctor-view/Public dashboard grouped by biomarker family"
     },
@@ -74,6 +78,11 @@
       "action": "If you start from \"Get started\" and sign in with an email code or a passkey, a welcome page opens. It explains that your profile is public by default. If you sign in with a provider button, you go to the dashboard address instead.",
       "route": "frontend/src/app/onboarding/page.tsx",
       "step": "Read about sharing"
+    },
+    {
+      "action": "After your first sign-in a page asks for a username made of letters, digits, dots, underscores or hyphens. Other people see it, not your e-mail address. If you signed in with a provider that has a handle, it is filled in for you; change it if you like. A name that is already taken (in any capital letters) or that looks like an e-mail address is refused with the reason.",
+      "route": "frontend/src/app/welcome/username/page.tsx",
+      "step": "Choose your username"
     },
     {
       "action": "The ecosystem page lists the open projects and open data that biohack.it reuses.",

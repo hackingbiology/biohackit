@@ -27,11 +27,23 @@ Open to anyone. The simplejwt `TokenRefreshView`: send `refresh`; the answer is 
 
 ## `GET /api/auth/me/`
 
-Authenticated (JWT, or the browser session cookie). Returns the caller's account: `id`, `email`, `is_public` and `profile` with `display_name`, `date_of_birth`, `sex`, `ethnicity`, `height_cm`, `is_public` and `social_handles` (each `platform`, `handle`, `url`). Without valid credentials: `401`.
+Authenticated (JWT, or the browser session cookie). Returns the caller's account: `id`, `email`, `username` (null until chosen), `is_public` and `profile` with `username`, `display_name`, `date_of_birth`, `sex`, `ethnicity`, `height_cm`, `is_public` and `social_handles` (each `platform`, `handle`, `url`). Without valid credentials: `401`.
+
+## `GET /api/me/username`
+
+Authenticated (JWT, or the browser session cookie). Returns `username` (null until the user has chosen one) and `suggestion`: while `username` is null and the user signed in through a provider that gave a handle, a free username made from that handle (a number is added when the handle is taken), otherwise null. Without valid credentials: `401` or `403`.
+
+## `PATCH /api/me/username`
+
+Authenticated. Send `username`; the answer is `200` with the saved `username`. Rules (`backend/accounts/usernames.py`): 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case (keeping your own name, in any case, is allowed). A refusal is `400` with `code` (`empty`, `email`, `length`, `characters` or `taken`) and a plain-English `detail`; the web app shows the translated text for the code. Social sign-in pre-fills the username from the provider handle, and this endpoint is how the user overrides it. Public profiles show the username, never the e-mail address.
 
 ## `GET /api/demo/personas`
 
 Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Returns the demo users (`is_demo`) as a list of `display_name`, `username` (the demo sign-in identifier) and `password` (the `BIOHACKIT_DEMO_PASSWORD` setting). There is no `email` field. In demo mode `POST /api/auth/register/` answers `403`, and the allauth account, social and headless sign-up paths are refused.
+
+## `POST /api/demo/login`
+
+Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Send `username` (ignoring case) and `password` of a demo user; the answer is `200` with `is_authenticated: true` and starts the browser session (session and `csrftoken` cookies). A wrong name or password, or a non-demo user, answers `400`. The `/demo` page signs in with it.
 
 ## `GET /api/profiles/<display_name>/`
 

@@ -124,6 +124,74 @@ export const demoStrings: Record<Locale, DemoStrings> = {
   },
 };
 
+export interface UsernameStrings {
+  title: string;
+  intro: string;
+  label: string;
+  hint: string;
+  save: string;
+  saving: string;
+  problems: Record<
+    "empty" | "email" | "length" | "characters" | "taken" | "unknown",
+    string
+  >;
+}
+
+export const usernameStrings: Record<Locale, UsernameStrings> = {
+  en: {
+    title: "Choose your username",
+    intro:
+      "Other people see this name, not your e-mail address. You can change it later.",
+    label: "Username",
+    hint: "3 to 30 letters, digits, dots, underscores or hyphens.",
+    save: "Continue",
+    saving: "Saving…",
+    problems: {
+      empty: "Please enter a username.",
+      email: "A username cannot be an e-mail address.",
+      length: "A username has 3 to 30 characters.",
+      characters:
+        "Use only letters, digits, dots, underscores and hyphens, starting with a letter or digit.",
+      taken: "This username is taken. Please choose another one.",
+      unknown: "The username could not be saved. Please try again.",
+    },
+  },
+  it: {
+    title: "Scegli il tuo nome utente",
+    intro:
+      "Gli altri vedono questo nome, non il tuo indirizzo e-mail. Potrai cambiarlo più tardi.",
+    label: "Nome utente",
+    hint: "Da 3 a 30 lettere, cifre, punti, trattini bassi o trattini.",
+    save: "Continua",
+    saving: "Salvataggio…",
+    problems: {
+      empty: "Inserisci un nome utente.",
+      email: "Un nome utente non può essere un indirizzo e-mail.",
+      length: "Un nome utente ha da 3 a 30 caratteri.",
+      characters:
+        "Usa solo lettere, cifre, punti, trattini bassi e trattini, iniziando con una lettera o una cifra.",
+      taken: "Questo nome utente è già in uso. Scegline un altro.",
+      unknown: "Impossibile salvare il nome utente. Riprova.",
+    },
+  },
+  zh: {
+    title: "选择您的用户名",
+    intro: "其他人看到的是这个名称，而不是您的邮箱地址。您以后可以修改。",
+    label: "用户名",
+    hint: "3 到 30 个字母、数字、点、下划线或连字符。",
+    save: "继续",
+    saving: "正在保存…",
+    problems: {
+      empty: "请输入用户名。",
+      email: "用户名不能是邮箱地址。",
+      length: "用户名为 3 到 30 个字符。",
+      characters: "只能使用字母、数字、点、下划线和连字符，且以字母或数字开头。",
+      taken: "该用户名已被占用，请选择其他名称。",
+      unknown: "无法保存用户名，请重试。",
+    },
+  },
+};
+
 export interface EcosystemStrings {
   title: string;
   intro: string;

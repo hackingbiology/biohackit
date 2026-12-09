@@ -14,10 +14,12 @@ class SocialHandleSerializer(serializers.ModelSerializer):
 
 class ProfileSerializer(serializers.ModelSerializer):
     social_handles = SocialHandleSerializer(many=True, read_only=True)
+    username = serializers.CharField(source="user.username", read_only=True)
 
     class Meta:
         model = Profile
         fields = [
+            "username",
             "display_name",
             "date_of_birth",
             "sex",
@@ -60,4 +62,4 @@ class MeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "email", "is_public", "profile"]
+        fields = ["id", "email", "username", "is_public", "profile"]

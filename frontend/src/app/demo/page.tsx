@@ -7,9 +7,8 @@
 
 import { useState } from "react";
 import { notFound, useRouter } from "next/navigation";
-import { isAuthenticated, loginWithPassword } from "@/lib/allauth";
 import { useBrowserLocale } from "@/lib/browser-locale";
-import { useDemoPersonas } from "@/lib/demo";
+import { demoLogin, useDemoPersonas } from "@/lib/demo";
 import { demoStrings } from "@/lib/i18n";
 
 const inputClass =
@@ -33,8 +32,7 @@ export default function DemoPage() {
     e.preventDefault();
     setError(false);
     try {
-      const r = await loginWithPassword(username, password);
-      if (isAuthenticated(r)) router.push("/today");
+      if (await demoLogin(username, password)) router.push("/today");
       else setError(true);
     } catch {
       setError(true);

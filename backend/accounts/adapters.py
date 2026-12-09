@@ -12,5 +12,9 @@ class AccountAdapter(DefaultAccountAdapter):
 
 
 class SocialAccountAdapter(DefaultSocialAccountAdapter):
+    """The username is left unset on social sign-up on purpose: the user is sent to
+    /welcome/username, which pre-fills the provider handle (made unique) from
+    GET /api/me/username so they keep or change it before it becomes public (Q1095)."""
+
     def is_open_for_signup(self, request, sociallogin) -> bool:
         return not settings.BIOHACKIT_DEMO_MODE
