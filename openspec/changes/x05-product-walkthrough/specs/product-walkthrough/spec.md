@@ -102,6 +102,10 @@ The demo crawler (`tools/crawl/`) SHALL use only the Python standard library, se
 - **WHEN** `robots.txt` of a host disallows a path the crawler would visit
 - **THEN** the crawler does not request that URL, logs the skip, and writes no snapshot for it
 
+#### Scenario: Topics listed by tag and category, never by search
+- **WHEN** the crawler lists the topics of a Discourse source
+- **THEN** it requests `/tag/<tag>.json` and `/c/<slug>/<id>.json` a page at a time, stops on an empty page, on a page with no new topic or at the maximum, fetches each topic once, and never requests a URL under `/search`
+
 #### Scenario: Rate limit between requests
 - **WHEN** the crawler makes consecutive requests to the same host
 - **THEN** at least the configured delay, never below one second, passes between them, and after HTTP 429 it waits the `Retry-After` time before retrying

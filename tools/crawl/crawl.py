@@ -80,6 +80,8 @@ class Source:
     queries: tuple[str, ...]
     delay: float
     max_pages: int
+    tags: tuple[str, ...] = ()
+    categories: tuple[tuple[str, int], ...] = ()
 
 
 def load_source(name: str, path: Path = SOURCES_FILE) -> Source:
@@ -88,9 +90,13 @@ def load_source(name: str, path: Path = SOURCES_FILE) -> Source:
         name=name,
         base_url=config["base_url"].rstrip("/"),
         kind=config["kind"],
-        queries=tuple(config["queries"]),
+        queries=tuple(config.get("queries", ())),
         delay=float(config["delay"]),
         max_pages=int(config["max_pages"]),
+        tags=tuple(config.get("tags", ())),
+        categories=tuple(
+            (c["slug"], int(c["id"])) for c in config.get("categories", ())
+        ),
     )
 
 
@@ -213,25 +219,40 @@ def _retry_after(headers: dict[str, str]) -> float:
         return DEFAULT_RETRY_AFTER
 
 
-def _topic_ids(search: object) -> list[int]:
-    if not isinstance(search, dict):
+def _topic_ids(listing: object) -> list[int]:
+    """Topic ids of a Discourse tag or category listing, read defensively."""
+    if not isinstance(listing, dict):
         return []
-    ids = [t["id"] for t in search.get("topics") or [] if "id" in t]
-    ids += [p["topic_id"] for p in search.get("posts") or [] if "topic_id" in p]
+    topic_list = listing.get("topic_list")
+    topics = topic_list.get("topics") if isinstance(topic_list, dict) else None
+    if not isinstance(topics, list):
+        return []
+    ids = [
+        t["id"] for t in topics if isinstance(t, dict) and isinstance(t.get("id"), int)
+    ]
     return list(dict.fromkeys(ids))
 
 
+def _listing_paths(source: Source) -> list[str]:
+    """Tag and category listing paths; /search is never used (robots.txt)."""
+    quote = urllib.parse.quote
+    paths = [f"/tag/{quote(tag)}.json" for tag in source.tags]
+    paths += [f"/c/{quote(slug)}/{cid}.json" for slug, cid in source.categories]
+    return paths
+
+
 def crawl_discourse(crawler: Crawler, source: Source) -> Iterator[str]:
-    """Yield each URL fetched: search pages, then each topic once."""
+    """Yield each URL fetched: listing pages, then each new topic once."""
     seen: set[int] = set()
-    for query in source.queries:
-        for page in range(1, source.max_pages + 1):
-            qs = urllib.parse.urlencode({"q": query, "page": page})
-            url = f"{source.base_url}/search.json?{qs}"
+    for path in _listing_paths(source):
+        listed: set[int] = set()
+        for page in range(source.max_pages):
+            url = f"{source.base_url}{path}?page={page}"
             ids = _topic_ids(crawler.fetch_json(url))
             yield url
-            if not ids:
+            if not set(ids) - listed:
                 break
+            listed.update(ids)
             for topic_id in (i for i in ids if i not in seen):
                 seen.add(topic_id)
                 topic_url = f"{source.base_url}/t/{topic_id}.json"
@@ -266,18 +287,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True)
     parser.add_argument("--query", action="append", default=[])
+    parser.add_argument("--tag", action="append", default=[])
     parser.add_argument("--out", type=Path, default=Path("data/vendor/crawl"))
     parser.add_argument("--max-pages", type=int)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     configured = load_source(args.source)
-    source = Source(
-        configured.name,
-        configured.base_url,
-        configured.kind,
-        tuple(args.query) or configured.queries,
-        configured.delay,
-        args.max_pages or configured.max_pages,
+    source = replace(
+        configured,
+        queries=tuple(args.query) or configured.queries,
+        tags=tuple(args.tag) or configured.tags,
+        max_pages=args.max_pages or configured.max_pages,
     )
     crawler = Crawler(out_dir=args.out / source.name, delay=source.delay)
     count = run(source, crawler)

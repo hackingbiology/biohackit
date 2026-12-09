@@ -1,8 +1,9 @@
 {
   "rapamycin.news": {
-    "base_url": "https://rapamycin.news",
+    "base_url": "https://www.rapamycin.news",
     "kind": "discourse",
-    "queries": [],
+    "tags": ["blood-test", "dosing", "side-effect", "supplements"],
+    "categories": [],
     "delay": 2.0,
     "max_pages": 3
   },

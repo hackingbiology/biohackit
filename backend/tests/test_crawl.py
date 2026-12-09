@@ -69,18 +69,20 @@ def make(web: FakeWeb, tmp_path: Path, delay: float = 2.0):
 
 
 def source(
-    kind: str = "discourse", queries: tuple[str, ...] = ("alpha",), pages: int = 2
+    kind: str = "discourse", queries: tuple[str, ...] = (), pages: int = 2, **extra
 ):
-    return crawl.Source("forum.example", BASE, kind, queries, 2.0, pages)
+    if kind == "discourse" and not extra:
+        extra = {"tags": ("alpha",)}
+    return crawl.Source("forum.example", BASE, kind, queries, 2.0, pages, **extra)
 
 
 def discourse_web(robots: bytes = ROBOTS_OPEN) -> FakeWeb:
     return FakeWeb(
         {
             f"{BASE}/robots.txt": crawl.Response(200, {}, robots),
-            f"{BASE}/search.json": [
-                ok("search.json"),
-                crawl.Response(200, {}, b'{"topics": []}'),
+            f"{BASE}/tag/alpha.json": [
+                ok("tag_page.json"),
+                crawl.Response(200, {}, b'{"topic_list": {"topics": []}}'),
             ],
             f"{BASE}/t/": ok("topic.json"),
         }
@@ -94,8 +96,85 @@ def test_robots_disallowed_path_not_fetched(tmp_path: Path) -> None:
     crawl.run(source(), crawler)
     urls = [u for u, _ in web.requests]
     assert not any("/t/" in u for u in urls)
-    assert any(u.startswith(f"{BASE}/search.json") for u in urls)
+    assert any(u.startswith(f"{BASE}/tag/alpha.json") for u in urls)
     assert not (tmp_path / "index.jsonl").read_text().count("/t/")
+
+
+# scenario: product-walkthrough::robots-disallowed-path-not-fetched
+def test_robots_disallowed_tag_path_is_skipped(tmp_path: Path) -> None:
+    web = discourse_web(b"User-agent: *\nDisallow: /tag/\n")
+    crawl.run(source(), make(web, tmp_path))
+    urls = [u for u, _ in web.requests]
+    assert not any("/tag/" in u or "/t/" in u for u in urls)
+    assert not (tmp_path / "index.jsonl").exists()
+
+
+def listing_web(routes: dict[str, object]) -> FakeWeb:
+    robots = crawl.Response(200, {}, ROBOTS_OPEN)
+    return FakeWeb(
+        {f"{BASE}/robots.txt": robots, **routes, f"{BASE}/t/": ok("topic.json")}
+    )
+
+
+EMPTY = crawl.Response(200, {}, b'{"topic_list": {"topics": []}}')
+
+
+# scenario: product-walkthrough::topics-listed-by-tag-and-category-never-by-search
+def test_tag_pages_walked_until_empty_and_topics_deduped(tmp_path: Path) -> None:
+    web = listing_web(
+        {
+            f"{BASE}/tag/alpha.json?page=0": ok("tag_page.json"),
+            f"{BASE}/tag/alpha.json?page=1": ok("tag_page2.json"),
+            f"{BASE}/tag/alpha.json?page=2": EMPTY,
+            f"{BASE}/tag/beta.json?page=0": ok("tag_page2.json"),
+            f"{BASE}/tag/beta.json?page=1": EMPTY,
+        }
+    )
+    src = source(pages=5, tags=("alpha", "beta"))
+    crawl.run(src, make(web, tmp_path))
+    urls = [u for u, _ in web.requests]
+    topics = [u for u in urls if "/t/" in u]
+    assert topics == [f"{BASE}/t/{i}.json" for i in (101, 102, 103)]
+    assert f"{BASE}/tag/alpha.json?page=2" in urls
+    assert f"{BASE}/tag/alpha.json?page=3" not in urls
+    assert f"{BASE}/tag/beta.json?page=1" in urls
+
+
+# scenario: product-walkthrough::topics-listed-by-tag-and-category-never-by-search
+def test_category_listed_and_page_without_new_ids_stops(tmp_path: Path) -> None:
+    web = listing_web(
+        {
+            f"{BASE}/c/supps/6.json?page=0": ok("tag_page.json"),
+            f"{BASE}/c/supps/6.json?page=1": ok("tag_page.json"),
+        }
+    )
+    src = source(pages=5, tags=(), categories=(("supps", 6),))
+    crawl.run(src, make(web, tmp_path))
+    urls = [u for u, _ in web.requests]
+    assert f"{BASE}/c/supps/6.json?page=1" in urls
+    assert f"{BASE}/c/supps/6.json?page=2" not in urls
+
+
+# scenario: product-walkthrough::topics-listed-by-tag-and-category-never-by-search
+def test_search_is_never_requested(tmp_path: Path) -> None:
+    web = discourse_web()
+    src = source(tags=("alpha",), categories=(("supps", 6),))
+    crawl.run(src, make(web, tmp_path))
+    assert not any("/search" in u for u, _ in web.requests)
+
+
+# scenario: product-walkthrough::topics-listed-by-tag-and-category-never-by-search
+def test_topic_ids_read_defensively() -> None:
+    assert crawl._topic_ids({"topic_list": {"topics": [{"id": 1}, {"x": 2}, 5]}}) == [1]
+    assert crawl._topic_ids({"topic_list": None}) == []
+    assert crawl._topic_ids([]) == []
+
+
+# scenario: product-walkthrough::topics-listed-by-tag-and-category-never-by-search
+def test_rapamycin_source_uses_www_and_default_tags() -> None:
+    src = crawl.load_source("rapamycin.news")
+    assert src.base_url == "https://www.rapamycin.news"
+    assert src.tags == ("blood-test", "dosing", "side-effect", "supplements")
 
 
 # scenario: product-walkthrough::robots-disallowed-path-not-fetched
