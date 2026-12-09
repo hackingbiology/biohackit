@@ -12,6 +12,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 
 ## TG-b Demo mode
 - [x] b1 (code) Demo mode setting; `/demo` entry page with the three personas filling the sign-in form (Q842); banner on every page (EN/IT/ZH, accessible); 404 outside demo mode.
+- [ ] b1b (code) Usernames (Q1095, Fabio 2026-12-09): unique case-insensitive `username` on the user model (migration, backfilled for existing users), chosen after first e-mail sign-in, pre-filled from the social handle with override, editable in profile settings; demo personas get usernames and `/api/demo/personas` returns them.
 - [ ] b2 (code) `DEMO-STUB(<task>)` helper (raises outside demo mode) and the gate's stub inventory; demo check on the dataset (no e-mail, avatar or unattributed record; removals applied).
 - [ ] b3 (code) Staging runs in demo mode with `load_demo` on the current compose (Fabio 2026-12-04: do not wait for x04 e2); after x04 e2 the single container takes over.
 
