@@ -29,6 +29,10 @@ Open to anyone. The simplejwt `TokenRefreshView`: send `refresh`; the answer is 
 
 Authenticated (JWT, or the browser session cookie). Returns the caller's account: `id`, `email`, `is_public` and `profile` with `display_name`, `date_of_birth`, `sex`, `ethnicity`, `height_cm`, `is_public` and `social_handles` (each `platform`, `handle`, `url`). Without valid credentials: `401`.
 
+## `GET /api/demo/personas`
+
+Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Returns the demo users (`is_demo`) as a list of `display_name`, `username` (the demo sign-in identifier) and `password` (the `BIOHACKIT_DEMO_PASSWORD` setting). There is no `email` field. In demo mode `POST /api/auth/register/` answers `403`, and the allauth account, social and headless sign-up paths are refused.
+
 ## `GET /api/profiles/<display_name>/`
 
 Open to anyone, no credentials read. Returns the profile with the same fields as `profile` above. The profile is returned only when both the profile and its account are public; otherwise `404` (a private profile and an unknown name look the same).

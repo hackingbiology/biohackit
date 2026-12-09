@@ -31,6 +31,7 @@ class User(AbstractUser):
     username = None
     email = models.EmailField(unique=True)
     is_public = models.BooleanField(default=True)
+    is_demo = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -7,6 +7,7 @@ class AccountsConfig(AppConfig):
     name = "accounts"
 
     def ready(self):
-        from . import social
+        from . import demo, social
 
         social.connect()
+        demo.check_demo_database()

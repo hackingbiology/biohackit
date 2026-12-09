@@ -95,7 +95,7 @@ Default taken: **set up in M00** — avoids a painful later migration that may n
 - **Q7:** explained to Fabio. Bundle GPS where the licence allows, support bring-your-own SNOMED, cross-refs only.
 - **Login:** OAuth and DiscourseConnect credentials are deferred by Fabio; nothing more to ask for now.
 - **uv.lock stale for django-allauth extras:** uv.lock metadata has `[mfa]` and `>=0.61`; pyproject has `[mfa,socialaccount]>=65.0`. Fabio/admin to run `uv lock` in backend/ when convenient (default: leave as is until the admin session regenerates).
-- **Staging demo data:** default = demo account only (`DEMO_USERNAME` as sign-in e-mail, `DEMO_PASSWORD`), no health values until M01 seed_reference and sourced data exist; please confirm or provide demo content.
+- **Staging demo data:** default = demo account only (`DEMO_USERNAME` as sign-in e-mail, `BIOHACKIT_DEMO_PASSWORD`, falling back to `DEMO_PASSWORD` in compose), no health values until M01 seed_reference and sourced data exist; please confirm or provide demo content.
 - **Q13 (licence gate, fido2 2.2.1):** package classifiers list BSD, Apache-2.0 and MPL-2.0, but upstream COPYING (fetched) is only the 2-clause BSD text and names no Apache/MPL files. Default: override records BSD-2-Clause only. Please confirm whether any bundled part is Apache/MPL (all are AGPL-compatible).
 
 ## 2026-11-25 · M00c spec discovery D2a
@@ -614,3 +614,5 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Answer (Fabio 2026-12-04) — x05 identities:** pseudonyms are needed and may be used: the posters are biohackers who publish their data to share it, in the same spirit as biohack.it. Demo records keep the forum pseudonym and post URL as attribution; no e-mail, avatar or data beyond the public post; a takedown list removes a pseudonym on request. Replaces the "no identity in the dataset" rule of Q843 (raw snapshots are still kept).
 
 **Q970 (x05 a2 crawler, default taken):** the Discourse fields (`topics[].id`, `posts[].topic_id` in `/search.json`, `page` parameter) and the WordPress `/wp-json/wp/v2/posts` parameters (`per_page`, `page`, `search`) were written without a live check, because a live crawl is out of scope for a2. Default: the adapters read both fields defensively and stop on an empty page; the first real crawl (operator, small `--max-pages`) confirms them. Also unverified: the WordPress base URL of lifespan.io (`https://lifespan.io` in `sources.json`; the site may redirect to another host). Default: fix `sources.json` after the first run.
+
+**Q1095 (x05 b1, default taken):** the user model has no username, so the demo sign-in identifier (`username` in `/api/demo/personas`) is the demo account's login string, a synthetic address, never a real e-mail; the endpoint has no field named `email`. Default: keep it; Fabio may prefer allauth username login later.

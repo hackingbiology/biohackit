@@ -44,6 +44,10 @@ Demo data SHALL be loaded only into a demo database, every demo record SHALL be 
 - **WHEN** demo mode is started on a database that contains a user not marked as demo
 - **THEN** the process refuses to start and says why
 
+#### Scenario: Sign-up closed in demo mode
+- **WHEN** demo mode is on and a visitor tries to sign up (REST register, allauth account or social sign-up, headless sign-up, or the sign-up page)
+- **THEN** the attempt is refused and no non-demo user is created, so the startup check keeps passing on restart
+
 ### Requirement: Unfinished computations are listed stubs
 A computation not yet implemented SHALL be a function marked `DEMO-STUB(<task id>)` returning a recorded demo result, and SHALL be callable only in demo mode.
 

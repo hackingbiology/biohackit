@@ -69,6 +69,14 @@ export async function requestLoginCode(email: string): Promise<AllauthResult> {
   return call("POST", "/auth/code/request", { email });
 }
 
+/** Password sign-in, used by the demo page (demo users only). */
+export async function loginWithPassword(
+  email: string,
+  password: string,
+): Promise<AllauthResult> {
+  return call("POST", "/auth/login", { email, password });
+}
+
 export async function confirmLoginCode(code: string): Promise<AllauthResult> {
   return call("POST", "/auth/code/confirm", { code });
 }

@@ -74,6 +74,56 @@ export const signInStrings: Record<Locale, SignInStrings> = {
   },
 };
 
+export interface DemoStrings {
+  banner: string;
+  title: string;
+  intro: string;
+  choose: string;
+  username: string;
+  password: string;
+  signIn: string;
+  error: string;
+  signUpClosed: string;
+}
+
+export const demoStrings: Record<Locale, DemoStrings> = {
+  en: {
+    banner:
+      "Demo: the data on this site are examples, not real measurements and not medical advice.",
+    title: "Try the demo",
+    intro: "Choose an example user to fill the sign-in form.",
+    choose: "Use this user",
+    username: "Username",
+    password: "Password",
+    signIn: "Sign in",
+    error: "Sign-in did not work. Please try again.",
+    signUpClosed: "Sign-up is closed on the demo.",
+  },
+  it: {
+    banner:
+      "Demo: i dati di questo sito sono esempi, non misurazioni reali e non sono un consiglio medico.",
+    title: "Prova la demo",
+    intro: "Scegli un utente di esempio per compilare il modulo di accesso.",
+    choose: "Usa questo utente",
+    username: "Nome utente",
+    password: "Password",
+    signIn: "Accedi",
+    error: "Accesso non riuscito. Riprova.",
+    signUpClosed: "La registrazione è chiusa nella demo.",
+  },
+  zh: {
+    banner: "演示：本站数据仅为示例，不是真实测量值，也不构成医疗建议。",
+    title: "试用演示",
+    intro: "选择一个示例用户来填写登录表单。",
+    choose: "使用此用户",
+    username: "用户名",
+    password: "密码",
+    signIn: "登录",
+    error: "登录失败，请重试。",
+    signUpClosed: "演示版已关闭注册。",
+  },
+};
+
 export interface EcosystemStrings {
   title: string;
   intro: string;

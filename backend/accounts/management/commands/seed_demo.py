@@ -10,26 +10,44 @@ import os
 from typing import Any
 
 from allauth.account.models import EmailAddress
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
-from accounts.models import User
+from accounts.models import Profile, User
 
 
 class Command(BaseCommand):
-    help = "Create the demo account from DEMO_USERNAME / DEMO_PASSWORD (idempotent)."
+    help = (
+        "Create the demo account from DEMO_USERNAME and BIOHACKIT_DEMO_PASSWORD "
+        "(idempotent)."
+    )
 
+    @transaction.atomic
     def handle(self, *args: Any, **options: Any) -> None:
         email = os.environ.get("DEMO_USERNAME", "")
-        password = os.environ.get("DEMO_PASSWORD", "")
+        password = settings.BIOHACKIT_DEMO_PASSWORD
         if not (email and password):
-            self.stdout.write("seed_demo: DEMO_USERNAME/DEMO_PASSWORD unset, skipping")
+            self.stdout.write(
+                "seed_demo: DEMO_USERNAME/BIOHACKIT_DEMO_PASSWORD unset, skipping"
+            )
             return
         user = User.objects.filter(email=email).first()
         if user is None:
-            user = User.objects.create_user(email=email, password=password)
+            user = User.objects.create_user(
+                email=email, password=password, is_demo=True
+            )
             self.stdout.write("seed_demo: demo user created")
         else:
+            if not user.is_demo:
+                raise CommandError(
+                    "seed_demo: DEMO_USERNAME names an existing non-demo account; "
+                    "refusing to mark it as demo"
+                )
             self.stdout.write("seed_demo: demo user exists")
+        Profile.objects.get_or_create(
+            user=user, defaults={"display_name": email.split("@")[0][:50]}
+        )
         # Mandatory e-mail verification would otherwise block sign-in.
         EmailAddress.objects.get_or_create(
             user=user,

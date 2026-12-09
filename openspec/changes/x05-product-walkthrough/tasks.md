@@ -10,7 +10,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 - [ ] a4 (code) `backend/demo/`: 3 demo personas (Q841) built deterministically from the extracted records, preferring real pseudonymous posters' published series (shown with pseudonym and post links) and filling gaps by seeded sampling from the distributions; takedown list `backend/demo/removals.txt`; `manage.py load_demo` into a demo data directory; demo users marked; refuse demo mode on a database with non-demo users; nightly reset.
 
 ## TG-b Demo mode
-- [ ] b1 (code) Demo mode setting; `/demo` entry page with the three personas filling the sign-in form (Q842); banner on every page (EN/IT/ZH, accessible); 404 outside demo mode.
+- [x] b1 (code) Demo mode setting; `/demo` entry page with the three personas filling the sign-in form (Q842); banner on every page (EN/IT/ZH, accessible); 404 outside demo mode.
 - [ ] b2 (code) `DEMO-STUB(<task>)` helper (raises outside demo mode) and the gate's stub inventory; demo check on the dataset (no e-mail, avatar or unattributed record; removals applied).
 - [ ] b3 (code) Staging runs in demo mode with `load_demo` on the current compose (Fabio 2026-12-04: do not wait for x04 e2); after x04 e2 the single container takes over.
 

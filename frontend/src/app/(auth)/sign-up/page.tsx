@@ -8,6 +8,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import SignInForm from "@/components/SignInForm";
+import { useDemoPersonas } from "@/lib/demo";
+import { demoStrings, pickLocale } from "@/lib/i18n";
 
 // Sign-up and sign-in are one flow (m00b): a verified email code or provider
 // login creates the account on first use, then onboarding explains sharing.
@@ -15,9 +17,17 @@ export default function SignUpPage() {
   const router = useRouter();
   const [lang, setLang] = useState<string>("en");
   useEffect(() => setLang(navigator.language), []);
+  const demo = useDemoPersonas();
+  if (demo === undefined) return null;
   return (
     <main className="flex min-h-screen items-center justify-center p-8">
-      <SignInForm lang={lang} onSignedIn={() => router.push("/onboarding")} />
+      {demo ? (
+        <p role="status" className="text-sm">
+          {demoStrings[pickLocale(lang)].signUpClosed}
+        </p>
+      ) : (
+        <SignInForm lang={lang} onSignedIn={() => router.push("/onboarding")} />
+      )}
     </main>
   );
 }

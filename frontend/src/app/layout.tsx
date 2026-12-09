@@ -6,6 +6,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BottomNav } from "@/components/BottomNav";
+import { DemoBanner } from "@/components/DemoBanner";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
@@ -30,6 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-pb-16">
       <body className="min-h-screen bg-background text-foreground pb-16 antialiased">
+        <DemoBanner />
         {children}
         <BottomNav />
         <InstallPrompt />

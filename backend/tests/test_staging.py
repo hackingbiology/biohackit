@@ -9,7 +9,7 @@ from allauth.account.models import EmailAddress
 from django.apps import apps
 from django.core.management import call_command
 
-from accounts.models import User
+from accounts.models import Profile, User
 
 COMPOSE = Path(__file__).resolve().parents[2] / "docker-compose.staging.yml"
 
@@ -114,36 +114,44 @@ def test_no_noindex_header_by_default(client, settings) -> None:
 
 # scenario: dev-process::staging-holds-only-demo-data
 @pytest.mark.django_db
-def test_seed_demo_is_idempotent_and_creates_only_one_user(monkeypatch) -> None:
+def test_seed_demo_is_idempotent_and_creates_only_one_user(
+    monkeypatch, settings
+) -> None:
     monkeypatch.setenv("DEMO_USERNAME", "demo@example.com")
-    monkeypatch.setenv("DEMO_PASSWORD", "correct-horse-battery-9")
+    settings.BIOHACKIT_DEMO_PASSWORD = "correct-horse-battery-9"
     before = {
-        m: m.objects.count() for m in apps.get_models() if m not in (User, EmailAddress)
+        m: m.objects.count()
+        for m in apps.get_models()
+        if m not in (User, EmailAddress, Profile)
     }
     call_command("seed_demo")
     call_command("seed_demo")
     assert User.objects.count() == 1
     assert User.objects.get().check_password("correct-horse-battery-9")
     after = {
-        m: m.objects.count() for m in apps.get_models() if m not in (User, EmailAddress)
+        m: m.objects.count()
+        for m in apps.get_models()
+        if m not in (User, EmailAddress, Profile)
     }
     assert after == before
 
 
 # scenario: dev-process::staging-holds-only-demo-data
 @pytest.mark.django_db
-def test_seed_demo_skips_when_unset(monkeypatch) -> None:
+def test_seed_demo_skips_when_unset(monkeypatch, settings) -> None:
     monkeypatch.delenv("DEMO_USERNAME", raising=False)
-    monkeypatch.delenv("DEMO_PASSWORD", raising=False)
+    settings.BIOHACKIT_DEMO_PASSWORD = ""
     call_command("seed_demo")
     assert User.objects.count() == 0
 
 
 # scenario: dev-process::staging-holds-only-demo-data
 @pytest.mark.django_db
-def test_seed_demo_user_has_verified_email_and_can_log_in(monkeypatch, client) -> None:
+def test_seed_demo_user_has_verified_email_and_can_log_in(
+    monkeypatch, settings, client
+) -> None:
     monkeypatch.setenv("DEMO_USERNAME", "demo@example.com")
-    monkeypatch.setenv("DEMO_PASSWORD", "correct-horse-battery-9")
+    settings.BIOHACKIT_DEMO_PASSWORD = "correct-horse-battery-9"
     call_command("seed_demo")
     call_command("seed_demo")
     address = EmailAddress.objects.get()
@@ -156,3 +164,10 @@ def test_seed_demo_user_has_verified_email_and_can_log_in(monkeypatch, client) -
 def test_staging_backend_uses_console_email_backend() -> None:
     backend = _service("backend")
     assert "EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend" in backend
+
+
+# scenario: dev-process::staging-holds-only-demo-data
+def test_compose_passes_demo_password_setting_name() -> None:
+    backend = _service("backend")
+    expected = "BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-}}"
+    assert expected in backend

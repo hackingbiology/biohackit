@@ -59,7 +59,7 @@ The process SHALL provide a public, password-less staging stack on port 18800 th
 
 #### Scenario: Staging holds only demo data
 - **WHEN** the staging seed runs, once or repeatedly
-- **THEN** it creates at most one demo account from DEMO_USERNAME and DEMO_PASSWORD and no measurements, ranges, doses or other health values
+- **THEN** it creates at most one demo account from DEMO_USERNAME and BIOHACKIT_DEMO_PASSWORD (DEMO_PASSWORD is still accepted in the compose file) and no measurements, ranges, doses or other health values
 
 #### Scenario: Staging single port
 - **WHEN** the staging stack is up

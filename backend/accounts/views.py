@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+from django.conf import settings
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Profile
+from .models import Profile, User
 from .serializers import MeSerializer, ProfileSerializer, RegisterSerializer
 
 
@@ -15,10 +17,38 @@ class RegisterView(APIView):
     authentication_classes: list = []
 
     def post(self, request):
+        if settings.BIOHACKIT_DEMO_MODE:
+            return Response(
+                {"detail": "Sign-up is closed on the demo."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         ser = RegisterSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         user = ser.save()
         return Response(MeSerializer(user).data, status=status.HTTP_201_CREATED)
+
+
+class DemoPersonasView(APIView):
+    """Demo users for the /demo page; 404 unless demo mode is on. No e-mail field."""
+
+    permission_classes = [AllowAny]
+    authentication_classes: list = []
+
+    def get(self, request):
+        if not settings.BIOHACKIT_DEMO_MODE:
+            raise Http404
+        users = User.objects.filter(is_demo=True).select_related("profile")
+        return Response(
+            [
+                {
+                    "display_name": u.profile.display_name,
+                    "username": u.get_username(),
+                    "password": settings.BIOHACKIT_DEMO_PASSWORD,
+                }
+                for u in users.order_by("pk")
+                if hasattr(u, "profile")
+            ]
+        )
 
 
 class MeView(APIView):

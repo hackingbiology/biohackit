@@ -52,6 +52,18 @@
           "level": 2
         },
         {
+          "anchor": "api-accounts-get-api-demo-personas",
+          "body": "Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Returns the demo users (`is_demo`) as a list of `display_name`, `username` (the demo sign-in identifier) and `password` (the `BIOHACKIT_DEMO_PASSWORD` setting). There is no `email` field. In demo mode `POST /api/auth/register/` answers `403`, and the allauth account, social and headless sign-up paths are refused.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/demo/personas"
+            }
+          ],
+          "heading": "`GET /api/demo/personas`",
+          "level": 2
+        },
+        {
           "anchor": "api-accounts-get-api-profiles-display-name",
           "body": "Open to anyone, no credentials read. Returns the profile with the same fields as `profile` above. The profile is returned only when both the profile and its account are public; otherwise `404` (a private profile and an unknown name look the same).",
           "endpoints": [
@@ -1035,6 +1047,11 @@
       "anchor": "api-daily-log-get-api-daily-log-today-date-yyyy-mm-dd",
       "method": "GET",
       "path": "/api/daily-log/today/"
+    },
+    {
+      "anchor": "api-accounts-get-api-demo-personas",
+      "method": "GET",
+      "path": "/api/demo/personas"
     },
     {
       "anchor": "api-labs-get-api-labs-completeness",

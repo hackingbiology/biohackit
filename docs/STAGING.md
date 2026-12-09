@@ -10,11 +10,11 @@ password wall. Never put real health data here.
 ```bash
 export SECRET_KEY='<long random string>'        # required, no default
 export DEMO_USERNAME='demo@example.com'         # optional; the demo account's e-mail
-export DEMO_PASSWORD='<password>'               # optional; set on the account, not used by the UI
+export BIOHACKIT_DEMO_PASSWORD='<password>'               # optional; set on the account, not used by the UI
 docker compose -f docker-compose.staging.yml up -d --build
 ```
 
-If `DEMO_USERNAME` or `DEMO_PASSWORD` is unset, `seed_demo` skips and creates
+If `DEMO_USERNAME` or `BIOHACKIT_DEMO_PASSWORD` is unset, `seed_demo` skips and creates
 nothing. The seed creates only that one account; no measurements, ranges or
 doses (see `docs/QUESTIONS.md`).
 
@@ -28,7 +28,7 @@ backend logs. Read it with:
 docker compose -f docker-compose.staging.yml logs backend
 ```
 
-and enter it for the demo e-mail. `DEMO_PASSWORD` is stored on the account but
+and enter it for the demo e-mail. `BIOHACKIT_DEMO_PASSWORD` is stored on the account but
 no page in the UI accepts it.
 
 ## What runs

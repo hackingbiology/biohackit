@@ -23,6 +23,7 @@ BACKEND_PREFIX_PATTERN = r"(?:admin|accounts|_allauth|api|static)(?:/|$)"
 
 _REPORT_PATH = re.compile(r"^labs/reports/([^/]+?)(\.txt)?$")
 _REPORT_SHELL = "labs/reports/shell"
+_DEMO_PATH = re.compile(r"^demo(?:\.html|\.txt)?(?:/.*)?$")
 _IMMUTABLE = "public, max-age=31536000, immutable"
 
 
@@ -60,17 +61,23 @@ def _respond(file: Path, status: int, request: HttpRequest) -> HttpResponse:
     return response
 
 
+def _not_found(root: Path, request: HttpRequest) -> HttpResponse:
+    page = _inside(root, root / "404.html")
+    if page is None:
+        raise Http404
+    return _respond(page, 404, request)
+
+
 @require_http_methods(["GET", "HEAD"])
 def serve_frontend(request: HttpRequest, path: str) -> HttpResponse:
     root = Path(settings.BIOHACKIT_FRONTEND_DIR).resolve()
     relative = path.strip("/")
     if ".." in relative.split("/") or "\\" in relative or "\0" in relative:
         raise Http404
+    if _DEMO_PATH.match(relative) and not settings.BIOHACKIT_DEMO_MODE:
+        return _not_found(root, request)  # x05: no demo page on a real instance
     for name in _candidates(relative):
         file = _inside(root, root / name)
         if file is not None:
             return _respond(file, 200, request)
-    not_found = _inside(root, root / "404.html")
-    if not_found is None:
-        raise Http404
-    return _respond(not_found, 404, request)
+    return _not_found(root, request)

@@ -36,7 +36,7 @@ services:
       CORS_ALLOWED_ORIGINS: "http://51.158.36.151:18800"
       FRONTEND_URL: "http://51.158.36.151:18800"
       DEMO_USERNAME: ${DEMO_USERNAME:-}
-      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-}}
       PRIVATE_MEDIA_ROOT: /app/private_media
       # Proxies in front of Django; 0 until the Next.js hop is verified (docs/STAGING.md, Q139).
       DRF_NUM_PROXIES: ${DRF_NUM_PROXIES:-0}

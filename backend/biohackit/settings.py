@@ -148,6 +148,12 @@ FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:3000")
 # API origin (x04 c2). Empty means no UI route is added.
 BIOHACKIT_FRONTEND_DIR = env("BIOHACKIT_FRONTEND_DIR", default="")
 
+# Demo mode (x05 b1): sign-up closed, only is_demo users allowed.
+BIOHACKIT_DEMO_MODE = env.bool("BIOHACKIT_DEMO_MODE", default=False)
+BIOHACKIT_DEMO_PASSWORD = env("BIOHACKIT_DEMO_PASSWORD", default="")
+ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
+SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
+
 # Headless API (/_allauth/browser/v1/...) used by the Next.js sign-in page.
 HEADLESS_ONLY = False
 HEADLESS_FRONTEND_URLS = {

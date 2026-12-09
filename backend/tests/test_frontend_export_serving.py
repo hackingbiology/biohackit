@@ -101,3 +101,24 @@ def test_unset_setting_adds_no_catch_all() -> None:
             for p in biohackit.urls.urlpatterns
         )
         assert Client().get("/today").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path", ["/demo", "/demo/", "/demo.html", "/demo.txt", "/demo/index.html"]
+)
+def test_demo_page_is_404_with_demo_mode_off(export: Path, path: str, settings) -> None:
+    # scenario: product-walkthrough::no-demo-page-on-a-real-instance
+    _write(export, "demo.html", "DEMO")
+    settings.BIOHACKIT_DEMO_MODE = False
+    response = Client().get(path)
+    assert response.status_code == 404
+    assert "DEMO" != _body(response)
+
+
+def test_demo_page_is_served_with_demo_mode_on(export: Path, settings) -> None:
+    # scenario: product-walkthrough::banner-on-every-page
+    _write(export, "demo.html", "DEMO")
+    settings.BIOHACKIT_DEMO_MODE = True
+    response = Client().get("/demo")
+    assert response.status_code == 200
+    assert _body(response) == "DEMO"
