@@ -166,3 +166,18 @@ The therapy recognizer SHALL keep a line (or every cell of a table row) only whe
 #### Scenario: Ambiguous or unknown substance dropped
 - **WHEN** a substance name matches two or more registry substances, or none, or only an unreviewed synonym
 - **THEN** no therapy record is written and the line is counted under its reason (`ambiguous-substance`, or `no-exact-match`)
+
+### Requirement: Distributions are computed from accepted records only
+`extract_demo` SHALL write, next to the records, a distributions file (default `<out stem>.distributions.json`, or `--distributions-out`) computed only from accepted lab and therapy records, with no AI and no floating-point numbers. A lab distribution SHALL be grouped by (LOINC code, UCUM unit) and a therapy distribution by (substance, UCUM unit, FHIR Timing); units SHALL never be mixed or converted. Each holds count, number of distinct posters, minimum, maximum and median as exact decimal strings (for an even count the median is the mean of the two middle values) and the sorted contributing post URLs. The file SHALL embed corpus-level provenance: sources, listing queries read from the crawl manifest, snapshot and post counts, and the first and last post date. Records of a pseudonym in `removals.txt` SHALL never reach a distribution.
+
+#### Scenario: Distribution per analyte and unit
+- **WHEN** accepted lab records share a LOINC code and a UCUM unit
+- **THEN** one distribution holds their count, distinct posters, min, median and max as exact decimal strings, and a different unit or code forms a separate distribution
+
+#### Scenario: Distribution per therapy dose
+- **WHEN** accepted therapy records share a substance, a UCUM unit and a FHIR Timing
+- **THEN** one distribution holds the count, distinct posters, min, median and max of the doses
+
+#### Scenario: Distribution carries corpus provenance
+- **WHEN** the distributions file is written
+- **THEN** it embeds the sources, listing queries, snapshot and post counts and the date window of the corpus

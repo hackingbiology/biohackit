@@ -7,7 +7,9 @@ Usage: check_dataset.py [dataset-dir [removals-file]]
 Fails and names the file on: an e-mail address, an avatar/gravatar URL, a
 record without both post_url and snapshot_hash, a pseudonym listed in the
 removals file (searched in the raw text of every file, case-insensitive, whole
-word), or a file that is not .json/.jsonl. A record is defined by position:
+word), or a file that is not .json/.jsonl. A ``*.distributions.json`` file is an
+object with a corpus block and entries with n >= 1 (the e-mail, avatar and
+removal checks still apply). A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
 only.
 """
@@ -29,6 +31,20 @@ def load_removals(path: Path) -> set[str]:
         return set()
     rows = (r.strip() for r in path.read_text(encoding="utf-8").splitlines())
     return {r.lower() for r in rows if r and not r.startswith("#")}
+
+
+DISTRIBUTIONS = ".distributions.json"
+
+
+def distribution_errors(text: str) -> list[str]:
+    """A distributions file (x05 a3c2) is an object: a corpus block and entries."""
+    top = json.loads(text)
+    if not isinstance(top, dict) or not isinstance(top.get("corpus"), dict):
+        return ["a distributions file must be an object with a corpus block"]
+    entries = [*top.get("analytes", []), *top.get("therapies", [])]
+    if not all(isinstance(e, dict) and e.get("n", 0) >= 1 for e in entries):
+        return ["a distribution entry lacks n >= 1"]
+    return []
 
 
 def parse(path: Path, text: str) -> list[object]:
@@ -88,6 +104,8 @@ def check_file(path: Path, removals: set[str]) -> list[str]:
     if path.suffix not in {".json", ".jsonl"}:
         return [*errors, "is not a .json or .jsonl data file"]
     try:
+        if path.name.endswith(DISTRIBUTIONS):
+            return [*errors, *distribution_errors(raw)]
         errors.extend(record_errors(parse(path, raw)))
     except ValueError as exc:  # json.JSONDecodeError is a ValueError
         errors.append("is not valid record data: " + str(exc))

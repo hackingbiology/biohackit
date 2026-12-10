@@ -6,6 +6,7 @@ from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
+from demo.distributions import build_distributions
 from demo.extract import dumps, extract, load_removals, load_terminology, write_records
 
 
@@ -24,6 +25,10 @@ class Command(BaseCommand):
             "--therapies-out",
             help="therapy records file (.json); default: <out stem>.therapies.json",
         )
+        parser.add_argument(
+            "--distributions-out",
+            help="distributions file (.json); default: <out stem>.distributions.json",
+        )
         parser.add_argument("--summary", help="write skipped/corpus JSON here")
 
     def handle(self, *args: Any, **options: Any) -> None:
@@ -38,6 +43,14 @@ class Command(BaseCommand):
         write_records(
             therapies,
             Path(options["therapies_out"] or out.with_suffix(".therapies.json")),
+        )
+        distributions = Path(
+            options["distributions_out"] or out.with_suffix(".distributions.json")
+        )
+        distributions.parent.mkdir(parents=True, exist_ok=True)
+        distributions.write_text(
+            dumps(build_distributions(records, therapies, result["corpus"])),
+            encoding="utf-8",
         )
         summary = dumps(result)
         if options["summary"]:

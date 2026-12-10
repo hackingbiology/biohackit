@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from demo.patterns import (
     REASON_AMBIGUOUS_ANALYTE,
@@ -54,6 +55,7 @@ REASON_UNIT_PROPERTY = "unit-property-mismatch"
 
 REMOVALS_FILE = Path(__file__).with_name("removals.txt")
 _TOPIC_URL = re.compile(r"(?P<topic>https?://[^\s?#]+/t/\d+)\.json")
+_TOPIC_PATH = re.compile(r"(?:/[^/?#]+)*/t/\d+\.json")
 _BLOCK_TAGS = {
     "p", "br", "li", "ul", "ol", "div", "tr", "table", "pre",
     "h1", "h2", "h3", "h4", "h5", "h6",
@@ -448,6 +450,31 @@ def _extract_post(
             yield record
 
 
+def listing_queries(snapshots: Path) -> list[str]:
+    """Sorted listing paths (tag, category, search) of verified snapshots.
+
+    An entry whose file is missing or fails its hash check is not listed.
+    Topic fetches (``/t/<id>.json``) are not queries; ``page`` and
+    ``per_page`` are dropped so each listing counts once.
+    """
+    found: set[str] = set()
+    for source_dir in _source_dirs(snapshots):
+        for entry in _manifest(source_dir):
+            snap = read_snapshot(source_dir, entry)
+            if isinstance(snap, str):
+                continue
+            parts = urlsplit(snap.url)
+            if _TOPIC_PATH.fullmatch(parts.path):
+                continue
+            kept = [
+                (k, v)
+                for k, v in parse_qsl(parts.query)
+                if k not in {"page", "per_page"}
+            ]
+            found.add(parts.path + ("?" + urlencode(kept) if kept else ""))
+    return sorted(found)
+
+
 def _source_dirs(snapshots: Path) -> list[Path]:
     return sorted(p for p in snapshots.iterdir() if p.is_dir())
 
@@ -501,6 +528,7 @@ def extract(
         "therapy_skipped": dict(sorted(therapy_skipped.items())),
         "corpus": {
             "sources": sources,
+            "queries": listing_queries(snapshots),
             "snapshots": snapshot_count,
             "posts": post_count,
             "first_post_date": min(days, default=None),
