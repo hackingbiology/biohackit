@@ -117,3 +117,18 @@ The demo crawler (`tools/crawl/`) SHALL use only the Python standard library, se
 #### Scenario: Recrawl skips unchanged snapshot
 - **WHEN** a URL is fetched again and the SHA-256 of the body equals that of its existing snapshot
 - **THEN** the snapshot file and the manifest are not rewritten
+
+### Requirement: Lab values are extracted with precision over recall
+The lab-value recognizer SHALL keep a line (or table cell) only when all of it matches `<known analyte> [:=]? <plain ASCII number> <known unit>`, with at most one closing `.`, `,` or `;`. Analyte names and units SHALL be passed in by the caller, the number SHALL have no sign, exponent or thousands separator, and any other character, symbol or word SHALL drop the whole line with a reason. The recognizer SHALL NOT classify, clean or partly read a dropped line.
+
+#### Scenario: Exact line accepted
+- **WHEN** a line is exactly a known analyte, an optional `:` or `=`, a plain number and a known unit
+- **THEN** the recognizer returns the analyte, the number as a decimal and the unit, matching the analyte case-insensitively on its whole name and the unit exactly
+
+#### Scenario: Any other content dropped
+- **WHEN** a line holds anything else, such as a comparator, tilde, range, qualifier word, second value, missing or unknown unit, or a word after the unit
+- **THEN** the whole line is dropped with a reason and no value is returned
+
+#### Scenario: Non-ASCII line dropped
+- **WHEN** a line holds any non-ASCII character, such as a no-break space, full-width digit or a Unicode comparator or tilde
+- **THEN** the whole line is dropped with the reason `non-ascii`
