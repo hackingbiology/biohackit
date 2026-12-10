@@ -151,3 +151,18 @@ The extractor SHALL map each recognized analyte name to exactly one LOINC code t
 #### Scenario: Record carries provenance
 - **WHEN** a record is written
 - **THEN** it holds the pseudonym, post URL, post date and snapshot hash, and the demo dataset check passes on the output
+
+### Requirement: Therapy lines are extracted with precision over recall
+The therapy recognizer SHALL keep a line (or every cell of a table row) only when all of it matches `<known substance> [:=]? <plain ASCII number> <known UCUM mass unit> <frequency>`, with at most one closing `.`, `,` or `;`, where the frequency is one of a closed list (`daily`, `weekly`, `twice daily`, `every other day`) that code maps to a FHIR Timing (frequency, period, periodUnit). Substance names, units and frequencies SHALL be passed in by the caller. The extractor SHALL map the substance name to exactly one registry `Substance` through its name or a reviewed `SubstanceSynonym`, and each therapy record SHALL carry substance id, dose (decimal string), UCUM unit, timing, pseudonym, post URL, post date and snapshot hash, with the same removal, snapshot-hash and quoted-text rules as lab records. Therapy records SHALL be written to a separate file next to the lab records.
+
+#### Scenario: Therapy line accepted
+- **WHEN** a line is exactly a known substance, an optional `:` or `=`, a plain number, a UCUM mass unit and a listed frequency
+- **THEN** a therapy record is written with the substance id, the dose, the unit, the FHIR Timing and the post provenance
+
+#### Scenario: Therapy line any other content dropped
+- **WHEN** a line holds anything else, such as a tilde, range, qualifier word, question mark, unknown unit or frequency, a missing part, a non-ASCII character, or text in a quote, a removed pseudonym or a snapshot with a wrong hash
+- **THEN** the whole line is dropped with a reason and no therapy record is written
+
+#### Scenario: Ambiguous or unknown substance dropped
+- **WHEN** a substance name matches two or more registry substances, or none, or only an unreviewed synonym
+- **THEN** no therapy record is written and the line is counted under its reason (`ambiguous-substance`, or `no-exact-match`)

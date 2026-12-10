@@ -12,13 +12,14 @@ the line is never classified, cleaned or partly read.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from decimal import Decimal
 
 REASON_NON_ASCII = "non-ascii"
 REASON_NO_EXACT_MATCH = "no-exact-match"
 REASON_AMBIGUOUS_ANALYTE = "ambiguous-analyte"
+REASON_AMBIGUOUS_SUBSTANCE = "ambiguous-substance"
 
 _LINE_SEPARATORS = re.compile(r"[\n\r]")
 _CELL_SEPARATORS = re.compile(r"[|\t]")
@@ -102,20 +103,33 @@ def recognize_line(
     return _recognize(line, _build(analytes, units), _canonical_names(analytes))
 
 
-def _recognize_row(
-    row: str,
-    pattern: re.Pattern[str] | None,
-    canonical: dict[str, str | None],
-) -> tuple[Accepted, ...] | Dropped:
+def _recognize_row[T](
+    row: str, recognize: Callable[[str], T | Dropped]
+) -> tuple[T, ...] | Dropped:
     """A row is its cells together: one unclean cell drops the whole row."""
     cells = [c for c in _CELL_SEPARATORS.split(row) if c.strip(_PLAIN_SPACE)]
-    accepted: list[Accepted] = []
+    accepted: list[T] = []
     for cell in cells:
-        result = _recognize(cell, pattern, canonical)
+        result = recognize(cell)
         if isinstance(result, Dropped):
             return result
         accepted.append(result)
     return tuple(accepted)
+
+
+def _scan[T](
+    text: str, recognize: Callable[[str], T | Dropped]
+) -> tuple[tuple[T, ...], dict[str, int]]:
+    """Every row of ``text`` in order; drops are counted once per row."""
+    accepted: list[T] = []
+    dropped: dict[str, int] = {}
+    for row in _LINE_SEPARATORS.split(text):
+        result = _recognize_row(row, recognize)
+        if isinstance(result, Dropped):
+            dropped[result.reason] = dropped.get(result.reason, 0) + 1
+        else:
+            accepted.extend(result)
+    return tuple(accepted), dropped
 
 
 class Recognizer:
@@ -132,15 +146,10 @@ class Recognizer:
         row: it is kept only when every non-empty cell is clean, otherwise the
         whole row is dropped (once) with the reason of the first failing cell.
         """
-        accepted: list[Accepted] = []
-        dropped: dict[str, int] = {}
-        for row in _LINE_SEPARATORS.split(text):
-            result = _recognize_row(row, self._pattern, self._canonical)
-            if isinstance(result, Dropped):
-                dropped[result.reason] = dropped.get(result.reason, 0) + 1
-            else:
-                accepted.extend(result)
-        return TextResult(accepted=tuple(accepted), dropped=dropped)
+        accepted, dropped = _scan(
+            text, lambda cell: _recognize(cell, self._pattern, self._canonical)
+        )
+        return TextResult(accepted=accepted, dropped=dropped)
 
 
 def recognize_text(
@@ -148,3 +157,96 @@ def recognize_text(
 ) -> TextResult:
     """One-shot form of :meth:`Recognizer.text`."""
     return Recognizer(analytes, units).text(text)
+
+
+# --- therapy lines (x05 a3c1) -------------------------------------------------
+
+
+@dataclass(frozen=True)
+class TherapyAccepted:
+    substance: str
+    dose: Decimal
+    unit: str
+    frequency: str  # the closed-list token, lowercase
+
+
+@dataclass(frozen=True)
+class TherapyTextResult:
+    accepted: tuple[TherapyAccepted, ...]
+    dropped: dict[str, int] = field(default_factory=dict)
+
+
+def _build_therapy(
+    substances: Collection[str], units: Collection[str], frequencies: Collection[str]
+) -> re.Pattern[str] | None:
+    names = [n for n in substances if n.strip(_PLAIN_SPACE)]
+    unit_tokens = [u for u in units if u.strip(_PLAIN_SPACE)]
+    freq_tokens = [f.lower() for f in frequencies if f.strip(_PLAIN_SPACE)]
+    if not (names and unit_tokens and freq_tokens):
+        return None
+    return re.compile(
+        r"(?P<substance>(?>(?i:" + _alternation(names) + r")))"
+        r"(?:[ ]*[:=][ ]*|[ ]+)"
+        r"(?P<dose>(?>\d+(?:\.\d+)?))"
+        r"[ ]*"
+        r"(?P<unit>(?>" + _alternation(unit_tokens) + r"))"
+        r"[ ]+"
+        r"(?P<frequency>(?i:" + _alternation(freq_tokens) + r"))"
+        r"[ ]*[.,;]?",
+        re.ASCII,
+    )
+
+
+def _recognize_therapy(
+    line: str,
+    pattern: re.Pattern[str] | None,
+    canonical: dict[str, str | None],
+) -> TherapyAccepted | Dropped:
+    if not line.isascii():
+        return Dropped(REASON_NON_ASCII)
+    match = pattern.fullmatch(line.strip(_PLAIN_SPACE)) if pattern else None
+    if match is None:
+        return Dropped(REASON_NO_EXACT_MATCH)
+    substance = canonical[match["substance"].lower()]
+    if substance is None:
+        return Dropped(REASON_AMBIGUOUS_SUBSTANCE)
+    return TherapyAccepted(
+        substance=substance,
+        dose=Decimal(match["dose"]),
+        unit=match["unit"],
+        frequency=match["frequency"].lower(),
+    )
+
+
+def recognize_therapy_line(
+    line: str,
+    substances: Collection[str],
+    units: Collection[str],
+    frequencies: Collection[str],
+) -> TherapyAccepted | Dropped:
+    """Return the therapy of one line, or why the whole line was dropped."""
+    return _recognize_therapy(
+        line,
+        _build_therapy(substances, units, frequencies),
+        _canonical_names(substances),
+    )
+
+
+class TherapyRecognizer:
+    """Compiles the three injected sets once; reuse it for many texts."""
+
+    def __init__(
+        self,
+        substances: Collection[str],
+        units: Collection[str],
+        frequencies: Collection[str],
+    ) -> None:
+        self._pattern = _build_therapy(substances, units, frequencies)
+        self._canonical = _canonical_names(substances)
+
+    def text(self, text: str) -> TherapyTextResult:
+        """Same line and table-row rules as :meth:`Recognizer.text`."""
+        accepted, dropped = _scan(
+            text, lambda cell: _recognize_therapy(cell, self._pattern, self._canonical)
+        )
+        return TherapyTextResult(accepted=accepted, dropped=dropped)

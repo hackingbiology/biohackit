@@ -17,13 +17,27 @@ import hashlib
 import json
 import re
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from html.parser import HTMLParser
 from pathlib import Path
 
-from demo.patterns import REASON_AMBIGUOUS_ANALYTE, Accepted, Recognizer
+from demo.patterns import (
+    REASON_AMBIGUOUS_ANALYTE,
+    REASON_AMBIGUOUS_SUBSTANCE,
+    Accepted,
+    Recognizer,
+    TherapyAccepted,
+    TherapyRecognizer,
+)
+from substances.models import (
+    Substance,
+    SubstanceCode,
+    SubstanceSynonym,
+    normalise_name,
+)
+from substances.synonyms import REVIEWED
 from terminology.models import (
     LoincConsumerName,
     LoincLinguisticVariant,
@@ -55,6 +69,16 @@ _PROPERTY_BASE = {"MCnc": "g", "SCnc": "mol"}
 _UCUM_PER_VOLUME = re.compile(r"(?P<prefix>[kmunpf]?)(?P<base>g|mol)/(?:[dmu]?)L")
 # Quoted text belongs to another poster: never read it as this post's.
 _SKIPPED_TAGS = {"aside", "blockquote", "script", "style"}
+_UCUM_MASS = re.compile(r"[kmunpf]?g")
+# The only values written in code: a closed list of spoken frequencies and the
+# FHIR Timing (frequency, period, periodUnit) each stands for; periodUnit is a
+# UCUM time unit. Any other wording is not read.
+FREQUENCIES: dict[str, tuple[int, int, str]] = {
+    "daily": (1, 1, "d"),
+    "weekly": (1, 1, "wk"),
+    "twice daily": (2, 1, "d"),
+    "every other day": (1, 2, "d"),
+}
 
 
 @dataclass(frozen=True)
@@ -64,6 +88,11 @@ class Terminology:
     codes_by_name: dict[str, frozenset[str]]
     units: frozenset[str]
     properties: dict[str, str] = field(default_factory=dict)  # loinc_num -> property
+    # Substance names (normalised) -> substance ids, and the UCUM mass units (a3c1).
+    substance_ids_by_name: dict[str, frozenset[int]] = field(default_factory=dict)
+    mass_units: frozenset[str] = frozenset()
+    # substance id -> portable identity: registry name and (system, code, source) rows.
+    substance_identity: dict[int, dict[str, object]] = field(default_factory=dict)
 
 
 def load_removals(path: Path | None = None) -> frozenset[str]:
@@ -96,6 +125,41 @@ def _name_rows() -> Iterator[tuple[str, str]]:
             yield variant.term.loinc_num, name
 
 
+def _substance_names() -> dict[str, set[int]]:
+    """Substance names and reviewed synonyms, ASCII only, by normalised name."""
+    names: dict[str, set[int]] = {}
+    rows = list(Substance.objects.values_list("name", "id"))
+    rows += SubstanceSynonym.objects.filter(**REVIEWED).values_list(
+        "name", "substance_id"
+    )
+    for name, substance_id in rows:
+        key = normalise_name(name)
+        if key and key.isascii():
+            names.setdefault(key, set()).add(substance_id)
+    return names
+
+
+def _substance_identity() -> dict[int, dict[str, object]]:
+    codes: dict[int, list[dict[str, object]]] = {}
+    rows = SubstanceCode.objects.values_list(
+        "substance_id", "system", "code", "source", "fetched_on", "provisional"
+    )
+    for substance_id, system, code, source, fetched_on, provisional in sorted(rows):
+        codes.setdefault(substance_id, []).append(
+            {
+                "system": system,
+                "code": code,
+                "source": source,
+                "fetched_on": fetched_on.isoformat(),
+                "provisional": provisional,
+            }
+        )
+    return {
+        sid: {"name": name, "codes": codes.get(sid, [])}
+        for sid, name in Substance.objects.values_list("id", "name")
+    }
+
+
 def load_terminology() -> Terminology:
     names: dict[str, set[str]] = {}
     for code, name in _name_rows():
@@ -109,6 +173,9 @@ def load_terminology() -> Terminology:
         properties=dict(
             LoincTerm.objects.filter(status=ACTIVE).values_list("loinc_num", "property")
         ),
+        substance_ids_by_name={k: frozenset(v) for k, v in _substance_names().items()},
+        mass_units=frozenset(u for u in units if _UCUM_MASS.fullmatch(u)),
+        substance_identity=_substance_identity(),
     )
 
 
@@ -307,6 +374,58 @@ def _record(
     }
 
 
+def _therapy_record(
+    accepted: TherapyAccepted, post: Post, snap: Snapshot, source: str, tm: Terminology
+) -> dict[str, object] | str:
+    ids = tm.substance_ids_by_name[normalise_name(accepted.substance)]
+    if len(ids) != 1:
+        return REASON_AMBIGUOUS_SUBSTANCE
+    frequency, period, period_unit = FREQUENCIES[accepted.frequency]
+    substance_id = next(iter(ids))
+    identity = tm.substance_identity[substance_id]
+    return {
+        "substance_id": substance_id,  # local hint only; not portable
+        "substance_name": identity["name"],
+        "substance_codes": identity["codes"],
+        "dose": str(accepted.dose),
+        "ucum": accepted.unit,
+        "timing": {
+            "frequency": frequency,
+            "period": period,
+            "periodUnit": period_unit,
+        },
+        "pseudonym": post.pseudonym,
+        "site": source,
+        "post_url": post.url,
+        "post_date": post.day,
+        # Same two hash names as the lab records (Q1246).
+        "snapshot_hash": snap.sha256,
+        "snapshot_sha256": snap.sha256,
+    }
+
+
+def _extract_therapies(
+    post: Post,
+    snap: Snapshot,
+    source: str,
+    tm: Terminology,
+    recognizer: TherapyRecognizer,
+    removals: frozenset[str],
+    skipped: Counter[str],
+) -> Iterator[dict[str, object]]:
+    if post.pseudonym.lower() in removals:
+        skipped[REASON_REMOVED] += 1
+        return
+    result = recognizer.text(post_text(post.html))
+    skipped.update(result.dropped)
+    for accepted in result.accepted:
+        record = _therapy_record(accepted, post, snap, source, tm)
+        if isinstance(record, str):
+            skipped[record] += 1
+        else:
+            yield record
+
+
 def _extract_post(
     post: Post,
     snap: Snapshot,
@@ -335,11 +454,20 @@ def _source_dirs(snapshots: Path) -> list[Path]:
 
 def extract(
     snapshots: Path, tm: Terminology, removals: frozenset[str]
-) -> tuple[list[dict[str, str]], dict[str, object]]:
-    """Sorted records, and a summary: skipped counts by reason + corpus."""
+) -> tuple[list[dict[str, str]], list[dict[str, object]], dict[str, object]]:
+    """Sorted lab records, sorted therapy records, and a summary.
+
+    The summary holds skipped counts by reason (lab and therapy lines are read
+    by separate recognizers, so they are counted separately) and the corpus.
+    """
     recognizer = Recognizer(tm.codes_by_name.keys(), tm.units)
+    therapy_recognizer = TherapyRecognizer(
+        tm.substance_ids_by_name.keys(), tm.mass_units, FREQUENCIES.keys()
+    )
     records: list[dict[str, str]] = []
+    therapies: list[dict[str, object]] = []
     skipped: Counter[str] = Counter()
+    therapy_skipped: Counter[str] = Counter()
     sources: list[str] = []
     days: list[str] = []
     snapshot_count = post_count = 0
@@ -360,9 +488,17 @@ def extract(
                 records.extend(
                     _extract_post(post, snap, source, tm, recognizer, removals, skipped)
                 )
+                therapies.extend(
+                    _extract_therapies(
+                        post, snap, source, tm, therapy_recognizer, removals,
+                        therapy_skipped,
+                    )
+                )  # fmt: skip
     records.sort(key=lambda r: tuple(sorted(r.items())))
+    therapies.sort(key=lambda r: json.dumps(r, sort_keys=True))
     summary: dict[str, object] = {
         "skipped": dict(sorted(skipped.items())),
+        "therapy_skipped": dict(sorted(therapy_skipped.items())),
         "corpus": {
             "sources": sources,
             "snapshots": snapshot_count,
@@ -371,7 +507,7 @@ def extract(
             "last_post_date": max(days, default=None),
         },
     }
-    return records, summary
+    return records, therapies, summary
 
 
 def dumps(data: object) -> str:
@@ -379,6 +515,6 @@ def dumps(data: object) -> str:
     return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=True) + "\n"
 
 
-def write_records(records: list[dict[str, str]], out: Path) -> None:
+def write_records(records: Sequence[Mapping[str, object]], out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(dumps(records), encoding="utf-8")

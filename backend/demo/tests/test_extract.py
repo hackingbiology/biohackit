@@ -180,7 +180,7 @@ def test_removed_pseudonym_is_skipped(terminology, tmp_path, monkeypatch):
     assert summary["skipped"][REASON_REMOVED] == 1
 
 
-# scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+# scenario: product-walkthrough::record-carries-provenance
 def test_tampered_snapshot_writes_no_record(terminology, tmp_path):
     write_snapshot(tmp_path / "snap", POSTS, tamper=True)
     records, summary = run(tmp_path / "snap", tmp_path / "out.json")
@@ -244,7 +244,7 @@ def test_images_and_struck_text_drop_the_line(terminology, tmp_path, html):
     assert records == []
 
 
-# scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+# scenario: product-walkthrough::analyte-mapped-to-one-loinc-code
 def test_unit_must_fit_the_loinc_property(terminology, tmp_path):
     html = "<p>synthetic molar 5 ng/mL</p><p>synthetic ferritin 5 ng/mL</p>"
     records, summary = _records_for(tmp_path, html)
