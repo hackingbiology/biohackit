@@ -3,7 +3,7 @@
 Pure code: no database, no AI, no hard-coded analyte, unit, code or range. The
 caller injects the analyte names and unit tokens it trusts.
 
-A line (or table cell) is kept only when all of it is
+A line (or, in a table row, every cell) is kept only when all of it is
 ``<known analyte> [:=]? <plain number> <known unit>`` plus optional closing
 punctuation from ``.,;``. Anything else drops the whole line with a reason;
 the line is never classified, cleaned or partly read.
@@ -20,7 +20,8 @@ REASON_NON_ASCII = "non-ascii"
 REASON_NO_EXACT_MATCH = "no-exact-match"
 REASON_AMBIGUOUS_ANALYTE = "ambiguous-analyte"
 
-_CELL_SEPARATORS = re.compile(r"[\n\r|\t]")
+_LINE_SEPARATORS = re.compile(r"[\n\r]")
+_CELL_SEPARATORS = re.compile(r"[|\t]")
 _PLAIN_SPACE = " "
 
 
@@ -101,20 +102,49 @@ def recognize_line(
     return _recognize(line, _build(analytes, units), _canonical_names(analytes))
 
 
+def _recognize_row(
+    row: str,
+    pattern: re.Pattern[str] | None,
+    canonical: dict[str, str | None],
+) -> tuple[Accepted, ...] | Dropped:
+    """A row is its cells together: one unclean cell drops the whole row."""
+    cells = [c for c in _CELL_SEPARATORS.split(row) if c.strip(_PLAIN_SPACE)]
+    accepted: list[Accepted] = []
+    for cell in cells:
+        result = _recognize(cell, pattern, canonical)
+        if isinstance(result, Dropped):
+            return result
+        accepted.append(result)
+    return tuple(accepted)
+
+
+class Recognizer:
+    """Compiles the analyte and unit sets once; reuse it for many texts."""
+
+    def __init__(self, analytes: Collection[str], units: Collection[str]) -> None:
+        self._pattern = _build(analytes, units)
+        self._canonical = _canonical_names(analytes)
+
+    def text(self, text: str) -> TextResult:
+        """Recognize every line of ``text``; keeps order, counts drops.
+
+        Text is split on newlines only. A line with ``|`` or a tab is a table
+        row: it is kept only when every non-empty cell is clean, otherwise the
+        whole row is dropped (once) with the reason of the first failing cell.
+        """
+        accepted: list[Accepted] = []
+        dropped: dict[str, int] = {}
+        for row in _LINE_SEPARATORS.split(text):
+            result = _recognize_row(row, self._pattern, self._canonical)
+            if isinstance(result, Dropped):
+                dropped[result.reason] = dropped.get(result.reason, 0) + 1
+            else:
+                accepted.extend(result)
+        return TextResult(accepted=tuple(accepted), dropped=dropped)
+
+
 def recognize_text(
     text: str, analytes: Collection[str], units: Collection[str]
 ) -> TextResult:
-    """Recognize every line/cell of ``text``; keeps order, counts drops."""
-    pattern = _build(analytes, units)
-    canonical = _canonical_names(analytes)
-    accepted: list[Accepted] = []
-    dropped: dict[str, int] = {}
-    for cell in _CELL_SEPARATORS.split(text):
-        if not cell.strip(_PLAIN_SPACE):
-            continue
-        result = _recognize(cell, pattern, canonical)
-        if isinstance(result, Accepted):
-            accepted.append(result)
-        else:
-            dropped[result.reason] = dropped.get(result.reason, 0) + 1
-    return TextResult(accepted=tuple(accepted), dropped=dropped)
+    """One-shot form of :meth:`Recognizer.text`."""
+    return Recognizer(analytes, units).text(text)

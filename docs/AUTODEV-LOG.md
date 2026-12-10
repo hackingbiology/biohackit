@@ -168,3 +168,4 @@ One entry per iteration: date · module · what was done · commit.
 2026-12-09 · X05 · b1b usernames (Q1095): unique case-insensitive username, backfill migration, GET/PATCH /api/me/username, social pre-fill, /welcome/username guard, demo login by username; no new dependency · see git log
 2026-12-09 · X05 · a3a strict whole-line lab recognizer backend/demo/patterns.py (injected analytes/units, no DB/AI), 99 tests, 3 scenarios; no new dependency · see git log
 2026-12-10 · X05 · a3a review fix: analyte names differing only by case are ambiguous and the line is dropped ('ambiguous-analyte'); 101 tests · see git log
+2026-12-10 · X05 · a3b lab records: backend/demo/extract.py + manage.py extract_demo (analyte→one LOINC, unit→UCUM, provenance, byte-reproducible); table rows kept only if every cell is clean (closes review 1796866311); no AI, no dependency, no migration · see git log

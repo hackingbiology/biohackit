@@ -119,7 +119,7 @@ The demo crawler (`tools/crawl/`) SHALL use only the Python standard library, se
 - **THEN** the snapshot file and the manifest are not rewritten
 
 ### Requirement: Lab values are extracted with precision over recall
-The lab-value recognizer SHALL keep a line (or table cell) only when all of it matches `<known analyte> [:=]? <plain ASCII number> <known unit>`, with at most one closing `.`, `,` or `;`. Analyte names and units SHALL be passed in by the caller, the number SHALL have no sign, exponent or thousands separator, and any other character, symbol or word SHALL drop the whole line with a reason. The recognizer SHALL NOT classify, clean or partly read a dropped line.
+The lab-value recognizer SHALL keep a line (or every cell of a table row) only when all of it matches `<known analyte> [:=]? <plain ASCII number> <known unit>`, with at most one closing `.`, `,` or `;`. Analyte names and units SHALL be passed in by the caller, the number SHALL have no sign, exponent or thousands separator, and any other character, symbol or word SHALL drop the whole line with a reason. The recognizer SHALL NOT classify, clean or partly read a dropped line.
 
 #### Scenario: Exact line accepted
 - **WHEN** a line is exactly a known analyte, an optional `:` or `=`, a plain number and a known unit
@@ -132,3 +132,22 @@ The lab-value recognizer SHALL keep a line (or table cell) only when all of it m
 #### Scenario: Non-ASCII line dropped
 - **WHEN** a line holds any non-ASCII character, such as a no-break space, full-width digit or a Unicode comparator or tilde
 - **THEN** the whole line is dropped with the reason `non-ascii`
+
+#### Scenario: Table line with a qualifier cell dropped
+- **WHEN** a line holds `|` or a tab and any of its non-empty cells is not a clean lab value, such as `ferritin 85 ng/mL | approx.`, `Roughly<TAB>LDL 100 mg/dL` or `| ferritin 5 ng/mL | < |`
+- **THEN** the whole line is dropped once, with the reason of the failing cell, and no record is produced from its other cells
+
+### Requirement: Extracted lab values are coded and attributed
+The extractor SHALL map each recognized analyte name to exactly one LOINC code through `LoincTerm`, `LoincConsumerName` and English `LoincLinguisticVariant` names, and SHALL accept only units present in the UCUM `Unit` table. Each record SHALL carry loinc_code, value (decimal string), ucum unit, pseudonym, post URL, post date and snapshot hash; the pseudonym and post date SHALL come only from the stored public post JSON, never from text in a post. Text quoted from another post SHALL NOT be read. Snapshots whose body does not match the recorded sha256, and pseudonyms in `backend/demo/removals.txt`, SHALL produce no record.
+
+#### Scenario: Analyte mapped to one LOINC code
+- **WHEN** a recognized analyte name matches exactly one LOINC code
+- **THEN** a record with that code, the value and the UCUM unit is written
+
+#### Scenario: Ambiguous or unknown analyte dropped
+- **WHEN** an analyte name matches two or more LOINC codes, or none
+- **THEN** no record is written and the line is counted under its reason (`ambiguous-analyte`, or `no-exact-match` when the name is not known)
+
+#### Scenario: Record carries provenance
+- **WHEN** a record is written
+- **THEN** it holds the pseudonym, post URL, post date and snapshot hash, and the demo dataset check passes on the output

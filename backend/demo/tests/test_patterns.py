@@ -220,3 +220,26 @@ def test_unicode_line_separator_does_not_hide_a_second_line():
     result = recognize_text(text, ANALYTES, UNITS)
     assert result.accepted == ()
     assert result.dropped == {REASON_NON_ASCII: 1}
+
+
+# scenario: product-walkthrough::table-line-with-a-qualifier-cell-dropped
+@pytest.mark.parametrize(
+    ("row", "reason"),
+    [
+        ("ferritin 85 ng/mL | approx.", REASON_NO_EXACT_MATCH),
+        ("Roughly\tLDL 100 mg/dL", REASON_NO_EXACT_MATCH),
+        ("| ferritin 5 ng/mL | < |", REASON_NO_EXACT_MATCH),
+        ("ferritin 85 ng/mL | LDL 100 mg/dL | ≈", REASON_NON_ASCII),
+    ],
+)
+def test_table_row_with_one_unclean_cell_is_dropped_whole(row, reason):
+    result = recognize_text(row, ANALYTES, UNITS)
+    assert result.accepted == ()
+    assert result.dropped == {reason: 1}
+
+
+# scenario: product-walkthrough::table-line-with-a-qualifier-cell-dropped
+def test_table_row_with_only_clean_cells_is_kept():
+    result = recognize_text("| ferritin 5 ng/mL |\tLDL 100 mg/dL |", ANALYTES, UNITS)
+    assert [a.analyte for a in result.accepted] == ["ferritin", "LDL"]
+    assert result.dropped == {}

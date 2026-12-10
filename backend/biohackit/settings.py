@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "terminology",
     "protocols",
     "substances",
+    "demo",
 ]
 
 MIDDLEWARE = [
