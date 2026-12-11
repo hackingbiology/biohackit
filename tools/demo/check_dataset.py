@@ -8,8 +8,10 @@ Fails and names the file on: an e-mail address, an avatar/gravatar URL, a
 record without both post_url and snapshot_hash, a pseudonym listed in the
 removals file (searched in the raw text of every file, case-insensitive, whole
 word), or a file that is not .json/.jsonl. A ``*.distributions.json`` file is an
-object with a corpus block and entries with n >= 1 (the e-mail, avatar and
-removal checks still apply). A record is defined by position:
+object with a corpus block and entries with an integer n >= 1 (the e-mail, avatar and
+removal checks still apply). A ``personas.json`` file is an object whose values each carry a post
+provenance (post_url and snapshot_hash) or a sampled-from-distribution note.
+A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
 only.
 """
@@ -36,15 +38,105 @@ def load_removals(path: Path) -> set[str]:
 DISTRIBUTIONS = ".distributions.json"
 
 
+def _is_count(n: object) -> bool:
+    return isinstance(n, int) and not isinstance(n, bool) and n >= 1
+
+
 def distribution_errors(text: str) -> list[str]:
     """A distributions file (x05 a3c2) is an object: a corpus block and entries."""
     top = json.loads(text)
     if not isinstance(top, dict) or not isinstance(top.get("corpus"), dict):
         return ["a distributions file must be an object with a corpus block"]
-    entries = [*top.get("analytes", []), *top.get("therapies", [])]
-    if not all(isinstance(e, dict) and e.get("n", 0) >= 1 for e in entries):
-        return ["a distribution entry lacks n >= 1"]
-    return []
+    errors: list[str] = []
+    for key in ("analytes", "therapies"):
+        entries = top.get(key, [])
+        if not isinstance(entries, list):
+            errors.append(f"{key} must be a list")
+        elif not all(isinstance(e, dict) and _is_count(e.get("n")) for e in entries):
+            errors.append("a distribution entry lacks an integer n >= 1")
+    return errors
+
+
+PERSONAS = "personas.json"
+
+
+def _provenance_error(block: object) -> str | None:
+    if not isinstance(block, dict):
+        return "a persona value has no provenance block"
+    if block.get("kind") == "sampled":
+        note = block.get("note")
+        if not isinstance(note, str) or not note.startswith(
+            "sampled from distribution"
+        ):
+            return "a sampled persona value lacks its distribution note"
+        return None
+    if not block.get("post_url") or not block.get("snapshot_hash"):
+        return "a persona value lacks post_url and snapshot_hash"
+    return None
+
+
+PERSONA_KEYS = {"id", "title", "labs", "therapies"}
+LAB_KEYS = {"loinc_code", "ucum", "points"}
+POINT_KEYS = {"date", "value", "provenance"}
+THERAPY_KEYS = {
+    "substance_name",
+    "substance_codes",
+    "ucum",
+    "timing",
+    "dose",
+    "date",
+    "provenance",
+}
+
+
+def _unknown(node: dict[str, object], allowed: set[str], what: str) -> list[str]:
+    return [f"{what} has an unknown key: {k}" for k in sorted(set(node) - allowed)]
+
+
+def _valued_errors(node: object, allowed: set[str], what: str) -> list[str]:
+    """A point or therapy: only known keys, and a provenance block."""
+    if not isinstance(node, dict):
+        return [f"{what} is not an object"]
+    problem = _provenance_error(node.get("provenance"))
+    return [*_unknown(node, allowed, what), *([problem] if problem else [])]
+
+
+def _lab_errors(lab: object) -> list[str]:
+    if not isinstance(lab, dict):
+        return ["a persona lab is not an object"]
+    points = lab.get("points")
+    if not isinstance(points, list) or not points:
+        return ["a persona lab has no points list"]
+    errors = _unknown(lab, LAB_KEYS, "a persona lab")
+    for point in points:
+        errors.extend(_valued_errors(point, POINT_KEYS, "a persona lab point"))
+    return errors
+
+
+def _one_persona_errors(persona: object) -> list[str]:
+    if not isinstance(persona, dict):
+        return ["a persona is not an object"]
+    errors = _unknown(persona, PERSONA_KEYS, "a persona")
+    labs, therapies = persona.get("labs", []), persona.get("therapies", [])
+    if not isinstance(labs, list) or not isinstance(therapies, list):
+        return [*errors, "persona labs and therapies must be lists"]
+    if not labs and not therapies:
+        errors.append("a persona holds no value with provenance")
+    for lab in labs:
+        errors.extend(_lab_errors(lab))
+    for therapy in therapies:
+        errors.extend(_valued_errors(therapy, THERAPY_KEYS, "a persona therapy"))
+    return errors
+
+
+def persona_errors(text: str) -> list[str]:
+    """A personas file (x05 a4a): strict shape, provenance on every value."""
+    top = json.loads(text)
+    if not isinstance(top, dict) or not isinstance(top.get("personas"), list):
+        return ["a personas file must be an object with a personas list"]
+    if not top["personas"]:
+        return ["a personas file holds no value with provenance"]
+    return [e for p in top["personas"] for e in _one_persona_errors(p)]
 
 
 def parse(path: Path, text: str) -> list[object]:
@@ -106,6 +198,8 @@ def check_file(path: Path, removals: set[str]) -> list[str]:
     try:
         if path.name.endswith(DISTRIBUTIONS):
             return [*errors, *distribution_errors(raw)]
+        if path.name.endswith(PERSONAS):
+            return [*errors, *persona_errors(raw)]
         errors.extend(record_errors(parse(path, raw)))
     except ValueError as exc:  # json.JSONDecodeError is a ValueError
         errors.append("is not valid record data: " + str(exc))

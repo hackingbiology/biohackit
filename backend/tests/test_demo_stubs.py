@@ -32,7 +32,7 @@ stubs = load("stubs")
 check_dataset = load("check_dataset")
 
 
-@demo_stub("x05-product-walkthrough#a4", {"personas": 3})
+@demo_stub("x05-product-walkthrough#a4b", {"personas": 3})
 def persona_summary() -> object:
     raise AssertionError("the body never runs")
 
@@ -40,7 +40,7 @@ def persona_summary() -> object:
 def test_stub_outside_demo_mode(settings: object) -> None:
     # scenario: product-walkthrough::stub-outside-demo-mode
     settings.BIOHACKIT_DEMO_MODE = False  # type: ignore[attr-defined]
-    with pytest.raises(NotImplementedError, match=CHANGE + "#a4"):
+    with pytest.raises(NotImplementedError, match=CHANGE + "#a4b"):
         persona_summary()
 
 
@@ -226,3 +226,95 @@ def test_dataset_escaped_json_cannot_hide_data(tmp_path: Path) -> None:
     assert str(tmp_path / "data/uni.json") in result.stdout
     assert str(tmp_path / "data/mail.json") in result.stdout
     assert "clean.json" not in result.stdout
+
+
+DIST = {
+    "corpus": {"posts": 1},
+    "analytes": [{"loinc_code": "1-1", "n": 2, "min": "1", "max": "2"}],
+    "therapies": [],
+}
+SAMPLED = {"kind": "sampled", "note": "sampled from distribution 1-1/ng/mL"}
+POST = {"kind": "post", "post_url": "https://x.org/t/1", "snapshot_hash": "ab"}
+
+
+def test_distributions_file_valid_passes(tmp_path: Path) -> None:
+    # scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+    write(tmp_path / "data/a.distributions.json", DIST)
+    assert dataset_run(tmp_path).returncode == 0
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        {"analytes": DIST["analytes"]},
+        {**DIST, "analytes": [{"n": 0}]},
+        {**DIST, "analytes": [{"n": "3"}]},
+        {**DIST, "analytes": [{"n": True}]},
+        {**DIST, "analytes": 5},
+        {**DIST, "therapies": {"n": 1}},
+        {**DIST, "analytes": ["x"]},
+    ],
+)
+def test_malformed_distributions_report_the_file(
+    tmp_path: Path, content: object
+) -> None:
+    # scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+    write(tmp_path / "data/a.distributions.json", content)
+    result = dataset_run(tmp_path)
+    assert result.returncode == 1
+    assert str(tmp_path / "data/a.distributions.json") in result.stdout
+    assert "Traceback" not in result.stderr
+
+
+def persona_file(block: object) -> dict[str, object]:
+    return {"personas": [{"labs": [{"points": [{"provenance": block}]}]}]}
+
+
+def test_personas_file_valid_passes(tmp_path: Path) -> None:
+    # scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+    write(tmp_path / "data/personas.json", persona_file(SAMPLED))
+    write(tmp_path / "data/x.personas.json", persona_file(POST))
+    assert dataset_run(tmp_path).returncode == 0
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        persona_file({"kind": "post", "post_url": "https://x.org/t/1"}),
+        persona_file({"kind": "sampled"}),
+        persona_file("x"),
+        {"personas": [{"labs": [{"points": [{"value": "1"}]}]}]},
+        {"personas": [{"labs": [{"points": [{"provenance": SAMPLED}, {"v": "1"}]}]}]},
+        {"personas": [{"therapies": [{"dose": "5"}]}]},
+        {"personas": [{"labs": [{"value": "5"}], "therapies": [{"provenance": POST}]}]},
+        {"personas": [{"labs": [{"points": []}], "therapies": [{"provenance": POST}]}]},
+        {
+            "personas": [
+                {"vitals": [{"value": "5"}], "therapies": [{"provenance": POST}]}
+            ]
+        },
+        {"personas": [{"labs": [{"points": [{"provenance": SAMPLED}], "value": "5"}]}]},
+        {"personas": [{"labs": ["x"]}]},
+        {"personas": [{"labs": {"a": 1}, "therapies": [{"provenance": POST}]}]},
+        {"personas": ["x"]},
+        {"personas": []},
+        [GOOD],
+    ],
+)
+def test_personas_file_violations_name_the_file(
+    tmp_path: Path, content: object
+) -> None:
+    # scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+    write(tmp_path / "data/personas.json", content)
+    result = dataset_run(tmp_path)
+    assert result.returncode == 1
+    assert str(tmp_path / "data/personas.json") in result.stdout
+
+
+def test_personas_file_therapy_with_provenance_passes(tmp_path: Path) -> None:
+    # scenario: product-walkthrough::data-beyond-the-pseudonym-in-the-demo-dataset
+    write(
+        tmp_path / "data/personas.json",
+        {"personas": [{"therapies": [{"provenance": POST}]}]},
+    )
+    assert dataset_run(tmp_path).returncode == 0

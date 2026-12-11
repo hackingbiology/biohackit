@@ -12,7 +12,9 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 - [ ] a3b2 (code) Sex and age when stated in a post, with the same whole-line precision rule (not extracted in a3b).
 - [x] a3c1 (code) Therapy records: `backend/demo/patterns.py` `recognize_therapy_line` and `extract_demo` write whole-line `<known substance> [:=]? <number> <UCUM mass unit> <closed-list frequency>` lines as therapy records (substance id, dose, unit, FHIR Timing, pseudonym, post URL, date, snapshot hash) to a separate file; same precision rule as lab values.
 - [x] a3c2 (code) Per-analyte and per-therapy distributions with corpus-level provenance.
-- [ ] a4 (code) `backend/demo/`: 3 demo personas (Q841) built deterministically from the extracted records, preferring real pseudonymous posters' published series (shown with pseudonym and post links) and filling gaps by seeded sampling from the distributions; takedown list `backend/demo/removals.txt`; `manage.py load_demo` into a demo data directory; demo users marked; refuse demo mode on a database with non-demo users; nightly reset.
+- [x] a4a (code) `backend/demo/personas.py`, `manage.py build_personas`: 3 demo personas (Q841) built deterministically from the extracted records and distributions, preferring real pseudonymous series (with pseudonym and post links) and filling gaps by seeded sampling within observed min..max; takedown list `backend/demo/removals.txt` applied; `tools/demo/check_dataset.py` hardened (malformed distributions) and recognises `personas.json`; file-based only, no DB writes.
+- [ ] a4b (code) `manage.py load_demo` loads the personas into a demo data directory; demo users marked; refuse demo mode on a database with non-demo users.
+- [ ] a4c (code) Nightly reset of the demo data directory.
 
 ## TG-b Demo mode
 - [x] b1 (code) Demo mode setting; `/demo` entry page with the three personas filling the sign-in form (Q842); banner on every page (EN/IT/ZH, accessible); 404 outside demo mode.

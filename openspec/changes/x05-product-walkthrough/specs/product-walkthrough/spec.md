@@ -37,6 +37,17 @@ Demo values SHALL be extracted, without AI, from public posts. Fabio 2026-12-04:
 - **WHEN** a persona's lab value for an analyte is generated
 - **THEN** it lies within the observed range of that analyte and unit in the extracted distribution
 
+### Requirement: Personas are built deterministically from extracted records
+The demo SHALL have exactly three personas (Q841): a self-tracker, a person on a clinician-guided protocol and a researcher running an n-of-1 study. They SHALL be built without AI and without floats from the extracted lab records, therapy records and distributions. Where a pseudonymous poster published a series for an analyte and unit, the persona SHALL use it with the poster's pseudonym and post links; every other value SHALL be sampled with a seeded generator, carry the provenance "sampled from distribution <code>/<unit>", and an analyte or therapy without a distribution SHALL be omitted, never invented. Personas SHALL carry no real names, e-mail addresses or avatars.
+
+#### Scenario: Real series preferred with attribution
+- **WHEN** a poster has published two or more values for an analyte and unit in the records
+- **THEN** a persona's series for it holds those values with the poster's pseudonym, post URL, post date and snapshot hash
+
+#### Scenario: Gaps filled by seeded sampling
+- **WHEN** no poster has published a series for an analyte and unit that has a distribution
+- **THEN** the persona's values are sampled with the given seed, lie within the observed min..max, and carry the "sampled from distribution" provenance
+
 ### Requirement: Demo data are marked and isolated
 Demo data SHALL be loaded only into a demo database, every demo record SHALL be marked as demo, and no seed, reference range, statistic or export of a real instance SHALL read demo data.
 
