@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""`manage.py load_demo` (x05 a4b1): the demo personas as demo users with lab series."""
+"""`manage.py load_demo` (x05 a4b): the demo personas as demo users with lab series
+and one draft protocol each for their therapies."""
 
 from pathlib import Path
 from typing import Any
@@ -12,8 +13,9 @@ from demo.load import LoadError, load_personas
 class Command(BaseCommand):
     help = (
         "Load data/demo/personas.json into the current database as demo users "
-        "(password from BIOHACKIT_DEMO_PASSWORD) with their lab series and "
-        "provenance. Refuses a database that holds a non-demo user. Idempotent."
+        "(password from BIOHACKIT_DEMO_PASSWORD) with their lab series, their "
+        "therapies as one draft protocol each, and provenance. Refuses a database "
+        "that holds a non-demo user. Idempotent."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -33,3 +35,8 @@ class Command(BaseCommand):
         )
         for reason, count in sorted(summary.skipped.items()):
             self.stdout.write(f"load_demo: skipped {count} series ({reason})")
+        self.stdout.write(
+            f"load_demo: {summary.protocols} protocols, {summary.therapies} therapies"
+        )
+        for reason, count in sorted(summary.therapies_skipped.items()):
+            self.stdout.write(f"load_demo: skipped {count} therapies ({reason})")

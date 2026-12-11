@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Load the demo personas file into demo users and their lab series (x05 a4b1).
+"""Load the demo personas file into demo users, their lab series (x05 a4b1) and their
+therapies (a4b2).
 
 Values are written exactly as the file holds them (decimal strings, no floats). A
 series whose LOINC code has no `Biomarker`, or whose unit has no terminology `Unit`,
-is skipped and counted; nothing is created to fill the gap. Therapies follow in a4b2.
+is skipped and counted; nothing is created to fill the gap. A persona's therapies
+become one draft `Protocol`, built through `protocols.services`; a therapy whose
+substance, unit or timing is not known is skipped and counted the same way.
 """
 
 import importlib.util
@@ -21,19 +24,33 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import transaction
+from rest_framework.exceptions import (  # type: ignore[import-untyped]  # DRF ships no stubs
+    ValidationError as ServiceValidationError,
+)
 
 from accounts.models import Profile, User
 from core.models import Biomarker, LabReport, LabReportOrigin, LabResult
+from protocols import services as protocol_services
+from protocols.models import Protocol
+from substances.models import Substance, SubstanceCode, normalise_name
 from terminology.models import Unit
 
-from .models import DemoProvenance
+from .extract import FREQUENCIES, _substance_names
+from .models import DemoProvenance, intervention_hash
 
 DEMO_EMAIL_DOMAIN = "demo.invalid"  # reserved TLD: never routable
 SKIP_NO_BIOMARKER = "no-biomarker"
 SKIP_NO_UNIT = "no-unit"
 SKIP_NEEDS_LAB = "needs-laboratory-and-method"
+SKIP_NO_SUBSTANCE = "no-substance"
+SKIP_AMBIGUOUS_SUBSTANCE = "ambiguous-substance"
+SKIP_NO_TIMING = "no-timing"
+TIMING_KEYS = {"frequency", "period", "periodUnit"}
+# FHIR Timing (frequency, period, periodUnit) -> the one wording that stands for it.
+TIMING_WORDING = {timing: wording for wording, timing in FREQUENCIES.items()}
 
 Persona = Mapping[str, Any]
+Therapy = Mapping[str, Any]
 
 
 class LoadError(Exception):
@@ -46,6 +63,19 @@ class LoadSummary:
     reports: int = 0
     results: int = 0
     skipped: Counter[str] = field(default_factory=Counter)
+    protocols: int = 0
+    therapies: int = 0
+    therapies_skipped: Counter[str] = field(default_factory=Counter)
+
+
+@dataclass(frozen=True)
+class Registry:
+    """What a therapy may refer to: registry substances and terminology units."""
+
+    ids_by_code: Mapping[tuple[str, str], frozenset[int]]
+    ids_by_name: Mapping[str, frozenset[int]]
+    names: Mapping[int, str]
+    units: frozenset[str]
 
 
 def dataset_problems(path: Path) -> list[str]:
@@ -68,8 +98,12 @@ def read_personas(path: Path) -> list[Persona]:
     problems = dataset_problems(path)
     if problems:
         raise LoadError(f"{path} fails the dataset check: " + "; ".join(problems))
+    # Integers are exact and the file needs them (seed, corpus counts, FHIR Timing).
+    # A lab value or a dose must still be text, which `_need` checks.
     top = json.loads(
-        path.read_text(encoding="utf-8"), parse_float=_no_number, parse_int=_no_number
+        path.read_text(encoding="utf-8"),
+        parse_float=_no_number,
+        parse_constant=_no_number,
     )
     personas = list(top["personas"])
     for persona in personas:
@@ -105,6 +139,28 @@ def _validate_persona(persona: Persona) -> None:
                 raise LoadError(
                     f"{what} {lab['loinc_code']}: bad date {point['date']}"
                 ) from exc
+    therapies = persona.get("therapies", [])
+    if therapies:
+        _need(persona, ["title"], f"persona {persona['id']}")
+    for therapy in therapies:
+        _validate_therapy(therapy, f"{persona['id']} therapy")
+
+
+def _validate_therapy(therapy: Therapy, what: str) -> None:
+    _need(therapy, ["substance_name", "ucum", "dose", "date"], what)
+    what = f"{what} {therapy['substance_name']}"
+    _validate_provenance(therapy["provenance"], what)
+    try:
+        date.fromisoformat(therapy["date"])
+    except ValueError as exc:
+        raise LoadError(f"{what}: bad date {therapy['date']}") from exc
+    codes = therapy.get("substance_codes")
+    if not isinstance(codes, list) or not all(isinstance(c, Mapping) for c in codes):
+        raise LoadError(f"{what}: substance_codes must be a list of objects")
+    for code in codes:
+        _need(code, ["system", "code"], f"{what} substance code")
+    if not isinstance(therapy.get("timing"), Mapping):
+        raise LoadError(f"{what}: timing must be an object")
 
 
 def _validate_provenance(block: Mapping[str, Any], what: str) -> None:
@@ -156,17 +212,19 @@ def _persona_user(persona: Persona, password: str) -> User:
     return user
 
 
-def _provenance(result: LabResult, block: Mapping[str, Any]) -> DemoProvenance:
+def _provenance(block: Mapping[str, Any], **target: Any) -> DemoProvenance:
+    """The row of one target: `result=`, or `protocol=` with `intervention_index=`
+    and `intervention_hash=`."""
     if block["kind"] == "sampled":
-        return DemoProvenance(result=result, kind="sampled", note=block["note"])
+        return DemoProvenance(kind="sampled", note=block["note"], **target)
     return DemoProvenance(
-        result=result,
         kind="post",
         pseudonym=str(block["pseudonym"]),
         site=str(block["site"]),
         post_url=str(block["post_url"]),
         post_date=date.fromisoformat(str(block["post_date"])),
         snapshot_hash=str(block["snapshot_hash"]),
+        **target,
     )
 
 
@@ -221,22 +279,138 @@ def _load_labs(
                     f"{user.username} {lab['loinc_code']} value {point['value']} "
                     f"cannot be stored: {'; '.join(exc.messages)}"
                 ) from exc
-            _provenance(result, point["provenance"]).save()
+            _provenance(point["provenance"], result=result).save()
             summary.results += 1
+
+
+def load_registry() -> Registry:
+    by_code: dict[tuple[str, str], set[int]] = {}
+    rows = SubstanceCode.objects.values_list("system", "code", "substance_id")
+    for system, code, substance_id in rows:
+        by_code.setdefault((system, code), set()).add(substance_id)
+    return Registry(
+        ids_by_code={k: frozenset(v) for k, v in by_code.items()},
+        # Registry names and reviewed synonyms, resolved as the extractor does.
+        ids_by_name={k: frozenset(v) for k, v in _substance_names().items()},
+        names=dict(Substance.objects.values_list("id", "name")),
+        units=frozenset(Unit.objects.values_list("ucum_code", flat=True)),
+    )
+
+
+def _substance_ids(therapy: Therapy, registry: Registry) -> frozenset[int]:
+    """Substances named by the file's codes; only when no code matches, by its name."""
+    coded: set[int] = set()
+    for code in therapy["substance_codes"]:
+        coded |= registry.ids_by_code.get((code["system"], code["code"]), frozenset())
+    if coded:
+        return frozenset(coded)
+    name = normalise_name(therapy["substance_name"])
+    return registry.ids_by_name.get(name, frozenset())
+
+
+def _timing_wording(timing: Mapping[str, Any]) -> str | None:
+    """The closed-list wording of a FHIR Timing, or None when it is not in the list."""
+    if set(timing) != TIMING_KEYS:
+        return None
+    frequency, period, unit = (
+        timing["frequency"],
+        timing["period"],
+        timing["periodUnit"],
+    )
+    if type(frequency) is not int or type(period) is not int:  # a bool is not a count
+        return None
+    if not isinstance(unit, str):
+        return None
+    return TIMING_WORDING.get((frequency, period, unit))
+
+
+def _intervention(therapy: Therapy, registry: Registry) -> dict[str, str] | str:
+    """The protocol intervention of one therapy, or the reason it is skipped."""
+    ids = _substance_ids(therapy, registry)
+    if not ids:
+        return SKIP_NO_SUBSTANCE
+    if len(ids) > 1:
+        return SKIP_AMBIGUOUS_SUBSTANCE
+    if therapy["ucum"] not in registry.units:
+        return SKIP_NO_UNIT
+    wording = _timing_wording(therapy["timing"])
+    if wording is None:
+        return SKIP_NO_TIMING
+    return {
+        "name": registry.names[next(iter(ids))],
+        "amount": therapy["dose"],
+        "unit": therapy["ucum"],
+        "schedule": wording,
+    }
+
+
+def _create_protocol(
+    user: User, persona: Persona, kept: Sequence[tuple[Therapy, dict[str, str]]]
+) -> Protocol:
+    """One draft protocol through the same service, and so the same checks, as the API."""
+    try:
+        protocol, _ = protocol_services.create(
+            user,
+            {
+                "title": persona["title"],
+                "in_effect_since": min(therapy["date"] for therapy, _ in kept),
+                "interventions": [item for _, item in kept],
+            },
+        )
+    except ServiceValidationError as exc:
+        raise LoadError(
+            f"{persona['id']} therapies cannot be stored: {exc.detail}"
+        ) from exc
+    for (therapy, _), stored in zip(kept, protocol.interventions, strict=True):
+        if stored["amount"] != therapy["dose"]:
+            raise LoadError(
+                f"{persona['id']} {therapy['substance_name']}: dose "
+                f"'{therapy['dose']}' would not be stored exactly"
+            )
+    return protocol
+
+
+def _load_therapies(
+    user: User, persona: Persona, registry: Registry, summary: LoadSummary
+) -> None:
+    kept: list[tuple[Therapy, dict[str, str]]] = []
+    for therapy in persona.get("therapies", []):
+        item = _intervention(therapy, registry)
+        if isinstance(item, str):
+            summary.therapies_skipped[item] += 1
+        else:
+            kept.append((therapy, item))
+    if not kept:
+        return
+    protocol = _create_protocol(user, persona, kept)
+    summary.protocols += 1
+    for index, (therapy, _) in enumerate(kept):
+        _provenance(
+            therapy["provenance"],
+            protocol=protocol,
+            intervention_index=index,
+            # What the row vouches for: an edited intervention no longer matches.
+            intervention_hash=intervention_hash(protocol.interventions[index]),
+        ).save()
+        summary.therapies += 1
 
 
 @transaction.atomic
 def load_personas(path: Path) -> LoadSummary:
-    """Create or update the demo users and replace their lab reports, all or nothing."""
+    """Create or update the demo users and replace their lab reports and protocols,
+    all or nothing."""
     personas = read_personas(path)
     refuse_real_database()
     summary = LoadSummary()
     password = settings.BIOHACKIT_DEMO_PASSWORD
     if not password:
         return summary
+    registry = load_registry()
     for persona in personas:
         user = _persona_user(persona, password)
         summary.users += 1
         LabReport.objects.filter(owner=user).delete()
         _load_labs(user, persona.get("labs", []), summary)
+        Protocol.objects.filter(owner=user).delete()
+        _load_therapies(user, persona, registry, summary)
     return summary

@@ -14,7 +14,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 - [x] a3c2 (code) Per-analyte and per-therapy distributions with corpus-level provenance.
 - [x] a4a (code) `backend/demo/personas.py`, `manage.py build_personas`: 3 demo personas (Q841) built deterministically from the extracted records and distributions, preferring real pseudonymous series (with pseudonym and post links) and filling gaps by seeded sampling within observed min..max; takedown list `backend/demo/removals.txt` applied; `tools/demo/check_dataset.py` hardened (malformed distributions) and recognises `personas.json`; file-based only, no DB writes.
 - [x] a4b1 (code) `backend/demo/load.py`, `manage.py load_demo`: loads `data/demo/personas.json` lab series into three demo users (`is_demo`, username = persona id) as LabReport/LabResult rows with a `demo.DemoProvenance` row each; refuses a database with a non-demo user or a file failing `check_dataset`; unmapped series skipped and counted; idempotent reload.
-- [ ] a4b2 (code) `load_demo` also loads the persona therapies (needs a therapy storage decision).
+- [x] a4b2 (code) `load_demo` also loads the persona therapies. Storage decision: no new model; each persona's therapies become one draft `protocols.Protocol` created through `protocols.services` (one intervention per therapy), and `demo.DemoProvenance` gains a link to the protocol and intervention position (migration demo.0002). Unmapped therapies are skipped and counted (Q1445-Q1451). A provenance row holds a hash of its intervention and is dropped when the demo user edits that intervention.
 - [ ] a4c (code) Nightly reset of the demo data directory.
 
 ## TG-b Demo mode
