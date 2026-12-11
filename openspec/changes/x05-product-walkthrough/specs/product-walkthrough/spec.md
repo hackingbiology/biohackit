@@ -192,3 +192,22 @@ The therapy recognizer SHALL keep a line (or every cell of a table row) only whe
 #### Scenario: Distribution carries corpus provenance
 - **WHEN** the distributions file is written
 - **THEN** it embeds the sources, listing queries, snapshot and post counts and the date window of the corpus
+
+### Requirement: Demo dataset is loaded into demo users
+`manage.py load_demo --personas <file>` SHALL first run the `tools/demo/check_dataset.py` rules on the personas file, refuse (non-zero exit, naming the problem, changing nothing) when the database holds any user with `is_demo=False`, and then create or update one demo user per persona (`is_demo=True`, username = persona id, password from `BIOHACKIT_DEMO_PASSWORD`; the command skips with a message when it is unset). It SHALL replace only those users' own lab reports in one transaction, creating one manual `LabReport` per persona and date and one `LabResult` per point, with the value as the exact decimal string of the file and the persona's UCUM unit as the reported unit. Every `LabResult` SHALL have exactly one `DemoProvenance` row: a post (pseudonym, site, post URL, post date, snapshot hash) or a note that the value was sampled from a distribution. A series whose LOINC code has no `Biomarker`, whose unit has no terminology `Unit`, or whose biomarker requires laboratory and method SHALL be skipped and counted by reason; no `Biomarker` or `Unit` SHALL be created and no value invented.
+
+#### Scenario: Demo personas loaded with provenance
+- **WHEN** `load_demo` runs on a demo-only database with a valid personas file
+- **THEN** the three personas exist as demo users with their lab points as results whose values equal the file's decimal strings, and each result has one provenance row with post URL and snapshot hash, or the sampled note
+
+#### Scenario: Load demo refused on real database
+- **WHEN** `load_demo` runs while any non-demo user exists, or the file fails the dataset check
+- **THEN** the command exits non-zero naming the problem and no row is created, changed or deleted
+
+#### Scenario: Load demo reload idempotent
+- **WHEN** `load_demo` runs twice with the same file
+- **THEN** the second run leaves the same users, reports, results, values and provenance rows
+
+#### Scenario: Unmapped demo series skipped
+- **WHEN** a persona series has a LOINC code with no biomarker or a unit with no terminology unit
+- **THEN** the series is skipped, counted with its reason in the command output, and nothing is created for it

@@ -13,7 +13,8 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 - [x] a3c1 (code) Therapy records: `backend/demo/patterns.py` `recognize_therapy_line` and `extract_demo` write whole-line `<known substance> [:=]? <number> <UCUM mass unit> <closed-list frequency>` lines as therapy records (substance id, dose, unit, FHIR Timing, pseudonym, post URL, date, snapshot hash) to a separate file; same precision rule as lab values.
 - [x] a3c2 (code) Per-analyte and per-therapy distributions with corpus-level provenance.
 - [x] a4a (code) `backend/demo/personas.py`, `manage.py build_personas`: 3 demo personas (Q841) built deterministically from the extracted records and distributions, preferring real pseudonymous series (with pseudonym and post links) and filling gaps by seeded sampling within observed min..max; takedown list `backend/demo/removals.txt` applied; `tools/demo/check_dataset.py` hardened (malformed distributions) and recognises `personas.json`; file-based only, no DB writes.
-- [ ] a4b (code) `manage.py load_demo` loads the personas into a demo data directory; demo users marked; refuse demo mode on a database with non-demo users.
+- [x] a4b1 (code) `backend/demo/load.py`, `manage.py load_demo`: loads `data/demo/personas.json` lab series into three demo users (`is_demo`, username = persona id) as LabReport/LabResult rows with a `demo.DemoProvenance` row each; refuses a database with a non-demo user or a file failing `check_dataset`; unmapped series skipped and counted; idempotent reload.
+- [ ] a4b2 (code) `load_demo` also loads the persona therapies (needs a therapy storage decision).
 - [ ] a4c (code) Nightly reset of the demo data directory.
 
 ## TG-b Demo mode

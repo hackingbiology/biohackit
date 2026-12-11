@@ -32,7 +32,7 @@ stubs = load("stubs")
 check_dataset = load("check_dataset")
 
 
-@demo_stub("x05-product-walkthrough#a4b", {"personas": 3})
+@demo_stub("x05-product-walkthrough#a4b2", {"personas": 3})
 def persona_summary() -> object:
     raise AssertionError("the body never runs")
 
@@ -40,7 +40,7 @@ def persona_summary() -> object:
 def test_stub_outside_demo_mode(settings: object) -> None:
     # scenario: product-walkthrough::stub-outside-demo-mode
     settings.BIOHACKIT_DEMO_MODE = False  # type: ignore[attr-defined]
-    with pytest.raises(NotImplementedError, match=CHANGE + "#a4b"):
+    with pytest.raises(NotImplementedError, match=CHANGE + "#a4b2"):
         persona_summary()
 
 
