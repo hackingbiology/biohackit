@@ -7,9 +7,47 @@ scientific standards"). Two tools keep a contract honest:
 - `tools/contracts/check.py` checks the contract file itself.
 - `backend/tests/contracts.py` checks a real API response against the contract in pytest.
 
-Both use only the Python standard library. No module contract exists yet: they are
-written by tasks d02, d03 and d05 to d13. Until then the tools are proven on the fixture
-contracts in `backend/tests/fixtures/contracts/` (tests: `backend/tests/test_contracts.py`).
+Both use only the Python standard library. The tools themselves are tested on the
+fixture contracts in `backend/tests/fixtures/contracts/` (tests:
+`backend/tests/test_contracts.py`).
+
+## Contracts written so far
+
+| Module | Contract | Endpoints | Tests |
+|---|---|---|---|
+| M00 accounts and profiles | `openspec/contracts/m00/api.json` | the nine routes of `backend/accounts/urls.py` | `backend/tests/test_contract_m00.py` |
+
+The other contracts are written by tasks d02 (part 2: M01 terminology, part 3: M02
+labs), d03 and d05 to d13. A module directory is named with the module id in lower
+case: `m00`, `m01`, ... (Q1598).
+
+Notes on the M00 contract:
+
+- Every schema states `x-mapping: none`. The repository states no FHIR or OMOP mapping
+  for an account or a profile, and none is guessed (Q1595). `sex` is a list of local
+  values and is not marked as coded, because no code system is named for it (Q1596).
+- The allauth headless routes under `/_allauth/` are out of scope: they are the API of
+  the upstream django-allauth project, not of this repository (Q1597).
+- Limits the accepted keywords cannot express (length of a username, slug characters)
+  are written in the `description` of the schema and are not tested (Q1599).
+- Statuses listed: the ones the tests receive. `403` on `POST /api/auth/me/erase/` and
+  `PATCH /api/me/username` is the refusal of a browser-session request without a CSRF
+  token. `405` (method not allowed) and `415` (a content type the API does not read)
+  are not listed (Q1600, Q1602).
+- A `400` has two shapes on register, token and token refresh: messages per field, or
+  one `detail` message when the body is not parseable JSON. It is written as `oneOf`.
+  `PATCH /api/me/username` does the same with its `code` and `detail` body.
+- Known defects, not described in the contract. Each has a test that records the `500`
+  and fails when the endpoint is fixed. The list holds what the tests found so far; it
+  is not a proof that no other request gets a `500`.
+  - `PATCH /api/me/username`, `POST /api/auth/me/erase/` and `POST /api/demo/login`
+    answer `500` when the JSON body is not an object (a list, a text, a number,
+    `null`) (Q1601, ticket `docs/tickets/outbox/m00-non-object-json-body-crashes.md`).
+  - `POST /api/auth/token/refresh/` answers `500` when the account of the refresh
+    token was erased (Q1603, ticket
+    `docs/tickets/outbox/m00-token-refresh-after-erasure-crashes.md`).
+- The test file compares the routes and methods of `backend/accounts/urls.py` with the
+  contract's paths, so a new account route fails until it is described.
 
 ## Where a contract lives and its format
 

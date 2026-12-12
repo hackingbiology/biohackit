@@ -40,6 +40,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 ## TG-d Contracts (Q840)
 - [x] d0 (code) Contract check (standard library: parse, references, `x-fhir`/`x-omop`/`x-mapping`) and contract-test helper that validates API responses in pytest. Done 2026-12-12: `tools/contracts/check.py` (in CI and gates), helper `backend/tests/contracts.py`, tests on fixture contracts in `backend/tests/test_contracts.py`, format in `docs/CONTRACTS.md`. Contracts are `openspec/contracts/<module>/api.json` (JSON, not YAML: Q1570); mapping, coded-field and keyword rules are defaults (Q1571–Q1575; an inline object schema must state its mapping too). No module contract written here.
 - [ ] d02 (spec) Contracts for the existing M00–M02 endpoints, with mappings.
+  - d02 split: part 1 done 2026-12-12 = M00 accounts (`openspec/contracts/m00/api.json`, nine routes of `backend/accounts/urls.py`, tests `backend/tests/test_contract_m00.py`; every schema `x-mapping: none`, Q1595–Q1600); part 2 = M01 terminology; part 3 = M02 labs.
 - [ ] d03 (spec) Contracts for M03–M04.
 - [ ] d05 … d13 (spec) one per module, after its c task.
 

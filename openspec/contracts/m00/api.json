@@ -1,0 +1,631 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it M00 accounts and profiles API",
+    "version": "1",
+    "description": "Contract of the nine routes of backend/accounts/urls.py, mounted under /api/. Written by hand from backend/accounts/views.py, backend/accounts/serializers.py and the responses the tests in backend/tests/test_contract_m00.py receive. Format and keys: docs/CONTRACTS.md. The allauth headless routes under /_allauth/ are an upstream API and are not described here (Q1597). No schema has a FHIR or OMOP mapping because the repository states none for accounts (Q1595)."
+  },
+  "paths": {
+    "/api/auth/register/": {
+      "post": {
+        "summary": "Create an account with e-mail and password (backend/accounts/views.py:19).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RegisterRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new account.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Me" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/FieldErrors" },
+          "403": {
+            "description": "Demo mode is on: sign-up is closed (backend/accounts/views.py:24).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/token/": {
+      "post": {
+        "summary": "Exchange e-mail and password for a JWT pair (rest_framework_simplejwt TokenObtainPairView, backend/accounts/urls.py:9).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TokenRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "An access token and a refresh token.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TokenPair" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/FieldErrors" },
+          "401": {
+            "description": "No active account has these credentials.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/token/refresh/": {
+      "post": {
+        "summary": "Exchange a refresh token for a new access token (rest_framework_simplejwt TokenRefreshView, backend/accounts/urls.py:10). The refresh token is not rotated (backend/biohackit/settings.py:267). Known defect, not listed below: a refresh token of an erased account gets a 500 (docs/QUESTIONS.md Q1603).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RefreshRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A new access token.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AccessToken" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/FieldErrors" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/auth/me/": {
+      "get": {
+        "summary": "The signed-in account (backend/accounts/views.py:86).",
+        "responses": {
+          "200": {
+            "description": "The account and its profile.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Me" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/auth/me/erase/": {
+      "get": {
+        "summary": "What erasing the account deletes, and the choices (backend/accounts/views.py:171).",
+        "responses": {
+          "200": {
+            "description": "The notice, the list of what is deleted and the choices.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/EraseNotice" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "summary": "Erase the signed-in account (backend/accounts/views.py:185).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/EraseRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The account and its data are deleted.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Erased" }
+              }
+            }
+          },
+          "400": {
+            "description": "The choice is unknown, or confirm is not true, or the body is not parseable JSON. A JSON body that is not an object is not handled today and is not described (Q1601).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "409": {
+            "description": "The choice exists but is not available yet; nothing is deleted.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/username": {
+      "get": {
+        "summary": "The signed-in user's username, with a suggestion while it is unset (backend/accounts/views.py:103).",
+        "responses": {
+          "200": {
+            "description": "The username and the suggestion.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UsernameState" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "patch": {
+        "summary": "Choose or change the username (backend/accounts/views.py:112).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UsernameRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The username as stored (surrounding spaces removed).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/UsernameSet" }
+              }
+            }
+          },
+          "400": {
+            "description": "The username breaks a rule of backend/accounts/usernames.py (`code` and `detail`); or the body is not parseable JSON (only `detail`). A JSON body that is not an object is not handled today and is not described (Q1601).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/UsernameError" },
+                    { "$ref": "#/components/schemas/Error" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" }
+        }
+      }
+    },
+    "/api/demo/personas": {
+      "get": {
+        "summary": "The demo users of the /demo page (backend/accounts/views.py:41). No e-mail address is returned.",
+        "responses": {
+          "200": {
+            "description": "Demo mode is on: the demo users that have a profile and a username, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/DemoPersona" }
+                }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/demo/login": {
+      "post": {
+        "summary": "Sign in as a demo user by username and password; starts a browser session (backend/accounts/views.py:66).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/DemoLoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; the session and csrftoken cookies are set.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DemoSession" }
+              }
+            }
+          },
+          "400": {
+            "description": "Demo mode is on and the username or password is wrong, or the user is not a demo user, or the body is not parseable JSON. A JSON body that is not an object is not handled today and is not described (Q1601).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/profiles/{display_name}/": {
+      "get": {
+        "summary": "A public profile by its slug, readable without signing in (backend/accounts/views.py:135).",
+        "parameters": [
+          {
+            "name": "display_name",
+            "in": "path",
+            "required": true,
+            "description": "The profile's public slug (Django slug converter, backend/accounts/urls.py:16).",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The profile.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Profile" }
+              }
+            }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "FieldErrors": {
+        "description": "The request body is not valid: messages per field (also for a JSON body that is not an object, under `non_field_errors`); or the body is not parseable JSON, and the answer is one `detail` message.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/FieldErrors" },
+                { "$ref": "#/components/schemas/Error" }
+              ]
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No credentials were sent, or the token is not valid.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AuthError" }
+          }
+        }
+      },
+      "CsrfRefused": {
+        "description": "The request is signed in by browser session and carries no valid CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:239).",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Nothing is served here: the profile does not exist or is not public, or demo mode is off.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An error with one plain-English message. Also the body Django REST framework answers with 400 when the request body is not parseable JSON.",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" }
+        }
+      },
+      "AuthError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A 401 body. Without credentials only `detail` is present; a token that is not valid adds `code`, and on the endpoints that read a Bearer token also `messages` (rest_framework_simplejwt).",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" },
+          "code": { "type": "string" },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["token_class", "token_type", "message"],
+              "properties": {
+                "token_class": { "type": "string" },
+                "token_type": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "FieldErrors": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Django REST framework validation errors: each key is a field of the request (or `non_field_errors`), each value the list of messages for it.",
+        "additionalProperties": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "RegisterSerializer (backend/accounts/serializers.py:33). `display_name` is a slug of at most 50 characters and must be free; without it the profile is named `user-<id>`. The password must pass Django's password validators.",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "writeOnly": true },
+          "display_name": { "type": "string" }
+        }
+      },
+      "TokenRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The sign-in field is the e-mail address (User.USERNAME_FIELD, backend/accounts/models.py:41).",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string" },
+          "password": { "type": "string", "writeOnly": true }
+        }
+      },
+      "TokenPair": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "JSON Web Tokens. Lifetimes: access 15 minutes, refresh 7 days (backend/biohackit/settings.py:265).",
+        "required": ["refresh", "access"],
+        "properties": {
+          "refresh": { "type": "string" },
+          "access": { "type": "string" }
+        }
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "required": ["refresh"],
+        "properties": {
+          "refresh": { "type": "string" }
+        }
+      },
+      "AccessToken": {
+        "type": "object",
+        "x-mapping": "none",
+        "required": ["access"],
+        "properties": {
+          "access": { "type": "string" }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "MeSerializer (backend/accounts/serializers.py:60). No FHIR or OMOP mapping is stated in the repository for an account (Q1595).",
+        "required": ["id", "email", "username", "is_public", "profile"],
+        "properties": {
+          "id": { "type": "integer" },
+          "email": { "type": "string", "format": "email" },
+          "username": {
+            "type": ["string", "null"],
+            "description": "Null until the user chooses one (backend/accounts/models.py:34)."
+          },
+          "is_public": { "type": "boolean" },
+          "profile": {
+            "description": "Null for an account that has no profile row.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/Profile" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "ProfileSerializer (backend/accounts/serializers.py:15). No FHIR or OMOP mapping is stated in the repository for a profile: the OMOP exports leave person_id empty (docs/QUESTIONS.md, Q69). Default x-mapping: none until Fabio answers Q1595.",
+        "required": [
+          "username",
+          "display_name",
+          "date_of_birth",
+          "sex",
+          "ethnicity",
+          "height_cm",
+          "is_public",
+          "social_handles"
+        ],
+        "properties": {
+          "username": { "type": ["string", "null"] },
+          "display_name": {
+            "type": "string",
+            "description": "The public slug (backend/accounts/models.py:68)."
+          },
+          "date_of_birth": { "type": ["string", "null"], "format": "date" },
+          "sex": {
+            "type": "string",
+            "enum": ["", "M", "F", "I", "X", "N"],
+            "description": "Local values of accounts.models.Sex (backend/accounts/models.py:56): M male, F female, I intersex, X other, N prefer not to say; empty when not set. Not marked x-coded: the repository names no code system for it (Q1596)."
+          },
+          "ethnicity": {
+            "type": ["string", "null"],
+            "description": "Free text (backend/accounts/models.py:71)."
+          },
+          "height_cm": {
+            "type": ["string", "null"],
+            "description": "Height in centimetres as a decimal written as text with one decimal place, for example \"180.5\" (backend/accounts/models.py:72)."
+          },
+          "is_public": { "type": "boolean" },
+          "social_handles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SocialHandle" }
+          }
+        }
+      },
+      "SocialHandle": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "SocialHandleSerializer (backend/accounts/serializers.py:9).",
+        "required": ["platform", "handle", "url"],
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": ["telegram", "wechat", "xiaohongshu", "rapamycin_news", "other"],
+            "description": "SocialHandle.Platform (backend/accounts/models.py:84)."
+          },
+          "handle": { "type": "string" },
+          "url": {
+            "type": "string",
+            "description": "Empty when no link was given."
+          }
+        }
+      },
+      "EraseNotice": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "EraseAccountView.get (backend/accounts/views.py:171).",
+        "required": ["notice", "deletes", "choices"],
+        "properties": {
+          "notice": { "type": "string" },
+          "deletes": { "type": "array", "items": { "type": "string" } },
+          "choices": {
+            "type": "object",
+            "required": ["delete_everything", "keep_for_research"],
+            "properties": {
+              "delete_everything": { "$ref": "#/components/schemas/EraseChoice" },
+              "keep_for_research": { "$ref": "#/components/schemas/EraseChoice" }
+            }
+          }
+        }
+      },
+      "EraseChoice": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One entry of ERASE_CHOICES (backend/accounts/views.py:142). `reason` and `consent` are present only on a choice that is not available.",
+        "required": ["available", "label", "description"],
+        "properties": {
+          "available": { "type": "boolean" },
+          "label": { "type": "string" },
+          "description": { "type": "string" },
+          "reason": { "type": "string" },
+          "consent": { "type": "string" }
+        }
+      },
+      "EraseRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Both are needed to delete: a known choice and `confirm` exactly true (backend/accounts/views.py:186).",
+        "required": ["choice", "confirm"],
+        "properties": {
+          "choice": {
+            "type": "string",
+            "enum": ["delete_everything", "keep_for_research"]
+          },
+          "confirm": { "const": true }
+        }
+      },
+      "Erased": {
+        "type": "object",
+        "x-mapping": "none",
+        "required": ["notice", "deleted"],
+        "properties": {
+          "notice": { "type": "string" },
+          "deleted": { "const": true }
+        }
+      },
+      "UsernameState": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "UsernameView.get (backend/accounts/views.py:103). `suggestion` is a free username made from the social sign-in handle, only while `username` is null.",
+        "required": ["username", "suggestion"],
+        "properties": {
+          "username": { "type": ["string", "null"] },
+          "suggestion": { "type": ["string", "null"] }
+        }
+      },
+      "UsernameRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Rules in backend/accounts/usernames.py:2: 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case.",
+        "required": ["username"],
+        "properties": {
+          "username": { "type": "string" }
+        }
+      },
+      "UsernameSet": {
+        "type": "object",
+        "x-mapping": "none",
+        "required": ["username"],
+        "properties": {
+          "username": { "type": "string" }
+        }
+      },
+      "UsernameError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The first rule the username breaks. `code` is stable so the web app can translate it; `detail` is the English text (MESSAGES, backend/accounts/usernames.py:16).",
+        "required": ["code", "detail"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["empty", "email", "length", "characters", "taken"]
+          },
+          "detail": { "type": "string" }
+        }
+      },
+      "DemoPersona": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One demo user (backend/accounts/views.py:47). `password` is the shared demo password of the instance (BIOHACKIT_DEMO_PASSWORD).",
+        "required": ["display_name", "username", "password"],
+        "properties": {
+          "display_name": { "type": "string" },
+          "username": { "type": "string" },
+          "password": { "type": "string" }
+        }
+      },
+      "DemoLoginRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The username is compared ignoring case (backend/accounts/views.py:72).",
+        "required": ["username", "password"],
+        "properties": {
+          "username": { "type": "string" },
+          "password": { "type": "string", "writeOnly": true }
+        }
+      },
+      "DemoSession": {
+        "type": "object",
+        "x-mapping": "none",
+        "required": ["is_authenticated"],
+        "properties": {
+          "is_authenticated": { "const": true }
+        }
+      }
+    }
+  }
+}
