@@ -156,8 +156,13 @@ BIOHACKIT_DEMO_PASSWORD = env("BIOHACKIT_DEMO_PASSWORD", default="")
 ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
 SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
 
+# Off by default. On (staging, x04 e2): the pages Django renders itself are not
+# routed: no /admin/ (biohackit/urls.py) and no allauth HTML page under /accounts/.
+BIOHACKIT_HIDE_SERVER_PAGES = env.bool("BIOHACKIT_HIDE_SERVER_PAGES", default=False)
+
 # Headless API (/_allauth/browser/v1/...) used by the Next.js sign-in page.
-HEADLESS_ONLY = False
+# True leaves only the third-party sign-in callbacks under /accounts/.
+HEADLESS_ONLY = BIOHACKIT_HIDE_SERVER_PAGES
 HEADLESS_FRONTEND_URLS = {
     "account_confirm_email": FRONTEND_URL + "/account/verify-email/{key}",
     "account_reset_password": FRONTEND_URL + "/account/password/reset",

@@ -7,12 +7,17 @@ password wall. Never put real health data here.
 
 ## Run
 
+Staging is one container with one volume (x04 e2). From a clone of the repository:
+
 ```bash
 export SECRET_KEY='<long random string>'        # required, no default
 export DEMO_USERNAME='demo@example.com'         # optional; the demo account's e-mail
 export BIOHACKIT_DEMO_PASSWORD='<password>'               # optional; set on the account, not used by the UI
-docker compose -f docker-compose.staging.yml up -d --build
+docker compose -p biohackit-staging -f docker-compose.staging.yml up -d --build
 ```
+
+`SECRET_KEY` is the only value you must give; a `.env` file next to the compose
+file that holds only `SECRET_KEY` is enough. Every other variable has a default.
 
 If `DEMO_USERNAME` or `BIOHACKIT_DEMO_PASSWORD` is unset, `seed_demo` skips and creates
 nothing. The seed creates only that one account; no measurements, ranges or
@@ -22,32 +27,96 @@ doses (see `docs/QUESTIONS.md`).
 
 The sign-in form is passwordless: it asks for an e-mail and sends a code. On
 staging the e-mail backend is the console, so the code is printed in the
-backend logs. Read it with:
+container log. Read it with:
 
 ```bash
-docker compose -f docker-compose.staging.yml logs backend
+docker compose -p biohackit-staging -f docker-compose.staging.yml logs frontend
 ```
 
 and enter it for the demo e-mail. `BIOHACKIT_DEMO_PASSWORD` is stored on the account but
-no page in the UI accepts it.
+no page of the user interface accepts it, and the pages that Django renders
+itself are not routed on staging (see "What is reachable" below). Whether the
+sign-in API under `/_allauth` accepts a password was not checked (Q1552).
 
 ## What runs
 
-- `backend`: migrate, collectstatic, `seed_demo`, then gunicorn; `DEBUG=false`,
-  `NOINDEX=true`. Not published on the host.
-- `frontend`: the Next standalone production server (`node server.js`, the
-  `next start` equivalent for `output: standalone`). Rewrites `/api` and
-  `/_allauth` to `http://backend:8000`; these and `NOINDEX` are fixed at build
-  time via build args.
-- `db`: TimescaleDB, not published.
-- Only `18800:3000` is published on the host.
+- One service, built by the `Dockerfile` at the repository root (build context:
+  the repository root, limited to `backend/` and `frontend/` by `.dockerignore`):
+  1. a Node stage builds the user interface as static files
+     (`BIOHACKIT_STATIC_EXPORT=1`, and `NEXT_PUBLIC_API_URL` empty so the
+     browser calls the API on the same address as the pages);
+  2. a Python stage installs the backend (`uv sync --frozen --no-dev`), copies
+     those files and collects the admin styles.
+- On start the container runs `manage.py migrate`, `manage.py seed_demo`, then
+  `python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser`: one
+  process serves the pages, `/api` and `/_allauth` on the same address and runs
+  the background jobs. `DEBUG=false`, `NOINDEX=true`,
+  `BIOHACKIT_HIDE_SERVER_PAGES=true`.
+- The database is the SQLite file `/data/biohackit.sqlite3`; uploads go to
+  `/data/private_media`. `/data` is the one named volume, `data-staging`. A backup
+  is a copy of that folder taken while the container is stopped.
+- There is no database server and no Node.js server. No `DATABASE_URL` is set.
+- Only `18800:8000` is published on the host.
+- The service is still called `frontend`. The deploy command has no
+  `--remove-orphans`, so only a service with that name replaces the old container
+  that held port 18800 (Q1546).
+
+## What is reachable
+
+Port 18800 is the Django process itself. In the old stack it was the Next.js
+server, which passed on only `/api/` and `/_allauth/`; `/admin/` and
+`/accounts/` could not be reached from outside. To keep it that way the compose
+file sets `BIOHACKIT_HIDE_SERVER_PAGES=true` (off by default everywhere else):
+
+| Path | On staging |
+|---|---|
+| pages of the user interface | served |
+| `/api/`, `/_allauth/` | served |
+| `/admin/` (the Django admin, with its password form) | 404, not routed |
+| `/accounts/login/`, `/accounts/signup/`, `/accounts/password/reset/` and the other HTML account pages | 404, not routed (`HEADLESS_ONLY` is on) |
+| `/accounts/<provider>/login/` and `/callback/` (third-party sign-in) | routed; no provider is configured on staging |
+| `/static/` (admin styles) | served, as files only |
+
+`backend/tests/test_staging_container.py` checks this table for `/admin/` and
+the account pages, and `tools/staging/smoke.py` requests them and expects 404.
+To use the admin on an instance, leave the variable unset. The decision and what
+was not checked are in Q1552.
+
+## Moving from the three-container stack
+
+Nothing is deleted by the deploy and no data is moved: staging held demo data
+only (Q1545). After the first deploy of this file the old `backend` and `db`
+containers may still run, without a published port, and the old volumes
+`pgdata-staging` and `private-media-staging` still exist. Removing them is a
+manual step for the operator, proposed in Q1545; no script does it.
+
+## Check without Docker
+
+```bash
+backend/.venv/bin/python tools/staging/smoke.py
+```
+
+runs the same steps on your machine without a container: it copies `frontend/`
+to a temporary folder, installs it from the frozen lockfile, builds the static
+files, then runs `migrate`, `seed_demo` and `biohackit serve` on an empty
+temporary data folder and requests `/` and `/api/public/protocols/` (200) and
+`/admin/` and `/accounts/login/` (404). It never uses the database named in your
+`backend/.env`: it sets `DATABASE_URL` to empty, with every setting of the
+compose file, and stops before `serve` when `biohackit.sqlite3` is not in the
+temporary folder after `migrate`. It also
+fails when a built file contains `http://localhost:8000`: the image builds the
+pages with an empty `NEXT_PUBLIC_API_URL`, so the browser calls the API on the
+address that served the page, and that string appears only when the setting is
+missing. It does not
+build the image; the image build and the container start are checked only by a
+real deploy (Q1547).
 
 ## Troubleshooting: `ERR_PNPM_IGNORED_BUILDS`
 
 pnpm 10 and later fail `pnpm install` when a dependency has a build script
 that is neither allowed nor ignored. The frontend therefore pins pnpm with
 `packageManager` in `frontend/package.json` (read by `corepack enable` in
-`frontend/Dockerfile`) and declares the policy next to it:
+the root `Dockerfile`) and declares the policy next to it:
 
 - `pnpm.onlyBuiltDependencies`: `sharp` (native image optimisation for
   `next build`).
@@ -58,11 +127,12 @@ To approve a new dependency's build script, add its name to
 Keep `BUILD_SCRIPT_PACKAGES` in `frontend/src/__tests__/pnpm-build-policy.test.ts`
 in step. If you bump the pinned pnpm, move the policy to the place that
 version reads (`pnpm-workspace.yaml` in newer pnpm) and copy that file in the
-Dockerfile `deps` stage.
+`frontend` stage of the root `Dockerfile`, before `pnpm install`.
 
 ## Throttle client address
 
 `DRF_NUM_PROXIES` (default `0`) is the number of reverse proxies in front of Django. At `0` the
 throttles use the connection address and ignore `X-Forwarded-For`, so a spoofed header cannot dodge
-the anonymous throttle on `/api/public/protocols/`. The staging compose leaves it at `0`: the
-only hop is the Next.js rewrite and whether it appends the client address is unverified (Q139).
+the anonymous throttle on `/api/public/protocols/`. The staging compose leaves it at `0`: no
+proxy runs in front of the one process any more (the Next.js hop of Q139 is gone). Whether Django
+sees each visitor's own address through Docker's port publishing has not been checked (Q1547).

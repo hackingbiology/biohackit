@@ -13,6 +13,8 @@ import pytest
 SCRIPT = Path(__file__).resolve().parents[2] / "tools" / "portability" / "check.py"
 PYPROJECT = '[project]\nname = "x"\nversion = "1"\ndependencies = ["Django>=5.0"]\n'
 COMPOSE = "services:\n  db:\n    image: x\n  backend:\n    image: y\n  frontend:\n    image: z\nvolumes:\n  v:\n"
+# Staging is one container since x04 e2: its baseline holds one service.
+STAGING_COMPOSE = "services:\n  frontend:\n    image: z\nvolumes:\n  v:\n"
 ADAPTER = "backend/terminology/search_backends/postgres.py"
 MIG = "backend/terminology/migrations/"
 
@@ -35,7 +37,7 @@ def repo(tmp_path: Path) -> Path:
     (tmp_path / "backend/pyproject.toml").write_text(PYPROJECT)
     (tmp_path / "frontend/package.json").write_text('{"dependencies": {"next": "1"}}')
     (tmp_path / "docker-compose.yml").write_text(COMPOSE)
-    (tmp_path / "docker-compose.staging.yml").write_text(COMPOSE)
+    (tmp_path / "docker-compose.staging.yml").write_text(STAGING_COMPOSE)
     return tmp_path
 
 

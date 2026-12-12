@@ -11,7 +11,11 @@ from django.core.management import call_command
 
 from accounts.models import Profile, User
 
-COMPOSE = Path(__file__).resolve().parents[2] / "docker-compose.staging.yml"
+ROOT = Path(__file__).resolve().parents[2]
+COMPOSE = ROOT / "docker-compose.staging.yml"
+DOCKERFILE = ROOT / "Dockerfile"
+# The one service of the staging stack (x04 e2; the name is explained in the file).
+SERVICE = "frontend"
 
 
 def _service(name: str) -> str:
@@ -23,38 +27,43 @@ def _service(name: str) -> str:
 
 
 # scenario: dev-process::staging-runs-production-servers
-def test_backend_runs_gunicorn_with_debug_off_and_seed() -> None:
-    backend = _service("backend")
-    assert "gunicorn biohackit.wsgi:application --bind 0.0.0.0:8000" in backend
-    assert "manage.py seed_demo" in backend
-    assert "manage.py migrate" in backend
-    assert "manage.py collectstatic --noinput" in backend
-    assert 'DEBUG: "false"' in backend
-    assert 'NOINDEX: "true"' in backend
-    assert "runserver" not in backend
+def test_container_runs_serve_with_debug_off_and_seed() -> None:
+    service = _service(SERVICE)
+    assert "python -m biohackit.cli serve --host 0.0.0.0" in service
+    assert "manage.py seed_demo" in service
+    assert "manage.py migrate" in service
+    assert 'DEBUG: "false"' in service
+    assert 'NOINDEX: "true"' in service
+    assert "runserver" not in service
+    # The admin styles are collected when the image is built.
+    assert "manage.py collectstatic --noinput" in DOCKERFILE.read_text()
 
 
 # scenario: dev-process::staging-runs-production-servers
 def test_secret_key_is_required_without_default() -> None:
-    backend = _service("backend")
-    assert "SECRET_KEY: ${SECRET_KEY:?" in backend
-    assert not re.search(r"SECRET_KEY:.*:-", backend)
+    service = _service(SERVICE)
+    assert "SECRET_KEY: ${SECRET_KEY:?" in service
+    assert not re.search(r"SECRET_KEY:.*:-", service)
 
 
 # scenario: dev-process::staging-runs-production-servers
-def test_frontend_is_production_build_with_noindex() -> None:
-    frontend = _service("frontend")
-    assert 'NOINDEX: "1"' in frontend
-    assert "BACKEND_INTERNAL_URL" in frontend
+def test_user_interface_is_the_static_export_on_the_api_origin() -> None:
+    dockerfile = DOCKERFILE.read_text()
+    assert "ENV BIOHACKIT_STATIC_EXPORT=1" in dockerfile
+    assert "ENV BIOHACKIT_FRONTEND_DIR=" in dockerfile
+    # Empty API address, set before the build: the browser calls the page's origin
+    # (when unset the frontend falls back to http://localhost:8000).
+    api_base = dockerfile.index('ENV NEXT_PUBLIC_API_URL=""\n')
+    assert api_base < dockerfile.index("RUN pnpm build")
+    assert "BACKEND_INTERNAL_URL" not in dockerfile + COMPOSE.read_text()
 
 
 # scenario: dev-process::staging-single-port
-def test_only_frontend_publishes_18800() -> None:
+def test_only_18800_is_published() -> None:
     text = COMPOSE.read_text()
-    assert re.findall(r"^\s+- \"(\d+:\d+)\"", text, re.M) == ["18800:3000"]
-    assert '"18800:3000"' in _service("frontend")
-    assert "ports:" not in _service("db")
-    assert "ports:" not in _service("backend")
+    assert re.findall(r"^\s+- \"(\d+:\d+)\"", text, re.M) == ["18800:8000"]
+    assert '"18800:8000"' in _service(SERVICE)
+    assert text.count("ports:") == 1
 
 
 # scenario: dev-process::staging-not-indexed
@@ -162,12 +171,12 @@ def test_seed_demo_user_has_verified_email_and_can_log_in(
 
 # scenario: dev-process::staging-runs-production-servers
 def test_staging_backend_uses_console_email_backend() -> None:
-    backend = _service("backend")
+    backend = _service(SERVICE)
     assert "EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend" in backend
 
 
 # scenario: dev-process::staging-holds-only-demo-data
 def test_compose_passes_demo_password_setting_name() -> None:
-    backend = _service("backend")
+    backend = _service(SERVICE)
     expected = "BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-}}"
     assert expected in backend

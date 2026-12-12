@@ -1,64 +1,39 @@
-# Public staging stack (see docs/STAGING.md). Only port 18800 is published.
-# Demo data only, no password wall, not indexed by search engines.
+# Public staging (see docs/STAGING.md): one container, one volume (x04 e2).
+# Only port 18800 is published. Demo data only, no password wall, not indexed.
 services:
-  db:
-    image: timescale/timescaledb-ha:pg16
-    environment:
-      POSTGRES_USER: biohackit
-      POSTGRES_PASSWORD: biohackit
-      POSTGRES_DB: biohackit
-    volumes:
-      - pgdata-staging:/home/postgres/pgdata/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U biohackit -d biohackit"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-
-  backend:
+  # The whole application: user interface, API and background jobs in one process.
+  # It keeps the service name "frontend" on purpose: the deploy runs `up -d --build`
+  # without `--remove-orphans`, and only a service of the same name replaces the old
+  # container that holds port 18800 (docs/QUESTIONS.md Q1546).
+  frontend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     command: >
-      sh -c "uv run --frozen --no-dev python manage.py migrate --noinput &&
-             uv run --frozen --no-dev python manage.py collectstatic --noinput &&
-             uv run --frozen --no-dev python manage.py seed_demo &&
-             uv run --frozen --no-dev gunicorn biohackit.wsgi:application --bind 0.0.0.0:8000"
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py seed_demo &&
+             exec python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser"
     environment:
-      DATABASE_URL: postgres://biohackit:biohackit@db:5432/biohackit
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
       DEBUG: "false"
       NOINDEX: "true"
+      # Port 18800 is the Django process itself: no /admin/ and no HTML page under
+      # /accounts/ on the internet (docs/STAGING.md, docs/QUESTIONS.md Q1552).
+      BIOHACKIT_HIDE_SERVER_PAGES: "true"
       EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
-      ALLOWED_HOSTS: "backend,localhost,51.158.36.151"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,51.158.36.151"
       CSRF_TRUSTED_ORIGINS: "http://51.158.36.151:18800"
       CORS_ALLOWED_ORIGINS: "http://51.158.36.151:18800"
       FRONTEND_URL: "http://51.158.36.151:18800"
       DEMO_USERNAME: ${DEMO_USERNAME:-}
       BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-}}
-      PRIVATE_MEDIA_ROOT: /app/private_media
-      # Proxies in front of Django; 0 until the Next.js hop is verified (docs/STAGING.md, Q139).
+      # Reverse proxies in front of the process: none (docs/STAGING.md).
       DRF_NUM_PROXIES: ${DRF_NUM_PROXIES:-0}
-    volumes:
-      - private-media-staging:/app/private_media
-    depends_on:
-      db:
-        condition: service_healthy
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: ""
-        BACKEND_INTERNAL_URL: "http://backend:8000"
-        NOINDEX: "1"
     ports:
-      - "18800:3000"
-    depends_on:
-      - backend
+      - "18800:8000"
+    volumes:
+      # Database file and uploads (BIOHACKIT_DATA_DIR and PRIVATE_MEDIA_ROOT of the image).
+      - data-staging:/data
 
 volumes:
-  pgdata-staging:
-  private-media-staging:
+  data-staging:

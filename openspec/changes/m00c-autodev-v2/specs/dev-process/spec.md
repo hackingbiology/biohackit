@@ -51,7 +51,7 @@ The process SHALL provide a public, password-less staging stack on port 18800 th
 
 #### Scenario: Staging runs production servers
 - **WHEN** docker-compose.staging.yml is started
-- **THEN** the backend runs gunicorn with DEBUG false and a required SECRET_KEY, and the frontend runs the production Next server with `/api` and `/_allauth` rewritten to the backend
+- **THEN** its one container runs `biohackit serve` (a production WSGI server, never the Django development server) with DEBUG false and a required SECRET_KEY, and serves the exported user interface on the same origin as `/api` and `/_allauth` (x04 e2; before it: gunicorn and the production Next server)
 
 #### Scenario: Staging not indexed
 - **WHEN** any page or API response is requested from staging
@@ -63,7 +63,7 @@ The process SHALL provide a public, password-less staging stack on port 18800 th
 
 #### Scenario: Staging single port
 - **WHEN** the staging stack is up
-- **THEN** only port 18800 is published on the host and neither the database nor the backend publishes a port
+- **THEN** only port 18800 is published on the host and no other port of the stack is published
 
 ### Requirement: Changed backend code is tested
 The gates SHALL fail when any backend Python source file changed on the branch (excluding tests/, migrations/ and manage.py) has line coverage below 90% under the backend test suite.

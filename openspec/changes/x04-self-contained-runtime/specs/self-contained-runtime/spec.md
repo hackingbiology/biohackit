@@ -34,6 +34,21 @@ The system SHALL keep background work as rows of a jobs table in the same databa
 - **WHEN** two workers try to take the same queued job at the same time
 - **THEN** exactly one of them runs its handler and the other finds no job to run
 
+### Requirement: One container, one volume
+The project SHALL provide one container image, built by the `Dockerfile` at the repository root, that contains the static user interface and runs `biohackit serve` on the embedded database, with the data directory (database file and uploaded files) on one volume. The staging compose file SHALL define exactly one service and one named volume, SHALL publish only port 18800, SHALL set no `DATABASE_URL` and SHALL need no value from the operator other than `SECRET_KEY`. Because the published port is the application process itself, the staging compose file SHALL switch off the pages that the server renders itself (`BIOHACKIT_HIDE_SERVER_PAGES`): the admin site and the HTML account pages SHALL NOT be routed there, while the user interface, `/api` and the sign-in API `/_allauth` stay. The setting SHALL be off by default.
+
+#### Scenario: Staging compose has one service and one volume
+- **WHEN** `docker-compose.staging.yml` is read
+- **THEN** it defines exactly one service built from the root `Dockerfile` and one named volume mounted on the data directory, publishes only host port 18800 mapped to the port of `biohackit serve`, and names no database server and no `DATABASE_URL`
+
+#### Scenario: Container start needs only SECRET_KEY
+- **WHEN** the staging compose file is started from a clean clone with a `.env` that holds only `SECRET_KEY`
+- **THEN** every other variable has a default, every file the image build copies is in the repository and not excluded from the build context, the build exports the static user interface (`BIOHACKIT_STATIC_EXPORT=1`), and the container applies migrations, runs the demo seed and then runs `biohackit serve` on every address of the container without opening a browser
+
+#### Scenario: Staging does not route the server-rendered pages
+- **WHEN** the application runs with `BIOHACKIT_HIDE_SERVER_PAGES` on, as the staging compose file sets it
+- **THEN** `/admin/` and the HTML account pages under `/accounts/` (sign-in, sign-up, password reset) answer 404 to GET and POST, the user interface, `/api` and `/_allauth` still answer, the callbacks of third-party sign-in under `/accounts/` stay routed, and with the setting off (the default) the admin site and the account pages are routed as before
+
 ### Requirement: Data lives in one data directory
 The system SHALL keep all its persistent state — the database file, uploaded files and imported reference releases — under one data directory, configurable by one setting, with a per-user default for each operating system.
 
