@@ -176,3 +176,6 @@ jobs:
         run: |
           python3 tools/demo/stubs.py
           python3 tools/demo/check_dataset.py
+
+      - name: Contract check (module API contracts, docs/CONTRACTS.md)
+        run: python3 tools/contracts/check.py

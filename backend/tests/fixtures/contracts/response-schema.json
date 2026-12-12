@@ -1,0 +1,36 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fixture contract for the x05 d0 tests: faults in an inline schema under components.responses (not a module contract)",
+    "version": "0"
+  },
+  "paths": {
+    "/fixture/things/": {
+      "get": {
+        "responses": {
+          "400": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Error": {
+        "description": "An error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "x-mapping": "none",
+              "properties": {
+                "code": { "type": "string", "x-coded": true },
+                "detail": { "type": "string", "pattern": "^E" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {}
+  }
+}

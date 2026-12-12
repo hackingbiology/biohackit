@@ -1,0 +1,60 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fixture contract for the x05 d0 tests: object schemas written inline with no mapping (not a module contract)",
+    "version": "0"
+  },
+  "paths": {
+    "/fixture/things/": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "A list of things, each written inline.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": { "type": "integer" },
+                      "inner": { "type": "object" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": {
+            "description": "An inline object that states its mapping.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "x-mapping": "none",
+                  "properties": { "detail": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Error": {
+        "description": "An error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "properties": { "detail": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {}
+  }
+}

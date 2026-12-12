@@ -1,0 +1,4 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Fixture: not valid JSON (the object is never closed)", "version": "0" },
+  "paths": {

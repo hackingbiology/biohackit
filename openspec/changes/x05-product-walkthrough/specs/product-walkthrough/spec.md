@@ -11,7 +11,7 @@ Each roadmap module SHALL have an OpenSpec change with proposal, tasks, spec del
 Each module SHALL have an OpenAPI 3.1 contract describing every endpoint its pages use; every resource schema SHALL state its FHIR R4 and/or OMOP CDM mapping or state that none applies, and every coded field SHALL carry its code system.
 
 #### Scenario: Broken or unmapped contract
-- **WHEN** a module's `api.yaml` references an undefined schema, or a resource schema has neither `x-fhir`, `x-omop` nor `x-mapping: none`
+- **WHEN** a module's `api.json` (OpenAPI 3.1 written as JSON, Q1570) references an undefined schema, or a resource schema has neither `x-fhir`, `x-omop` nor `x-mapping: none`
 - **THEN** the contract check fails and names the file and the schema
 
 #### Scenario: API drifts from its contract

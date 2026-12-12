@@ -1,0 +1,33 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fixture contract for the x05 d0 tests: references that exist but are not a schema or a response (not a module contract)",
+    "version": "0"
+  },
+  "paths": {
+    "/fixture/things/": {
+      "get": {
+        "responses": {
+          "200": { "$ref": "#/components/schemas/Thing" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Error": { "description": "An error." }
+    },
+    "schemas": {
+      "Thing": {
+        "type": "object",
+        "x-mapping": "none",
+        "properties": {
+          "unit": { "$ref": "#/components/schemas" },
+          "error": { "$ref": "#/components/responses/Error" },
+          "title": { "$ref": "#/info/title" },
+          "inner": { "$ref": "#/components/schemas/Thing/properties/unit" }
+        }
+      }
+    }
+  }
+}

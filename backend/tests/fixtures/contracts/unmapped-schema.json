@@ -1,0 +1,19 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Fixture: a resource schema with no mapping stated", "version": "0" },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Mapped": {
+        "type": "object",
+        "x-omop": "measurement"
+      },
+      "Orphan": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Fixture: a $ref to a schema that is not defined", "version": "0" },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Sample": {
+        "type": "object",
+        "x-fhir": "Observation",
+        "properties": {
+          "unit": { "$ref": "#/components/schemas/MissingUnit" }
+        }
+      }
+    }
+  }
+}

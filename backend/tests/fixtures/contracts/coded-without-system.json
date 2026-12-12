@@ -1,0 +1,16 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Fixture: a coded field without its code system", "version": "0" },
+  "paths": {},
+  "components": {
+    "schemas": {
+      "Coded": {
+        "type": "object",
+        "x-fhir": "Observation",
+        "properties": {
+          "code": { "type": "string", "x-coded": true }
+        }
+      }
+    }
+  }
+}

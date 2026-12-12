@@ -1,0 +1,174 @@
+# API contracts
+
+Each module gets one hand-written contract of the endpoints its pages use (Q840,
+change `x05-product-walkthrough`, requirement "Each module has a contract mapped to
+scientific standards"). Two tools keep a contract honest:
+
+- `tools/contracts/check.py` checks the contract file itself.
+- `backend/tests/contracts.py` checks a real API response against the contract in pytest.
+
+Both use only the Python standard library. No module contract exists yet: they are
+written by tasks d02, d03 and d05 to d13. Until then the tools are proven on the fixture
+contracts in `backend/tests/fixtures/contracts/` (tests: `backend/tests/test_contracts.py`).
+
+## Where a contract lives and its format
+
+`openspec/contracts/<module>/api.json`: one directory per module, one file, an
+OpenAPI 3.1 document written as JSON (JSON is a valid OpenAPI serialisation). YAML is
+not read, because the project has no YAML parser and adds no dependency for it
+(Q1570). The check fails when a module directory has no `api.json`, or when a `.yaml`
+or `.yml` file sits anywhere under `openspec/contracts/`.
+
+The file must be a JSON object whose `openapi` value starts with `3.1.`. An object key
+written twice is refused, because JSON parsers would silently keep only the last one.
+
+## Mapping keys
+
+Every entry of `components.schemas` is a resource schema and must state its mapping
+(Q1571):
+
+| Key | Value | Meaning |
+|---|---|---|
+| `x-fhir` | text, or a list of texts, not empty | the FHIR R4 resource or element the schema maps to |
+| `x-omop` | text, or a list of texts, not empty | the OMOP CDM table or field the schema maps to |
+| `x-mapping` | only `"none"` | no FHIR or OMOP mapping applies (an error body, a page wrapper) |
+
+A schema may carry `x-fhir` and `x-omop` together. `x-mapping: none` together with
+either of them is refused. The check does not compare the names with the FHIR or OMOP
+definitions (Q1571): the author of the contract cites the source of each mapping.
+
+An object schema written inline (under a `schema` key in `paths`, or in
+`components.responses`, `parameters`, `headers`, `requestBodies`) is a resource schema
+too (Q1575). The check takes the outermost schema that describes an object (`type`
+holds `object`, or it has `properties`, `required` or `additionalProperties`), also
+when it sits in `items`, `oneOf` or `anyOf`, and requires the same keys on it. Either
+state the mapping there or, better, move the schema to `components.schemas` and refer
+to it. An inline array of `$ref`, or an inline text or number, needs no mapping.
+
+```
+api.json: schema /paths/~1api~1things~1/get/responses/200/content/application~1json/schema/items: inline object schema has none of x-fhir, x-omop, x-mapping: none: state its mapping here or move it to components.schemas
+```
+
+A coded field is marked `"x-coded": true` and must carry `"x-code-system"`: the system
+of the code as text, or a list when the field accepts several systems (Q1572).
+`x-code-system` without `x-coded: true` is refused. The check cannot find a coded
+field that nobody marked.
+
+```json
+"code": { "type": "string", "x-coded": true, "x-code-system": "http://loinc.org" }
+```
+
+## Schema keywords
+
+The check refuses any schema keyword the helper does not validate, so a contract never
+promises more than the tests check (Q1573).
+
+- Validated: `$ref` (inside the same file only), `type` (one name or a list),
+  `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `oneOf`,
+  `anyOf`.
+- Accepted and not validated (they only describe): `title`, `description`, `format`,
+  `examples`, `default`, `deprecated`, `readOnly`, `writeOnly`, and any `x-` key.
+- Refused: everything else, for example `allOf`, `pattern`, `minimum`, `maxLength`.
+  `nullable` is refused too: OpenAPI 3.1 writes `"type": ["string", "null"]`; for a
+  reference that may be null write
+  `"oneOf": [{ "$ref": "#/components/schemas/Thing" }, { "type": "null" }]`.
+
+Schemas are checked in `components.schemas` and wherever a `schema` key sits in the
+rest of the file: under `paths` and under every other part of `components`
+(`responses`, `parameters`, `headers`, `requestBodies`). Values of `example` and
+`examples` are data and are not read as schemas.
+
+Rules on `$ref`:
+
+- Every `$ref` in a place that holds a reference must resolve inside the file and
+  point to an object. Those places are schemas and the objects outside schemas
+  (responses, parameters, request bodies, headers, path items).
+- A `$ref` key in data is not a reference and is not checked: a property named `$ref`
+  in a `properties` map, and anything under `enum`, `const`, `default`, `example` or
+  `examples`. One limit follows: a reference to `components.examples` written under
+  an `examples` key is not checked either.
+- A `$ref` in a schema must name an entry of `components.schemas`
+  (`#/components/schemas/Thing`, nothing deeper and nothing else). A mistyped
+  reference to another place would make the tests accept any value.
+- A `$ref` in place of a response must name an entry of `components.responses`, and
+  that entry must be the response itself, not another `$ref`.
+- A schema must not reach itself through `$ref`, `oneOf` and `anyOf` alone. A
+  reference to itself inside `properties`, `items` or `additionalProperties` is fine
+  (a tree node with a `parent`).
+
+Rule on combinations: a schema that has `$ref`, `oneOf` or `anyOf` must not also have
+`type: object`, `properties`, `required` or `additionalProperties`. The helper applies
+"a property the schema does not list is drift" to each schema on its own, so the
+combination would report drift for a valid response. Write the object keywords in the
+referenced schema or in each alternative. To extend a schema, write its properties out
+in full in the new one.
+
+## Running the check
+
+```
+python3 tools/contracts/check.py                 # every module under openspec/contracts/
+python3 tools/contracts/check.py path/to/api.json  # the files given
+python3 tools/contracts/check.py --root some/dir   # another contracts directory
+```
+
+Exit code 0 when no problem is found, also when `openspec/contracts/` does not exist
+yet; 1 otherwise. Each problem is one line naming the file and the schema:
+
+```
+backend/tests/fixtures/contracts/unmapped-schema.json: schema Orphan: has none of x-fhir, x-omop, x-mapping: none
+backend/tests/fixtures/contracts/undefined-ref.json: schema Sample: at /properties/unit: $ref '#/components/schemas/MissingUnit' is not defined in this file
+```
+
+For a problem outside `components.schemas` the schema name is the JSON pointer of the
+place (for example `/paths/~1api~1things~1/get/responses/200`). The last line is a
+summary: `contract check: 1 contract(s), 0 problem(s)`.
+
+The check runs in CI (`.github/workflows/ci.yml`, job "Portability gate") and in the
+autodev gates (`tools/autodev2/gates.sh`, gate "contracts").
+
+## Testing an endpoint against its contract
+
+```python
+from pathlib import Path
+
+from tests.contracts import assert_matches_contract, load_contract
+
+CONTRACT = load_contract(Path("openspec/contracts/<module>/api.json"))  # absolute path in real tests
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_things_follow_the_contract(client, db):
+    response = client.get("/api/things/")
+    assert_matches_contract(
+        CONTRACT, "GET", "/api/things/", response.status_code, response.json()
+    )
+```
+
+`load_contract` runs the check first and raises `AssertionError` with the check's lines
+when the contract has a problem. `assert_matches_contract(contract, method, path,
+status, response_json)` raises `AssertionError` naming the endpoint and every property
+that drifted:
+
+```
+GET /api/terminology/loinc/ -> 401: response drifts from the contract:
+  $.code: required property is missing
+  $.detail: expected integer, got string
+```
+
+Rules of the helper (Q1573):
+
+- The path must be a key of `paths`, or match exactly one template such as
+  `/api/things/{id}/` (an exact key wins; a query string is ignored). The method and
+  the status must be listed: a missing path, method or status is a failure. `default`
+  and ranges such as `2XX` are not read, so write each status the tests meet.
+- The response needs an `application/json` schema. A status documented without
+  `content` means "no body": pass `None` as `response_json`.
+- A property the schema does not list is drift, unless the schema sets
+  `additionalProperties` to `true` or to a schema. This is stricter than JSON Schema,
+  on purpose: an undocumented field is a contract change.
+- `integer` accepts whole JSON numbers written without a fraction (`1`, not `1.0`);
+  `number` accepts both; `true` and `false` are neither. `enum` and `const` compare
+  the JSON type too (`true` is not `1`).
+- `oneOf` needs exactly one matching alternative, `anyOf` at least one. When none
+  matches, the line gives the first difference of each alternative.
+- Property paths start at `$`: `$.results[0].unit.code`.

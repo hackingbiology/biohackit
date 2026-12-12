@@ -74,5 +74,8 @@ step "demo stubs + dataset"
 python3 tools/demo/stubs.py || bad "demo stub inventory: a DEMO-STUB names a task id missing from tasks.md"
 python3 tools/demo/check_dataset.py || bad "demo dataset check failed"
 
+step "contracts"
+python3 tools/contracts/check.py || bad "contract check: a module contract is unparsable, has an undefined \$ref, an unmapped resource schema, a coded field without its code system, or the check could not run"
+
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL
