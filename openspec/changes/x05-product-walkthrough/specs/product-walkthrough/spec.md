@@ -223,3 +223,25 @@ The therapy recognizer SHALL keep a line (or every cell of a table row) only whe
 #### Scenario: Unmapped demo series skipped
 - **WHEN** a persona series has a LOINC code with no biomarker or a unit with no terminology unit
 - **THEN** the series is skipped, counted with its reason in the command output, and nothing is created for it
+
+### Requirement: Committed demo dataset
+The repository SHALL hold the demo dataset as the single file `data/demo/personas.json`, written by `manage.py extract_demo` and `manage.py build_personas --seed 0` from the crawl snapshots and never edited by hand, so that a clean clone has data for `load_demo`. The file SHALL be committed only when it holds exactly three personas and at least one lab series; raw snapshots and intermediate extraction files SHALL stay in the git-ignored `data/vendor/`. When the pipeline yields no lab series, no dataset file SHALL be committed, no value SHALL be invented, and the extraction counts SHALL be recorded in `docs/DEMO-DATA.md` and as a question.
+
+#### Scenario: Committed demo dataset passes check and loads
+- **WHEN** `data/demo/personas.json` is present in the repository
+- **THEN** it passes the demo dataset check, holds exactly three personas with at least one lab series, and `load_demo` on a demo-only database with the matching biomarkers and units creates three demo users
+
+#### Scenario: Empty pipeline output is not a dataset
+- **WHEN** `build_personas` runs on extraction output without any lab or therapy record
+- **THEN** the file it writes fails the demo dataset check and `load_demo` refuses it, so it is neither committed nor loaded
+
+### Requirement: Corpus counts behind a demo data decision are reproducible
+`manage.py demo_unit_gap --snapshots <dir>` SHALL print, without writing any file or database row and without any pseudonym, post URL or value, (a) per source the snapshots read, the snapshots that are not a topic and the posts read, and (b) how many lines or table cells the lab recognizer would keep if any token without a space counted as a unit, under the same line, table-row, longest-name and plain-number rules; then how many of those names map to exactly one LOINC code, how many of those have a unit of the kind the LOINC property names, and the counts of the unit tokens. A unit token is text a poster wrote, so it SHALL be printed as written only when it is a unit of the kind the LOINC property names; every other token SHALL be reported only as its shape (each run of letters as `a`, each run of digits as `9`, punctuation kept) with a count. A count given in the docs or in a question to explain an empty or small extraction SHALL come from this command or from `extract_demo --summary`.
+
+#### Scenario: Unit gap counted per source
+- **WHEN** `demo_unit_gap` runs on crawl snapshots while the `Unit` table is empty
+- **THEN** it prints the snapshot and post counts of each source and the counts of the values a unit seed could unlock, counting a table row only when every cell is clean, and it writes nothing
+
+#### Scenario: Unit gap output holds no poster text
+- **WHEN** a counted line has a number, a pseudonym, an e-mail address or a link where the unit would be
+- **THEN** `demo_unit_gap` counts the line and prints only the shape of that token, never the token
