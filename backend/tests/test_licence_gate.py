@@ -24,6 +24,8 @@ _spec.loader.exec_module(gate)
         "AGPL-3.0-only",
         "MIT OR Apache-2.0",
         "ISC",
+        "ZPL-2.1",
+        "ZPL 2.1",  # waitress metadata, see docs/ecosystem/x04-wsgi-server.md
     ],
 )
 def test_allowed_licences(raw: str) -> None:

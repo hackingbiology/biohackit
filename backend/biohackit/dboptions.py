@@ -7,6 +7,7 @@ from typing import Any
 
 TRGM_SETTING = "pg_trgm.word_similarity_threshold"
 TRGM_THRESHOLD_OPTION = f"-c {TRGM_SETTING}=0.5"
+SQLITE_FILE_NAME = "biohackit.sqlite3"
 
 
 def with_trgm_threshold(options: str) -> str:
@@ -31,17 +32,22 @@ def default_data_dir(platform: str, env: Mapping[str, str], home: Path) -> Path:
     return home / ".local" / "share" / "biohackit"
 
 
+def ensure_data_dir(data_dir: Path) -> Path:
+    """Create the data directory if needed and make it owner-only; returns it."""
+    data_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    data_dir.chmod(0o700)  # health data: owner only, whatever the umask or prior mode
+    return data_dir
+
+
 def sqlite_database(data_dir: Path) -> dict[str, Any]:
     """Django DATABASES entry for the default SQLite file: WAL, one writer at a time.
 
     IMMEDIATE transactions take the write lock at BEGIN so a writer waits for the
     busy timeout instead of failing on lock upgrade.
     """
-    data_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-    data_dir.chmod(0o700)  # health data: owner only, whatever the umask or prior mode
     return {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": str(data_dir / "biohackit.sqlite3"),
+        "NAME": str(ensure_data_dir(data_dir) / SQLITE_FILE_NAME),
         "OPTIONS": {
             "init_command": "PRAGMA journal_mode=WAL;",
             "transaction_mode": "IMMEDIATE",

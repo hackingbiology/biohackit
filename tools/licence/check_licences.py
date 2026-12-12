@@ -35,6 +35,7 @@ ALLOWED = frozenset(
         "ISC",
         "0BSD",
         "PSF-2.0",
+        "ZPL-2.1",
     }
 )
 # Allowed only via a documented per-version override: CC-BY-4.0 (data, docs only) and MIT-0 (compatibility unverified, question Q12).
@@ -62,6 +63,8 @@ ALIASES = {
     "0BSD": "0BSD",
     "MIT-0": "MIT-0",
     "PSF-2.0": "PSF-2.0",
+    "ZPL-2.1": "ZPL-2.1",
+    "ZPL 2.1": "ZPL-2.1",
     "CC-BY-4.0": "CC-BY-4.0",
     "SSPL-1.0": "SSPL-1.0",
     "BUSL-1.1": "BUSL-1.1",

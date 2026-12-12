@@ -61,6 +61,7 @@ Grounded in the GNU list <https://www.gnu.org/licenses/license-list.html>, fetch
 | ISC | yes | GNU list: "a free software license, and compatible with the GNU GPL" (fetched 2026-11-24) |
 | 0BSD | yes | GNU list: "can operate as a free software license compatible with the GNU GPL" (fetched 2026-11-24) |
 | PSF-2.0 (Python 2.0.1 and newer) | yes | GNU list: "free software license and is compatible with the GNU GPL" (fetched 2026-11-24) |
+| ZPL-2.1 (Zope Public License 2.1) | yes | GNU list, entry "Zope Public License, versions 2.0 and 2.1": "a lax, permissive non-copyleft free software license which is compatible with the GNU GPL" (fetched 2026-12-11) |
 | MIT-0 | unknown — question Q12 (admitted only by a per-version override) | Not named on the GNU list. The cffi LICENSE (fetched 2026-11-24) is the MIT permission grant without the attribution condition, i.e. strictly fewer conditions than Expat |
 | Proprietary / source-available / unknown | no | GNU list: nonfree licences are incompatible with the GPL; `unknown` licence is treated as not usable until resolved |
 

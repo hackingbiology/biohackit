@@ -1,11 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: The whole application runs as one process
-The system SHALL start its API, user interface and background jobs with a single command (`biohackit serve`) in one operating-system process, with no database server, Node.js server, message broker or other service to install or start, and SHALL apply pending database migrations on start.
+The system SHALL start its API, user interface and background jobs with a single command (`biohackit serve`) in one operating-system process, with no database server, Node.js server, message broker or other service to install or start, and SHALL apply pending database migrations on start. The command SHALL listen on this computer only (127.0.0.1, port 8000) unless `--host` or `--port` is given, SHALL use the data directory given by `--data-dir` when present, and, when no secret key is configured, SHALL create one once and keep it in the data directory, readable by the owner only. Unless `PRIVATE_MEDIA_ROOT` is configured, the command SHALL keep uploaded files in the `private_media` folder of the data directory.
 
 #### Scenario: Fresh desktop start
 - **WHEN** a user installs the package on a machine with only Python and runs `biohackit serve` with an empty data directory
 - **THEN** one process creates the database file, applies all migrations, serves the user interface and the API on one local URL, and the sign-in page loads
+
+#### Scenario: First start creates the secret key
+- **WHEN** `biohackit serve` starts with no `SECRET_KEY` configured
+- **THEN** a random key is written once to the data directory, readable by the owner only, the same key is used on every later start, and a configured `SECRET_KEY` is never replaced
 
 #### Scenario: No second service is needed
 - **WHEN** the application runs with its default settings

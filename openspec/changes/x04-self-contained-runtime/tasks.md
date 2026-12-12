@@ -20,7 +20,7 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 - [x] c2 (code) Django serves the export (WhiteNoise or a small static view) with the correct fallback for client routes; one origin for UI and API.
 
 ## TG-d One process
-- [ ] d1 (code) `biohackit serve`: data directory (Q732), migrate on start, production WSGI server in-process (Q728), print/open the URL; `biohackit` console entry point in `backend/pyproject.toml`.
+- [x] d1 (code) `biohackit serve`: data directory (Q732), migrate on start, production WSGI server in-process (Q728), print/open the URL; `biohackit` console entry point in `backend/pyproject.toml`. Done 2026-12-11: `backend/biohackit/cli.py` (waitress, docs/ecosystem/x04-wsgi-server.md); open points Q1420–Q1427 (`serve` keeps uploads in `<data directory>/private_media`, Q1425; the command is installed by e1, until then `python -m biohackit.cli serve`, Q1426).
 - [ ] d2 (code) In-process background jobs from a jobs table (Q730, Q110 answer); no broker.
 - [ ] d3 (code) Optional services: e-mail file backend by default, AI and OCR report "not configured".
 

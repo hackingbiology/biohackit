@@ -1279,6 +1279,24 @@
       "title": "Ecosystem scan — M04 Pills, therapeutics, nutrition and exercise"
     },
     {
+      "entries": [
+        {
+          "fields": {
+            "AGPL-compatible": "yes (ZPL-2.1: the GNU list entry \"Zope Public License, versions 2.0 and 2.1\" says \"This is a lax, permissive non-copyleft free software license which is compatible with the GNU GPL\", https://www.gnu.org/licenses/license-list.html#Zope2.0; row added to the README table)",
+            "Decision": "adopt as dependency",
+            "Last activity": "2026-09-27",
+            "Licence": "ZPL-2.1",
+            "Licence note": "PyPI `info.license` is `ZPL 2.1`, `info.license_expression` is empty, classifier `License :: OSI Approved :: Zope Public License`. api.github.com reports `NOASSERTION`, so PyPI and the licence file are the source. `LICENSE.txt` at tag v3.0.2 starts \"Zope Public License (ZPL) Version 2.1\" (https://raw.githubusercontent.com/Pylons/waitress/v3.0.2/LICENSE.txt).",
+            "URL": "https://github.com/Pylons/waitress",
+            "Verified": "pypi.org/pypi/waitress/json (version 3.0.2, licence, `requires_python` `>=3.9.0`, no runtime `requires_dist`, `vulnerabilities` empty), api.github.com/repos/Pylons/waitress (`pushed_at` 2026-09-27T20:31:11Z, `archived` false), raw.githubusercontent.com (LICENSE.txt) and gnu.org licence list, 2026-12-11"
+          },
+          "name": "waitress"
+        }
+      ],
+      "file": "x04-wsgi-server.md",
+      "title": "Ecosystem decision — x04 web server inside the one process (`biohackit serve`)"
+    },
+    {
       "entries": [],
       "file": "x05-crawler.md",
       "title": "Ecosystem decision — x05 demo crawler (`tools/crawl/`)"
