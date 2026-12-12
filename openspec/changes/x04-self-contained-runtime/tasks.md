@@ -21,7 +21,7 @@ Design principle (Fabio 2026-11-30): one process, one data directory, runs on a 
 
 ## TG-d One process
 - [x] d1 (code) `biohackit serve`: data directory (Q732), migrate on start, production WSGI server in-process (Q728), print/open the URL; `biohackit` console entry point in `backend/pyproject.toml`. Done 2026-12-11: `backend/biohackit/cli.py` (waitress, docs/ecosystem/x04-wsgi-server.md); open points Q1420–Q1427 (`serve` keeps uploads in `<data directory>/private_media`, Q1425; the command is installed by e1, until then `python -m biohackit.cli serve`, Q1426).
-- [ ] d2 (code) In-process background jobs from a jobs table (Q730, Q110 answer); no broker.
+- [x] d2 (code) In-process background jobs from a jobs table (Q730, Q110 answer); no broker. Done 2026-12-12: app `backend/jobs` (table, `registry.register`/`enqueue`, `worker.run_one`/`recover`), worker thread started by `biohackit serve` (`--no-jobs` turns it off), `manage.py run_jobs [--once] [--recover]`; developer notes in docs/jobs.md; defaults and open points Q1520–Q1528. No feature handler is registered yet.
 - [ ] d3 (code) Optional services: e-mail file backend by default, AI and OCR report "not configured".
 
 ## TG-e Packaging and hosting

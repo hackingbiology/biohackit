@@ -6,6 +6,8 @@
 
 It creates the data directory, applies pending migrations, then serves the API and
 the exported user interface on one local address with a pure-Python WSGI server.
+Once the address is bound it starts the background jobs in a worker thread (x04 d2,
+``--no-jobs`` turns it off).
 Settings precedence: the real environment, then ``backend/.env``, then the defaults
 this command fills in (a secret key kept in the data directory, ``FRONTEND_URL``,
 ``PRIVATE_MEDIA_ROOT`` inside the data directory).
@@ -32,6 +34,8 @@ from biohackit.dboptions import default_data_dir, ensure_data_dir
 
 if TYPE_CHECKING:
     from wsgiref.types import WSGIApplication
+
+    from jobs.worker import Worker
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_HOST = "127.0.0.1"  # this computer only
@@ -131,6 +135,20 @@ def _announce(url: str, data_dir: Path, ui_included: bool, open_browser: bool) -
         webbrowser.open(url)
 
 
+def start_jobs() -> Worker:
+    """Start the background jobs of this process (x04 d2); returns the worker.
+
+    Jobs left running by an earlier stop are queued again first. Call it only once
+    the address is bound: a start that fails because another ``biohackit serve``
+    holds the port must not touch the jobs that process is running. The import
+    waits until Django has loaded the apps.
+    """
+    from jobs import worker
+
+    worker.recover()
+    return worker.start()
+
+
 def serve(args: argparse.Namespace) -> int:
     """Run the application; returns the process exit code."""
     environ.Env.read_env(BACKEND_DIR / ".env", overwrite=False)
@@ -140,13 +158,28 @@ def serve(args: argparse.Namespace) -> int:
     call_command("migrate", interactive=False, verbosity=0)
     ui_included = bool(settings.BIOHACKIT_FRONTEND_DIR)
     open_browser = not args.no_browser and has_desktop(sys.platform, os.environ)
+    workers: list[Worker] = []
+
+    def on_listening() -> None:
+        if not args.no_jobs:
+            workers.append(start_jobs())
+        _announce(url, data_dir, ui_included, open_browser)
+
     try:
-        run_server(
-            application,
-            args.host,
-            args.port,
-            lambda: _announce(url, data_dir, ui_included, open_browser),
-        )
+        return _serve_requests(application, args, on_listening)
+    finally:
+        for jobs in workers:
+            jobs.stop()
+
+
+def _serve_requests(
+    application: WSGIApplication,
+    args: argparse.Namespace,
+    on_listening: Callable[[], None],
+) -> int:
+    """Answer requests until interrupted; returns the process exit code."""
+    try:
+        run_server(application, args.host, args.port, on_listening)
     except ServerUnavailableError:
         print(
             "The web server package (waitress) is not installed. "
@@ -201,6 +234,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--no-browser",
         action="store_true",
         help="Do not open the browser; only print the address.",
+    )
+    serve_parser.add_argument(
+        "--no-jobs",
+        action="store_true",
+        help=(
+            "Do not run background jobs in this process "
+            "(another command, manage.py run_jobs, runs them)."
+        ),
     )
     serve_parser.set_defaults(handler=serve)
     return parser

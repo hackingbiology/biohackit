@@ -396,6 +396,8 @@ def started(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> SimpleNamespace:
         cli, "call_command", lambda *args, **kwargs: record.commands.append(args)
     )
     monkeypatch.setattr(cli.webbrowser, "open", record.opened.append)
+    # The worker thread has its own tests (test_jobs_serve.py); none starts here.
+    monkeypatch.setattr(cli, "start_jobs", lambda: SimpleNamespace(stop=lambda: None))
 
     def run_server(
         app: str, host: str, port: int, on_listening: Callable[[], None]

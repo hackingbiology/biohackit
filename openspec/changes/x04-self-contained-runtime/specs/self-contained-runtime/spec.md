@@ -15,6 +15,25 @@ The system SHALL start its API, user interface and background jobs with a single
 - **WHEN** the application runs with its default settings
 - **THEN** no TCP connection is opened to a database server, a Node.js server or a broker, and the full test suite passes against the default database
 
+### Requirement: Background jobs run inside the process from a jobs table
+The system SHALL keep background work as rows of a jobs table in the same database as all other data, and `biohackit serve` SHALL run the queued jobs in a worker thread of its own process, with no message broker, no queue library and no other service. A job SHALL be claimed by one worker only. A job whose handler fails SHALL be tried again after a delay, up to a fixed number of attempts, and SHALL then be marked failed with the text of the last error; a failing job SHALL NOT stop the worker, and a handler that asks the process to exit SHALL count as a failed attempt and SHALL NOT end the worker or the process. A job left running when the process stopped SHALL be queued again on the next start while it has attempts left. `biohackit serve` SHALL do this only once it listens on its address, so that a start refused because the port is taken changes no job. A job whose handler is cut short by an interrupt of the worker (Ctrl+C) SHALL leave the running state before the worker exits, and an outcome that could not be written because of a database error SHALL be written by a later step of the same worker. Because a stop can interrupt a job at any point, a job handler SHALL be safe to run more than once. `biohackit serve --no-jobs` SHALL start no worker, and `manage.py run_jobs` SHALL run the same jobs from a separate command for hosted instances.
+
+#### Scenario: Queued job runs in the serve process
+- **WHEN** a job of a registered kind is queued while `biohackit serve` runs
+- **THEN** the worker thread of that process runs its handler with the stored payload, the job is marked done with its start and end time, and no connection to a broker is opened
+
+#### Scenario: Failed job is retried then marked failed
+- **WHEN** the handler of a job raises an error on every attempt
+- **THEN** the job is queued again with a delay after each failed attempt until its maximum number of attempts is reached, it is then marked failed with the text of the last error, and the worker goes on to run the next job
+
+#### Scenario: Job interrupted by a stop runs again after restart
+- **WHEN** the process stops while a job is running and `biohackit serve` is started again
+- **THEN** the job is queued again at start and its handler runs again; a job that had already used all its attempts is marked failed instead
+
+#### Scenario: A job is claimed by one worker only
+- **WHEN** two workers try to take the same queued job at the same time
+- **THEN** exactly one of them runs its handler and the other finds no job to run
+
 ### Requirement: Data lives in one data directory
 The system SHALL keep all its persistent state — the database file, uploaded files and imported reference releases — under one data directory, configurable by one setting, with a per-user default for each operating system.
 

@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "protocols",
     "substances",
     "demo",
+    "jobs",
 ]
 
 MIDDLEWARE = [
