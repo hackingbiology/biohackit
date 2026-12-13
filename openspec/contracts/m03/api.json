@@ -1,0 +1,931 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it M03 substance registry API",
+    "version": "1",
+    "description": "Contract of ten of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. The product and extraction routes of the same file are not described yet (x05 d03, later parts; the list PENDING_LATER_PARTS of the test file names them). Every route needs a signed-in user (backend/biohackit/settings.py:241). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723)."
+  },
+  "paths": {
+    "/api/substances/": {
+      "get": {
+        "summary": "Every substance with its codes, in id order, as one list without pages (backend/substances/views.py:82). Any signed-in user.",
+        "responses": {
+          "200": {
+            "description": "The list; empty when no substance is recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Substance" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "summary": "Create a substance from `name`, an optional class with its source and fetch date, and an optional `codes` list (backend/substances/views.py:86, backend/substances/services.py:108). Staff only. Any refused code refuses the whole request and nothing is created.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SubstanceCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created substance with its codes.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Substance" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, the body is not a JSON object or is not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubstanceCreateRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/substances/{pk}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the substance (Django int converter, backend/substances/urls.py:32).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "get": {
+        "summary": "One substance with its codes (backend/substances/views.py:95). Any signed-in user.",
+        "responses": {
+          "200": {
+            "description": "The substance.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Substance" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Change `name` and the class with its source and fetch date (backend/substances/views.py:98, backend/substances/services.py:127). Staff only. Codes are changed through the code routes; a `codes` key is ignored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SubstanceEdit" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The substance after the change.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Substance" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, the body is not a JSON object or is not parseable JSON. An unknown id is answered first, with 404.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubstanceEditRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/substances/{pk}/codes/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the substance (backend/substances/urls.py:33).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Add one code to a substance (backend/substances/views.py:108, backend/substances/services.py:155). Staff only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CodeCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created code.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubstanceCode" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, the same system and code are already recorded on this substance (message under `code`), or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CodeRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/substances/{pk}/codes/{code_id}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the substance (backend/substances/urls.py:34).",
+          "schema": { "type": "integer" }
+        },
+        {
+          "name": "code_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of a code of that substance; a code of another substance gets 404 (backend/substances/views.py:313).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "patch": {
+        "summary": "Correct a code (backend/substances/views.py:312, backend/substances/services.py:162). Staff only. Changing `code`, `system` or `source` needs a new `fetched_on` in the same request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CodeEdit" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The code after the change.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SubstanceCode" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, `fetched_on` is missing for a changed code, the result repeats a code already recorded on this substance, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CodeRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/substances/resolve/": {
+      "post": {
+        "summary": "Resolve a name to one substance, or queue it for review (backend/substances/views.py:199, backend/substances/synonyms.py:142). Any signed-in user. Limited per user by the throttle scope substance_resolve (backend/substances/views.py:197).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NameToResolve" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outcome: `resolved` with the substance, or `ambiguous` with the id of the open review item.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameResolution" }
+              }
+            }
+          },
+          "400": {
+            "description": "`name` or `language` is refused, or the body is not a JSON object or not parseable JSON. Nothing is queued.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NameRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "A request signed in by browser session without a CSRF token.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "429": {
+            "description": "The signed-in user sent more requests than the rate allows (60 per minute by default, SUBSTANCE_RESOLVE_THROTTLE_RATE, backend/biohackit/settings.py:248). A refused 400 request counts too. The `Retry-After` header gives the seconds to wait; headers are not checked by the contract tests.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/substances/synonyms/": {
+      "get": {
+        "summary": "Every synonym, reviewed or not, in id order, as one list without pages (backend/substances/views.py:155). Staff only.",
+        "responses": {
+          "200": {
+            "description": "The list; empty when no synonym is recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Synonym" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      },
+      "post": {
+        "summary": "Create a synonym that is not reviewed yet (backend/substances/views.py:158, backend/substances/synonyms.py:54). Staff only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SynonymCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created synonym; `reviewer` and `reviewed_at` are null.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Synonym" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, a field set by the server was sent, the substance does not exist (message under `substance`), the same name, language and substance are already recorded (message under `name`), or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SynonymRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/substances/synonyms/{synonym_id}/approve/": {
+      "parameters": [
+        {
+          "name": "synonym_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of the synonym (backend/substances/urls.py:28).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Mark a synonym as reviewed by the requesting user, now (backend/substances/views.py:164, backend/substances/synonyms.py:82). Staff only. The request body is not read.",
+        "responses": {
+          "200": {
+            "description": "The synonym with `reviewer` and `reviewed_at` set.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Synonym" }
+              }
+            }
+          },
+          "400": {
+            "description": "The synonym is already reviewed (backend/substances/synonyms.py:84).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/substances/review-queue/": {
+      "get": {
+        "summary": "The names that did not resolve, in id order, as one list without pages (backend/substances/views.py:171). Staff only.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Which items to list: `open` when absent.",
+            "schema": {
+              "type": "string",
+              "enum": ["open", "resolved", "rejected"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items with the wanted status; empty when there is none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ReviewItem" }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`status` is not one of the three values (backend/substances/views.py:174).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/QueueStatusRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" }
+        }
+      }
+    },
+    "/api/substances/review-queue/{item_id}/resolve/": {
+      "parameters": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of the review item (backend/substances/urls.py:30).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Close an open item by naming its substance (backend/substances/views.py:180, backend/substances/synonyms.py:160). Staff only. No synonym is created.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ReviewItemResolve" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The item, now `resolved`, with who resolved it and the substance.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewItem" }
+              }
+            }
+          },
+          "400": {
+            "description": "The item is already closed (message under `detail`), `substance` is not the id of a substance, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewItemRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/substances/review-queue/{item_id}/reject/": {
+      "parameters": [
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of the review item (backend/substances/urls.py:31).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Close an open item without a substance (backend/substances/views.py:188, backend/substances/synonyms.py:175). Staff only. The request body is not read.",
+        "responses": {
+          "200": {
+            "description": "The item, now `rejected`, with who rejected it.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ReviewItem" }
+              }
+            }
+          },
+          "400": {
+            "description": "The item is already closed (backend/substances/synonyms.py:183).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "No credentials were sent, or the token is not valid.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AuthError" }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "The signed-in user is not staff (StaffWritesOnly, backend/substances/views.py:36, on the substance and code routes; IsAdminUser, backend/substances/views.py:118, on the synonym and review-queue routes), or the request is signed in by browser session and carries no CSRF token. The permission is checked before the id and the body are read.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No row has the id in the path. Answered to staff only on a staff-only route: a signed-in user who is not staff gets 403 first.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An error with one plain-English message.",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" }
+        }
+      },
+      "AuthError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A 401 body. Without credentials only `detail` is present; a Bearer token that is not valid adds `code` and `messages` (rest_framework_simplejwt).",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" },
+          "code": { "type": "string" },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["token_class", "token_type", "message"],
+              "properties": {
+                "token_class": { "type": "string" },
+                "token_type": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "SubstanceCode": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One external identifier of a substance, kept as a code string with its source and fetch date (_code_data, backend/substances/views.py:45; model backend/substances/models.py:44). No FHIR or OMOP mapping of a substance code is stated in the repository (Q1720).",
+        "required": ["id", "system", "code", "source", "fetched_on", "provisional"],
+        "properties": {
+          "id": { "type": "integer" },
+          "system": {
+            "type": "string",
+            "enum": ["rxcui", "pubchem_cid", "unii", "atc"],
+            "description": "Which kind of identifier `code` is: the local values of CodeSystem (backend/substances/models.py:12). These are names used by this API, not system URIs."
+          },
+          "code": {
+            "type": "string",
+            "description": "The identifier as entered, after surrounding spaces are removed; at most 64 characters (backend/substances/services.py:14); no format check (backend/substances/services.py:97). Not marked x-coded: the repository states no system URI for any of the four values of `system` (Q1721)."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the code came from; never empty; at most 300 characters (backend/substances/services.py:15)."
+          },
+          "fetched_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the code was fetched from its source, YYYY-MM-DD, not in the future (backend/substances/services.py:45)."
+          },
+          "provisional": {
+            "type": "boolean",
+            "description": "Set by the server: true for every code created through the API (backend/substances/services.py:104)."
+          }
+        }
+      },
+      "Substance": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A substance of the registry with its codes (_substance_data, backend/substances/views.py:56; model backend/substances/models.py:19). The repository maps a tracked intervention of a protocol to OMOP DRUG_EXPOSURE (docs/omop/drug-exposure-mapping.md:3), not a substance of the registry, and states no FHIR mapping for it, so none is written (Q1720).",
+        "required": [
+          "id",
+          "name",
+          "substance_class",
+          "class_source",
+          "class_fetched_on",
+          "codes"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": {
+            "type": "string",
+            "description": "Never empty; at most 200 characters (backend/substances/services.py:12)."
+          },
+          "substance_class": {
+            "type": "string",
+            "description": "A free-text class label; empty when none is recorded (backend/substances/models.py:21). Not a code."
+          },
+          "class_source": {
+            "type": "string",
+            "description": "Where the class comes from; empty exactly when `substance_class` is empty."
+          },
+          "class_fetched_on": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "The day the class was fetched; null exactly when `substance_class` is empty."
+          },
+          "codes": {
+            "type": "array",
+            "description": "The codes of the substance in id order; empty when none is recorded.",
+            "items": { "$ref": "#/components/schemas/SubstanceCode" }
+          }
+        }
+      },
+      "CodeCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a new code (clean_code, backend/substances/services.py:96). `provisional` must not be sent. Other keys are ignored. Request bodies are described and not checked by the contract tests.",
+        "required": ["system", "code", "source", "fetched_on"],
+        "additionalProperties": true,
+        "properties": {
+          "system": {
+            "type": "string",
+            "enum": ["rxcui", "pubchem_cid", "unii", "atc"]
+          },
+          "code": { "type": "string" },
+          "source": { "type": "string" },
+          "fetched_on": { "type": "string", "format": "date" }
+        }
+      },
+      "CodeEdit": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a code correction (update_code, backend/substances/services.py:162): any of the four keys; a key not sent keeps its value. `fetched_on` is required when `code`, `system` or `source` is sent. `provisional` must not be sent. Not checked by the contract tests.",
+        "additionalProperties": true,
+        "properties": {
+          "system": {
+            "type": "string",
+            "enum": ["rxcui", "pubchem_cid", "unii", "atc"]
+          },
+          "code": { "type": "string" },
+          "source": { "type": "string" },
+          "fetched_on": { "type": "string", "format": "date" }
+        }
+      },
+      "SubstanceCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a new substance (create_substance, backend/substances/services.py:108). A class that is not empty needs `class_source` and `class_fetched_on` (clean_class, backend/substances/services.py:58). Other keys are ignored. Not checked by the contract tests.",
+        "required": ["name"],
+        "additionalProperties": true,
+        "properties": {
+          "name": { "type": "string" },
+          "substance_class": { "type": "string" },
+          "class_source": { "type": "string" },
+          "class_fetched_on": { "type": ["string", "null"], "format": "date" },
+          "codes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CodeCreate" }
+          }
+        }
+      },
+      "SubstanceEdit": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a substance change (update_substance, backend/substances/services.py:127): any of the four keys. Sending `substance_class` or `class_source` needs `class_fetched_on` in the same request; an empty `substance_class` clears the source and the date. Not checked by the contract tests.",
+        "additionalProperties": true,
+        "properties": {
+          "name": { "type": "string" },
+          "substance_class": { "type": "string" },
+          "class_source": { "type": "string" },
+          "class_fetched_on": { "type": ["string", "null"], "format": "date" }
+        }
+      },
+      "SubstanceCreateRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a new substance was refused: one message, as text and not as a list, under one key. The key is the refused field; a refused field of an entry of `codes` is named without its position (`system`, `code`, `source`, `fetched_on`, `provisional`); `codes` itself when it is not a list of objects or lists the same code twice; `detail` when the body is not a JSON object (backend/substances/views.py:73) or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "name": { "type": "string" },
+          "substance_class": { "type": "string" },
+          "class_source": { "type": "string" },
+          "class_fetched_on": { "type": "string" },
+          "codes": { "type": "string" },
+          "system": { "type": "string" },
+          "code": { "type": "string" },
+          "source": { "type": "string" },
+          "fetched_on": { "type": "string" },
+          "provisional": { "type": "string" }
+        }
+      },
+      "SubstanceEditRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a substance change was refused: one message, as text, under the refused field, or under `detail` when the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "name": { "type": "string" },
+          "substance_class": { "type": "string" },
+          "class_source": { "type": "string" },
+          "class_fetched_on": { "type": "string" }
+        }
+      },
+      "CodeRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a code was refused: one message, as text, under the refused field (a code already recorded is under `code`, backend/substances/services.py:158), or under `detail` when the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "system": { "type": "string" },
+          "code": { "type": "string" },
+          "source": { "type": "string" },
+          "fetched_on": { "type": "string" },
+          "provisional": { "type": "string" }
+        }
+      },
+      "Synonym": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A name of a substance in one language, with its source (_synonym_data, backend/substances/views.py:121; model backend/substances/models.py:73). It resolves a name only once reviewed. No FHIR or OMOP mapping of a synonym is stated in the repository (Q1720).",
+        "required": [
+          "id",
+          "substance",
+          "name",
+          "language",
+          "source",
+          "reviewer",
+          "reviewed_at"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "substance": {
+            "type": "integer",
+            "description": "The id of the substance."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name as entered, after surrounding spaces are removed; at most 200 characters."
+          },
+          "language": {
+            "type": "string",
+            "description": "A BCP 47 tag kept as typed and not checked (backend/substances/models.py:82); at most 35 characters (backend/substances/synonyms.py:27). Not marked x-coded (Q1721)."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the name comes from; never empty."
+          },
+          "reviewer": {
+            "type": ["integer", "null"],
+            "description": "The id of the staff user who approved the synonym; null before the approval, and again if that account is erased."
+          },
+          "reviewed_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the synonym was approved; null before the approval."
+          }
+        }
+      },
+      "SynonymCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a new synonym (create_synonym, backend/substances/synonyms.py:54). `reviewer`, `reviewed_at` and `normalised_name` must not be sent (backend/substances/synonyms.py:34). Other keys are ignored. Not checked by the contract tests.",
+        "required": ["substance", "name", "language", "source"],
+        "additionalProperties": true,
+        "properties": {
+          "substance": { "type": "integer" },
+          "name": { "type": "string" },
+          "language": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      },
+      "SynonymRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a synonym was refused: one message, as text, under the refused field, or under `detail` when the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "substance": { "type": "string" },
+          "name": { "type": "string" },
+          "language": { "type": "string" },
+          "source": { "type": "string" },
+          "reviewer": { "type": "string" },
+          "reviewed_at": { "type": "string" },
+          "normalised_name": { "type": "string" }
+        }
+      },
+      "ReviewItem": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A submitted name that did not resolve (_item_data, backend/substances/views.py:133; model backend/substances/models.py:132). No FHIR or OMOP mapping is stated in the repository (Q1720).",
+        "required": [
+          "id",
+          "submitted_name",
+          "language",
+          "reason",
+          "candidate_substance_ids",
+          "status",
+          "created_at",
+          "resolved_by",
+          "resolved_substance"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "submitted_name": { "type": "string" },
+          "language": {
+            "type": "string",
+            "description": "The language sent with the name; empty when none was sent."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_match",
+              "unreviewed_synonym",
+              "near_match",
+              "several_substances",
+              "no_code"
+            ],
+            "description": "Why the name did not resolve (ReviewReason, backend/substances/models.py:118)."
+          },
+          "candidate_substance_ids": {
+            "type": "array",
+            "description": "Ids of the substances the name may mean, in increasing order; empty when there is none. Listed only, never attached.",
+            "items": { "type": "integer" }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "resolved", "rejected"],
+            "description": "ReviewStatus (backend/substances/models.py:126)."
+          },
+          "created_at": { "type": "string", "format": "date-time" },
+          "resolved_by": {
+            "type": ["integer", "null"],
+            "description": "The id of the staff user who resolved or rejected the item; null while it is open."
+          },
+          "resolved_substance": {
+            "type": ["integer", "null"],
+            "description": "The id of the substance staff named; null while the item is open and when it was rejected."
+          }
+        }
+      },
+      "QueueStatusRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why `?status=` was refused: one message under `status`, as text (backend/substances/views.py:174).",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string" }
+        }
+      },
+      "ReviewItemResolve": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body that names the substance of a review item (backend/substances/views.py:183). Other keys are ignored. Not checked by the contract tests.",
+        "required": ["substance"],
+        "additionalProperties": true,
+        "properties": {
+          "substance": { "type": "integer" }
+        }
+      },
+      "ReviewItemRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a review item was not resolved: one message, as text, under `substance`, or under `detail` when the item is already closed (backend/substances/synonyms.py:183), the body is not a JSON object or is not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "substance": { "type": "string" }
+        }
+      },
+      "NameToResolve": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a name to resolve (backend/substances/views.py:200). `name`: not empty, at most 200 characters. `language`: optional, text or null, at most 35 characters; it is stored on a queued item and does not filter the match. Other keys are ignored. Not checked by the contract tests.",
+        "required": ["name"],
+        "additionalProperties": true,
+        "properties": {
+          "name": { "type": "string" },
+          "language": { "type": ["string", "null"] }
+        }
+      },
+      "NameRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a name was not looked up: one message, as text, under `name` or `language`, or under `detail` when the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "name": { "type": "string" },
+          "language": { "type": "string" }
+        }
+      },
+      "SubstanceCandidate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A substance the name may mean, shown to staff only (backend/substances/views.py:220).",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        }
+      },
+      "NameResolution": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of ResolveNameView.post (backend/substances/views.py:210). A name resolves only by exact match, after case folding and whitespace collapsing, on a reviewed synonym of exactly one substance that has a stored code (backend/substances/synonyms.py:142). No FHIR or OMOP mapping is stated in the repository (Q1720).",
+        "required": [
+          "status",
+          "reason",
+          "substance",
+          "codes",
+          "review_item_id",
+          "candidates"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["resolved", "ambiguous"]
+          },
+          "reason": {
+            "type": ["string", "null"],
+            "enum": [
+              "no_match",
+              "unreviewed_synonym",
+              "near_match",
+              "several_substances",
+              "no_code",
+              null
+            ],
+            "description": "Null when `status` is `resolved`; otherwise why the name was queued."
+          },
+          "substance": {
+            "description": "The substance when `status` is `resolved`; null otherwise.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/Substance" },
+              { "type": "null" }
+            ]
+          },
+          "codes": {
+            "type": "array",
+            "description": "The codes of the resolved substance, the same as `substance.codes`; empty when `status` is `ambiguous`.",
+            "items": { "$ref": "#/components/schemas/SubstanceCode" }
+          },
+          "review_item_id": {
+            "type": ["integer", "null"],
+            "description": "The id of the open review item when `status` is `ambiguous`; null when `resolved`. A repeated request reuses the open item."
+          },
+          "candidates": {
+            "type": "array",
+            "description": "For a staff user and an `ambiguous` outcome, the substances the name may mean, in id order; empty for every other user and outcome.",
+            "items": { "$ref": "#/components/schemas/SubstanceCandidate" }
+          }
+        }
+      }
+    }
+  }
+}
