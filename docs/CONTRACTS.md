@@ -17,8 +17,10 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 |---|---|---|---|
 | M00 accounts and profiles | `openspec/contracts/m00/api.json` | the nine routes of `backend/accounts/urls.py` | `backend/tests/test_contract_m00.py` |
 | M01 terminology and reference data | `openspec/contracts/m01/api.json` | the two routes of `backend/terminology/urls.py` | `backend/tests/test_contract_m01.py` |
+| M02 biomarkers and labs (lab reports only) | `openspec/contracts/m02/api.json` | seven of the fourteen routes of `backend/core/urls.py` | `backend/tests/test_contract_m02.py` |
 
-The other contracts are written by tasks d02 (part 3: M02 labs), d03 and d05 to d13.
+The other contracts are written by tasks d02 (part 3b: the three result routes and the
+four import routes of M02 labs), d03 and d05 to d13.
 A module directory is named with the module id in lower case: `m00`, `m01`, ...
 (Q1598).
 
@@ -95,6 +97,66 @@ Notes on the M01 contract (`GET /api/terminology/loinc/` and
 - The test file compares the routes and methods of `backend/terminology/urls.py` with
   the contract's paths in both directions, and shows that a missing route, a missing
   method and a contract path that does not resolve are each named.
+
+Notes on the M02 contract, part 3a (the lab report routes under `/api/labs/`:
+completeness, report create, report detail and delete, FHIR export, OMOP export,
+calculated values, PhenoAge):
+
+- Not described yet (part 3b): `results/{pk}/convert/`, `results/{pk}/ranges/`,
+  `results/{pk}/validation/` and the four `imports/...` routes. The test file keeps
+  them in the list `PENDING_PART_3B`. A route of `backend/core/urls.py` that is neither
+  in the contract nor in that list fails the test, and so does a pending path that is
+  not a route or is already in the contract.
+- Mappings, each with the lines of its document cited in the description (Q1695):
+
+  | Schema | Mapping | Stated in |
+  |---|---|---|
+  | `FhirBundle`, `FhirBundleEntry`, `FhirDiagnosticReport`, `FhirObservation`, `FhirOrganization` | `x-fhir`: `Bundle`, `Bundle.entry`, `DiagnosticReport`, `Observation`, `Organization` | `docs/fhir/lab-report-mapping.md` |
+  | `OmopMeasurementRow` | `x-omop: MEASUREMENT` | `docs/omop/measurement-mapping.md` |
+  | `LabResult` (a result in the report API) | `x-fhir: Observation`, `x-omop: MEASUREMENT` | both documents |
+  | `LabReport` (a report in the report API) | `x-fhir: DiagnosticReport` | `docs/fhir/lab-report-mapping.md` |
+
+  The descriptions of `LabResult` and `LabReport` name the fields that have no stated
+  mapping. Every other schema states `x-mapping: none` (Q1696).
+- Coded fields (Q1697): with `http://loinc.org`, every `loinc_code`,
+  `measurement_source_value` and the code of `Observation.code`; with
+  `http://unitsofmeasure.org`, `normalised_unit`, `unit_used` of a calculated input,
+  `unit` of a PhenoAge input and the code of `Observation.valueQuantity`. The unit as
+  the laboratory wrote it (`reported_unit`, and `unit_source_value` of the OMOP row) is
+  free text and is not marked. Lists of local values (`validation_state`, `origin`,
+  the get-based `flag`, refusal reasons) are written as `enum`; a test compares each
+  with the constants of the code.
+- The FHIR export is served as `application/fhir+json`, and the contract says so. The
+  helper reads only `application/json`, so the test validates the Bundle through a
+  copy of the contract in which that one key is renamed, and checks the `Content-Type`
+  header itself. Neither the endpoint, the helper nor the check was changed (Q1698).
+- Statuses listed: the ones the tests receive (Q1702). `403` only on the two operations
+  that change data (browser session without a CSRF token). Another user's report and a
+  missing one get the same `404`. A PhenoAge that cannot be computed is a `200` with a
+  `refusal`; today that is every answer, because no LOINC code is written in the code
+  (Q79), so the result shape is tested with a code map patched in the test. An id that
+  is not digits matches no route and gets the HTML `404` page of the site.
+- Decimals are text (`reported_value`, `normalised_value`, `value`, `value_used`,
+  `value_source_value`), with two exceptions that the contract states: the FHIR
+  `valueQuantity.value` is an exact JSON number, and `value_as_number` of the OMOP row
+  is a JSON floating-point number (see the defects below).
+- A test checks that every `file:line` written in the contract is a line of that file
+  that is not blank. It does not check what the line says.
+- Known defects, not described in the contract. Each has a test that records it and
+  fails when the endpoint is fixed. The list holds what the tests found; it is not a
+  proof that no other request gets a `500`.
+  - `POST /api/labs/reports/` answers `500` when a text holds a lone surrogate
+    (`\ud800` in the JSON), on both databases; nothing is stored (Q1700, ticket
+    `docs/tickets/outbox/m02-lone-surrogate-crashes-report-entry.md`).
+  - `POST /api/labs/reports/` answers `500` when `collected_at` or `reported_at` falls
+    outside the years 1 to 9999 once converted to UTC. On SQLite nothing is stored. On
+    PostgreSQL the report is stored and its detail, FHIR export and OMOP export then
+    answer `500` too (Q1701, ticket
+    `docs/tickets/outbox/m02-date-at-calendar-edge-crashes-report-entry.md`).
+  - The OMOP export writes `value_as_number` as a float: on PostgreSQL a value of 20
+    significant digits loses digits (Q1699, ticket
+    `docs/tickets/outbox/m02-omop-export-value-as-number-is-a-float.md`). The contract
+    declares the field as `number`, as it is today.
 
 ## Where a contract lives and its format
 

@@ -1,0 +1,1184 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it M02 biomarkers and labs API: lab reports",
+    "version": "1",
+    "description": "Contract of the seven lab report routes of backend/core/urls.py (lines 7 to 13), mounted under /api/labs/ (backend/biohackit/api_urls.py:13). Written by hand from backend/core/views.py and the responses the tests in backend/tests/test_contract_m02.py receive. The three result routes and the four import routes of the same file (lines 14 to 20) are not described yet: they are part 3b of task d02 and are kept in a pending list in that test file. Format and keys: docs/CONTRACTS.md. Every route needs a signed-in user (backend/biohackit/settings.py:241) and only ever returns the caller's own data. Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:19) and http://unitsofmeasure.org (backend/core/fhir.py:20). FHIR and OMOP mappings are the ones written in docs/fhir/lab-report-mapping.md and docs/omop/measurement-mapping.md; every other schema states x-mapping: none (Q1695, Q1696). The FHIR export is served as application/fhir+json, not application/json (Q1698)."
+  },
+  "paths": {
+    "/api/labs/completeness/": {
+      "get": {
+        "summary": "Per stored organ-system panel, ordered by name: how many of its expected analytes the caller has a result for, and how old the newest one is (LabCompletenessView, backend/core/views.py:391). Disputed and retracted results do not count (backend/core/completeness.py:26).",
+        "responses": {
+          "200": {
+            "description": "Every stored panel; an empty list when no panel is stored.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Completeness" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/api/labs/reports/": {
+      "post": {
+        "summary": "Type in a lab report and its results (LabReportCreateView, backend/core/views.py:276). The origin is always `manual` and the owner is the caller. All rows are stored together: the first result that is refused stores nothing.",
+        "requestBody": {
+          "required": true,
+          "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LabReportInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The stored report with its results.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LabReport" }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not parseable JSON (one `detail` message), or it is refused (messages per field, backend/core/views.py:283).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/Error" },
+                    { "$ref": "#/components/schemas/LabReportInputError" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" }
+        }
+      }
+    },
+    "/api/labs/reports/{pk}/": {
+      "get": {
+        "summary": "One report of the caller with its results in id order (LabReportDetailView, backend/core/views.py:334).",
+        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "responses": {
+          "200": {
+            "description": "The report.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LabReport" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ReportNotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Roll back an import: the report and its results are deleted (backend/core/views.py:321). A typed report cannot be rolled back.",
+        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "responses": {
+          "204": {
+            "description": "The imported report and its results are deleted. No body (backend/core/views.py:332)."
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/ReportNotFound" },
+          "409": {
+            "description": "The report was typed in (origin `manual`), not imported; nothing is deleted (backend/core/views.py:324).",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/labs/reports/{pk}/fhir/": {
+      "get": {
+        "summary": "The caller's report as a FHIR R4 collection Bundle (LabReportFhirView, backend/core/views.py:339). Elements and their sources: docs/fhir/lab-report-mapping.md.",
+        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "responses": {
+          "200": {
+            "description": "The Bundle, served with the content type application/fhir+json (backend/core/views.py:348). The contract-test helper reads only application/json, so the test reads this schema through a copy of the contract and checks the content type itself (Q1698).",
+            "content": {
+              "application/fhir+json": {
+                "schema": { "$ref": "#/components/schemas/FhirBundle" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ReportNotFound" }
+        }
+      }
+    },
+    "/api/labs/reports/{pk}/omop/": {
+      "get": {
+        "summary": "The results of the caller's report that are not retracted, in id order, as OMOP CDM v5.4 MEASUREMENT rows (LabReportOmopView, backend/core/views.py:352). Columns and their sources: docs/omop/measurement-mapping.md.",
+        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "responses": {
+          "200": {
+            "description": "The rows; an empty list when every result is retracted.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/OmopExport" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ReportNotFound" }
+        }
+      }
+    },
+    "/api/labs/reports/{pk}/calculated/": {
+      "get": {
+        "summary": "Every stored ratio definition, ordered by name, computed from the results of the caller's report (LabReportCalculatedView, backend/core/views.py:375). Nothing is stored.",
+        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "responses": {
+          "200": {
+            "description": "One marker per stored definition; a marker that cannot be computed says why and has no value.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CalculatedMarkers" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ReportNotFound" }
+        }
+      }
+    },
+    "/api/labs/reports/{pk}/phenoage/": {
+      "get": {
+        "summary": "PhenoAge computed from the results of the caller's report (LabReportPhenoAgeView, backend/core/views.py:423). Nothing is stored. No LOINC code of the nine analytes is written in the code yet (backend/core/phenoage_binding.py:42), so today every answer with status 200 is the refusal `analyte_not_mapped`.",
+        "parameters": [
+          { "$ref": "#/components/parameters/ReportId" },
+          {
+            "name": "age_years",
+            "in": "query",
+            "required": true,
+            "description": "The age in years, a finite decimal number (backend/core/views.py:411). Not stored.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result, or a refusal that says why there is none. A refusal is a 200, not an error status (backend/core/views.py:434).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/PhenoAgeResult" },
+                    { "$ref": "#/components/schemas/PhenoAgeRefused" }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`age_years` is missing or is not a finite number (backend/core/views.py:419). An unknown report is answered first, with 404.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AgeError" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ReportNotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ReportId": {
+        "name": "pk",
+        "in": "path",
+        "required": true,
+        "description": "The id of the report: digits only (Django int converter, backend/core/urls.py:9). Any other text matches no route and gets the HTML 404 page of the site, which is not described here.",
+        "schema": { "type": "integer" }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "No credentials were sent, or the token is not valid.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/AuthError" }
+          }
+        }
+      },
+      "CsrfRefused": {
+        "description": "A request signed in by browser session that changes data was sent without a CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:239). A request signed in with a Bearer token never gets this.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "ReportNotFound": {
+        "description": "No report with this id belongs to the caller: there is none, or it is another user's. The two cases get the same answer.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An error with one plain-English message.",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" }
+        }
+      },
+      "AuthError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A 401 body. Without credentials only `detail` is present; a Bearer token that is not valid adds `code` and `messages` (rest_framework_simplejwt).",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" },
+          "code": { "type": "string" },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["token_class", "token_type", "message"],
+              "properties": {
+                "token_class": { "type": "string" },
+                "token_type": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "AgeError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why `?age_years=` was refused: one message under `age_years`, as text, not as a list (backend/core/views.py:419).",
+        "required": ["age_years"],
+        "properties": {
+          "age_years": { "type": "string" }
+        }
+      },
+      "LabReportInput": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/labs/reports/ (backend/core/views.py:283). Not checked by the contract tests. Keys that are not listed are ignored. Limits written in the code and not expressible here: at most 200 results (backend/core/views.py:52); `laboratory`, `method` and `device` at most 200 characters and `reported_unit` at most 64 (backend/core/views.py:53); no NUL character in a text. A request body is not an export, so no mapping is written (Q1696).",
+        "required": ["results"],
+        "properties": {
+          "laboratory": {
+            "type": ["string", "null"],
+            "description": "The laboratory of the report; a result without its own laboratory takes it (backend/core/models.py:341)."
+          },
+          "results": {
+            "type": "array",
+            "description": "At least one result.",
+            "items": {
+              "type": "object",
+              "required": ["loinc_code", "reported_value", "reported_unit"],
+              "properties": {
+                "loinc_code": {
+                  "type": "string",
+                  "x-coded": true,
+                  "x-code-system": "http://loinc.org",
+                  "description": "The LOINC code of a stored analyte (Biomarker.loinc_code); an unknown code is refused."
+                },
+                "reported_value": {
+                  "type": "string",
+                  "description": "A decimal number written as text, at most 40 characters (backend/core/views.py:51), at most 6 decimals and 14 digits before the decimal point (backend/core/models.py:305). A JSON number is refused."
+                },
+                "reported_unit": {
+                  "type": "string",
+                  "description": "The unit as the laboratory wrote it. Kept as given; it need not be a UCUM code."
+                },
+                "laboratory": { "type": ["string", "null"] },
+                "method": { "type": ["string", "null"] },
+                "device": { "type": ["string", "null"] },
+                "collected_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time",
+                  "description": "ISO 8601 date and time with a UTC offset (backend/core/views.py:70)."
+                },
+                "reported_at": {
+                  "type": ["string", "null"],
+                  "format": "date-time",
+                  "description": "ISO 8601 date and time with a UTC offset."
+                }
+              }
+            }
+          }
+        }
+      },
+      "LabReportInputError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a typed report was refused (backend/core/views.py:283). One key is present. `non_field_errors`, `laboratory` and a `results` that is not a usable list give one message as text; a refused result gives, under `results`, its index in the list (as text, from \"0\") and under it a list of messages per field, with `non_field_errors` for a message that belongs to no field (backend/core/views.py:307).",
+        "properties": {
+          "non_field_errors": {
+            "type": "string",
+            "description": "The body is JSON but not an object."
+          },
+          "laboratory": { "type": "string" },
+          "results": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "`results` is missing, is not a list, is empty or has more than 200 items."
+              },
+              {
+                "type": "object",
+                "description": "Key: the index of the first refused result. Value: messages per field of that result.",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Where a stored row comes from, as written by `_source_data` (backend/core/views.py:84). The repository states no FHIR or OMOP mapping for it (Q1696).",
+        "required": ["id", "name", "version", "licence", "url", "retrieved_at"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "version": {
+            "type": "string",
+            "description": "Empty when the source has no version."
+          },
+          "licence": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "retrieved_at": { "type": "string", "format": "date" }
+        }
+      },
+      "SourceName": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The short form of a source, as written by `_source_dict` (backend/core/calculated_markers.py:37). The repository states no FHIR or OMOP mapping for it (Q1696).",
+        "required": ["name", "version", "url"],
+        "properties": {
+          "name": { "type": "string" },
+          "version": {
+            "type": "string",
+            "description": "Empty when the source has no version."
+          },
+          "url": { "type": "string", "format": "uri" }
+        }
+      },
+      "GetbasedProvenance": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "What get-based recorded about one imported value, as written by `_getbased_provenance` (backend/core/views.py:136) from the row described at backend/core/models.py:457. The repository states no FHIR or OMOP mapping for it (Q1696).",
+        "required": [
+          "flag",
+          "flag_text",
+          "edited_label",
+          "manually_edited",
+          "entry_date",
+          "has_marker_sources",
+          "marker_sources",
+          "imported_with"
+        ],
+        "properties": {
+          "flag": {
+            "type": "string",
+            "enum": ["ai_read", "may_be_ai_read", "origin_not_shown", "origin_unknown"],
+            "description": "GetbasedFlag (backend/core/models.py:448). A list of local values; no code system is named for it, so it is not marked as coded (Q1697)."
+          },
+          "flag_text": {
+            "type": "string",
+            "description": "The flag in plain English (backend/core/getbased_import.py:50)."
+          },
+          "edited_label": {
+            "type": ["string", "null"],
+            "description": "A fixed English label when the value was edited in get-based after the import; null otherwise."
+          },
+          "manually_edited": { "type": "boolean" },
+          "entry_date": {
+            "type": "string",
+            "format": "date",
+            "description": "The sample date of the get-based entry. It has no time zone, so `collected_at` of the result stays null."
+          },
+          "has_marker_sources": { "type": "boolean" },
+          "marker_sources": {
+            "type": "object",
+            "description": "The `markerSources` of get-based, kept as they were; all four are null when `has_marker_sources` is false.",
+            "required": ["reported", "file", "at", "snapshot_id"],
+            "properties": {
+              "reported": { "type": ["boolean", "null"] },
+              "file": { "type": ["string", "null"] },
+              "at": {
+                "type": ["string", "null"],
+                "description": "Kept as the text of the archive, not parsed as a date."
+              },
+              "snapshot_id": { "type": ["string", "null"] }
+            }
+          },
+          "imported_with": {
+            "description": "The last import into the date of the entry, which is not proof of the model that read this value; null when get-based recorded none.",
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["model_id", "provider", "qualifier"],
+                "properties": {
+                  "model_id": {
+                    "type": "string",
+                    "description": "The text `unknown` when get-based gave none."
+                  },
+                  "provider": {
+                    "type": "string",
+                    "description": "The text `unknown` when get-based gave none."
+                  },
+                  "qualifier": {
+                    "type": "string",
+                    "description": "A fixed English sentence (backend/core/getbased_import.py:49)."
+                  }
+                }
+              },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "LabResult": {
+        "type": "object",
+        "x-fhir": "Observation",
+        "x-omop": "MEASUREMENT",
+        "description": "One stored lab result, as written by `_result_data` (backend/core/views.py:166) from the model at backend/core/models.py:293. FHIR mapping as stated in docs/fhir/lab-report-mapping.md, lines 40 to 49: Observation.code = http://loinc.org + `loinc_code` (line 41); valueQuantity.value = `reported_value` (line 42); valueQuantity.system and code, or valueQuantity.unit = `reported_unit` (lines 43 and 44); effectiveDateTime = `collected_at` (line 45); issued = `reported_at` (line 46); method.text = `method` (line 47); performer = an Organization named by `laboratory` (lines 48 and 49). OMOP mapping as stated in docs/omop/measurement-mapping.md, lines 26 to 48: measurement_id = `id` (line 26); measurement_date, measurement_datetime and measurement_time = `collected_at` (lines 29 to 31); value_as_number = `normalised_value` (line 34); measurement_source_value = `loinc_code` (line 42); unit_source_value = `normalised_unit`, else `reported_unit` (line 44); value_source_value = `reported_value` (line 46). No mapping is stated for `device`, `validation_state`, `aggregation_eligible`, `plausibility` and `getbased_provenance`, nor a FHIR one for the normalised pair (docs/fhir/lab-report-mapping.md:53), nor an OMOP one for `laboratory`, `method` and `reported_at` (Q1695).",
+        "required": [
+          "id",
+          "loinc_code",
+          "laboratory",
+          "method",
+          "device",
+          "collected_at",
+          "reported_at",
+          "reported_value",
+          "reported_unit",
+          "normalised_value",
+          "normalised_unit",
+          "validation_state",
+          "aggregation_eligible",
+          "plausibility",
+          "getbased_provenance"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "loinc_code": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org",
+            "description": "The LOINC code of the analyte (system URI: backend/core/fhir.py:19)."
+          },
+          "laboratory": {
+            "type": ["string", "null"],
+            "description": "The laboratory of the result, else the one of the report, else null."
+          },
+          "method": { "type": ["string", "null"] },
+          "device": { "type": ["string", "null"] },
+          "collected_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the sample was taken, in UTC."
+          },
+          "reported_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the laboratory reported the value, in UTC."
+          },
+          "reported_value": {
+            "type": "string",
+            "description": "The value as reported: a decimal written as text with six decimal places, for example \"5.500000\"."
+          },
+          "reported_unit": {
+            "type": "string",
+            "description": "The unit as reported. Free text: it is a UCUM code only when it equals a stored one, so it is not marked as coded (Q1697)."
+          },
+          "normalised_value": {
+            "type": ["string", "null"],
+            "description": "The value in the unit of the analyte: a decimal written as text with twelve decimal places; null when no stored conversion applies (backend/core/models.py:422)."
+          },
+          "normalised_unit": {
+            "type": ["string", "null"],
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org",
+            "description": "The UCUM code of the analyte's unit (backend/core/models.py:436; system URI: backend/core/fhir.py:20); null when `normalised_value` is null."
+          },
+          "validation_state": {
+            "type": "string",
+            "enum": ["entered", "user_confirmed", "source_verified", "disputed", "retracted"],
+            "description": "LabResultValidation (backend/core/models.py:201). A list of local values; no code system is named for it, so it is not marked as coded (Q1697)."
+          },
+          "aggregation_eligible": {
+            "type": "boolean",
+            "description": "True when laboratory and method are set and the state is user_confirmed or source_verified (backend/core/models.py:347)."
+          },
+          "plausibility": {
+            "type": "object",
+            "description": "The value against the one stored reference range that applies without knowing age, sex or ancestry (backend/core/views.py:99). Nothing is ever refused for it.",
+            "required": ["status", "range_source"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["within", "outside", "not_checked"],
+                "description": "backend/core/plausibility.py:14."
+              },
+              "range_source": {
+                "description": "The source of the range used; null when the status is not_checked.",
+                "oneOf": [
+                  { "$ref": "#/components/schemas/Source" },
+                  { "type": "null" }
+                ]
+              }
+            }
+          },
+          "getbased_provenance": {
+            "description": "Null for a result that was not imported from get-based.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/GetbasedProvenance" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "LabReport": {
+        "type": "object",
+        "x-fhir": "DiagnosticReport",
+        "description": "One stored lab report with its results, as written by `_report_data` (backend/core/views.py:190) from the model at backend/core/models.py:226. FHIR mapping as stated in docs/fhir/lab-report-mapping.md: a stored lab report is exported as one DiagnosticReport whose `result` holds one reference per result, ordered by id (line 38), which is the list `results` here. The export fills DiagnosticReport.status and code with fixed values, not from a stored field (lines 36 and 37), and no other field of the report has a FHIR source (line 51). The repository states no OMOP mapping for a report, only for its results, so no x-omop is written (Q1695).",
+        "required": [
+          "id",
+          "origin",
+          "import_name",
+          "import_source",
+          "import_format",
+          "import_format_version",
+          "laboratory",
+          "created_at",
+          "original_retained",
+          "original_sha256",
+          "original_size",
+          "results"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "origin": {
+            "type": "string",
+            "enum": ["manual", "import"],
+            "description": "LabReportOrigin (backend/core/models.py:185)."
+          },
+          "import_name": {
+            "type": "string",
+            "description": "The name given to an import; empty for a typed report."
+          },
+          "import_source": {
+            "type": "string",
+            "enum": ["", "getbased"],
+            "description": "LabReportImportSource (backend/core/models.py:190); empty for a typed report and for a CSV import."
+          },
+          "import_format": {
+            "type": "string",
+            "description": "The format of a get-based archive (backend/core/models.py:194); empty when `import_source` is empty."
+          },
+          "import_format_version": {
+            "type": ["integer", "null"],
+            "description": "Null when `import_source` is empty."
+          },
+          "laboratory": { "type": ["string", "null"] },
+          "created_at": { "type": "string", "format": "date-time" },
+          "original_retained": {
+            "type": "boolean",
+            "description": "Whether the imported file is kept in the private store. The file itself is never served."
+          },
+          "original_sha256": {
+            "type": ["string", "null"],
+            "description": "SHA-256 of the imported file as 64 hexadecimal characters; null when there is none."
+          },
+          "original_size": {
+            "type": ["integer", "null"],
+            "description": "Size of the imported file in bytes; null when there is none."
+          },
+          "results": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/LabResult" }
+          }
+        }
+      },
+      "FhirBundle": {
+        "type": "object",
+        "x-fhir": "Bundle",
+        "description": "The FHIR R4 collection Bundle written by `lab_report_to_fhir_bundle` (backend/core/fhir.py:67): the DiagnosticReport first, then one Observation per result in id order, then one Organization per distinct laboratory. Mapping as stated in docs/fhir/lab-report-mapping.md, lines 33 and 34.",
+        "required": ["resourceType", "type", "entry"],
+        "properties": {
+          "resourceType": { "const": "Bundle" },
+          "type": { "const": "collection" },
+          "entry": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FhirBundleEntry" }
+          }
+        }
+      },
+      "FhirBundleEntry": {
+        "type": "object",
+        "x-fhir": "Bundle.entry",
+        "description": "One resource of the Bundle (docs/fhir/lab-report-mapping.md:34).",
+        "required": ["fullUrl", "resource"],
+        "properties": {
+          "fullUrl": {
+            "type": "string",
+            "description": "A `urn:uuid:` value computed from the stored row, so the same row always gives the same value (backend/core/fhir.py:27)."
+          },
+          "resource": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/FhirDiagnosticReport" },
+              { "$ref": "#/components/schemas/FhirObservation" },
+              { "$ref": "#/components/schemas/FhirOrganization" }
+            ]
+          }
+        }
+      },
+      "FhirDiagnosticReport": {
+        "type": "object",
+        "x-fhir": "DiagnosticReport",
+        "description": "The report (docs/fhir/lab-report-mapping.md, lines 35 to 38). `status` and `code.text` are fixed values, because nothing stored says them.",
+        "required": ["resourceType", "status", "code", "result"],
+        "properties": {
+          "resourceType": { "const": "DiagnosticReport" },
+          "status": { "const": "unknown" },
+          "code": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+              "text": { "const": "Laboratory report" }
+            }
+          },
+          "result": {
+            "type": "array",
+            "description": "One reference per result, to the `fullUrl` of its Observation.",
+            "items": {
+              "type": "object",
+              "required": ["reference"],
+              "properties": {
+                "reference": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "FhirObservation": {
+        "type": "object",
+        "x-fhir": "Observation",
+        "description": "One result (docs/fhir/lab-report-mapping.md, lines 39 to 48). An element without a stored source is left out, never filled with a placeholder.",
+        "required": ["resourceType", "status", "code", "valueQuantity"],
+        "properties": {
+          "resourceType": { "const": "Observation" },
+          "status": { "const": "unknown" },
+          "code": {
+            "type": "object",
+            "required": ["coding"],
+            "properties": {
+              "coding": {
+                "type": "array",
+                "description": "Exactly one coding.",
+                "items": {
+                  "type": "object",
+                  "required": ["system", "code"],
+                  "properties": {
+                    "system": { "const": "http://loinc.org" },
+                    "code": {
+                      "type": "string",
+                      "x-coded": true,
+                      "x-code-system": "http://loinc.org",
+                      "description": "Biomarker.loinc_code (docs/fhir/lab-report-mapping.md:41)."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "valueQuantity": {
+            "description": "The value as reported, a JSON number with the stored digits and without trailing zeros (docs/fhir/lab-report-mapping.md:42). With `system` and `code` when the reported unit equals a stored UCUM code (line 43); with `unit` as free text otherwise (line 44).",
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["value", "system", "code"],
+                "properties": {
+                  "value": { "type": "number" },
+                  "system": { "const": "http://unitsofmeasure.org" },
+                  "code": {
+                    "type": "string",
+                    "x-coded": true,
+                    "x-code-system": "http://unitsofmeasure.org"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": ["value", "unit"],
+                "properties": {
+                  "value": { "type": "number" },
+                  "unit": { "type": "string" }
+                }
+              }
+            ]
+          },
+          "effectiveDateTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`collected_at` in UTC; absent when not stored."
+          },
+          "issued": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`reported_at` in UTC; absent when not stored."
+          },
+          "method": {
+            "type": "object",
+            "description": "Absent when the result has no method.",
+            "required": ["text"],
+            "properties": {
+              "text": { "type": "string" }
+            }
+          },
+          "performer": {
+            "type": "array",
+            "description": "One reference to the `fullUrl` of the Organization of the laboratory; absent when the result has no laboratory.",
+            "items": {
+              "type": "object",
+              "required": ["reference"],
+              "properties": {
+                "reference": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "FhirOrganization": {
+        "type": "object",
+        "x-fhir": "Organization",
+        "description": "A laboratory, by name only (docs/fhir/lab-report-mapping.md:49).",
+        "required": ["resourceType", "name"],
+        "properties": {
+          "resourceType": { "const": "Organization" },
+          "name": { "type": "string" }
+        }
+      },
+      "OmopExport": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The wrapper of the OMOP export (backend/core/views.py:366, docs/omop/measurement-mapping.md:52). The mapping is on the rows.",
+        "required": ["omop_cdm_version", "columns", "rows"],
+        "properties": {
+          "omop_cdm_version": {
+            "const": "5.4",
+            "description": "backend/core/omop.py:14."
+          },
+          "columns": {
+            "type": "array",
+            "description": "The 23 column names of MEASUREMENT in the order of the v5.4 DDL (backend/core/omop.py:16).",
+            "items": { "type": "string" }
+          },
+          "rows": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/OmopMeasurementRow" }
+          }
+        }
+      },
+      "OmopMeasurementRow": {
+        "type": "object",
+        "x-omop": "MEASUREMENT",
+        "description": "One result as an OMOP CDM v5.4 MEASUREMENT row, written by `lab_result_to_omop_measurement` (backend/core/omop.py:43). Columns and sources as stated in docs/omop/measurement-mapping.md, lines 26 to 48. A column without a stored, cited source is always null, also the three the DDL declares NOT NULL (`person_id`, `measurement_concept_id`, `measurement_type_concept_id`): no concept id is ever produced (docs/omop/measurement-mapping.md:15), so the rows cannot be loaded into an OMOP database as they are.",
+        "required": [
+          "measurement_id",
+          "person_id",
+          "measurement_concept_id",
+          "measurement_date",
+          "measurement_datetime",
+          "measurement_time",
+          "measurement_type_concept_id",
+          "operator_concept_id",
+          "value_as_number",
+          "value_as_concept_id",
+          "unit_concept_id",
+          "range_low",
+          "range_high",
+          "provider_id",
+          "visit_occurrence_id",
+          "visit_detail_id",
+          "measurement_source_value",
+          "measurement_source_concept_id",
+          "unit_source_value",
+          "unit_source_concept_id",
+          "value_source_value",
+          "measurement_event_id",
+          "meas_event_field_concept_id"
+        ],
+        "properties": {
+          "measurement_id": {
+            "type": "integer",
+            "description": "The id of the result."
+          },
+          "person_id": { "type": "null" },
+          "measurement_concept_id": { "type": "null" },
+          "measurement_date": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "The UTC date of `collected_at`; null when the result has none. `reported_at` is never used."
+          },
+          "measurement_datetime": {
+            "type": ["string", "null"],
+            "description": "`collected_at` in UTC, written without an offset, for example \"2026-01-01T08:00:00\"; null when the result has none."
+          },
+          "measurement_time": {
+            "type": ["string", "null"],
+            "description": "The UTC time of `collected_at` as HH:MM:SS; null when the result has none."
+          },
+          "measurement_type_concept_id": { "type": "null" },
+          "operator_concept_id": { "type": "null" },
+          "value_as_number": {
+            "type": ["number", "null"],
+            "description": "The normalised value as a JSON number; null when the result is not normalised. Unlike every other decimal of this contract it is not text: Django REST framework writes the decimal as a binary floating-point number, so a value with more than about 15 significant digits loses digits here (Q1699). The exact reported value is in `value_source_value`."
+          },
+          "value_as_concept_id": { "type": "null" },
+          "unit_concept_id": { "type": "null" },
+          "range_low": { "type": "null" },
+          "range_high": { "type": "null" },
+          "provider_id": { "type": "null" },
+          "visit_occurrence_id": { "type": "null" },
+          "visit_detail_id": { "type": "null" },
+          "measurement_source_value": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org",
+            "description": "The LOINC code of the analyte (docs/omop/measurement-mapping.md:42)."
+          },
+          "measurement_source_concept_id": { "type": "null" },
+          "unit_source_value": {
+            "type": "string",
+            "description": "The normalised unit when `value_as_number` is set, else the unit as reported (docs/omop/measurement-mapping.md:44). The second is free text, so the field is not marked as coded (Q1697)."
+          },
+          "unit_source_concept_id": { "type": "null" },
+          "value_source_value": {
+            "type": "string",
+            "description": "The value as reported, a decimal written as text with six decimal places (docs/omop/measurement-mapping.md:46)."
+          },
+          "measurement_event_id": { "type": "null" },
+          "meas_event_field_concept_id": { "type": "null" }
+        }
+      },
+      "CalculatedInput": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One of the two results a ratio was computed from, as written by `_bind` (backend/core/calculated_markers.py:78). The repository states no FHIR or OMOP mapping for a calculated marker or its inputs (Q1696).",
+        "required": [
+          "role",
+          "lab_result_id",
+          "loinc_code",
+          "value_used",
+          "unit_used",
+          "reported_value",
+          "reported_unit",
+          "collected_at",
+          "reported_at",
+          "converted",
+          "conversion_source"
+        ],
+        "properties": {
+          "role": { "type": "string", "enum": ["numerator", "denominator"] },
+          "lab_result_id": { "type": "integer" },
+          "loinc_code": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org",
+            "description": "System URI: backend/core/fhir.py:19."
+          },
+          "value_used": {
+            "type": "string",
+            "description": "The value that entered the division, a decimal written as text."
+          },
+          "unit_used": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org",
+            "description": "The UCUM code of the unit the definition asks for (Unit.ucum_code, backend/core/calculated_markers.py:103; system URI: backend/core/fhir.py:20)."
+          },
+          "reported_value": {
+            "type": "string",
+            "description": "A decimal written as text with six decimal places."
+          },
+          "reported_unit": {
+            "type": "string",
+            "description": "The unit as reported; free text, not marked as coded (Q1697)."
+          },
+          "collected_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "reported_at": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "converted": {
+            "type": "boolean",
+            "description": "False when the value was reported in the unit asked for."
+          },
+          "conversion_source": {
+            "description": "The source of the stored conversion factor; null when no factor was used.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/SourceName" },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "CalculatedMarkerComputed": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A ratio that was computed (backend/core/calculated_markers.py:121). No mapping stated (Q1696).",
+        "required": ["name", "calculated", "source", "status", "value", "unit_note", "inputs"],
+        "properties": {
+          "name": { "type": "string" },
+          "calculated": {
+            "const": true,
+            "description": "Always true: the label that this is not a measured value."
+          },
+          "source": { "$ref": "#/components/schemas/SourceName" },
+          "status": { "const": "computed" },
+          "value": {
+            "type": "string",
+            "description": "The quotient, a decimal written as text with up to 28 significant digits, never rounded for display (backend/core/calculated_markers.py:27)."
+          },
+          "unit_note": {
+            "type": "string",
+            "description": "An English sentence naming the two units of the inputs. Free text, not a UCUM code."
+          },
+          "inputs": {
+            "type": "array",
+            "description": "The numerator, then the denominator.",
+            "items": { "$ref": "#/components/schemas/CalculatedInput" }
+          }
+        }
+      },
+      "CalculatedMarkerNotComputable": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A ratio that could not be computed (backend/core/calculated_markers.py:117). No mapping stated (Q1696).",
+        "required": ["name", "calculated", "source", "status", "value", "reasons"],
+        "properties": {
+          "name": { "type": "string" },
+          "calculated": { "const": true },
+          "source": { "$ref": "#/components/schemas/SourceName" },
+          "status": { "const": "not_computable" },
+          "value": { "type": "null" },
+          "reasons": {
+            "type": "array",
+            "description": "One or two reasons, numerator first (backend/core/calculated_markers.py:60).",
+            "items": {
+              "type": "string",
+              "enum": [
+                "missing_input:numerator",
+                "missing_input:denominator",
+                "ambiguous_input:numerator",
+                "ambiguous_input:denominator",
+                "unit_not_convertible:numerator",
+                "unit_not_convertible:denominator",
+                "denominator_zero"
+              ]
+            }
+          }
+        }
+      },
+      "CalculatedMarkers": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of LabReportCalculatedView.get (backend/core/views.py:385).",
+        "required": ["report_id", "markers"],
+        "properties": {
+          "report_id": { "type": "integer" },
+          "markers": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "$ref": "#/components/schemas/CalculatedMarkerComputed" },
+                { "$ref": "#/components/schemas/CalculatedMarkerNotComputable" }
+              ]
+            }
+          },
+          "note": {
+            "const": "no_definitions_stored",
+            "description": "Present only when `markers` is empty (backend/core/views.py:387)."
+          }
+        }
+      },
+      "PanelMarker": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An expected analyte of a panel (backend/core/completeness.py:40). No mapping stated (Q1696).",
+        "required": ["biomarker_id", "loinc_code"],
+        "properties": {
+          "biomarker_id": { "type": "integer" },
+          "loinc_code": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org",
+            "description": "System URI: backend/core/fhir.py:19."
+          }
+        }
+      },
+      "PanelCompleteness": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Completeness and freshness of one stored organ-system panel for the caller (backend/core/completeness.py:44). No mapping stated (Q1696).",
+        "required": [
+          "name",
+          "source",
+          "expected_count",
+          "present_count",
+          "present",
+          "missing",
+          "last_collected_at",
+          "age_days",
+          "sparse"
+        ],
+        "properties": {
+          "name": { "type": "string" },
+          "source": { "$ref": "#/components/schemas/SourceName" },
+          "expected_count": { "type": "integer" },
+          "present_count": { "type": "integer" },
+          "present": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PanelMarker" }
+          },
+          "missing": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PanelMarker" }
+          },
+          "last_collected_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "The newest `collected_at`, else `reported_at`, of the results that count; null when none has a date."
+          },
+          "age_days": {
+            "type": ["integer", "null"],
+            "description": "Whole days from `last_collected_at` to now; null when `last_collected_at` is null."
+          },
+          "sparse": {
+            "type": "boolean",
+            "description": "True when at least one expected analyte is missing."
+          }
+        }
+      },
+      "Completeness": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of LabCompletenessView.get (backend/core/views.py:403).",
+        "required": ["panels"],
+        "properties": {
+          "panels": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PanelCompleteness" }
+          }
+        }
+      },
+      "PhenoAgeRefused": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why no PhenoAge was computed (backend/core/views.py:434). No mapping stated (Q1696).",
+        "required": ["refusal"],
+        "properties": {
+          "refusal": {
+            "type": "object",
+            "required": ["reason", "field"],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "analyte_not_mapped",
+                  "ambiguous_analyte",
+                  "unit_not_convertible",
+                  "missing_input",
+                  "not_finite_input",
+                  "crp_not_positive",
+                  "mortality_score_out_of_range"
+                ],
+                "description": "backend/core/phenoage_binding.py:21 and backend/core/phenoage.py:44."
+              },
+              "field": {
+                "type": ["string", "null"],
+                "description": "The input the reason is about, by its name in the code (for example `albumin_g_per_l`); null for `mortality_score_out_of_range`."
+              }
+            }
+          }
+        }
+      },
+      "PhenoAgeResult": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "PhenoAge and the inputs it was computed from (backend/core/views.py:440). No mapping stated (Q1696).",
+        "required": [
+          "phenoage_years",
+          "mortality_score",
+          "xb",
+          "constants_version",
+          "inputs",
+          "method"
+        ],
+        "properties": {
+          "phenoage_years": { "type": "number" },
+          "mortality_score": { "type": "number" },
+          "xb": {
+            "type": "number",
+            "description": "The linear predictor."
+          },
+          "constants_version": {
+            "type": "string",
+            "description": "backend/core/phenoage.py:18."
+          },
+          "inputs": {
+            "type": "array",
+            "description": "The nine analytes, in the order of the code.",
+            "items": {
+              "type": "object",
+              "required": ["field", "lab_result_id", "value", "unit", "converted"],
+              "properties": {
+                "field": { "type": "string" },
+                "lab_result_id": { "type": "integer" },
+                "value": {
+                  "type": "number",
+                  "description": "The value that entered the computation, in `unit`."
+                },
+                "unit": {
+                  "type": "string",
+                  "x-coded": true,
+                  "x-code-system": "http://unitsofmeasure.org",
+                  "description": "The unit the method asks for, in UCUM spelling (backend/core/phenoage_binding.py:25; system URI: backend/core/fhir.py:20)."
+                },
+                "converted": { "type": "boolean" }
+              }
+            }
+          },
+          "method": {
+            "type": "string",
+            "description": "A fixed text naming the method and the file with its constants (backend/core/views.py:408)."
+          }
+        }
+      }
+    }
+  }
+}
