@@ -16,10 +16,11 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 | Module | Contract | Endpoints | Tests |
 |---|---|---|---|
 | M00 accounts and profiles | `openspec/contracts/m00/api.json` | the nine routes of `backend/accounts/urls.py` | `backend/tests/test_contract_m00.py` |
+| M01 terminology and reference data | `openspec/contracts/m01/api.json` | the two routes of `backend/terminology/urls.py` | `backend/tests/test_contract_m01.py` |
 
-The other contracts are written by tasks d02 (part 2: M01 terminology, part 3: M02
-labs), d03 and d05 to d13. A module directory is named with the module id in lower
-case: `m00`, `m01`, ... (Q1598).
+The other contracts are written by tasks d02 (part 3: M02 labs), d03 and d05 to d13.
+A module directory is named with the module id in lower case: `m00`, `m01`, ...
+(Q1598).
 
 Notes on the M00 contract:
 
@@ -48,6 +49,52 @@ Notes on the M00 contract:
     `docs/tickets/outbox/m00-token-refresh-after-erasure-crashes.md`).
 - The test file compares the routes and methods of `backend/accounts/urls.py` with the
   contract's paths, so a new account route fails until it is described.
+
+Notes on the M01 contract (`GET /api/terminology/loinc/` and
+`GET /api/terminology/biomarkers/{loinc_code}/ranges/`):
+
+- Coded fields and where each system is stated:
+
+  | Field | `x-code-system` | Stated in |
+  |---|---|---|
+  | `LoincTerm.loinc_num`, `Biomarker.loinc_code`, the path parameter `loinc_code` | `http://loinc.org` | `backend/core/fhir.py:19` |
+  | `unit` of `Biomarker`, `ReferenceRange`, `OptimalRange`, `SafetyThreshold` | `http://unitsofmeasure.org` | `backend/core/fhir.py:20` |
+
+  No other field is marked. The LOINC columns `system`, `property`, `scale_type` and
+  `status` are returned as the text of the imported file, and `evidence_grade` is free
+  text (Q1622). A test compares the two URIs with the constants of
+  `backend/core/fhir.py`.
+- Mappings: `LoincTerm` states `x-omop: CONCEPT`, as written in the docstring of the
+  model (`backend/terminology/models.py:201`: concept_code = `loinc_num`, concept_name
+  = `long_common_name`, vocabulary = the source). No FHIR mapping of a LOINC term is
+  stated in the repository, so none is written (Q1620). Every other schema states
+  `x-mapping: none`: the repository maps a stored lab result to FHIR and OMOP
+  (`docs/fhir/lab-report-mapping.md`, `docs/omop/measurement-mapping.md`), not the
+  analyte, its ranges or a source, and the FHIR export does not emit
+  `Observation.referenceRange` (`docs/fhir/lab-report-mapping.md:52`) (Q1621).
+- Statuses listed: the ones the tests receive (Q1623).
+  - LOINC search: `200`; `400` (`q` missing, empty or over 200 characters: one message
+    under `q`, as text); `401`; `404` (`page` is not a page of the result); `429` (over
+    the rate of the scope `loinc_search`; the `Retry-After` header is not checked).
+  - Ranges: `200`; `400` (`value` is not a finite decimal: one message under `value`);
+    `401`; `404` (unknown `loinc_code`, answered before `value` is read).
+  - Not listed: `405` (as for M00, Q1600). `HEAD` answers like `GET` without a body and
+    is not a separate operation. There is no `403`: both routes only read, so a
+    browser-session request needs no CSRF token.
+- Decimals are text: `low`, `high` (six decimal places) and `value`. `low`, `high`,
+  `status`, `value` and `optimal` may be null. The four provenance fields of
+  `OptimalRange` are declared as text that is never null, because the endpoint only
+  returns an optimal range with complete provenance (Q1624).
+- Query parameters are described in the contract but not checked: the helper validates
+  response bodies only.
+- Known defect, not described in the contract: on PostgreSQL a NUL character (`%00`) in
+  `q` or in `loinc_code` gets a `500` (Q1625, ticket
+  `docs/tickets/outbox/m01-nul-character-crashes-terminology-endpoints.md`). On SQLite
+  the same requests get the `200` (empty page) and `404` of the contract. A test
+  records both and fails when the endpoints are fixed.
+- The test file compares the routes and methods of `backend/terminology/urls.py` with
+  the contract's paths in both directions, and shows that a missing route, a missing
+  method and a contract path that does not resolve are each named.
 
 ## Where a contract lives and its format
 
