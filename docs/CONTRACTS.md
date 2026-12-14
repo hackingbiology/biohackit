@@ -18,7 +18,8 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 | M00 accounts and profiles | `openspec/contracts/m00/api.json` | the nine routes of `backend/accounts/urls.py` | `backend/tests/test_contract_m00.py` |
 | M01 terminology and reference data | `openspec/contracts/m01/api.json` | the two routes of `backend/terminology/urls.py` | `backend/tests/test_contract_m01.py` |
 | M02 biomarkers and labs | `openspec/contracts/m02/api.json` | the fourteen routes of `backend/core/urls.py` (lab reports, results, imports) | `backend/tests/test_contract_m02.py` |
-| M03 substances and protocols | `openspec/contracts/m03/api.json` | the eighteen routes of `backend/substances/urls.py` and the eleven protocol routes of `backend/protocols/urls.py` and `public_urls.py` (M04 routes of those files and the daily-log routes pending) | `backend/tests/test_contract_m03.py`, `backend/tests/test_contract_m03_protocols.py` |
+| M03 substances and protocols | `openspec/contracts/m03/api.json` | the eighteen routes of `backend/substances/urls.py` and the eleven protocol routes of `backend/protocols/urls.py` and `public_urls.py` (the M04 routes of those files are in the M04 row) | `backend/tests/test_contract_m03.py`, `backend/tests/test_contract_m03_protocols.py` |
+| M04 therapies and daily log | `openspec/contracts/m04/api.json` | the five therapy routes of `backend/protocols/urls.py` and the four routes of `backend/protocols/daily_log_urls.py` (nutrition and exercise routes pending, part 5) | `backend/tests/test_contract_m04.py` |
 
 The other contracts are written by tasks d03 and d05 to d13.
 A module directory is named with the module id in lower case: `m00`, `m01`, ...
@@ -97,6 +98,8 @@ Notes on the M01 contract (`GET /api/terminology/loinc/` and
 - The test file compares the routes and methods of `backend/terminology/urls.py` with
   the contract's paths in both directions, and shows that a missing route, a missing
   method and a contract path that does not resolve are each named.
+
+Notes on the M04 contract (therapies and the daily log): see `docs/contracts/m04.md`.
 
 Notes on the M02 contract (all fourteen routes of `backend/core/urls.py`): see
 `docs/contracts/m02.md`.

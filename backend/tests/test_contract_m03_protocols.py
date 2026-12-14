@@ -4,8 +4,9 @@
 The eleven protocol routes (nine owner routes of backend/protocols/urls.py and the two
 public routes of backend/protocols/public_urls.py) are called through the Django test
 client and the real response is checked against the contract, for each status the
-contract lists. PENDING names the routes of the same URL files that a later part of d03
-describes: the M04 therapy, nutrition and exercise routes and the daily-log routes. All
+contract lists. The therapy and daily-log routes belong to the M04 contract
+(test_contract_m04.py) and are left out here. PENDING names the routes of the same URL
+file that a later part of d03 describes: the M04 nutrition and exercise routes. All
 rows are hand-written synthetic fixtures (invented names, TEST- labels): no real
 substance, dose, code or citation.
 """
@@ -26,7 +27,7 @@ from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import User
-from protocols import daily_log_urls, public_urls, views
+from protocols import public_urls, views
 from protocols import urls as protocol_urls
 from protocols.models import Protocol
 from substances.models import Product, ProductIngredient, Substance
@@ -40,7 +41,6 @@ CONTRACT_PATH = check.DEFAULT_ROOT / "m03" / "api.json"
 CONTRACT = load_contract(CONTRACT_PATH)
 PREFIX = "/api/protocols/"
 PUBLIC_PREFIX = "/api/public/protocols/"
-DAILY_PREFIX = "/api/daily-log/"
 LIST = PREFIX
 DETAIL = PREFIX + "{pk}/"
 VERSIONS = PREFIX + "{pk}/versions/"
@@ -65,13 +65,8 @@ DESCRIBED = {
     PUBLIC,
     PUBLIC_DETAIL,
 }
-# Routes of the three URL files that a later part of d03 will describe (M04).
+# Routes of the URL files that a later part of d03 will describe (M04 nutrition, exercise).
 PENDING: dict[str, set[str]] = {
-    PREFIX + "therapy-types/": {"get", "post"},
-    PREFIX + "therapies/": {"get", "post"},
-    PREFIX + "therapies/{pk}/": {"get"},
-    PREFIX + "therapies/{pk}/sessions/": {"get", "post"},
-    PREFIX + "therapy-sessions/{pk}/state/": {"post"},
     PREFIX + "nutrition/plan/": {"get", "put"},
     PREFIX + "nutrition/adherence/": {"get"},
     PREFIX + "nutrition/adherence/{day}/": {"delete", "get", "put"},
@@ -83,10 +78,6 @@ PENDING: dict[str, set[str]] = {
         "get",
         "put",
     },
-    DAILY_PREFIX + "today/": {"get"},
-    DAILY_PREFIX + "intakes/": {"get"},
-    DAILY_PREFIX + "intakes/{pk}/state/": {"post"},
-    DAILY_PREFIX + "therapy-sessions/": {"get"},
 }
 SOURCE = "synthetic contract fixture"
 UNKNOWN = 999999
@@ -318,12 +309,20 @@ def _resolves(target: str) -> bool:
 Routes = list[tuple[str, list[URLPattern]]]
 
 
+M04_VIEW_MODULES = {"protocols.therapy_views", "protocols.daily_log_views"}
+
+
 def served_routes() -> Routes:
-    """The three URL files and the prefix each is mounted under
-    (backend/biohackit/api_urls.py:15-17)."""
+    """The routes of the protocols and public URL files and the prefix each is mounted
+    under (backend/biohackit/api_urls.py:15,17), without the therapy routes: those are
+    the M04 contract's (test_contract_m04.py)."""
+    owner = [
+        pattern
+        for pattern in protocol_urls.urlpatterns
+        if pattern.callback.view_class.__module__ not in M04_VIEW_MODULES  # type: ignore[attr-defined]
+    ]
     return [
-        (PREFIX, list(protocol_urls.urlpatterns)),
-        (DAILY_PREFIX, list(daily_log_urls.urlpatterns)),
+        (PREFIX, owner),
         (PUBLIC_PREFIX, list(public_urls.urlpatterns)),
     ]
 
@@ -373,7 +372,8 @@ def test_every_protocol_route_and_method_is_in_the_contract_or_pending():
     assert scoped == DESCRIBED
     assert len(protocol_urls.urlpatterns) == 9 + 12  # nine owner routes, twelve M04
     assert len(public_urls.urlpatterns) == 2
-    assert len(daily_log_urls.urlpatterns) == 4
+    owner = served_routes()[0][1]
+    assert len(owner) == 9 + 7  # nine owner routes, seven pending nutrition, exercise
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -395,7 +395,7 @@ def test_a_route_added_without_a_contract_entry_is_named():
     ]
     public = path("<int:pk>/copy/", views.PublicProtocolDetailView.as_view())
     routes = served_routes()
-    routes[2] = (PUBLIC_PREFIX, [*routes[2][1], public])
+    routes[1] = (PUBLIC_PREFIX, [*routes[1][1], public])
     assert route_differences(CONTRACT, PENDING, routes) == [
         f"GET {PUBLIC_PREFIX}{{pk}}/copy/: neither in the contract nor pending"
     ]
@@ -442,10 +442,12 @@ def test_a_pending_route_that_is_not_served_or_is_described_is_named():
         f"{FORK}: in the contract and still listed as pending"
     ]
     fewer = {
-        key: value for key, value in PENDING.items() if key != DAILY_PREFIX + "today/"
+        key: value
+        for key, value in PENDING.items()
+        if key != PREFIX + "nutrition/tdee/"
     }
     assert route_differences(CONTRACT, fewer, served_routes()) == [
-        f"GET {DAILY_PREFIX}today/: neither in the contract nor pending"
+        f"GET {PREFIX}nutrition/tdee/: neither in the contract nor pending"
     ]
 
 

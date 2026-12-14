@@ -1,0 +1,1538 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it M04 API: therapies and the daily log",
+    "version": "1",
+    "description": "Contract of nine routes (eleven methods): the five therapy routes of backend/protocols/urls.py:7-14, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the four daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16). Written by hand from backend/protocols/therapy_views.py, daily_log_views.py, therapy.py, intake.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise routes of backend/protocols/urls.py:15-24 are still to describe (part 5). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
+  },
+  "paths": {
+    "/api/protocols/therapy-types/": {
+      "get": {
+        "summary": "The signed-in user's therapy types with their parameters (backend/protocols/therapy_views.py:TherapyTypeListCreateView), as one list without pages.",
+        "responses": {
+          "200": {
+            "description": "The list; empty when the user has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TherapyType"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a therapy type with its parameters (backend/protocols/therapy.py:create_therapy_type). Names are unique per user; at most 100 types and 50 parameters per type (engineering defaults, Q211).",
+        "responses": {
+          "201": {
+            "description": "The new type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TherapyType"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, or a name or a parameter is missing, too long, repeated or has an unknown key, or the user already has the name or the cap.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
+        }
+      }
+    },
+    "/api/protocols/therapies/": {
+      "get": {
+        "summary": "The signed-in user's configured therapies, as one list without pages (backend/protocols/therapy_views.py:TherapyListCreateView).",
+        "responses": {
+          "200": {
+            "description": "The list; empty when the user has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Therapy"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "post": {
+        "summary": "Configure a therapy: a type of the user, a cadence, a start date and the values (backend/protocols/therapy.py:configure_therapy). At most 50 therapies per user (Q211).",
+        "responses": {
+          "201": {
+            "description": "The new therapy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Therapy"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, the start date is not a date, `therapy_type` is not the id of one of the user's types, or the cadence or a value is refused (unknown key, wrong unit, not a plain decimal, a parameter the type does not have, the cap).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
+        }
+      }
+    },
+    "/api/protocols/therapies/{pk}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the therapy (Django int converter, backend/protocols/urls.py:9).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "One therapy of the signed-in user (backend/protocols/therapy_views.py:TherapyDetailView).",
+        "responses": {
+          "200": {
+            "description": "The therapy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Therapy"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/OwnerNotFound"
+          }
+        }
+      }
+    },
+    "/api/protocols/therapies/{pk}/sessions/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the therapy (Django int converter, backend/protocols/urls.py:10).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "The stored sessions of one therapy, one page at a time (backend/protocols/therapy_views.py:TherapySessionsView). Reading creates nothing.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "From 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "Up to 500; 100 by default.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TherapySessionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No therapy of the signed-in user has the id, or the page is past the end of the list (`Invalid page.`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create the missing sessions of a window of dates, all pending; existing rows are untouched (backend/protocols/therapy.py:generate_therapy_sessions). Answers 200, not 201, with every session of the days of the window (Q1823). Rate limited per user (scope therapy_sessions, 10 per minute by default).",
+        "responses": {
+          "200": {
+            "description": "The sessions of the window, new and existing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TherapySession"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, `from` or `to` is not a date, the window is more than 366 days before or after today, or the therapy would hold more than 10000 sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/OwnerNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/therapy-sessions/{pk}/state/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the therapy session (Django int converter, backend/protocols/urls.py:11-14).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Mark one therapy session of the signed-in user: done, partial, skipped or missed (backend/protocols/therapy.py:set_session_state). Only that session changes.",
+        "responses": {
+          "200": {
+            "description": "The session with its state and the time it was set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TherapySession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, or `state` is missing or not one of the four names.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/OwnerNotFound"
+          }
+        }
+      }
+    },
+    "/api/daily-log/today/": {
+      "get": {
+        "summary": "Everything due for the signed-in user on one date, in one read (backend/protocols/daily_log_views.py:TodayView). Writes nothing. Rate limited per user (scope daily_today, 60 per minute by default).",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "The day, such as 2026-01-31.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items due.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Today"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`date` is missing or not a date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/daily-log/intakes/": {
+      "get": {
+        "summary": "The intakes due on one date, grouped by slot, with in-app reminders (backend/protocols/daily_log_views.py:DailyIntakesView). Writes nothing.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "The day, such as 2026-01-31.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The intakes and reminders; empty lists when nothing is due.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyIntakes"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`date` is missing or not a date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/daily-log/intakes/{pk}/state/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the intake event (Django int converter, backend/protocols/daily_log_urls.py:8).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Mark one intake of the signed-in user, with an optional entered amount and unit (backend/protocols/intake.py:set_intake_state). Rate limited per user (scope intake_state, 60 per minute by default).",
+        "responses": {
+          "200": {
+            "description": "The intake after it was marked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, has a key other than state, amount and unit, `state` is not one of the four names, or the amount or unit is refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/OwnerNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/daily-log/therapy-sessions/": {
+      "get": {
+        "summary": "The stored therapy sessions due on one day or in a range of at most 31 days, one page at a time (backend/protocols/daily_log_views.py:DailyTherapySessionsView). Writes nothing. Rate limited per user (scope daily_therapy_sessions, 60 per minute by default).",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "One day. Give either `date`, or both `from` and `to`.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First day of a range.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last day of a range.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "From 1.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "Up to 500; 100 by default.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyTherapySessions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Neither or both of `date` and a range were given, a date is not a date, `to` is before `from`, or the range is longer than 31 days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/PageNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "No credentials were sent, or the token is not valid.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthError"
+            }
+          }
+        }
+      },
+      "CsrfRefused": {
+        "description": "The request is signed in by browser session and carries no CSRF token. These routes are open to any signed-in user, so no other 403 exists. The check runs before the id and the body are read.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "OwnerNotFound": {
+        "description": "No row of the signed-in user has the id in the path. Another user's row and a missing row get the same answer.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Throttled": {
+        "description": "The signed-in user is over the rate limit of this route (a per-user throttle scope). `Retry-After` gives the seconds to wait.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PageNotFound": {
+        "description": "The page asked for is past the end of the list (DRF NotFound, `Invalid page.`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An error with one plain-English message.",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A 401 body. Without credentials only `detail` is present; a Bearer token that is not valid adds `code` and `messages` (rest_framework_simplejwt).",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "token_class",
+                "token_type",
+                "message"
+              ],
+              "properties": {
+                "token_class": {
+                  "type": "string"
+                },
+                "token_type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Refusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a request was refused: one message, as text, under one key. The key is the refused field (`start_date`, `therapy_type`, `from`, `to`, `date`, `state`), or `detail` (a body that is not a JSON object or not parseable JSON, a rule of the service such as a duplicate name, a window out of range, an unknown key, a range given with both `date` and `from`). The keys cannot be listed, so any key holds text; the tests assert that there is exactly one key (Q1822).",
+        "required": [],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "TherapyParameter": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A named parameter of a therapy type with its unit, as the owner entered it. No default value and no permitted range is stored (backend/protocols/therapy.py:PARAMETER_KEYS). No FHIR or OMOP mapping is stated for a therapy (Q1820).",
+        "required": [
+          "name",
+          "unit"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "TherapyType": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One entry of the owner's therapy catalog (backend/protocols/therapy_views.py:_type_data). No FHIR or OMOP mapping is stated for a therapy type (Q1820).",
+        "required": [
+          "id",
+          "name",
+          "parameters"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapyParameter"
+            }
+          }
+        }
+      },
+      "TherapyTypeCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/protocols/therapy-types/ (not checked against a response). `parameters` defaults to an empty list; any other key inside a parameter is refused.",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapyParameter"
+            }
+          }
+        }
+      },
+      "Cadence": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "When a therapy is due (backend/core/cadence.py:Cadence.to_dict). The shape follows get-based's schedule (docs/ecosystem/m03-interventions-protocols.md), not FHIR Timing: the repository states no Timing mapping for it (Q1821). `days_of_week` holds ISO weekdays 1 to 7 and is set only in the days_of_week mode; `interval_days` only in the interval mode.",
+        "required": [
+          "mode",
+          "times_per_day",
+          "days_of_week",
+          "interval_days"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "days_of_week",
+              "interval"
+            ]
+          },
+          "times_per_day": {
+            "type": "integer",
+            "description": "1 to 24 (backend/core/cadence.py:MAX_TIMES_PER_DAY)."
+          },
+          "days_of_week": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            }
+          },
+          "interval_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "CadenceInput": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The cadence in a request: only `mode` is required; `times_per_day` defaults to 1, the other two to null. Any other key is refused (backend/core/cadence.py:Cadence.from_dict).",
+        "required": [
+          "mode"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "days_of_week",
+              "interval"
+            ]
+          },
+          "times_per_day": {
+            "type": "integer"
+          },
+          "days_of_week": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            }
+          },
+          "interval_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "TherapyValue": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A stored parameter value as entered: a plain decimal string and the unit of its parameter (backend/protocols/therapy.py:value_rows). A parameter without a value is absent; nothing is filled in. No mapping is stated (Q1820).",
+        "required": [
+          "parameter",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "parameter": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "Therapy": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A configured therapy of the owner (backend/protocols/therapy_views.py:_therapy_data). No FHIR or OMOP mapping is stated for a therapy (Q1820).",
+        "required": [
+          "id",
+          "therapy_type",
+          "therapy_type_name",
+          "cadence",
+          "start_date",
+          "values"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "therapy_type": {
+            "type": "integer",
+            "description": "The id of the therapy type."
+          },
+          "therapy_type_name": {
+            "type": "string"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/Cadence"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapyValue"
+            }
+          }
+        }
+      },
+      "TherapyCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/protocols/therapies/ (not checked against a response). `values` defaults to an empty list.",
+        "required": [
+          "therapy_type",
+          "cadence",
+          "start_date"
+        ],
+        "properties": {
+          "therapy_type": {
+            "type": "integer"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/CadenceInput"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapyValue"
+            }
+          }
+        }
+      },
+      "TherapySession": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One stored session of a therapy (backend/protocols/therapy_views.py:_session_data). `state_set_at` is a timestamp, or null while pending. No mapping is stated (Q1820).",
+        "required": [
+          "id",
+          "therapy",
+          "due_date",
+          "occurrence_index",
+          "state",
+          "state_set_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "therapy": {
+            "type": "integer"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "occurrence_index": {
+            "type": "integer",
+            "description": "1 to times_per_day."
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          },
+          "state_set_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "TherapySessionPage": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One page of a therapy's stored sessions (DRF PageNumberPagination, backend/protocols/therapy_views.py:TherapySessionPagination): 100 per page, `page_size` up to 500.",
+        "required": [
+          "count",
+          "next",
+          "previous",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address of the next page."
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The address of the previous page."
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapySession"
+            }
+          }
+        }
+      },
+      "SessionWindow": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/protocols/therapies/{pk}/sessions/ (not checked against a response): the window of dates, both included.",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "SessionStateRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/protocols/therapy-sessions/{pk}/state/ (not checked against a response).",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed"
+            ]
+          }
+        }
+      },
+      "IntakeStateRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/daily-log/intakes/{pk}/state/ (not checked against a response). An amount needs a unit and is allowed only with done or partial; any other key is refused.",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "description": "A plain decimal string."
+          },
+          "unit": {
+            "type": "string",
+            "description": "A UCUM code, stored as given."
+          }
+        }
+      },
+      "IntakeState": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The intake after it was marked (backend/protocols/daily_log_views.py:IntakeStateView). `amount` is a decimal string or null; `unit` is empty text without an amount. An intake event maps to OMOP DRUG_EXPOSURE only through `intake_event_to_omop_drug_exposure` (docs/omop/drug-exposure-mapping.md:55), which no route calls, so this response states no mapping (Q1820).",
+        "required": [
+          "id",
+          "state",
+          "amount",
+          "unit"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed"
+            ]
+          },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "Dose": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The dose of an intake, copied from the version snapshot; empty text when the snapshot has none, never a default (backend/protocols/daily_schedule.py:_dose). A per_body_weight dose also carries `absolute_dose: null`: no absolute dose is derived. No mapping is stated (Q1820).",
+        "required": [
+          "amount",
+          "unit",
+          "basis",
+          "provenance",
+          "provenance_source"
+        ],
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "absolute",
+              "per_body_weight"
+            ]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "",
+              "human-derived",
+              "animal-derived"
+            ]
+          },
+          "provenance_source": {
+            "type": "string"
+          },
+          "absolute_dose": {
+            "type": "null"
+          }
+        }
+      },
+      "DailyIntake": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One due intake (backend/protocols/daily_schedule.py:_row). `intervention_key` is the position of the intervention in the version snapshot, as text. `slot` is the schedule text of the snapshot, empty when it has none. No mapping is stated (Q1820).",
+        "required": [
+          "id",
+          "protocol",
+          "intervention_key",
+          "intervention",
+          "occurrence_index",
+          "dose",
+          "slot",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "protocol": {
+            "type": "integer"
+          },
+          "intervention_key": {
+            "type": "string"
+          },
+          "intervention": {
+            "type": "string"
+          },
+          "occurrence_index": {
+            "type": "integer"
+          },
+          "dose": {
+            "$ref": "#/components/schemas/Dose"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          }
+        }
+      },
+      "IntakeGroup": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The intakes that share one slot text; the group with an empty slot comes last.",
+        "required": [
+          "slot",
+          "intakes"
+        ],
+        "properties": {
+          "slot": {
+            "type": "string"
+          },
+          "intakes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailyIntake"
+            }
+          }
+        }
+      },
+      "IntakeReminder": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A reminder shown in the app for a due intake that is not marked. Nothing is pushed or mailed (Q144).",
+        "required": [
+          "event_id",
+          "intervention",
+          "slot",
+          "message"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "integer"
+          },
+          "intervention": {
+            "type": "string"
+          },
+          "slot": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DailyIntakes": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The intakes due on one date, grouped by slot (backend/protocols/daily_schedule.py:daily_intake_schedule).",
+        "required": [
+          "date",
+          "groups",
+          "reminders"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeGroup"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeReminder"
+            }
+          }
+        }
+      },
+      "TodayIntake": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A due intake on the Today list (backend/protocols/today.py:_intakes). `time` is the slot text, or null.",
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "time",
+          "state",
+          "mark_url"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "intake"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "time": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          },
+          "mark_url": {
+            "type": "string"
+          }
+        }
+      },
+      "TodayTherapySession": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A due therapy session on the Today list (backend/protocols/today.py:_therapy_sessions). `time` is always null.",
+        "required": [
+          "kind",
+          "id",
+          "name",
+          "time",
+          "state",
+          "mark_url"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "therapy_session"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "time": {
+            "type": "null"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          },
+          "mark_url": {
+            "type": "string"
+          }
+        }
+      },
+      "TodayExerciseSession": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A due exercise session on the Today list (backend/protocols/today.py:_exercise_sessions): it has `key` (date/kind/occurrence) instead of `id`. The exercise routes themselves are described by a later part of d03 (Q1824).",
+        "required": [
+          "kind",
+          "key",
+          "name",
+          "time",
+          "state",
+          "mark_url"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "exercise_session"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "time": {
+            "type": "null"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          },
+          "mark_url": {
+            "type": "string"
+          }
+        }
+      },
+      "Today": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Everything due for the signed-in user on one date (backend/protocols/today.py:today_items): intakes, then therapy sessions, then exercise sessions.",
+        "required": [
+          "date",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TodayIntake"
+                },
+                {
+                  "$ref": "#/components/schemas/TodayTherapySession"
+                },
+                {
+                  "$ref": "#/components/schemas/TodayExerciseSession"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "DailySession": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One due therapy session of the daily log (backend/protocols/therapy_schedule.py:_row).",
+        "required": [
+          "id",
+          "therapy",
+          "therapy_type",
+          "due_date",
+          "occurrence_index",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "therapy": {
+            "type": "integer"
+          },
+          "therapy_type": {
+            "type": "string",
+            "description": "The name of the therapy type."
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "occurrence_index": {
+            "type": "integer"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          }
+        }
+      },
+      "DailyTherapy": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The therapy type name and the stored values of a therapy that has a session on the page, given once per page (Q376).",
+        "required": [
+          "therapy_type",
+          "values"
+        ],
+        "properties": {
+          "therapy_type": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TherapyValue"
+            }
+          }
+        }
+      },
+      "SessionReminder": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A reminder shown in the app for a due therapy session that is not marked. Nothing is pushed or mailed (Q144).",
+        "required": [
+          "event_id",
+          "therapy_type",
+          "due_date",
+          "message"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "integer"
+          },
+          "therapy_type": {
+            "type": "string"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "DailyTherapySessions": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One page of the due therapy sessions of a day or a range (backend/protocols/therapy_schedule.py:page_payload). `therapies` is keyed by the therapy id as text.",
+        "required": [
+          "from",
+          "to",
+          "count",
+          "next",
+          "previous",
+          "sessions",
+          "therapies",
+          "reminders"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DailySession"
+            }
+          },
+          "therapies": {
+            "type": "object",
+            "x-mapping": "none",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DailyTherapy"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionReminder"
+            }
+          }
+        }
+      }
+    }
+  }
+}
