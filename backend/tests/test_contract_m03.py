@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The M03 substance registry contract (x05 d03 part 1): openspec/contracts/m03/api.json.
+"""The M03 substance contract (x05 d03 parts 1 and 2): openspec/contracts/m03/api.json.
 
-The ten registry routes of backend/substances/urls.py are called through the Django
-test client and the real response is checked against the contract, for each status the
-contract lists. The other routes of that file (products, extractions) are named in
-PENDING_LATER_PARTS until a later part of d03 describes them. All rows are hand-written
-synthetic fixtures (invented names, TEST- codes): no real substance, code or synonym.
+The eighteen routes of backend/substances/urls.py (ten of the registry, eight of
+products and extractions) are called through the Django test client and the real
+response is checked against the contract, for each status the contract lists.
+PENDING_LATER_PARTS names the routes of that file not described yet (none). All rows
+are hand-written synthetic fixtures (invented names, TEST- codes): no real substance,
+code or synonym.
 """
 
 from __future__ import annotations
@@ -29,7 +30,14 @@ from rest_framework.throttling import ScopedRateThrottle
 from accounts.models import User
 from substances import urls as substance_urls
 from substances.models import (
+    AmbiguityReason,
     CodeSystem,
+    Extraction,
+    ExtractionDecision,
+    ExtractionItem,
+    ExtractionItemStatus,
+    Product,
+    ProductIngredient,
     ReviewReason,
     ReviewStatus,
     Substance,
@@ -58,17 +66,16 @@ APPROVE = PREFIX + "synonyms/{synonym_id}/approve/"
 QUEUE = PREFIX + "review-queue/"
 ITEM_RESOLVE = PREFIX + "review-queue/{item_id}/resolve/"
 ITEM_REJECT = PREFIX + "review-queue/{item_id}/reject/"
-# Routes of backend/substances/urls.py that a later part of d03 will describe.
-PENDING_LATER_PARTS: dict[str, set[str]] = {
-    PREFIX + "products/": {"get", "post"},
-    PREFIX + "products/{pk}/": {"get", "patch"},
-    PREFIX + "products/{pk}/ingredients/": {"post"},
-    PREFIX + "products/{pk}/ingredients/{ingredient_id}/": {"patch", "delete"},
-    PREFIX + "extractions/": {"post"},
-    PREFIX + "extractions/{extraction_id}/": {"get"},
-    PREFIX + "extractions/{extraction_id}/items/{item_id}/decide/": {"post"},
-    PREFIX + "extractions/{extraction_id}/commit/": {"post"},
-}
+PRODUCTS = PREFIX + "products/"
+PRODUCT = PREFIX + "products/{pk}/"
+INGREDIENTS = PREFIX + "products/{pk}/ingredients/"
+INGREDIENT = PREFIX + "products/{pk}/ingredients/{ingredient_id}/"
+EXTRACTIONS = PREFIX + "extractions/"
+EXTRACTION = PREFIX + "extractions/{extraction_id}/"
+DECIDE = PREFIX + "extractions/{extraction_id}/items/{item_id}/decide/"
+COMMIT = PREFIX + "extractions/{extraction_id}/commit/"
+# Routes of backend/substances/urls.py that a later part of d03 will describe: none.
+PENDING_LATER_PARTS: dict[str, set[str]] = {}
 PW = "correct-horse-battery-9"
 UNKNOWN = 999999
 SOURCE = "synthetic contract fixture"
@@ -336,8 +343,16 @@ def test_every_substance_route_and_method_is_in_the_contract_or_pending():
         QUEUE,
         ITEM_RESOLVE,
         ITEM_REJECT,
+        PRODUCTS,
+        PRODUCT,
+        INGREDIENTS,
+        INGREDIENT,
+        EXTRACTIONS,
+        EXTRACTION,
+        DECIDE,
+        COMMIT,
     }
-    assert len(substance_urls.urlpatterns) == 10 + len(PENDING_LATER_PARTS)
+    assert len(substance_urls.urlpatterns) == 18 + len(PENDING_LATER_PARTS)
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -348,12 +363,13 @@ def test_route_comparison_names_what_is_in_neither_list_and_what_is_not_served()
         f"POST {CODES}: neither in the contract nor pending"
     ]
 
-    products = PREFIX + "products/"
-    not_pending = {k: v for k, v in PENDING_LATER_PARTS.items() if k != products}
-    assert route_differences(CONTRACT, not_pending) == [
-        f"GET {products}: neither in the contract nor pending",
-        f"POST {products}: neither in the contract nor pending",
+    no_products = copy.deepcopy(CONTRACT)
+    del no_products["paths"][PRODUCTS]
+    assert route_differences(no_products, PENDING_LATER_PARTS) == [
+        f"GET {PRODUCTS}: neither in the contract nor pending",
+        f"POST {PRODUCTS}: neither in the contract nor pending",
     ]
+    assert route_differences(no_products, {PRODUCTS: {"get", "post"}}) == []
 
     no_method = copy.deepcopy(CONTRACT)
     no_method["paths"][QUEUE]["post"] = no_method["paths"][QUEUE].pop("get")
@@ -369,7 +385,7 @@ def test_route_comparison_names_what_is_in_neither_list_and_what_is_not_served()
         f"GET {PREFIX}classes/: not served by the route",
     ]
 
-    twice = {**PENDING_LATER_PARTS, RESOLVE: {"post"}}
+    twice = {RESOLVE: {"post"}}
     assert route_differences(CONTRACT, twice) == [
         f"{RESOLVE}: in the contract and still listed as pending"
     ]
@@ -1048,6 +1064,742 @@ def test_known_defect_lone_surrogate_is_a_500_the_contract_does_not_list(
     assert SubstanceCode.objects.get(pk=ids["code_id"]).source == SOURCE
 
 
+# --- products and ingredients (part 2) ----------------------------------------------
+
+LABEL = {
+    "name": "Test product",
+    "label_source": SOURCE,
+    "label_fetched_on": "2026-01-02",
+}
+LABELLED = {"label_source": SOURCE}
+
+
+@pytest.fixture
+def other_user() -> User:
+    made: User = User.objects.create_user(email="other@example.com", password=None)
+    return made
+
+
+def make_product(owner: User) -> Product:
+    made: Product = Product.objects.create(
+        owner=owner,
+        name="Test product",
+        label_source=SOURCE,
+        label_fetched_on=date(2026, 1, 2),
+    )
+    return made
+
+
+def make_ingredient(product: Product, substance: Substance) -> ProductIngredient:
+    made: ProductIngredient = ProductIngredient.objects.create(
+        product=product, substance=substance, label_source=SOURCE
+    )
+    return made
+
+
+def delete(client: APIClient, path: str) -> Response:
+    response: Response = client.delete(path)
+    return response
+
+
+def deleted(path: str, response: Response) -> None:
+    assert response.status_code == 204, response.content
+    assert response.content == b""
+    assert_matches_contract(CONTRACT, "DELETE", path, 204, None)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_product_list_and_create_follow_the_contract(member, other_user, substance):
+    assert matches("GET", PRODUCTS, member.get(PRODUCTS), 200) == []
+    made = matches("POST", PRODUCTS, post(member, PRODUCTS, LABEL), 201)
+    assert made["ingredients"] == [] and made["label_fetched_on"] == "2026-01-02"
+    padded = {**LABEL, "name": " Test product two "}
+    assert matches("POST", PRODUCTS, post(member, PRODUCTS, padded), 201)["name"] == (
+        "Test product two"
+    )
+    foreign = make_product(other_user)
+    make_ingredient(Product.objects.get(pk=made["id"]), substance)
+    listed = matches("GET", PRODUCTS, member.get(PRODUCTS), 200)
+    assert [row["name"] for row in listed] == ["Test product", "Test product two"]
+    assert foreign.pk not in [row["id"] for row in listed]
+    assert listed[0]["ingredients"][0]["amount_per_unit"] is None
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("body", "key"),
+    [
+        ({}, "name"),
+        ({**LABEL, "name": 1}, "name"),
+        ({**LABEL, "name": "x" * 201}, "name"),
+        ({**LABEL, "label_source": ""}, "label_source"),
+        ({"name": "Test product", "label_source": SOURCE}, "label_fetched_on"),
+        ({**LABEL, "label_fetched_on": "2999-01-01"}, "label_fetched_on"),
+        ({**LABEL, "label_fetched_on": "x"}, "label_fetched_on"),
+        ({**LABEL, "owner": 1}, "detail"),
+        ([LABEL], "detail"),
+        ("text", "detail"),
+    ],
+)
+def test_refused_product_create_follows_the_contract(member, body, key):
+    refused("POST", PRODUCTS, post(member, PRODUCTS, body), key)
+    assert not Product.objects.exists()
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_product_detail_and_edit_follow_the_contract(member, member_user, other_user):
+    product = make_product(member_user)
+    path = url(PRODUCT, pk=product.pk)
+    assert matches("GET", path, member.get(path), 200)["name"] == "Test product"
+    renamed = matches("PATCH", path, patch(member, path, {"name": "Renamed"}), 200)
+    assert renamed["name"] == "Renamed"
+    label = {"label_source": "Other label", "label_fetched_on": "2026-01-05"}
+    relabelled = matches("PATCH", path, patch(member, path, label), 200)
+    assert relabelled["label_fetched_on"] == "2026-01-05"
+    foreign = url(PRODUCT, pk=make_product(other_user).pk)
+    for missing in (foreign, url(PRODUCT, pk=UNKNOWN)):
+        assert set(matches("GET", missing, member.get(missing), 404)) == {"detail"}
+        matches("PATCH", missing, patch(member, missing, {"name": "x"}), 404)
+    assert Product.objects.get(pk=int(foreign.split("/")[-2])).name == "Test product"
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("body", "key"),
+    [
+        ({"name": ""}, "name"),
+        ({"name": 1}, "name"),
+        ({"label_source": SOURCE}, "label_fetched_on"),
+        ({"label_fetched_on": "2999-01-01"}, "label_fetched_on"),
+        ({"label_source": "", "label_fetched_on": "2026-01-05"}, "label_source"),
+        ({"ingredients": []}, "detail"),
+        ("text", "detail"),
+    ],
+)
+def test_refused_product_edit_follows_the_contract(member, member_user, body, key):
+    product = make_product(member_user)
+    path = url(PRODUCT, pk=product.pk)
+    refused("PATCH", path, patch(member, path, body), key)
+    product.refresh_from_db()
+    assert (product.name, product.label_fetched_on) == (
+        "Test product",
+        date(2026, 1, 2),
+    )
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_ingredient_create_follows_the_contract(member, member_user, other_user, code):
+    product = make_product(member_user)
+    path = url(INGREDIENTS, pk=product.pk)
+    bare = {"substance": code.substance_id, **LABELLED}
+    none = matches("POST", path, post(member, path, bare), 201)
+    assert (none["amount_per_unit"], none["unit"]) == (None, None)
+    second = Substance.objects.create(name="Test substance two")
+    full = {
+        "substance": second.pk,
+        "amount_per_unit": " 500 ",
+        "unit": "mg",
+        **LABELLED,
+    }
+    made = matches("POST", path, post(member, path, full), 201)
+    assert (made["amount_per_unit"], made["unit"]) == ("500", "mg")
+    third = Substance.objects.create(name="Test substance three")
+    fine = {"substance": third.pk, "amount_per_unit": "0.250000000001", "unit": "mg"}
+    precise = matches("POST", path, post(member, path, {**fine, **LABELLED}), 201)
+    assert precise["amount_per_unit"] == "0.250000000001"
+    foreign = url(INGREDIENTS, pk=make_product(other_user).pk)
+    matches("POST", foreign, post(member, foreign, bare), 404)
+    missing = url(INGREDIENTS, pk=UNKNOWN)
+    matches("POST", missing, post(member, missing, bare), 404)
+    assert ProductIngredient.objects.count() == 3
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("changes", "key"),
+    [
+        ({"substance": None}, "substance"),
+        ({"substance": "1"}, "substance"),
+        ({"substance": True}, "substance"),
+        ({"substance": UNKNOWN}, "substance"),
+        ({"amount_per_unit": "1e3", "unit": "mg"}, "amount_per_unit"),
+        ({"amount_per_unit": 5, "unit": "mg"}, "amount_per_unit"),
+        ({"amount_per_unit": "1" * 19, "unit": "mg"}, "amount_per_unit"),
+        ({"amount_per_unit": "5"}, "unit"),
+        ({"unit": 5}, "unit"),
+        ({"label_source": ""}, "label_source"),
+        ({"label_source": None}, "label_source"),
+        ({"note": "x"}, "detail"),
+    ],
+)
+def test_refused_ingredient_create_follows_the_contract(
+    member, member_user, substance, changes, key
+):
+    path = url(INGREDIENTS, pk=make_product(member_user).pk)
+    body = {"substance": substance.pk, **LABELLED, **changes}
+    refused("POST", path, post(member, path, body), key)
+    assert not ProductIngredient.objects.exists()
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_ingredient_refusals_that_need_a_stored_row_follow_the_contract(
+    member, member_user, substance
+):
+    product = make_product(member_user)
+    make_ingredient(product, substance)
+    path = url(INGREDIENTS, pk=product.pk)
+    twice = {"substance": substance.pk, **LABELLED}
+    refused("POST", path, post(member, path, twice), "substance")
+    refused("POST", path, post(member, path, [twice]), "detail")
+    assert ProductIngredient.objects.count() == 1
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_ingredient_edit_follows_the_contract(
+    member, member_user, other_user, substance
+):
+    product = make_product(member_user)
+    row = make_ingredient(product, substance)
+    path = url(INGREDIENT, pk=product.pk, ingredient_id=row.pk)
+    both = {"amount_per_unit": "12.5", "unit": "mg"}
+    changed = matches("PATCH", path, patch(member, path, both), 200)
+    assert (changed["amount_per_unit"], changed["unit"]) == ("12.5", "mg")
+    sourced = matches("PATCH", path, patch(member, path, {"label_source": "Box"}), 200)
+    assert sourced["label_source"] == "Box"
+    cleared = {"amount_per_unit": None, "unit": None}
+    gone = matches("PATCH", path, patch(member, path, cleared), 200)
+    assert (gone["amount_per_unit"], gone["unit"]) == (None, None)
+    other = make_product(member_user)
+    foreign = make_product(other_user)
+    for missing in (
+        url(INGREDIENT, pk=product.pk, ingredient_id=UNKNOWN),
+        url(INGREDIENT, pk=other.pk, ingredient_id=row.pk),
+        url(INGREDIENT, pk=foreign.pk, ingredient_id=row.pk),
+        url(INGREDIENT, pk=UNKNOWN, ingredient_id=row.pk),
+    ):
+        matches("PATCH", missing, patch(member, missing, both), 404)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("body", "key"),
+    [
+        ({"substance": 1}, "detail"),
+        ({"amount_per_unit": "abc"}, "amount_per_unit"),
+        ({"amount_per_unit": "5"}, "unit"),
+        ({"unit": 5}, "unit"),
+        ({"label_source": ""}, "label_source"),
+        ("text", "detail"),
+    ],
+)
+def test_refused_ingredient_edit_follows_the_contract(
+    member, member_user, substance, body, key
+):
+    product = make_product(member_user)
+    row = make_ingredient(product, substance)
+    path = url(INGREDIENT, pk=product.pk, ingredient_id=row.pk)
+    refused("PATCH", path, patch(member, path, body), key)
+    row.refresh_from_db()
+    assert (row.amount_per_unit, row.unit, row.label_source) == (None, None, SOURCE)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_ingredient_delete_follows_the_contract(
+    member, member_user, other_user, substance
+):
+    product = make_product(member_user)
+    row = make_ingredient(product, substance)
+    foreign = make_product(other_user)
+    for missing in (
+        url(INGREDIENT, pk=product.pk, ingredient_id=UNKNOWN),
+        url(INGREDIENT, pk=foreign.pk, ingredient_id=row.pk),
+        url(INGREDIENT, pk=UNKNOWN, ingredient_id=row.pk),
+    ):
+        matches("DELETE", missing, delete(member, missing), 404)
+    assert ProductIngredient.objects.count() == 1
+    path = url(INGREDIENT, pk=product.pk, ingredient_id=row.pk)
+    deleted(path, delete(member, path))
+    assert not ProductIngredient.objects.exists()
+    matches("DELETE", path, delete(member, path), 404)
+
+
+# --- extractions (part 2) -----------------------------------------------------------
+
+
+def entry(name: str, **more: Any) -> dict[str, Any]:
+    return {"name": name, **more}
+
+
+def extract(client: APIClient, *entries: dict[str, Any]) -> Any:
+    return matches(
+        "POST", EXTRACTIONS, post(client, EXTRACTIONS, {"entries": list(entries)}), 201
+    )
+
+
+@pytest.fixture
+def known(code, staff_user) -> Substance:
+    """A substance with a code and a reviewed synonym `zorblax`."""
+    add_synonym(code.substance, "zorblax", staff_user)
+    add_synonym(code.substance, "quibblix")
+    substance: Substance = code.substance
+    return substance
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_extraction_create_follows_the_contract(member, staff, known):
+    asked = [
+        entry("Zorblax", language="en"),
+        entry("quibblix", proposed={"system": "unii", "notes": "label text"}),
+        entry("vantrelloquist", proposed={"system": "nope", "code": 5, "colour": "x"}),
+    ]
+    seen = extract(member, *asked)
+    assert (seen["submitted"], seen["recognised"], seen["not_understood"]) == (3, 1, 2)
+    assert seen["committed_at"] is None
+    first, second, third = seen["items"]
+    assert (first["status"], first["substance"], first["candidates"]) == (
+        "resolved",
+        known.pk,
+        [],
+    )
+    assert first["language"] == "en" and first["decision"] == ""
+    assert second["accepted_fields"] == {"system": "unii"}
+    assert (second["notes"], second["candidates"]) == ("label text", [])
+    assert second["review_item_id"] is not None
+    reasons = {a["field"]: a["reason"] for a in third["ambiguous"]}
+    assert reasons == {
+        "system": "not_in_enum",
+        "code": "not_text",
+        "colour": "unknown_field",
+    }
+    assert third["accepted_fields"] == {} and third["ambiguous"][0]["value"] == "nope"
+    as_staff = extract(staff, *asked)
+    assert as_staff["items"][1]["candidates"] == [known.pk]
+    assert as_staff["items"][0]["candidates"] == []
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("body", "key"),
+    [
+        ({}, "entries"),
+        ({"entries": []}, "entries"),
+        ({"entries": "zorblax"}, "entries"),
+        ({"entries": [entry("zorblax")] * 51}, "entries"),
+        ({"entries": ["zorblax"]}, "entries"),
+        ({"entries": [{}]}, "entries"),
+        ({"entries": [entry(5)]}, "entries"),
+        ({"entries": [entry("zorblax", proposed="x")]}, "entries"),
+        ({"entries": [entry("zorblax", proposed={"notes": "a\x00b"})]}, "entries"),
+        ({"entries": [entry("zorblax", language=5)]}, "entries"),
+        ({"entries": [entry("")]}, "name"),
+        ({"entries": [entry("x" * 201)]}, "name"),
+        ({"entries": [entry("zorblax", language="x" * 36)]}, "language"),
+        ([entry("zorblax")], "detail"),
+        ("text", "detail"),
+    ],
+)
+def test_refused_extraction_follows_the_contract(member, body, key):
+    refused("POST", EXTRACTIONS, post(member, EXTRACTIONS, body), key)
+    assert not Extraction.objects.exists()
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_throttled_extraction_follows_the_contract(member, monkeypatch):
+    monkeypatch.setattr(
+        ScopedRateThrottle, "THROTTLE_RATES", {"substance_extraction": "2/min"}
+    )
+    extract(member, entry("vantrelloquist"), entry("zorblax"))
+    again = post(member, EXTRACTIONS, {"entries": [entry("zorblax")]})
+    assert set(matches("POST", EXTRACTIONS, again, 429)) == {"detail"}
+    assert again["Retry-After"].isdigit()
+    assert Extraction.objects.count() == 1
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_extraction_detail_follows_the_contract(member, member_user, other_user, known):
+    seen = extract(member, entry("zorblax"))
+    path = url(EXTRACTION, extraction_id=seen["id"])
+    assert matches("GET", path, member.get(path), 200) == seen
+    foreign = Extraction.objects.create(owner=other_user)
+    for missing in (
+        url(EXTRACTION, extraction_id=foreign.pk),
+        url(EXTRACTION, extraction_id=UNKNOWN),
+    ):
+        assert set(matches("GET", missing, member.get(missing), 404)) == {"detail"}
+
+
+def stage(client: APIClient) -> tuple[int, list[dict[str, Any]]]:
+    """An extraction of two names that are not understood and one that is."""
+    seen = extract(
+        client, entry("zorblax"), entry("vantrelloquist"), entry("Vantrelloquist")
+    )
+    return seen["id"], seen["items"]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_extraction_decide_and_commit_follow_the_contract(member, staff_user, known):
+    extraction_id, items = stage(member)
+    resolved, unknown, same = items
+    commit_path = url(COMMIT, extraction_id=extraction_id)
+    undecided = matches("POST", commit_path, post(member, commit_path), 400)
+    assert set(undecided) == {"detail"} and "2" in undecided["detail"]
+    path = url(DECIDE, extraction_id=extraction_id, item_id=unknown["id"])
+    done = matches(
+        "POST",
+        path,
+        post(member, path, {"decision": "corrected", "substance": known.pk}),
+        200,
+    )
+    assert (done["decision"], done["decided_substance"]) == ("corrected", known.pk)
+    assert done["decided_at"] is not None
+    # The same normalised name gets the same decision (Q120).
+    twin = url(DECIDE, extraction_id=extraction_id, item_id=same["id"])
+    assert (
+        matches("POST", twin, post(member, twin, {"decision": "left_out"}), 200)[
+            "decision"
+        ]
+        == "left_out"
+    )
+    assert ExtractionItem.objects.get(pk=unknown["id"]).decision == "left_out"
+    committed = matches("POST", commit_path, post(member, commit_path), 200)
+    assert committed["committed_at"] is not None
+    assert committed["items"][1]["decision"] == "left_out"
+    refused("POST", commit_path, post(member, commit_path), "detail")
+    refused("POST", path, post(member, path, {"decision": "left_out"}), "detail")
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("body", "key"),
+    [
+        ({}, "decision"),
+        ({"decision": "maybe"}, "decision"),
+        ({"decision": ["left_out"]}, "decision"),
+        ({"decision": "corrected"}, "substance"),
+        ({"decision": "corrected", "substance": "1"}, "substance"),
+        ({"decision": "corrected", "substance": True}, "substance"),
+        ({"decision": "corrected", "substance": UNKNOWN}, "substance"),
+        (["left_out"], "detail"),
+    ],
+)
+def test_refused_decision_follows_the_contract(member, known, body, key):
+    extraction_id, items = stage(member)
+    path = url(DECIDE, extraction_id=extraction_id, item_id=items[1]["id"])
+    refused("POST", path, post(member, path, body), key)
+    assert ExtractionItem.objects.get(pk=items[1]["id"]).decision == ""
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_decision_on_a_recognised_name_follows_the_contract(member, known):
+    extraction_id, items = stage(member)
+    path = url(DECIDE, extraction_id=extraction_id, item_id=items[0]["id"])
+    refused("POST", path, post(member, path, {"decision": "left_out"}), "detail")
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_unknown_extraction_rows_follow_the_contract(member, other_user, known):
+    extraction_id, items = stage(member)
+    foreign = Extraction.objects.create(owner=other_user)
+    body = {"decision": "left_out"}
+    for missing in (
+        url(DECIDE, extraction_id=extraction_id, item_id=UNKNOWN),
+        url(DECIDE, extraction_id=foreign.pk, item_id=items[1]["id"]),
+        url(DECIDE, extraction_id=UNKNOWN, item_id=items[1]["id"]),
+    ):
+        assert set(matches("POST", missing, post(member, missing, body), 404)) == {
+            "detail"
+        }
+    for missing in (
+        url(COMMIT, extraction_id=foreign.pk),
+        url(COMMIT, extraction_id=UNKNOWN),
+    ):
+        matches("POST", missing, post(member, missing), 404)
+    assert not Extraction.objects.get(pk=extraction_id).committed_at
+
+
+# --- products and extractions: sign-in, CSRF, body ----------------------------------
+
+PRODUCT_OPERATIONS = [
+    ("GET", PRODUCTS),
+    ("POST", PRODUCTS),
+    ("GET", PRODUCT),
+    ("PATCH", PRODUCT),
+    ("POST", INGREDIENTS),
+    ("PATCH", INGREDIENT),
+    ("DELETE", INGREDIENT),
+    ("POST", EXTRACTIONS),
+    ("GET", EXTRACTION),
+    ("POST", DECIDE),
+    ("POST", COMMIT),
+]
+# Operations whose view reads the request body.
+PRODUCT_READS_A_BODY = [
+    (method, template)
+    for method, template in PRODUCT_OPERATIONS
+    if method not in ("GET", "DELETE") and template != COMMIT
+]
+
+
+def own_rows(owner: User) -> dict[str, int]:
+    """One row of each kind of the user; the ids that fill the path templates."""
+    substance = Substance.objects.create(name="Test substance")
+    product = make_product(owner)
+    extraction = Extraction.objects.create(owner=owner)
+    item = ExtractionItem.objects.create(
+        extraction=extraction,
+        position=0,
+        submitted_name="zorblax",
+        normalised_name="zorblax",
+        status="not_understood",
+    )
+    return {
+        "pk": product.pk,
+        "ingredient_id": make_ingredient(product, substance).pk,
+        "extraction_id": extraction.pk,
+        "item_id": item.pk,
+    }
+
+
+def call_any(client: APIClient, method: str, path: str) -> Response:
+    send = {
+        "GET": client.get,
+        "POST": client.post,
+        "PATCH": client.patch,
+        "DELETE": client.delete,
+    }[method]
+    response: Response = (
+        send(path) if method in ("GET", "DELETE") else send(path, {}, "json")
+    )
+    return response
+
+
+def stored_rows() -> list[int]:
+    models = (Product, ProductIngredient, Extraction, ExtractionItem)
+    committed = Extraction.objects.filter(committed_at__isnull=False).count()
+    return [*(model.objects.count() for model in models), committed]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(("method", "template"), PRODUCT_OPERATIONS)
+def test_product_route_without_valid_credentials_follows_the_contract(
+    member_user, method, template
+):
+    path = fill(template, own_rows(member_user))
+    before = stored_rows()
+    anonymous = APIClient()
+    bare = matches(method, path, call_any(anonymous, method, path), 401)
+    assert set(bare) == {"detail"}
+    anonymous.credentials(HTTP_AUTHORIZATION="Bearer not-a-token")
+    refusal = matches(method, path, call_any(anonymous, method, path), 401)
+    assert set(refusal) == {"detail", "code", "messages"}
+    assert stored_rows() == before
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("method", "template"), [op for op in PRODUCT_OPERATIONS if op[0] != "GET"]
+)
+def test_product_route_session_write_without_csrf_token_follows_the_contract(
+    member_user, method, template
+):
+    path = fill(template, own_rows(member_user))
+    before = stored_rows()
+    browser = session_client(member_user)
+    response = call_any(browser, method, path)
+    refusal = matches(method, path, response, 403)
+    assert refusal["detail"].startswith("CSRF Failed")
+    assert stored_rows() == before
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("method", "template"), [op for op in PRODUCT_OPERATIONS if op[0] == "GET"]
+)
+def test_product_route_browser_session_read_follows_the_contract(
+    member_user, method, template
+):
+    path = fill(template, own_rows(member_user))
+    matches(method, path, session_client(member_user).get(path), 200)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(("method", "template"), PRODUCT_READS_A_BODY)
+def test_product_route_unparseable_json_body_follows_the_contract(
+    member, member_user, method, template
+):
+    path = fill(template, own_rows(member_user))
+    before = stored_rows()
+    refusal = matches(method, path, send_raw(member, method, path, "{"), 400)
+    assert set(refusal) == {"detail"}
+    assert refusal["detail"].startswith("JSON parse error")
+    assert stored_rows() == before
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_commit_route_reads_no_body(member, member_user):
+    empty = Extraction.objects.create(owner=member_user)
+    path = url(COMMIT, extraction_id=empty.pk)
+    matches("POST", path, send_raw(member, "POST", path, "{"), 200)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("client_name", ["member", "staff"])
+@pytest.mark.parametrize(
+    ("method", "template"),
+    [op for op in PRODUCT_OPERATIONS if op[1] not in (PRODUCTS, EXTRACTIONS)],
+)
+def test_another_users_rows_are_not_found(
+    request, client_name, other_user, method, template
+):
+    """Staff status gives no access either: the routes filter on the owner."""
+    ids = own_rows(other_user)
+    before = stored_rows()
+    path = fill(template, ids)
+    client = request.getfixturevalue(client_name)
+    refusal = matches(method, path, call_any(client, method, path), 404)
+    assert set(refusal) == {"detail"}
+    assert stored_rows() == before
+
+
+# --- known defect, not in the contract (part 2) -------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("method", "template", "raw"),
+    [
+        (
+            "POST",
+            PRODUCTS,
+            f'{{"name": "{SURROGATE}", "label_source": "s", "label_fetched_on": "2026-01-02"}}',
+        ),
+        ("PATCH", PRODUCT, f'{{"name": "{SURROGATE}"}}'),
+        ("POST", INGREDIENTS, f'{{"substance": 0, "label_source": "{SURROGATE}"}}'),
+        ("PATCH", INGREDIENT, f'{{"label_source": "{SURROGATE}"}}'),
+        ("POST", EXTRACTIONS, f'{{"entries": [{{"name": "{SURROGATE}"}}]}}'),
+    ],
+)
+def test_known_defect_lone_surrogate_on_products_and_extractions(
+    member_user, method, template, raw
+):
+    """Q1775: the text checks refuse only a NUL character, so a lone UTF-16 surrogate
+    (the escape \\ud800) reaches the database, as on the registry routes (Q1725). The
+    contract lists no 500. When these routes answer 400, move the cases to the refused
+    tests above."""
+    ids = own_rows(member_user)
+    before = stored_rows()
+    client = APIClient(raise_request_exception=False)
+    client.force_authenticate(member_user)
+    path = fill(template, ids)
+    fresh = Substance.objects.create(name="Test substance two")
+    body = raw.replace('"substance": 0', f'"substance": {fresh.pk}')
+    with transaction.atomic():
+        response = send_raw(client, method, path, body)
+    assert response.status_code == 500
+    assert "500" not in CONTRACT["paths"][template][method.lower()]["responses"]
+    assert stored_rows() == before
+
+
+# --- drift is named (part 2) --------------------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_removed_product_property_names_the_endpoint_and_the_property(
+    member, member_user
+):
+    make_product(member_user)
+    drifted = copy.deepcopy(CONTRACT)
+    schema = drifted["components"]["schemas"]["Product"]
+    del schema["properties"]["label_fetched_on"]
+    schema["required"].remove("label_fetched_on")
+    response = member.get(PRODUCTS)
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(
+            drifted, "GET", PRODUCTS, response.status_code, response.json()
+        )
+    assert str(caught.value).splitlines() == [
+        f"GET {PRODUCTS} -> 200: response drifts from the contract:",
+        "  $[0].label_fetched_on: property is not in the contract",
+    ]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_removed_ingredient_property_names_the_endpoint_and_the_property(
+    member, member_user, substance
+):
+    product = make_product(member_user)
+    make_ingredient(product, substance)
+    drifted = copy.deepcopy(CONTRACT)
+    schema = drifted["components"]["schemas"]["ProductIngredient"]
+    del schema["properties"]["unit"]
+    schema["required"].remove("unit")
+    path = url(PRODUCT, pk=product.pk)
+    response = member.get(path)
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(
+            drifted, "GET", path, response.status_code, response.json()
+        )
+    assert str(caught.value).splitlines() == [
+        f"GET {path} -> 200: response drifts from the contract:",
+        "  $.ingredients[0].unit: property is not in the contract",
+    ]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_removed_extraction_property_names_the_endpoint_and_the_property(member, known):
+    seen = extract(member, entry("zorblax"))
+    drifted = copy.deepcopy(CONTRACT)
+    schema = drifted["components"]["schemas"]["ExtractionItem"]
+    del schema["properties"]["accepted_fields"]
+    schema["required"].remove("accepted_fields")
+    path = url(EXTRACTION, extraction_id=seen["id"])
+    response = member.get(path)
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(
+            drifted, "GET", path, response.status_code, response.json()
+        )
+    assert str(caught.value).splitlines() == [
+        f"GET {path} -> 200: response drifts from the contract:",
+        "  $.items[0].accepted_fields: property is not in the contract",
+    ]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_missing_required_property_names_the_endpoint_and_the_property(
+    member, member_user
+):
+    product = make_product(member_user)
+    drifted = copy.deepcopy(CONTRACT)
+    drifted["components"]["schemas"]["Product"]["required"].append("barcode")
+    drifted["components"]["schemas"]["Product"]["properties"]["barcode"] = {
+        "type": "string"
+    }
+    path = url(PRODUCT, pk=product.pk)
+    response = member.get(path)
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(
+            drifted, "GET", path, response.status_code, response.json()
+        )
+    assert str(caught.value).splitlines()[0] == (
+        f"GET {path} -> 200: response drifts from the contract:"
+    )
+    assert "$.barcode" in str(caught.value)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_part_two_enums_are_the_choices_of_the_models():
+    schemas = CONTRACT["components"]["schemas"]
+    item = schemas["ExtractionItem"]["properties"]
+    assert item["status"]["enum"] == ExtractionItemStatus.values
+    assert item["decision"]["enum"] == ["", *ExtractionDecision.values]
+    assert schemas["ExtractionDecide"]["properties"]["decision"]["enum"] == (
+        ExtractionDecision.values
+    )
+    assert schemas["ExtractionAmbiguity"]["properties"]["reason"]["enum"] == (
+        AmbiguityReason.values
+    )
+
+
 # --- the statuses -------------------------------------------------------------------
 
 
@@ -1121,4 +1873,50 @@ CALLED = {
     ("POST", ITEM_REJECT, 401),
     ("POST", ITEM_REJECT, 403),
     ("POST", ITEM_REJECT, 404),
+    ("GET", PRODUCTS, 200),
+    ("GET", PRODUCTS, 401),
+    ("POST", PRODUCTS, 201),
+    ("POST", PRODUCTS, 400),
+    ("POST", PRODUCTS, 401),
+    ("POST", PRODUCTS, 403),
+    ("GET", PRODUCT, 200),
+    ("GET", PRODUCT, 401),
+    ("GET", PRODUCT, 404),
+    ("PATCH", PRODUCT, 200),
+    ("PATCH", PRODUCT, 400),
+    ("PATCH", PRODUCT, 401),
+    ("PATCH", PRODUCT, 403),
+    ("PATCH", PRODUCT, 404),
+    ("POST", INGREDIENTS, 201),
+    ("POST", INGREDIENTS, 400),
+    ("POST", INGREDIENTS, 401),
+    ("POST", INGREDIENTS, 403),
+    ("POST", INGREDIENTS, 404),
+    ("PATCH", INGREDIENT, 200),
+    ("PATCH", INGREDIENT, 400),
+    ("PATCH", INGREDIENT, 401),
+    ("PATCH", INGREDIENT, 403),
+    ("PATCH", INGREDIENT, 404),
+    ("DELETE", INGREDIENT, 204),
+    ("DELETE", INGREDIENT, 401),
+    ("DELETE", INGREDIENT, 403),
+    ("DELETE", INGREDIENT, 404),
+    ("POST", EXTRACTIONS, 201),
+    ("POST", EXTRACTIONS, 400),
+    ("POST", EXTRACTIONS, 401),
+    ("POST", EXTRACTIONS, 403),
+    ("POST", EXTRACTIONS, 429),
+    ("GET", EXTRACTION, 200),
+    ("GET", EXTRACTION, 401),
+    ("GET", EXTRACTION, 404),
+    ("POST", DECIDE, 200),
+    ("POST", DECIDE, 400),
+    ("POST", DECIDE, 401),
+    ("POST", DECIDE, 403),
+    ("POST", DECIDE, 404),
+    ("POST", COMMIT, 200),
+    ("POST", COMMIT, 400),
+    ("POST", COMMIT, 401),
+    ("POST", COMMIT, 403),
+    ("POST", COMMIT, 404),
 }

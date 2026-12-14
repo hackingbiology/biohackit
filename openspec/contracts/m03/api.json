@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M03 substance registry API",
     "version": "1",
-    "description": "Contract of ten of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. The product and extraction routes of the same file are not described yet (x05 d03, later parts; the list PENDING_LATER_PARTS of the test file names them). Every route needs a signed-in user (backend/biohackit/settings.py:241). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723)."
+    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:241). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723)."
   },
   "paths": {
     "/api/substances/": {
@@ -458,10 +458,390 @@
           "404": { "$ref": "#/components/responses/NotFound" }
         }
       }
+    },
+    "/api/substances/products/": {
+      "get": {
+        "summary": "The signed-in user's own products with their ingredients, in id order, as one list without pages (backend/substances/product_views.py:63). Any signed-in user; another user's products are never listed.",
+        "responses": {
+          "200": {
+            "description": "The list; empty when the user has no product.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Product" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "summary": "Record a product as its label declares it (backend/substances/product_views.py:69, backend/substances/products.py:61). Any signed-in user; the product belongs to the requester.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created product, with no ingredient yet.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Product" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, a key that is not accepted was sent (message under `detail`), the body is not a JSON object or is not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" }
+        }
+      }
+    },
+    "/api/substances/products/{pk}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of a product of the signed-in user; another user's product gets 404 (backend/substances/product_views.py:54).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "get": {
+        "summary": "One product of the signed-in user with its ingredients (backend/substances/product_views.py:75).",
+        "responses": {
+          "200": {
+            "description": "The product.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Product" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Change the name or the label of a product (backend/substances/product_views.py:78, backend/substances/products.py:71). Changing `label_source` needs a new `label_fetched_on` in the same request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductEdit" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The product after the change.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Product" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, a key that is not accepted was sent, the label source changed without a fetch date, or the body is not a JSON object or not parseable JSON. An unknown product is answered first, with 404.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      }
+    },
+    "/api/substances/products/{pk}/ingredients/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of a product of the signed-in user (backend/substances/urls.py:10).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Add an ingredient the label declares (backend/substances/product_views.py:86, backend/substances/products.py:102). A substance can be listed once per product.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/IngredientCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created ingredient.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductIngredient" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, the substance does not exist or is already listed (message under `substance`), an amount has no unit (message under `unit`), a key that is not accepted was sent, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IngredientRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      }
+    },
+    "/api/substances/products/{pk}/ingredients/{ingredient_id}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of a product of the signed-in user (backend/substances/urls.py:12).",
+          "schema": { "type": "integer" }
+        },
+        {
+          "name": "ingredient_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of an ingredient of that product; an ingredient of another product gets 404 (backend/substances/product_views.py:95).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "patch": {
+        "summary": "Correct the amount, unit or label source of an ingredient (backend/substances/product_views.py:97, backend/substances/products.py:123). The substance cannot change.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/IngredientEdit" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The ingredient after the change.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProductIngredient" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, an amount has no unit, `substance` or another key that is not accepted was sent, or the body is not a JSON object or not parseable JSON. An unknown product or ingredient is answered first, with 404.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IngredientRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      },
+      "delete": {
+        "summary": "Remove an ingredient from a product (backend/substances/product_views.py:102). The request body is not read.",
+        "responses": {
+          "204": {
+            "description": "The ingredient is deleted. No body."
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      }
+    },
+    "/api/substances/extractions/": {
+      "post": {
+        "summary": "Resolve a batch of names and stage the result without saving anything else (backend/substances/views.py:277, backend/substances/extraction.py:88). Any signed-in user. Limited per user by the throttle scope substance_extraction, which charges one slot per entry (backend/substances/throttles.py:15).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ExtractionCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The staged extraction with one item per entry and the counts.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Extraction" }
+              }
+            }
+          },
+          "400": {
+            "description": "`entries`, an entry name or an entry language is refused, or the body is not a JSON object or not parseable JSON. Nothing is staged.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExtractionRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "429": {
+            "description": "The user sent more entries than the rate allows (60 per minute by default, SUBSTANCE_EXTRACTION_THROTTLE_RATE, backend/biohackit/settings.py:250). The `Retry-After` header is not checked by the contract tests.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/substances/extractions/{extraction_id}/": {
+      "parameters": [
+        {
+          "name": "extraction_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of an extraction of the signed-in user; another user's extraction gets 404 (backend/substances/views.py:269).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "get": {
+        "summary": "One extraction of the signed-in user with its items (backend/substances/views.py:288).",
+        "responses": {
+          "200": {
+            "description": "The extraction.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Extraction" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      }
+    },
+    "/api/substances/extractions/{extraction_id}/items/{item_id}/decide/": {
+      "parameters": [
+        {
+          "name": "extraction_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of an extraction of the signed-in user (backend/substances/urls.py:20).",
+          "schema": { "type": "integer" }
+        },
+        {
+          "name": "item_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of an item of that extraction; an item of another extraction gets 404 (backend/substances/views.py:296).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Correct a name that was not understood with a substance, or confirm it as left out (backend/substances/views.py:294, backend/substances/extraction.py:114). Every not-understood item of the extraction with the same normalised name gets the same decision. No synonym is created.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ExtractionDecide" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The item with its decision.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExtractionItem" }
+              }
+            }
+          },
+          "400": {
+            "description": "The extraction is already committed or the name was already recognised (message under `detail`), `decision` or `substance` is refused, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ExtractionDecideRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      }
+    },
+    "/api/substances/extractions/{extraction_id}/commit/": {
+      "parameters": [
+        {
+          "name": "extraction_id",
+          "in": "path",
+          "required": true,
+          "description": "The id of an extraction of the signed-in user (backend/substances/urls.py:24).",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "post": {
+        "summary": "Close an extraction once every not-understood name has a decision (backend/substances/views.py:305, backend/substances/extraction.py:149). The request body is not read.",
+        "responses": {
+          "200": {
+            "description": "The extraction with `committed_at` set.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Extraction" }
+              }
+            }
+          },
+          "400": {
+            "description": "The extraction is already committed, or some names are not decided yet.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/OwnerNotFound" }
+        }
+      }
     }
   },
   "components": {
     "responses": {
+      "CsrfRefused": {
+        "description": "The request is signed in by browser session and carries no CSRF token. These routes are open to any signed-in user, so no other 403 exists. The check runs before the id and the body are read.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "OwnerNotFound": {
+        "description": "No row of the signed-in user has the id in the path. Another user's row and a missing row get the same answer.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
       "Unauthorized": {
         "description": "No credentials were sent, or the token is not valid.",
         "content": {
@@ -924,6 +1304,301 @@
             "description": "For a staff user and an `ambiguous` outcome, the substances the name may mean, in id order; empty for every other user and outcome.",
             "items": { "$ref": "#/components/schemas/SubstanceCandidate" }
           }
+        }
+      },
+      "ProductIngredient": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One ingredient a label declares (ingredient_data, backend/substances/product_views.py:20; model backend/substances/models.py:283). A null amount means the label gives none: it is never estimated. No mapping is stated in the repository: docs/omop/drug-exposure-mapping.md:21 says the product link goes to no OMOP column, and no document maps a product ingredient to FHIR (Q1770).",
+        "required": ["id", "substance", "amount_per_unit", "unit", "label_source"],
+        "properties": {
+          "id": { "type": "integer" },
+          "substance": {
+            "type": "integer",
+            "description": "The id of the substance of the registry."
+          },
+          "amount_per_unit": {
+            "type": ["string", "null"],
+            "description": "The amount per unit of the product as a plain decimal string without exponent (`format(amount, 'f')`), so no digit is lost; null when the label gives none."
+          },
+          "unit": {
+            "type": ["string", "null"],
+            "description": "The unit the amount is written in, as typed; at most 50 characters; null when none. Free text, not marked x-coded: no unit system is stated for it (Q1771)."
+          },
+          "label_source": {
+            "type": "string",
+            "description": "Where on the label the ingredient is declared; never empty; at most 300 characters."
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A product as its label declares it, owned by one user (product_data, backend/substances/product_views.py:31; model backend/substances/models.py:261). No FHIR or OMOP mapping of a product is stated in the repository (Q1770).",
+        "required": ["id", "name", "label_source", "label_fetched_on", "ingredients"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": {
+            "type": "string",
+            "description": "Never empty; at most 200 characters."
+          },
+          "label_source": {
+            "type": "string",
+            "description": "Where the label was read; never empty; at most 300 characters."
+          },
+          "label_fetched_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the label was read, YYYY-MM-DD, not in the future."
+          },
+          "ingredients": {
+            "type": "array",
+            "description": "The ingredients in id order; empty when none is recorded.",
+            "items": { "$ref": "#/components/schemas/ProductIngredient" }
+          }
+        }
+      },
+      "ProductCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a new product (create_product, backend/substances/products.py:61). Only these three keys are accepted: any other key is a 400. Not checked by the contract tests.",
+        "required": ["name", "label_source", "label_fetched_on"],
+        "additionalProperties": true,
+        "properties": {
+          "name": { "type": "string" },
+          "label_source": { "type": "string" },
+          "label_fetched_on": { "type": "string", "format": "date" }
+        }
+      },
+      "ProductEdit": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a product change (update_product, backend/substances/products.py:71): any of the three keys; `label_source` needs `label_fetched_on` in the same request. Any other key is a 400. Not checked by the contract tests.",
+        "additionalProperties": true,
+        "properties": {
+          "name": { "type": "string" },
+          "label_source": { "type": "string" },
+          "label_fetched_on": { "type": "string", "format": "date" }
+        }
+      },
+      "ProductRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a product was refused: one message, as text, under the refused field, or under `detail` when a key is not accepted, the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "name": { "type": "string" },
+          "label_source": { "type": "string" },
+          "label_fetched_on": { "type": "string" }
+        }
+      },
+      "IngredientCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a new ingredient (add_ingredient, backend/substances/products.py:102). `amount_per_unit` is a plain decimal string (ASCII digits, at most 18 before and 12 after the point, at most the significant digits SQLite keeps exactly) or null or empty for no amount; an amount needs a `unit`. Any other key is a 400. Not checked by the contract tests.",
+        "required": ["substance", "label_source"],
+        "additionalProperties": true,
+        "properties": {
+          "substance": { "type": "integer" },
+          "amount_per_unit": { "type": ["string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "label_source": { "type": "string" }
+        }
+      },
+      "IngredientEdit": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of an ingredient change (update_ingredient, backend/substances/products.py:123): any of `amount_per_unit`, `unit`, `label_source`; null clears an amount or a unit. `substance` is not accepted. Not checked by the contract tests.",
+        "additionalProperties": true,
+        "properties": {
+          "amount_per_unit": { "type": ["string", "null"] },
+          "unit": { "type": ["string", "null"] },
+          "label_source": { "type": "string" }
+        }
+      },
+      "IngredientRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why an ingredient was refused: one message, as text, under the refused field, or under `detail` when a key is not accepted, the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "substance": { "type": "string" },
+          "amount_per_unit": { "type": "string" },
+          "unit": { "type": "string" },
+          "label_source": { "type": "string" }
+        }
+      },
+      "ExtractionAmbiguity": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A proposed value that was not written: it is not in the closed list, too long, not text or not a known field. The full original value is kept (backend/substances/validator.py:21).",
+        "required": ["field", "value", "reason"],
+        "properties": {
+          "field": { "type": "string" },
+          "value": { "type": "string" },
+          "reason": {
+            "type": "string",
+            "enum": ["not_in_enum", "too_long", "not_text", "unknown_field"],
+            "description": "AmbiguityReason (backend/substances/models.py:178)."
+          }
+        }
+      },
+      "ExtractionItem": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One submitted name of an extraction (_extraction_item_data, backend/substances/views.py:228; model backend/substances/models.py:199). No FHIR or OMOP mapping is stated in the repository (Q1770).",
+        "required": [
+          "id",
+          "submitted_name",
+          "language",
+          "status",
+          "substance",
+          "review_item_id",
+          "candidates",
+          "decision",
+          "decided_substance",
+          "decided_at",
+          "accepted_fields",
+          "notes",
+          "ambiguous"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "submitted_name": { "type": "string" },
+          "language": {
+            "type": "string",
+            "description": "The language sent with the name; empty when none was sent. A BCP 47 tag kept as typed; not marked x-coded (Q1721)."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["resolved", "not_understood"],
+            "description": "ExtractionItemStatus (backend/substances/models.py:168)."
+          },
+          "substance": {
+            "type": ["integer", "null"],
+            "description": "The id of the resolved substance; null when `status` is `not_understood`."
+          },
+          "review_item_id": {
+            "type": ["integer", "null"],
+            "description": "The id of the review item queued for an ambiguous name; null when none."
+          },
+          "candidates": {
+            "type": "array",
+            "description": "Ids of the substances the name may mean, for a staff user and a not-understood item only; empty otherwise.",
+            "items": { "type": "integer" }
+          },
+          "decision": {
+            "type": "string",
+            "enum": ["", "corrected", "left_out"],
+            "description": "Empty until decided (ExtractionDecision, backend/substances/models.py:173)."
+          },
+          "decided_substance": {
+            "type": ["integer", "null"],
+            "description": "The substance chosen when `decision` is `corrected`; null otherwise."
+          },
+          "decided_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the decision was made; null before."
+          },
+          "accepted_fields": {
+            "type": "object",
+            "description": "The proposed values that passed the validator, as text by field name (`system`, `code`, `source` of a substance code); empty when none was proposed.",
+            "additionalProperties": { "type": "string" }
+          },
+          "notes": {
+            "type": "string",
+            "description": "Free text proposed under `notes`; empty when none."
+          },
+          "ambiguous": {
+            "type": "array",
+            "description": "The proposed values that were not written.",
+            "items": { "$ref": "#/components/schemas/ExtractionAmbiguity" }
+          }
+        }
+      },
+      "Extraction": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A staged batch of names (_extraction_data, backend/substances/views.py:253; model backend/substances/models.py:185). `submitted` = `recognised` + `not_understood`, computed from the items. No FHIR or OMOP mapping is stated in the repository (Q1770).",
+        "required": [
+          "id",
+          "created_at",
+          "committed_at",
+          "submitted",
+          "recognised",
+          "not_understood",
+          "items"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "committed_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the extraction was committed; null while it is open."
+          },
+          "submitted": { "type": "integer" },
+          "recognised": { "type": "integer" },
+          "not_understood": { "type": "integer" },
+          "items": {
+            "type": "array",
+            "description": "One item per entry, in the order submitted.",
+            "items": { "$ref": "#/components/schemas/ExtractionItem" }
+          }
+        }
+      },
+      "ExtractionCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of an extraction (backend/substances/extraction.py:39): `entries` is a list of 1 to 50 objects; each has a text `name`, an optional text or null `language`, and an optional object `proposed` of text values for `system`, `code`, `source` and `notes`. Other keys are ignored. Not checked by the contract tests.",
+        "required": ["entries"],
+        "additionalProperties": true,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": { "type": "string" },
+                "language": { "type": ["string", "null"] },
+                "proposed": { "type": "object" }
+              }
+            }
+          }
+        }
+      },
+      "ExtractionRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why an extraction was refused: one message, as text, under `entries`, under `name` or `language` when an entry's name is empty, contains a NUL or is over 200 characters or its language is over 35 characters, or under `detail` when the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "entries": { "type": "string" },
+          "name": { "type": "string" },
+          "language": { "type": "string" }
+        }
+      },
+      "ExtractionDecide": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of a decision (decide, backend/substances/extraction.py:114): `decision` is `corrected` (needs `substance`) or `left_out`. Not checked by the contract tests.",
+        "required": ["decision"],
+        "additionalProperties": true,
+        "properties": {
+          "decision": { "type": "string", "enum": ["corrected", "left_out"] },
+          "substance": { "type": "integer" }
+        }
+      },
+      "ExtractionDecideRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a decision was refused: one message, as text, under `decision` or `substance`, or under `detail` when the extraction is committed, the name was recognised, the body is not a JSON object or not parseable JSON.",
+        "properties": {
+          "detail": { "type": "string" },
+          "decision": { "type": "string" },
+          "substance": { "type": "string" }
         }
       }
     }
