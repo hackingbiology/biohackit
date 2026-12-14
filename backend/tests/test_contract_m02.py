@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The M02 labs contract, part 3a (x05 d02): openspec/contracts/m02/api.json.
+"""The M02 labs contract (x05 d02, parts 3a and 3b): openspec/contracts/m02/api.json.
 
-The seven lab report routes of backend/core/urls.py are called through the Django test
-client and the real response is checked against the contract, for each status the
-contract lists. The three result routes and the four import routes are part 3b: they
-sit in PENDING_PART_3B, and a route that is in neither place fails here.
+The fourteen routes of backend/core/urls.py (seven report routes, three result routes,
+four import routes) are called through the Django test client and the real response is
+checked against the contract, for each status the contract lists. A route the contract
+does not describe fails here.
 All rows are hand-written synthetic fixtures (codes "T-...", units "u1".."u3", invented
-names and numbers): no LOINC content and no reference data. The units of the PhenoAge
-test are the spellings the code itself asks for (core.phenoage_binding.S2_UNITS).
+names and numbers, CSV and get-based payloads written in the tests): no LOINC content
+and no reference data. The units of the PhenoAge test are the spellings the code itself
+asks for (core.phenoage_binding.S2_UNITS).
 """
 
 from __future__ import annotations
@@ -23,12 +24,13 @@ from typing import Any
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.urls import Resolver404, resolve
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from core import phenoage, phenoage_binding
+from core import getbased_import, phenoage, phenoage_binding, result_ranges
 from core import urls as core_urls
 from core.fhir import LOINC_SYSTEM, REPORT_LABEL, UCUM_SYSTEM
 from core.models import (
@@ -36,6 +38,7 @@ from core.models import (
     BiomarkerRole,
     CalculatedRatioDefinition,
     GetbasedFlag,
+    GetbasedMarkerMapping,
     LabReport,
     LabReportImportSource,
     LabReportOrigin,
@@ -45,7 +48,15 @@ from core.models import (
     OrganSystemPanel,
 )
 from core.omop import MEASUREMENT_COLUMNS, OMOP_CDM_VERSION
-from terminology.models import ReferenceRange, Source, Unit, UnitConversion
+from core.views import OWNER_SETTABLE_STATES
+from terminology.models import (
+    OptimalRange,
+    ReferenceRange,
+    SafetyThreshold,
+    Source,
+    Unit,
+    UnitConversion,
+)
 from tests.contracts import (
     CHECK_SCRIPT,
     JSON_MEDIA,
@@ -65,22 +76,18 @@ FHIR = "/api/labs/reports/{pk}/fhir/"
 OMOP = "/api/labs/reports/{pk}/omop/"
 CALCULATED = "/api/labs/reports/{pk}/calculated/"
 PHENOAGE = "/api/labs/reports/{pk}/phenoage/"
+CONVERT = "/api/labs/results/{pk}/convert/"
+RANGES = "/api/labs/results/{pk}/ranges/"
+VALIDATION = "/api/labs/results/{pk}/validation/"
+CSV_PREVIEW = "/api/labs/imports/csv/preview/"
+CSV_CONFIRM = "/api/labs/imports/csv/confirm/"
+GB_PREVIEW = "/api/labs/imports/getbased/preview/"
+GB_CONFIRM = "/api/labs/imports/getbased/confirm/"
 FHIR_MEDIA = "application/fhir+json"
 FHIR_DOC = "docs/fhir/lab-report-mapping.md"
 OMOP_DOC = "docs/omop/measurement-mapping.md"
 PW = "correct-horse-battery-9"
 ABSENT = 999_999  # no report has this id
-
-# Part 3b of d02: routes of backend/core/urls.py the contract does not describe yet.
-PENDING_PART_3B = {
-    "/api/labs/results/{pk}/convert/",
-    "/api/labs/results/{pk}/ranges/",
-    "/api/labs/results/{pk}/validation/",
-    "/api/labs/imports/csv/preview/",
-    "/api/labs/imports/csv/confirm/",
-    "/api/labs/imports/getbased/preview/",
-    "/api/labs/imports/getbased/confirm/",
-}
 
 pytestmark = pytest.mark.django_db
 
@@ -281,15 +288,23 @@ def test_code_systems_are_the_two_the_repository_states():
         ("code", UCUM_SYSTEM),  # Observation.valueQuantity.code
         ("normalised_unit", UCUM_SYSTEM),
         ("unit_used", UCUM_SYSTEM),
-        ("unit", UCUM_SYSTEM),  # the unit PhenoAge asks for
+        ("unit", UCUM_SYSTEM),  # the unit PhenoAge asks for; a range; a get-based row
+        ("comparison_unit", UCUM_SYSTEM),
     }
     as_reported = [
         node
         for pointer, node in _nodes(CONTRACT)
         if pointer.endswith(("/properties/reported_unit", "/unit_source_value"))
     ]
-    assert len(as_reported) == 4
+    assert len(as_reported) == 6
     assert not any("x-coded" in node for node in as_reported)
+    # The cells of a CSV row and the unit of a conversion are text as written (Q1747).
+    schemas = CONTRACT["components"]["schemas"]
+    free = [
+        schemas["CsvRow"]["properties"][name]
+        for name in ("loinc_code", "value", "unit")
+    ] + [schemas["ResultConversion"]["properties"]["unit"]]
+    assert not any("x-coded" in node for node in free)
 
 
 MAPPED = {
@@ -367,11 +382,9 @@ def test_fixed_values_of_the_contract_equal_the_constants_of_the_code():
     schemas = CONTRACT["components"]["schemas"]
     result = schemas["LabResult"]["properties"]
     assert result["validation_state"]["enum"] == LabResultValidation.values
-    assert set(result["plausibility"]["properties"]["status"]["enum"]) == {
-        "within",
-        "outside",
-        "not_checked",
-    }
+    assert result["plausibility"] == {"$ref": "#/components/schemas/Plausibility"}
+    plausibility = schemas["Plausibility"]["properties"]
+    assert set(plausibility["status"]["enum"]) == {"within", "outside", "not_checked"}
     report = schemas["LabReport"]["properties"]
     assert report["origin"]["enum"] == LabReportOrigin.values
     assert report["import_source"]["enum"] == ["", *LabReportImportSource.values]
@@ -387,6 +400,7 @@ def test_fixed_values_of_the_contract_equal_the_constants_of_the_code():
         phenoage.REASON_CRP_NOT_POSITIVE,
         phenoage.REASON_MORTALITY_OUT_OF_RANGE,
     ]
+    assert_import_constants(schemas)
     row = schemas["OmopMeasurementRow"]
     assert tuple(row["properties"]) == MEASUREMENT_COLUMNS
     assert tuple(row["required"]) == MEASUREMENT_COLUMNS
@@ -401,7 +415,56 @@ def test_fixed_values_of_the_contract_equal_the_constants_of_the_code():
     assert label["text"]["const"] == REPORT_LABEL
 
 
-# --- routes: the contract, the part-3b pending list and backend/core/urls.py ---------
+def assert_import_constants(schemas: dict[str, Any]) -> None:
+    """The lists of values of the result and import schemas equal the code's."""
+    ranges = ("ReferenceRangeFound", "OptimalRangeFound", "SafetyThresholdFound")
+    for name in ranges:
+        found = schemas[name]["properties"]
+        assert found["status"]["enum"] == [
+            "below",
+            "above",
+            "inside",
+            "not_comparable",
+        ]
+        assert found["reason"]["enum"] == [result_ranges.NO_VALUE_REASON]
+    assert schemas["RangeAbsent"]["properties"]["status"]["const"] == "no_range"
+    states = schemas["ValidationStateInput"]["properties"]["validation_state"]["enum"]
+    assert states == list(OWNER_SETTABLE_STATES)
+    assert schemas["CsvRow"]["properties"]["status"]["enum"] == [
+        "recognised",
+        "not_recognised",
+    ]
+    flag = schemas["GetbasedPreviewFlag"]["properties"]["code"]["enum"]
+    assert flag == [*GetbasedFlag.values, getbased_import.EDITED_CODE]
+    row = schemas["GetbasedPreviewRow"]["properties"]["status"]["enum"]
+    assert row == [
+        getbased_import.MATCHED,
+        getbased_import.NOT_RECOGNISED,
+        getbased_import.NOT_IMPORTED,
+    ]
+    containers = [
+        "single-client export",
+        "all-clients bundle",
+        getbased_import.BACKUP_KIND,
+    ]
+    assert set(containers) == set(getbased_import.FORMAT_NAME)
+    for name in ("GetbasedPreview", "GetbasedChooseProfile"):
+        assert schemas[name]["properties"]["container"]["enum"] == containers
+    summary = schemas["GetbasedSummary"]["properties"]
+    assert set(summary) == {
+        "total",
+        "matched",
+        "not_recognised",
+        "left_out",
+        "left_out_deleted",
+        "left_out_calculated",
+    }
+    assert (
+        schemas["GetbasedStored"]["properties"]["original_retained"]["const"] is False
+    )
+
+
+# --- routes: the contract and backend/core/urls.py ------------------------------------
 
 
 def _contract_path(route: str) -> str:
@@ -437,8 +500,8 @@ def _routed() -> dict[str, set[str]]:
     return routed
 
 
-def route_differences(contract: dict[str, Any], pending: set[str]) -> list[str]:
-    """What differs between backend/core/urls.py and the contract plus the pending list."""
+def route_differences(contract: dict[str, Any]) -> list[str]:
+    """What differs between backend/core/urls.py and the contract."""
     routed = _routed()
     described = {
         path: set(operations) & check.METHODS
@@ -449,18 +512,8 @@ def route_differences(contract: dict[str, Any], pending: set[str]) -> list[str]:
         for path in sorted(described)
         if not _resolves(path)
     ]
-    differences += [
-        f"{path}: the pending path is not a route"
-        for path in sorted(pending - set(routed))
-    ]
-    differences += [
-        f"{path}: in the contract and still in the pending list"
-        for path in sorted(pending & set(described))
-    ]
-    for path in sorted(set(routed) - set(described) - pending):
-        differences.append(
-            f"{path}: neither in the contract nor in the part-3b pending list"
-        )
+    for path in sorted(set(routed) - set(described)):
+        differences.append(f"{path}: the route is not in the contract")
     for path in sorted(described):
         served = routed.get(path, set())
         for method in sorted(served - described[path]):
@@ -471,8 +524,8 @@ def route_differences(contract: dict[str, Any], pending: set[str]) -> list[str]:
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_every_labs_route_is_in_the_contract_or_in_the_pending_list():
-    assert route_differences(CONTRACT, PENDING_PART_3B) == []
+def test_every_labs_route_is_in_the_contract():
+    assert route_differences(CONTRACT) == []
     assert set(CONTRACT["paths"]) == {
         COMPLETENESS,
         REPORTS,
@@ -481,44 +534,54 @@ def test_every_labs_route_is_in_the_contract_or_in_the_pending_list():
         OMOP,
         CALCULATED,
         PHENOAGE,
+        CONVERT,
+        RANGES,
+        VALIDATION,
+        CSV_PREVIEW,
+        CSV_CONFIRM,
+        GB_PREVIEW,
+        GB_CONFIRM,
     }
     assert len(core_urls.urlpatterns) == 14
-    assert len(CONTRACT["paths"]) + len(PENDING_PART_3B) == 14
+    assert set(_routed()) == set(CONTRACT["paths"])
+    assert _routed()[VALIDATION] == {"patch"}
+    assert _routed()[CSV_CONFIRM] == {"post"}
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_route_comparison_names_what_differs():
-    forgotten = PENDING_PART_3B - {"/api/labs/results/{pk}/ranges/"}
-    assert route_differences(CONTRACT, forgotten) == [
-        "/api/labs/results/{pk}/ranges/: neither in the contract nor in the part-3b "
-        "pending list"
+    forgotten = copy.deepcopy(CONTRACT)
+    del forgotten["paths"][RANGES]
+    del forgotten["paths"][GB_CONFIRM]
+    assert route_differences(forgotten) == [
+        f"{GB_CONFIRM}: the route is not in the contract",
+        f"{RANGES}: the route is not in the contract",
     ]
 
     no_route = copy.deepcopy(CONTRACT)
     del no_route["paths"][OMOP]
-    assert route_differences(no_route, PENDING_PART_3B) == [
-        f"{OMOP}: neither in the contract nor in the part-3b pending list"
-    ]
+    assert route_differences(no_route) == [f"{OMOP}: the route is not in the contract"]
 
     no_method = copy.deepcopy(CONTRACT)
     del no_method["paths"][DETAIL]["delete"]
+    del no_method["paths"][VALIDATION]["patch"]
     no_method["paths"][FHIR]["post"] = no_method["paths"][FHIR]["get"]
-    assert route_differences(no_method, PENDING_PART_3B) == [
+    no_method["paths"][CSV_PREVIEW]["get"] = no_method["paths"][RANGES]["get"]
+    assert route_differences(no_method) == [
+        f"GET {CSV_PREVIEW}: not served by the route",
         f"DELETE {DETAIL}: not in the contract",
         f"POST {FHIR}: not served by the route",
+        f"PATCH {VALIDATION}: not in the contract",
     ]
 
     dead = copy.deepcopy(CONTRACT)
     dead["paths"]["/api/labs/panels/"] = dead["paths"][COMPLETENESS]
-    assert route_differences(dead, PENDING_PART_3B) == [
+    dead["paths"]["/api/labs/imports/pdf/preview/"] = dead["paths"][CSV_PREVIEW]
+    assert route_differences(dead) == [
+        "/api/labs/imports/pdf/preview/: the contract path does not resolve to a route",
         "/api/labs/panels/: the contract path does not resolve to a route",
+        "POST /api/labs/imports/pdf/preview/: not served by the route",
         "GET /api/labs/panels/: not served by the route",
-    ]
-
-    stale = PENDING_PART_3B | {OMOP, "/api/labs/imports/pdf/preview/"}
-    assert route_differences(CONTRACT, stale) == [
-        "/api/labs/imports/pdf/preview/: the pending path is not a route",
-        f"{OMOP}: in the contract and still in the pending list",
     ]
 
 
@@ -1281,6 +1344,877 @@ def test_id_that_is_not_digits_matches_no_route(client, pk):
     assert response["Content-Type"].startswith("text/html")
 
 
+# --- GET /api/labs/results/{pk}/convert/ ----------------------------------------------
+
+
+def convert(api: APIClient, pk: int, unit: str | None) -> Any:
+    query = "" if unit is None else f"?unit={unit}"
+    return api.get(url(CONVERT, pk) + query)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_convert_follows_the_contract(client, report, num, units, source):
+    stored = add(report, num, "5", "u1")
+    same = matches("GET", CONVERT, convert(client, stored.pk, "u1"), 200)
+    assert (same["reason"], same["converted"]) == ("same_unit", False)
+    assert (same["value"], same["unit"]) == ("5.000000", "u1")
+    unknown = matches("GET", CONVERT, convert(client, stored.pk, "u2"), 200)
+    assert (unknown["reason"], unknown["converted"]) == ("no_conversion_known", False)
+    assert unknown["conversion_source"] is None
+
+    UnitConversion.objects.create(
+        from_unit=units["u1"],
+        to_unit=units["u2"],
+        factor=Decimal("2"),
+        source=source,
+    )
+    done = matches("GET", CONVERT, convert(client, stored.pk, "u2"), 200)
+    assert (done["converted"], done["reason"], done["unit"]) == (True, None, "u2")
+    assert Decimal(done["value"]) == Decimal("10")
+    assert (done["reported_value"], done["reported_unit"]) == ("5.000000", "u1")
+    assert done["conversion_source"]["id"] == source.pk
+    stored.refresh_from_db()
+    assert stored.reported_value == Decimal("5")  # nothing is written
+
+    LabResult.objects.filter(pk=stored.pk).update(
+        validation_state=LabResultValidation.RETRACTED
+    )
+    again = matches("GET", CONVERT, convert(client, stored.pk, "u2"), 200)
+    assert again["converted"] is True  # a retracted result stays viewable
+
+    free = add(report, num, "7", "as written")
+    kept = matches("GET", CONVERT, convert(client, free.pk, "u1"), 200)
+    assert (kept["reason"], kept["unit"]) == ("no_conversion_known", "as written")
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("unit", "message"),
+    [
+        (None, "Give unit as a UCUM code"),
+        ("", "Give unit as a UCUM code"),
+        ("x" * 65, "Give unit as a UCUM code"),
+        ("a%00b", "must not contain NUL"),
+        ("nope", "Unknown UCUM unit"),
+    ],
+)
+def test_refused_unit_follows_the_contract(client, report, num, unit, message):
+    stored = add(report, num, "5", "u1")
+    answer = matches("GET", CONVERT, convert(client, stored.pk, unit), 400)
+    assert set(answer) == {"unit"}
+    assert message in answer["unit"]
+
+
+# --- GET /api/labs/results/{pk}/ranges/ -----------------------------------------------
+
+
+def ranges(api: APIClient, pk: int) -> Any:
+    return api.get(url(RANGES, pk))
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_ranges_without_any_range_follow_the_contract(client, report, num):
+    stored = add(report, num, "5", "u1")
+    body = matches("GET", RANGES, ranges(client, stored.pk), 200)
+    absent = {"status": "no_range"}
+    assert body["reference_range"] == body["optimal_range"] == absent
+    assert body["safety_threshold"] == absent
+    assert (body["comparison_value"], body["comparison_unit"]) == ("5.000000", "u1")
+    assert (body["converted"], body["conversion_source"]) == (False, None)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_the_three_ranges_follow_the_contract(client, report, num, source):
+    unit = num.unit
+    ReferenceRange.objects.create(
+        biomarker=num, unit=unit, source=source, low=Decimal("1"), high=Decimal("4")
+    )
+    OptimalRange.objects.create(
+        biomarker=num,
+        unit=unit,
+        source=source,
+        low=None,
+        high=Decimal("9"),
+        population="synthetic population",
+        endpoint="synthetic endpoint",
+        evidence_grade="synthetic grade",
+        last_reviewed=date(2026, 1, 1),
+    )
+    SafetyThreshold.objects.create(
+        biomarker=num, unit=unit, source=source, low=Decimal("5.5"), high=None
+    )
+    over = add(report, num, "5", "u1")
+    body = matches("GET", RANGES, ranges(client, over.pk), 200)
+    reference, optimal = body["reference_range"], body["optimal_range"]
+    assert (reference["status"], reference["unit"]) == ("above", "u1")
+    assert (reference["low"], reference["high"]) == ("1.000000", "4.000000")
+    assert (reference["lab"], reference["method"]) == ("", "")
+    assert reference["source"]["name"] == "contract test fixture"
+    assert (optimal["status"], optimal["low"]) == ("inside", None)
+    assert optimal["last_reviewed"] == "2026-01-01"
+    assert body["safety_threshold"]["status"] == "below"
+    assert body["safety_threshold"]["high"] is None
+
+    low = add(report, num, "0.5", "u1")
+    below = matches("GET", RANGES, ranges(client, low.pk), 200)
+    assert below["reference_range"]["status"] == "below"
+
+    other_unit = add(report, num, "5", "as written")
+    refused = matches("GET", RANGES, ranges(client, other_unit.pk), 200)
+    for key in ("reference_range", "optimal_range", "safety_threshold"):
+        assert refused[key]["status"] == "not_comparable"
+        assert refused[key]["reason"] == result_ranges.NO_VALUE_REASON
+    assert (refused["comparison_value"], refused["comparison_unit"]) == (None, None)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_converted_comparison_and_ambiguous_thresholds_follow_the_contract(
+    client, report, num, units, source
+):
+    SafetyThreshold.objects.create(
+        biomarker=num, unit=num.unit, source=source, low=Decimal("1"), high=None
+    )
+    SafetyThreshold.objects.create(
+        biomarker=num, unit=num.unit, source=source, low=Decimal("2"), high=None
+    )
+    stored = add(report, num, "5", "u1")
+    body = matches("GET", RANGES, ranges(client, stored.pk), 200)
+    assert body["safety_threshold"] == {
+        "status": "no_range",
+        "reason": "ambiguous_several_thresholds",
+    }
+    # A result typed in another unit and normalised by a stored conversion.
+    UnitConversion.objects.create(
+        from_unit=units["u2"], to_unit=units["u1"], factor=Decimal("3"), source=source
+    )
+    converted = add(report, num, "5", "u2")
+    body = matches("GET", RANGES, ranges(client, converted.pk), 200)
+    assert (body["converted"], body["comparison_value"]) == (True, "15.000000000000")
+    assert body["conversion_source"]["name"] == "contract test fixture"
+
+
+# --- PATCH /api/labs/results/{pk}/validation/ -----------------------------------------
+
+
+def validate(api: APIClient, pk: int, body: Any) -> Any:
+    return api.patch(url(VALIDATION, pk), body, format="json")
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_validation_state_follows_the_contract(client, report, num):
+    stored = add(report, num, "5", "u1")
+    for state in ("user_confirmed", "disputed", "user_confirmed", "retracted"):
+        body = matches(
+            "PATCH",
+            VALIDATION,
+            validate(client, stored.pk, {"validation_state": state}),
+            200,
+        )
+        assert (body["id"], body["validation_state"]) == (stored.pk, state)
+    stored.refresh_from_db()
+    assert stored.validation_state == "retracted"
+    again = validate(client, stored.pk, {"validation_state": "retracted"})
+    assert matches("PATCH", VALIDATION, again, 200)["validation_state"] == "retracted"
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"validation_state": None},
+        {"validation_state": "entered"},
+        {"validation_state": "source_verified"},
+        {"validation_state": "nope"},
+        {"validation_state": 5},
+        {"validation_state": ["disputed"]},
+        {"validation_state": {"a": 1}},
+        [1],
+        "disputed",
+        None,
+    ],
+)
+def test_refused_validation_state_follows_the_contract(client, report, num, body):
+    stored = add(report, num, "5", "u1")
+    sent = client.patch(
+        url(VALIDATION, stored.pk), json.dumps(body), content_type=JSON_MEDIA
+    )
+    answer = matches("PATCH", VALIDATION, sent, 400)
+    assert set(answer) == {"validation_state"}
+    stored.refresh_from_db()
+    assert stored.validation_state == "entered"
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_retracted_result_stays_retracted_and_follows_the_contract(client, report, num):
+    stored = add(report, num, "5", "u1")
+    validate(client, stored.pk, {"validation_state": "retracted"})
+    answer = matches(
+        "PATCH",
+        VALIDATION,
+        validate(client, stored.pk, {"validation_state": "disputed"}),
+        400,
+    )
+    assert answer == {"validation_state": "A retracted result stays retracted."}
+    stored.refresh_from_db()
+    assert stored.validation_state == "retracted"
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_validation_body_that_is_not_json_follows_the_contract(client, report, num):
+    stored = add(report, num, "5", "u1")
+    sent = client.patch(url(VALIDATION, stored.pk), "{", content_type=JSON_MEDIA)
+    assert set(matches("PATCH", VALIDATION, sent, 400)) == {"detail"}
+
+
+# --- the three result routes: other users, credentials ---------------------------------
+
+RESULT_OPERATIONS = [
+    ("GET", CONVERT),
+    ("GET", RANGES),
+    ("PATCH", VALIDATION),
+]
+
+
+def call_result(api: APIClient, method: str, path: str) -> Any:
+    if method == "PATCH":
+        return api.patch(path, {"validation_state": "disputed"}, format="json")
+    return api.get(path + "?unit=u1" if path.endswith("/convert/") else path)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(("method", "template"), RESULT_OPERATIONS)
+def test_another_users_result_is_a_404_that_follows_the_contract(
+    client, others_report, method, template
+):
+    """Another user's result and one that does not exist get the same answer, and
+    the PATCH changes nothing."""
+    theirs = LabResult.objects.get(report=others_report)
+    path = url(template, theirs.pk)
+    hidden = matches(method, path, call_result(client, method, path), 404)
+    absent = url(template, ABSENT)
+    assert matches(method, absent, call_result(client, method, absent), 404) == hidden
+    theirs.refresh_from_db()
+    assert theirs.validation_state == "entered"
+
+
+# --- imports: fixtures and helpers -----------------------------------------------------
+
+CSV_HEADER = "loinc_code,value,unit\n"
+GB_PATH = "synthetic/catalogue.ts"
+GB_COMMIT = "a" * 40
+
+
+def csv_file(text: str, name: str = "synthetic.csv") -> SimpleUploadedFile:
+    return SimpleUploadedFile(name, text.encode("utf-8"))
+
+
+def send(api: APIClient, path: str, **fields: Any) -> Any:
+    return api.post(path, fields, format="multipart")
+
+
+def gb_file(archive: Any) -> SimpleUploadedFile:
+    return SimpleUploadedFile("archive.json", json.dumps(archive).encode("utf-8"))
+
+
+def gb_export(markers: dict[str, Any], **entry: Any) -> dict[str, Any]:
+    """A single-client export with one entry."""
+    return {
+        "version": 2,
+        "entries": [{"date": "2026-01-02", "markers": markers, **entry}],
+    }
+
+
+@pytest.fixture
+def mapping(num: Biomarker, units: dict[str, Unit], source: Source) -> None:
+    """One measured marker with a cited unit, and one deny-listed calculated marker."""
+    GetbasedMarkerMapping.objects.create(
+        getbased_key="syn.a",
+        kind="measured",
+        biomarker=num,
+        unit=units["u1"],
+        unit_source_path=GB_PATH,
+        unit_source_commit=GB_COMMIT,
+        source=source,
+    )
+    GetbasedMarkerMapping.objects.create(
+        getbased_key="syn.calc", kind="calculated", source=source
+    )
+
+
+def stored_counts() -> tuple[int, int]:
+    return LabReport.objects.count(), LabResult.objects.count()
+
+
+# --- POST /api/labs/imports/csv/preview/ ----------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_csv_preview_follows_the_contract_and_stores_nothing(client, num, den, source):
+    ReferenceRange.objects.create(
+        biomarker=num, unit=num.unit, source=source, low=Decimal("1"), high=Decimal("9")
+    )
+    text = (
+        "loinc_code,value,unit,laboratory,method\n"
+        "T-1,5,u1,Synthetic Lab,synthetic method\n"
+        "T-9,1,u1,,\n"
+        "T-1,abc,u1,,\n"
+        "T-2,3,\n"
+        "T-1,5\n"
+    )
+    body = matches(
+        "POST", CSV_PREVIEW, send(client, CSV_PREVIEW, file=csv_file(text)), 200
+    )
+    states = [(row["row"], row["status"]) for row in body["rows"]]
+    assert states == [
+        (1, "recognised"),
+        (2, "not_recognised"),
+        (3, "not_recognised"),
+        (4, "not_recognised"),
+        (5, "not_recognised"),
+    ]
+    first = body["rows"][0]
+    assert first["plausibility"]["status"] == "within"
+    assert first["reason"] == ""
+    assert body["rows"][1]["plausibility"] is None
+    assert body["rows"][1]["reason"].startswith("loinc_code: ")
+    assert (
+        body["rows"][4]["reason"] == "row: the number of cells differs from the header."
+    )
+    assert body["redaction"] == {"applied": False, "removals": []}
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_csv_preview_with_redaction_follows_the_contract(client, num):
+    text = "loinc_code,value,unit,laboratory\nT-1,5,u1,Acme Lab\nT-1,6,u1,\n"
+    sent = send(
+        client,
+        CSV_PREVIEW,
+        file=csv_file(text, "acme.csv"),
+        laboratory="Acme Branch",
+        redact_terms=["acme"],
+    )
+    body = matches("POST", CSV_PREVIEW, sent, 200)
+    assert body["redaction"]["applied"] is True
+    where = {(r["row"], r["column"]) for r in body["redaction"]["removals"]}
+    assert where == {(None, "import_name"), (None, "laboratory"), (1, "laboratory")}
+    assert {r["replacement"] for r in body["redaction"]["removals"]} == {"[REDACTED]"}
+    assert [row["status"] for row in body["rows"]] == ["recognised", "recognised"]
+
+    # A term that hits a structured column blocks the row: the value is never changed.
+    blocked = send(
+        client,
+        CSV_PREVIEW,
+        file=csv_file(CSV_HEADER + "T-1,5,u1\n"),
+        redact_terms=["T-1"],
+    )
+    row = matches("POST", CSV_PREVIEW, blocked, 200)["rows"][0]
+    assert row["status"] == "not_recognised"
+    assert row["loinc_code"] == "[REDACTED]"
+    assert "matches a redaction term" in row["reason"]
+    assert stored_counts() == (0, 0)
+
+
+REFUSED_FILES: list[tuple[str, dict[str, Any], str]] = [
+    ("no file", {}, "file"),
+    ("wrong header", {"file": csv_file("a,b\n1,2\n")}, "file"),
+    ("repeated column", {"file": csv_file("loinc_code,value,value,unit\n")}, "file"),
+    (
+        "not UTF-8",
+        {"file": SimpleUploadedFile("x.csv", b"loinc_code,value,unit\n\xff\xfe\n")},
+        "file",
+    ),
+    (
+        "too many rows",
+        {"file": csv_file(CSV_HEADER + "T-1,5,u1\n" * 201)},
+        "file",
+    ),
+    (
+        "cell too long",
+        {"file": csv_file(CSV_HEADER + "T-1," + "9" * 41 + ",u1\n")},
+        "file",
+    ),
+    (
+        "terms are not a list",
+        {"file": csv_file(CSV_HEADER), "redact_terms": "[1"},
+        "redact_terms",
+    ),
+    (
+        "empty term",
+        {"file": csv_file(CSV_HEADER), "redact_terms": [" "]},
+        "redact_terms",
+    ),
+    (
+        "laboratory with a NUL character",
+        {"file": csv_file(CSV_HEADER), "laboratory": "a\x00b"},
+        "laboratory",
+    ),
+]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("route", [CSV_PREVIEW, CSV_CONFIRM])
+@pytest.mark.parametrize(("label", "fields", "key"), REFUSED_FILES)
+def test_refused_csv_file_follows_the_contract_and_stores_nothing(
+    client, num, route, label, fields, key
+):
+    for field in fields.values():
+        if isinstance(field, SimpleUploadedFile):
+            field.seek(0)
+    answer = matches("POST", route, send(client, route, **fields), 400)
+    assert set(answer) == {key}, label
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("route", [CSV_PREVIEW, CSV_CONFIRM, GB_PREVIEW, GB_CONFIRM])
+def test_import_body_that_is_not_json_follows_the_contract(client, route):
+    sent = client.post(route, "{", content_type=JSON_MEDIA)
+    assert set(matches("POST", route, sent, 400)) == {"detail"}
+
+
+# --- POST /api/labs/imports/csv/confirm/ ----------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_csv_confirm_stores_one_report_and_follows_the_contract(client, user, num):
+    text = CSV_HEADER + "T-1,5,u1\n"
+    sent = send(
+        client, CSV_CONFIRM, file=csv_file(text, "own.csv"), laboratory="Synthetic Lab"
+    )
+    made = matches("POST", CSV_CONFIRM, sent, 201)
+    assert (made["origin"], made["import_name"]) == ("import", "own.csv")
+    assert made["laboratory"] == "Synthetic Lab"
+    assert made["original_retained"] is True
+    assert made["original_size"] == len(text)
+    assert "original_not_retained_reason" not in made
+    (result,) = made["results"]
+    assert result["validation_state"] == "user_confirmed"
+    assert (LabReport.objects.get().owner, stored_counts()) == (user, (1, 1))
+    # The report reads back through the report route, with the same contract.
+    path = url(DETAIL, made["id"])
+    assert "original_not_retained_reason" not in matches(
+        "GET", path, client.get(path), 200
+    )
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_csv_confirm_with_redaction_keeps_no_original_and_follows_the_contract(
+    client, num
+):
+    sent = send(
+        client,
+        CSV_CONFIRM,
+        file=csv_file(CSV_HEADER + "T-1,5,u1\n"),
+        redact_terms=["nothing matches this"],
+    )
+    made = matches("POST", CSV_CONFIRM, sent, 201)
+    assert made["original_retained"] is False
+    assert made["original_sha256"] is None
+    assert made["original_not_retained_reason"].endswith(
+        "the original file is not kept."
+    )
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_csv_confirm_with_a_row_not_recognised_follows_the_contract(client, num):
+    text = CSV_HEADER + "T-1,5,u1\nT-9,1,u1\nT-1,abc,u1\n"
+    answer = matches(
+        "POST", CSV_CONFIRM, send(client, CSV_CONFIRM, file=csv_file(text)), 400
+    )
+    assert answer["detail"].startswith(
+        "Some rows are not recognised; nothing was stored."
+    )
+    assert [row["row"] for row in answer["rows"]] == [2, 3]
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_csv_confirm_without_data_rows_follows_the_contract(client, num):
+    answer = matches(
+        "POST", CSV_CONFIRM, send(client, CSV_CONFIRM, file=csv_file(CSV_HEADER)), 400
+    )
+    assert answer == {"file": "The file has no data rows."}
+    assert stored_counts() == (0, 0)
+
+
+# --- POST /api/labs/imports/getbased/preview/ -----------------------------------------
+
+
+def preview(api: APIClient, archive: Any, **fields: Any) -> Any:
+    return send(api, GB_PREVIEW, file=gb_file(archive), **fields)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_preview_follows_the_contract_and_stores_nothing(client, mapping):
+    archive = gb_export(
+        {"syn.a": 5, "syn.calc": 1, "calculatedRatios.r": 2, "gone": 3, "syn.zz": 4},
+        markerSources={
+            "syn.a": {"file": "f.pdf", "snapshotId": "s", "manuallyEdited": True}
+        },
+        importedWith={"modelId": "synthetic-model", "provider": "synthetic"},
+        deletedMarkers=["gone"],
+    )
+    body = matches("POST", GB_PREVIEW, preview(client, archive), 200)
+    assert (body["status"], body["version"]) == ("preview", 2)
+    assert body["container"] == "single-client export"
+    by_marker = {row["marker"]: row for row in body["rows"]}
+    matched = by_marker["syn.a"]
+    assert (matched["status"], matched["loinc_code"], matched["unit"]) == (
+        "matched",
+        "T-1",
+        "u1",
+    )
+    assert matched["unit_source"] == f"{GB_PATH}@{GB_COMMIT}"
+    assert [flag["code"] for flag in matched["flags"]] == [
+        "ai_read",
+        "edited_after_import",
+    ]
+    assert matched["flags"][0]["model_id"] == "synthetic-model"
+    assert by_marker["syn.calc"]["reason"] == "not imported: calculated"
+    assert by_marker["gone"]["reason"] == "not imported: deleted in get-based"
+    assert by_marker["syn.zz"]["status"] == "not_recognised"
+    assert body["summary"] == {
+        "total": 5,
+        "matched": 1,
+        "not_recognised": 1,
+        "left_out": 3,
+        "left_out_deleted": 1,
+        "left_out_calculated": 2,
+    }
+    assert body["can_confirm"] is False
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_preview_rows_that_are_not_numbers_follow_the_contract(
+    client, mapping
+):
+    archive = {
+        "version": 2,
+        "entries": [
+            {"date": "2026-02-30", "markers": {"syn.a": 5}},
+            {"date": "2026-01-02", "markers": {"syn.a": "five", "syn.b": True}},
+        ],
+    }
+    body = matches("POST", GB_PREVIEW, preview(client, archive), 200)
+    first, second, third = body["rows"]
+    assert (first["date"], first["value"]) == (None, "5")
+    assert second["value"] is None and third["value"] is None
+    assert {row["status"] for row in body["rows"]} == {"not_recognised"}
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_bundle_asks_for_a_profile_and_follows_the_contract(client, mapping):
+    bundle = {
+        "type": "database",
+        "version": 2,
+        "profiles": [
+            {"id": "p1", "data": gb_export({"syn.a": 5})},
+            {"id": "p2", "data": gb_export({"syn.a": 6})},
+        ],
+    }
+    ask = matches("POST", GB_PREVIEW, preview(client, bundle), 200)
+    assert ask["status"] == "choose_profile"
+    assert (ask["container"], ask["profile_ids"]) == (
+        "all-clients bundle",
+        ["p1", "p2"],
+    )
+    chosen = matches("POST", GB_PREVIEW, preview(client, bundle, profile_id="p2"), 200)
+    assert (chosen["status"], chosen["rows"][0]["value"]) == ("preview", "6")
+    assert chosen["can_confirm"] is True
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_browser_backup_follows_the_contract(client, mapping):
+    def profile(name: str, markers: dict[str, Any]) -> dict[str, Any]:
+        return {"profileId": name, "keys": {"imported": json.dumps(gb_export(markers))}}
+
+    backup = {
+        "format": "labcharts-backup",
+        "version": 1,
+        "profiles": [profile("p1", {"syn.a": 5}), profile("p2", {"syn.a": 6})],
+    }
+    ask = matches("POST", GB_PREVIEW, preview(client, backup), 200)
+    assert (ask["status"], ask["container"]) == ("choose_profile", "browser backup")
+    chosen = matches("POST", GB_PREVIEW, preview(client, backup, profile_id="p1"), 200)
+    assert (chosen["container"], chosen["version"]) == ("browser backup", 1)
+
+
+GB_BUNDLE = {
+    "type": "database",
+    "version": 2,
+    "profiles": [{"id": "p1", "data": gb_export({"syn.a": 5})}],
+}
+
+REFUSED_ARCHIVES: list[tuple[str, dict[str, Any], str]] = [
+    ("no file", {}, "file"),
+    ("not JSON", {"file": SimpleUploadedFile("a.json", b"{")}, "file"),
+    ("not UTF-8", {"file": SimpleUploadedFile("a.json", b"\xff\xfe")}, "file"),
+    ("not an object", {"file": gb_file([1])}, "file"),
+    ("unsupported version", {"file": gb_file({"version": 3, "entries": []})}, "file"),
+    (
+        "locked backup",
+        {
+            "file": gb_file(
+                {
+                    "format": "labcharts-backup",
+                    "version": 1,
+                    "encrypted": True,
+                    "profiles": [],
+                }
+            )
+        },
+        "file",
+    ),
+    (
+        "profile id for a single export",
+        {"file": gb_file(gb_export({})), "profile_id": "p1"},
+        "file",
+    ),
+    (
+        "unknown profile id",
+        {
+            "file": gb_file(GB_BUNDLE | {"profiles": GB_BUNDLE["profiles"] * 2}),
+            "profile_id": "zz",
+        },
+        "file",
+    ),
+    (
+        "profile id too long",
+        {"file": gb_file(gb_export({})), "profile_id": "x" * 201},
+        "profile_id",
+    ),
+]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("route", [GB_PREVIEW, GB_CONFIRM])
+@pytest.mark.parametrize(("label", "fields", "key"), REFUSED_ARCHIVES)
+def test_refused_getbased_file_follows_the_contract_and_stores_nothing(
+    client, mapping, route, label, fields, key
+):
+    for field in fields.values():
+        if isinstance(field, SimpleUploadedFile):
+            field.seek(0)
+    answer = matches("POST", route, send(client, route, **fields), 400)
+    assert set(answer) == {key}, label
+    assert stored_counts() == (0, 0)
+
+
+# --- POST /api/labs/imports/getbased/confirm/ -----------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_confirm_stores_one_report_and_follows_the_contract(
+    client, user, mapping
+):
+    archive = gb_export(
+        {"syn.a": 5, "syn.calc": 1, "calculatedRatios.r": 2, "gone": 3},
+        markerSources={"syn.a": {"file": "f.pdf", "snapshotId": "s"}},
+        deletedMarkers=["gone"],
+    )
+    made = matches(
+        "POST", GB_CONFIRM, send(client, GB_CONFIRM, file=gb_file(archive)), 201
+    )
+    assert made["stored_count"] == 1
+    assert made["left_out"] == {"calculated": 2, "deleted": 1}
+    assert made["original_retained"] is False
+    assert stored_counts() == (1, 1)
+    stored = LabReport.objects.get(pk=made["report_id"])
+    assert (stored.owner, stored.import_source) == (user, "getbased")
+    # The report reads back through the report route, with the same contract.
+    path = url(DETAIL, stored.pk)
+    detail = matches("GET", path, client.get(path), 200)
+    assert detail["results"][0]["validation_state"] == "entered"
+    assert detail["results"][0]["getbased_provenance"] is not None
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_confirm_with_a_row_not_recognised_follows_the_contract(
+    client, mapping
+):
+    archive = gb_export({"syn.a": 5, "syn.zz": 1})
+    answer = matches(
+        "POST", GB_CONFIRM, send(client, GB_CONFIRM, file=gb_file(archive)), 400
+    )
+    assert (
+        answer["detail"] == "Some rows are not recognised; nothing was stored. Rows: 1"
+    )
+    assert [row["marker"] for row in answer["rows"]] == ["syn.zz"]
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_getbased_confirm_without_a_profile_or_a_result_follows_the_contract(
+    client, mapping
+):
+    two = GB_BUNDLE | {"profiles": GB_BUNDLE["profiles"] + [{"id": "p2", "data": {}}]}
+    asked = send(client, GB_CONFIRM, file=gb_file(two))
+    assert matches("POST", GB_CONFIRM, asked, 400) == {
+        "file": "Choose exactly one profile to import: send its profile_id."
+    }
+    empty = send(client, GB_CONFIRM, file=gb_file(gb_export({"syn.calc": 1})))
+    assert matches("POST", GB_CONFIRM, empty, 400) == {
+        "file": "The profile has no result to import."
+    }
+    assert stored_counts() == (0, 0)
+
+
+# --- the four import routes: credentials ------------------------------------------------
+
+IMPORT_OPERATIONS = [
+    ("POST", CSV_PREVIEW),
+    ("POST", CSV_CONFIRM),
+    ("POST", GB_PREVIEW),
+    ("POST", GB_CONFIRM),
+]
+
+
+def post_import(api: APIClient, path: str) -> Any:
+    if "csv" in path:
+        return send(api, path, file=csv_file(CSV_HEADER + "T-1,5,u1\n"))
+    return send(api, path, file=gb_file(gb_export({"syn.a": 5})))
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("method", "template"), [*RESULT_OPERATIONS, *IMPORT_OPERATIONS]
+)
+def test_new_routes_without_valid_credentials_follow_the_contract(
+    others_report, mapping, method, template
+):
+    path = url(template, LabResult.objects.get(report=others_report).pk)
+    anonymous = APIClient()
+
+    def call_it(api: APIClient) -> Any:
+        if (method, template) in IMPORT_OPERATIONS:
+            return post_import(api, path)
+        return call_result(api, method, path)
+
+    assert set(matches(method, path, call_it(anonymous), 401)) == {"detail"}
+    anonymous.credentials(HTTP_AUTHORIZATION="Bearer not-a-token")
+    refused = matches(method, path, call_it(anonymous), 401)
+    assert set(refused) == {"detail", "code", "messages"}
+    assert stored_counts() == (1, 1)
+    assert LabResult.objects.get(report=others_report).validation_state == "entered"
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_browser_session_follows_the_contract_on_the_new_routes(user, num, mapping):
+    """Signed in by session: a write without a CSRF token is a 403 and changes
+    nothing; the two reads need no token, so they list no 403."""
+    report, result, _ = make_import(user, num)
+    browser = APIClient(enforce_csrf_checks=True)
+    assert browser.login(email=user.email, password=PW)
+    path = url(VALIDATION, result.pk)
+    refused = matches("PATCH", VALIDATION, call_result(browser, "PATCH", path), 403)
+    assert set(refused) == {"detail"}
+    result.refresh_from_db()
+    assert result.validation_state == "entered"
+    for route in (CSV_PREVIEW, CSV_CONFIRM, GB_PREVIEW, GB_CONFIRM):
+        assert set(matches("POST", route, post_import(browser, route), 403)) == {
+            "detail"
+        }
+    assert stored_counts() == (1, 2)
+    for template in (CONVERT, RANGES):
+        read = url(template, result.pk)
+        matches("GET", template, call_result(browser, "GET", read), 200)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("pk", ["abc", "-1", "1.5"])
+def test_result_id_that_is_not_digits_matches_no_route(client, pk):
+    for tail in ("convert", "ranges", "validation"):
+        response = client.get(f"/api/labs/results/{pk}/{tail}/")
+        assert response.status_code == 404
+        assert response["Content-Type"].startswith("text/html")
+
+
+# --- drift is named: the new routes ---------------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_removed_property_of_a_convert_response_names_the_endpoint_and_the_property(
+    client, report, num
+):
+    stored = add(report, num, "5", "u1")
+    drifted = copy.deepcopy(CONTRACT)
+    schema = drifted["components"]["schemas"]["ResultConversion"]
+    del schema["properties"]["reason"]
+    schema["required"].remove("reason")
+    path = url(CONVERT, stored.pk) + "?unit=u1"
+    response = client.get(path)
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(drifted, "GET", path, 200, response.json())
+    assert str(caught.value).splitlines() == [
+        f"GET {path} -> 200: response drifts from the contract:",
+        "  $.reason: property is not in the contract",
+    ]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_removed_property_of_a_csv_preview_names_the_endpoint_and_the_property(
+    client, num
+):
+    drifted = copy.deepcopy(CONTRACT)
+    row = drifted["components"]["schemas"]["CsvRow"]
+    del row["properties"]["plausibility"]
+    row["required"].remove("plausibility")
+    response = send(client, CSV_PREVIEW, file=csv_file(CSV_HEADER + "T-1,5,u1\n"))
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(drifted, "POST", CSV_PREVIEW, 200, response.json())
+    assert str(caught.value).splitlines() == [
+        f"POST {CSV_PREVIEW} -> 200: response drifts from the contract:",
+        "  $.rows[0].plausibility: property is not in the contract",
+    ]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_removed_property_of_a_getbased_preview_names_the_endpoint_and_the_property(
+    client, mapping
+):
+    drifted = copy.deepcopy(CONTRACT)
+    schema = drifted["components"]["schemas"]["GetbasedPreview"]
+    del schema["properties"]["can_confirm"]
+    schema["required"].remove("can_confirm")
+    response = preview(client, gb_export({"syn.a": 5}))
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(drifted, "POST", GB_PREVIEW, 200, response.json())
+    assert str(caught.value).splitlines() == [
+        f"POST {GB_PREVIEW} -> 200: response drifts from the contract:",
+        "  $: no alternative of oneOf matches ($.can_confirm: property is not in the "
+        "contract; $.profile_ids: required property is missing)",
+    ]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_changed_range_status_names_the_endpoint_and_the_property(client, report, num):
+    stored = add(report, num, "5", "u1")
+    drifted = copy.deepcopy(CONTRACT)
+    drifted["components"]["schemas"]["RangeAbsent"]["properties"]["status"] = {
+        "type": "string",
+        "const": "none",
+    }
+    path = url(RANGES, stored.pk)
+    response = client.get(path)
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(drifted, "GET", path, 200, response.json())
+    assert str(caught.value).startswith(f"GET {path} -> 200: response drifts")
+    assert "$.reference_range: no alternative of oneOf matches" in str(caught.value)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("route", [CSV_PREVIEW, CSV_CONFIRM, GB_PREVIEW, GB_CONFIRM])
+def test_refusal_that_lost_its_message_is_reported_as_drift(route):
+    with pytest.raises(AssertionError) as caught:
+        assert_matches_contract(CONTRACT, "POST", route, 400, {})
+    lines = str(caught.value).splitlines()
+    assert lines[0] == f"POST {route} -> 400: response drifts from the contract:"
+    assert lines[1].startswith("  $: no alternative of oneOf matches")
+
+
 # --- known defects, not in the contract -----------------------------------------------
 
 
@@ -1369,6 +2303,75 @@ def test_known_defect_omop_value_as_number_loses_digits_on_postgresql(
     assert Decimal(repr(row["value_as_number"])) != Decimal(exact)
 
 
+def _raw_api(user: User) -> APIClient:
+    api = APIClient(raise_request_exception=False)
+    api.force_authenticate(user)
+    return api
+
+
+def _assert_html_500(response: Any, route: str) -> None:
+    listed = CONTRACT["paths"][route]["post"]["responses"]
+    assert "500" not in listed
+    assert response.status_code == 500
+    assert response["Content-Type"].startswith("text/html")
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("route", [GB_PREVIEW, GB_CONFIRM])
+def test_known_defect_getbased_lone_surrogate_in_a_marker_key_is_a_500(
+    user, mapping, route
+):
+    """Q1749: the key of an unrecognised marker is copied into the answer, and a JSON
+    text with a lone surrogate (written `\\ud800` in the file) cannot be encoded as the
+    UTF-8 of the response: a 500 with an HTML body, on the preview and on the confirm,
+    nothing stored. The contract lists no 500 on purpose. When the endpoints answer
+    400 or a row, this test fails: move the cases to the contract tests above."""
+    marker = "a\\ud800b"
+    archive = (
+        '{"version": 2, "entries": [{"date": "2026-01-02", "markers": {"%s": 5}}]}'
+    )
+    text = archive % marker
+    assert "\\ud800" in text
+    upload = SimpleUploadedFile("archive.json", text.encode("utf-8"))
+    response = send(_raw_api(user), route, file=upload)
+    _assert_html_500(response, route)
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize("route", [CSV_PREVIEW, CSV_CONFIRM])
+@pytest.mark.parametrize("body", [[1], "text", 5, None])
+def test_known_defect_csv_import_with_a_json_body_that_is_not_an_object_is_a_500(
+    user, num, route, body
+):
+    """Q1750: `redact_terms` reads the body with `.get` before it looks for the file,
+    so a JSON body that is a list, a text, a number or null is a 500 with an HTML
+    body. A JSON object, and a multipart form without a file, get the 400 of the
+    contract. The contract lists no 500 on purpose. The get-based routes look for the
+    file first and answer 400. When the endpoints answer 400, this test fails: move
+    the cases to the contract tests above."""
+    response = _raw_api(user).post(route, json.dumps(body), content_type=JSON_MEDIA)
+    _assert_html_500(response, route)
+    assert stored_counts() == (0, 0)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_known_defect_csv_confirm_with_a_date_at_the_edge_of_the_calendar_is_a_500(
+    user, num
+):
+    """Q1751, as Q1701 for the typed report: a `collected_at` whose UTC value falls
+    outside the years 1 to 9999 is a 500 with an HTML body on the confirm. Observed on
+    PostgreSQL, where the preview of the same file answers 200; not observed on
+    SQLite, so the test does not run there. The contract lists no 500 on purpose."""
+    if connection.vendor != "postgresql":
+        pytest.skip("observed on PostgreSQL only (Q1751)")
+    text = (
+        "loinc_code,value,unit,collected_at\n" + "T-1,5,u1,0001-01-01T00:00:00+14:00\n"
+    )
+    response = send(_raw_api(user), CSV_CONFIRM, file=csv_file(text))
+    _assert_html_500(response, CSV_CONFIRM)
+
+
 # --- the statuses ---------------------------------------------------------------------
 
 
@@ -1415,4 +2418,32 @@ CALLED = {
     ("GET", PHENOAGE, 400),
     ("GET", PHENOAGE, 401),
     ("GET", PHENOAGE, 404),
+    ("GET", CONVERT, 200),
+    ("GET", CONVERT, 400),
+    ("GET", CONVERT, 401),
+    ("GET", CONVERT, 404),
+    ("GET", RANGES, 200),
+    ("GET", RANGES, 401),
+    ("GET", RANGES, 404),
+    ("PATCH", VALIDATION, 200),
+    ("PATCH", VALIDATION, 400),
+    ("PATCH", VALIDATION, 401),
+    ("PATCH", VALIDATION, 403),
+    ("PATCH", VALIDATION, 404),
+    ("POST", CSV_PREVIEW, 200),
+    ("POST", CSV_PREVIEW, 400),
+    ("POST", CSV_PREVIEW, 401),
+    ("POST", CSV_PREVIEW, 403),
+    ("POST", CSV_CONFIRM, 201),
+    ("POST", CSV_CONFIRM, 400),
+    ("POST", CSV_CONFIRM, 401),
+    ("POST", CSV_CONFIRM, 403),
+    ("POST", GB_PREVIEW, 200),
+    ("POST", GB_PREVIEW, 400),
+    ("POST", GB_PREVIEW, 401),
+    ("POST", GB_PREVIEW, 403),
+    ("POST", GB_CONFIRM, 201),
+    ("POST", GB_CONFIRM, 400),
+    ("POST", GB_CONFIRM, 401),
+    ("POST", GB_CONFIRM, 403),
 }
