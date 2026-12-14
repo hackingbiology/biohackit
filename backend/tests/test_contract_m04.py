@@ -4,9 +4,9 @@
 The five therapy routes of backend/protocols/urls.py:7-14 and the four routes of
 backend/protocols/daily_log_urls.py are called through the Django test client and the
 real response is checked against the contract, for each status the contract lists.
-PENDING (shared with test_contract_m03_protocols.py) names the nutrition and exercise
-routes of the same URL file that part 5 of d03 describes. All rows are hand-written
-synthetic fixtures (invented names, TEST- labels): no real therapy, dose, code or
+PENDING (shared with test_contract_m03_protocols.py) is empty: the seven nutrition and
+exercise routes of the same URL file are called by test_contract_m04_nutrition_exercise.py
+(part 5 of d03). All rows are hand-written synthetic fixtures (invented names, TEST- labels): no real therapy, dose, code or
 citation.
 """
 
@@ -54,6 +54,13 @@ INTAKES = DAILY_PREFIX + "intakes/"
 INTAKE_STATE = DAILY_PREFIX + "intakes/{pk}/state/"
 DAILY_SESSIONS = DAILY_PREFIX + "therapy-sessions/"
 DESCRIBED = {
+    PREFIX + "nutrition/plan/",
+    PREFIX + "nutrition/adherence/",
+    PREFIX + "nutrition/adherence/{day}/",
+    PREFIX + "nutrition/tdee/",
+    PREFIX + "exercise/profile/",
+    PREFIX + "exercise/sessions/",
+    PREFIX + "exercise/sessions/{day}/{kind}/{occurrence}/",
     TYPES,
     THERAPIES,
     THERAPY,
@@ -263,10 +270,11 @@ def served_routes() -> list[tuple[str, list[URLPattern]]]:
 def test_every_route_and_method_is_in_the_contract_or_pending():
     assert route_differences(CONTRACT, PENDING, served_routes()) == []
     assert set(CONTRACT["paths"]) == DESCRIBED
-    assert len(served_routes()[0][1]) == 5 + 7  # five therapy, seven pending
+    assert (
+        len(served_routes()[0][1]) == 5 + 7
+    )  # five therapy, seven nutrition, exercise
     assert len(served_routes()[1][1]) == 4
-    assert len(PENDING) == 7
-    assert all(target.split("/")[3] in {"nutrition", "exercise"} for target in PENDING)
+    assert len(PENDING) == 0
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -331,8 +339,9 @@ def test_a_pending_route_that_is_not_served_or_is_described_is_named():
     assert route_differences(CONTRACT, twice, served_routes()) == [
         f"{SESSION_STATE}: in the contract and still listed as pending"
     ]
-    fewer = {k: v for k, v in PENDING.items() if k != PREFIX + "nutrition/tdee/"}
-    assert route_differences(CONTRACT, fewer, served_routes()) == [
+    fewer = copy.deepcopy(CONTRACT)
+    del fewer["paths"][PREFIX + "nutrition/tdee/"]
+    assert route_differences(fewer, PENDING, served_routes()) == [
         f"GET {PREFIX}nutrition/tdee/: neither in the contract nor pending"
     ]
 
@@ -811,10 +820,12 @@ def test_today_and_daily_sessions_are_rate_limited_per_user(owner, monkeypatch):
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_contract_lists_exactly_the_statuses_called_in_this_file():
     """A status added to or removed from the contract fails here until CALLED, the
-    hand-kept list of the `matches(...)` calls above, and its call are updated."""
+    hand-kept list of the `matches(...)` calls above, and its call are updated. The nutrition and exercise routes
+    have their own list in test_contract_m04_nutrition_exercise.py."""
     listed = {
         (method.upper(), target, int(status))
         for target, item in CONTRACT["paths"].items()
+        if "/nutrition/" not in target and "/exercise/" not in target
         for method, operation in item.items()
         if method in check.METHODS
         for status in operation["responses"]

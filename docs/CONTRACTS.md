@@ -19,7 +19,7 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 | M01 terminology and reference data | `openspec/contracts/m01/api.json` | the two routes of `backend/terminology/urls.py` | `backend/tests/test_contract_m01.py` |
 | M02 biomarkers and labs | `openspec/contracts/m02/api.json` | the fourteen routes of `backend/core/urls.py` (lab reports, results, imports) | `backend/tests/test_contract_m02.py` |
 | M03 substances and protocols | `openspec/contracts/m03/api.json` | the eighteen routes of `backend/substances/urls.py` and the eleven protocol routes of `backend/protocols/urls.py` and `public_urls.py` (the M04 routes of those files are in the M04 row) | `backend/tests/test_contract_m03.py`, `backend/tests/test_contract_m03_protocols.py` |
-| M04 therapies and daily log | `openspec/contracts/m04/api.json` | the five therapy routes of `backend/protocols/urls.py` and the four routes of `backend/protocols/daily_log_urls.py` (nutrition and exercise routes pending, part 5) | `backend/tests/test_contract_m04.py` |
+| M04 therapies, daily log, nutrition and exercise | `openspec/contracts/m04/api.json` | the twelve routes of `backend/protocols/urls.py:7-27` (five therapy, seven nutrition and exercise) and the four routes of `backend/protocols/daily_log_urls.py` | `backend/tests/test_contract_m04.py`, `backend/tests/test_contract_m04_nutrition_exercise.py` |
 
 The other contracts are written by tasks d03 and d05 to d13.
 A module directory is named with the module id in lower case: `m00`, `m01`, ...

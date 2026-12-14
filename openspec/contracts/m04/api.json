@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "biohack.it M04 API: therapies and the daily log",
+    "title": "biohack.it M04 API: therapies, the daily log, nutrition and exercise",
     "version": "1",
-    "description": "Contract of nine routes (eleven methods): the five therapy routes of backend/protocols/urls.py:7-14, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the four daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16). Written by hand from backend/protocols/therapy_views.py, daily_log_views.py, therapy.py, intake.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise routes of backend/protocols/urls.py:15-24 are still to describe (part 5). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
+    "description": "Contract of sixteen routes (twenty-five methods): the five therapy routes of backend/protocols/urls.py:7-14, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the four daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:15-27 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
   },
   "paths": {
     "/api/protocols/therapy-types/": {
@@ -518,6 +518,559 @@
           }
         }
       }
+    },
+    "/api/protocols/nutrition/plan/": {
+      "get": {
+        "summary": "The signed-in user's declared nutrition plan (backend/protocols/nutrition_views.py:NutritionPlanView). Rate limited per user (scope nutrition, 60 per minute by default).",
+        "responses": {
+          "200": {
+            "description": "The plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionPlan"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "put": {
+        "summary": "Declare the plan, replacing the previous one as a whole. A food, a calorie target or any other key is refused.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionPlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, a key is unknown, the pattern is not one of the four, the window or the split is incomplete or malformed, or the split does not add up to 100.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/nutrition/adherence/": {
+      "get": {
+        "summary": "Every day from `from` to `to` with its adherence state or null (backend/protocols/nutrition_views.py:NutritionAdherenceListView). Writes nothing.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First day, such as 2026-01-31. Required: a missing or malformed date is a 400.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last day. Required. The range is at most 31 days and `to` is not before `from`.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionAdherenceRange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`from` or `to` is missing or not a date (key `from` or `to`), or the range is reversed or longer than 31 days (key `detail`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/nutrition/adherence/{day}/": {
+      "parameters": [
+        {
+          "name": "day",
+          "in": "path",
+          "required": true,
+          "description": "A date such as 2026-01-31 (Django str converter; any other text is a 400).",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      ],
+      "get": {
+        "summary": "One logged day (backend/protocols/nutrition_views.py:NutritionAdherenceDayView).",
+        "responses": {
+          "200": {
+            "description": "The day.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The day in the path is not a date (key `date`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "put": {
+        "summary": "Log the day as followed or deviated against the declared plan. A day more than one day ahead or more than 366 days back is refused; so is a day logged before a plan is declared.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionDayRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The day as stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NutritionDay"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The day is not a date (key `date`), or the body is not a JSON object, the state is not followed or deviated, a note is given without deviated or is too long, the day is out of range, or no plan is declared (key `detail`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove the day's row, so the day has no state again.",
+        "responses": {
+          "204": {
+            "description": "The row is deleted. No body."
+          },
+          "400": {
+            "description": "The day in the path is not a date (key `date`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/nutrition/tdee/": {
+      "get": {
+        "summary": "The TDEE status: no number, and what is missing (backend/protocols/nutrition_views.py:TdeeView). Read only.",
+        "responses": {
+          "200": {
+            "description": "The status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tdee"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/exercise/profile/": {
+      "get": {
+        "summary": "The signed-in user's declared exercise profile (backend/protocols/exercise_views.py:ExerciseProfileView). Rate limited per user (scope exercise, 60 per minute by default).",
+        "responses": {
+          "200": {
+            "description": "The profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseProfile"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "put": {
+        "summary": "Declare the profile, replacing the previous one as a whole.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseProfileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, a key is unknown, an activity is not true or false, a cadence is invalid or given for an activity that is false, or start_date is missing with a cadence or given without one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/exercise/sessions/": {
+      "get": {
+        "summary": "The sessions the profile makes due, plus the ones the owner marked, on one day or in a range (backend/protocols/exercise_views.py:ExerciseSessionListView). Writes nothing.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "One day. Give either `date`, or both `from` and `to`.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First day of a range.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last day of a range, at most 31 days.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseSessionRange"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Neither or both of `date` and a range were given, a date is not a date, `to` is before `from`, or the range is longer than 31 days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/protocols/exercise/sessions/{day}/{kind}/{occurrence}/": {
+      "parameters": [
+        {
+          "name": "day",
+          "in": "path",
+          "required": true,
+          "description": "A date such as 2026-01-31 (Django str converter; any other text is a 400).",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        {
+          "name": "kind",
+          "in": "path",
+          "required": true,
+          "description": "strength, cardio or mobility; any other text is a 404.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "cardio",
+              "mobility"
+            ]
+          }
+        },
+        {
+          "name": "occurrence",
+          "in": "path",
+          "required": true,
+          "description": "The occurrence within the day, 1 to 24; another number is a 404 (Django int converter).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "One session, marked or only planned (backend/protocols/exercise_views.py:ExerciseSessionView). 404 when it is neither.",
+        "responses": {
+          "200": {
+            "description": "The session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The day is not a date (key `date`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "put": {
+        "summary": "Mark one session with one of the four states. Only a session the profile plans, or one already marked, can be marked.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExerciseSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The session as stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciseSession"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The day is not a date (key `date`), or the body is not a JSON object, has a key other than state and note, the state is not one of the four, the note is too long or the day is out of range (key `detail`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove the mark, so the session has no state again.",
+        "responses": {
+          "204": {
+            "description": "The mark is deleted. No body."
+          },
+          "400": {
+            "description": "The day in the path is not a date (key `date`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotStored"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -564,6 +1117,16 @@
       },
       "PageNotFound": {
         "description": "The page asked for is past the end of the list (DRF NotFound, `Invalid page.`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotStored": {
+        "description": "The signed-in user has not stored what the route reads (no plan, no day, no profile, no such session). Another user's data cannot be addressed, so it gets the same answer.",
         "content": {
           "application/json": {
             "schema": {
@@ -1309,7 +1872,7 @@
       "TodayExerciseSession": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A due exercise session on the Today list (backend/protocols/today.py:_exercise_sessions): it has `key` (date/kind/occurrence) instead of `id`. The exercise routes themselves are described by a later part of d03 (Q1824).",
+        "description": "A due exercise session on the Today list (backend/protocols/today.py:_exercise_sessions): it has `key` (date/kind/occurrence) instead of `id`. Its `mark_url` is a route of this contract (Q1824, Q1850).",
         "required": [
           "kind",
           "key",
@@ -1530,6 +2093,556 @@
             "items": {
               "$ref": "#/components/schemas/SessionReminder"
             }
+          }
+        }
+      },
+      "NutritionPlan": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The declared nutrition plan (backend/protocols/nutrition_views.py:_plan_data). Only what the owner declared: a pattern, an optional eating window and an optional carbohydrate, protein and fat split. No mapping is stated (Q1845).",
+        "required": [
+          "pattern",
+          "window_start",
+          "window_end",
+          "carbohydrate_percent",
+          "protein_percent",
+          "fat_percent",
+          "updated_at"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "omad",
+              "calorie_restriction",
+              "intermittent_fasting",
+              "conventional"
+            ]
+          },
+          "window_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A 24-hour time such as 12:00; null when no window is declared."
+          },
+          "window_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A 24-hour time such as 12:00; null when no window is declared."
+          },
+          "carbohydrate_percent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A share in percent as text (at most two decimals), such as 40 or 33.34; null when no split is declared."
+          },
+          "protein_percent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A share in percent as text (at most two decimals), such as 40 or 33.34; null when no split is declared."
+          },
+          "fat_percent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A share in percent as text (at most two decimals), such as 40 or 33.34; null when no split is declared."
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NutritionPlanRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of PUT /api/protocols/nutrition/plan/ (not checked against a response). It replaces the plan as a whole: a part not given is stored empty; any other key is refused (backend/protocols/nutrition.py:save_plan).",
+        "required": [
+          "pattern"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "enum": [
+              "omad",
+              "calorie_restriction",
+              "intermittent_fasting",
+              "conventional"
+            ]
+          },
+          "window_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A 24-hour time such as 12:00; null when no window is declared."
+          },
+          "window_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A 24-hour time such as 12:00; null when no window is declared."
+          },
+          "carbohydrate_percent": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "protein_percent": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "fat_percent": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "NutritionDay": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One day of nutrition adherence (backend/protocols/nutrition.py:adherence_data, adherence_days). `state` is followed or deviated only when the owner said so; a day with no row has state null, an empty note and state_set_at null. No mapping is stated (Q1846).",
+        "required": [
+          "date",
+          "state",
+          "note",
+          "state_set_at"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "followed",
+              "deviated",
+              null
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "Up to 500 characters; not empty only when state is deviated."
+          },
+          "state_set_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "NutritionAdherenceRange": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Every day from `from` to `to`, in order (backend/protocols/nutrition_views.py:NutritionAdherenceListView). No mapping is stated (Q1846).",
+        "required": [
+          "from",
+          "to",
+          "days"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NutritionDay"
+            }
+          }
+        }
+      },
+      "NutritionDayRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of PUT /api/protocols/nutrition/adherence/{day}/ (not checked against a response). A note is accepted only with state deviated.",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "followed",
+              "deviated"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "TdeeMissing": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One thing the TDEE answer lacks (backend/protocols/nutrition.py:tdee_status). `fields` is present only for biological_profile. No mapping is stated (Q1847).",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "formula_source",
+              "biological_profile",
+              "activity_level"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The empty parts of the biological profile."
+          }
+        }
+      },
+      "Tdee": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The TDEE status (backend/protocols/nutrition.py:tdee_status). No formula with a cited source is stored (Q153), so `value`, `unit` and `formula` are always null and `missing` says why. `activity_level` holds the declared exercise activities as yes or no, or null when no exercise profile is declared. No mapping is stated (Q1847).",
+        "required": [
+          "value",
+          "unit",
+          "formula",
+          "activity_level",
+          "missing"
+        ],
+        "properties": {
+          "value": {
+            "type": "null"
+          },
+          "unit": {
+            "type": "null"
+          },
+          "formula": {
+            "type": "null"
+          },
+          "activity_level": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "strength",
+                  "cardio",
+                  "mobility",
+                  "hiit"
+                ],
+                "properties": {
+                  "strength": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "cardio": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "mobility": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  },
+                  "hiit": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TdeeMissing"
+            }
+          }
+        }
+      },
+      "ExerciseProfile": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The declared exercise profile (backend/protocols/exercise_views.py, backend/protocols/exercise.py:profile_data): which activities the owner does and, for a planned one, when. No sets, repetitions, loads or durations are stored (Q143). No mapping is stated (Q1848).",
+        "required": [
+          "strength",
+          "cardio",
+          "mobility",
+          "hiit",
+          "strength_cadence",
+          "cardio_cadence",
+          "mobility_cadence",
+          "start_date",
+          "updated_at"
+        ],
+        "properties": {
+          "strength": {
+            "type": "boolean"
+          },
+          "cardio": {
+            "type": "boolean"
+          },
+          "mobility": {
+            "type": "boolean"
+          },
+          "hiit": {
+            "type": "boolean"
+          },
+          "strength_cadence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cadence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cardio_cadence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cadence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mobility_cadence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Cadence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ExerciseProfileRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of PUT /api/protocols/exercise/profile/ (not checked against a response). The four activities are required true or false; a cadence is allowed only for a performed kind and needs `start_date`; any other key is refused (backend/protocols/exercise.py:save_profile).",
+        "required": [
+          "strength",
+          "cardio",
+          "mobility",
+          "hiit"
+        ],
+        "properties": {
+          "strength": {
+            "type": "boolean"
+          },
+          "cardio": {
+            "type": "boolean"
+          },
+          "mobility": {
+            "type": "boolean"
+          },
+          "hiit": {
+            "type": "boolean"
+          },
+          "strength_cadence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CadenceInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cardio_cadence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CadenceInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mobility_cadence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CadenceInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "ExerciseSession": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One due or marked exercise session (backend/protocols/exercise.py:session_data). `state` is null while the owner has not marked it. No mapping is stated (Q1849).",
+        "required": [
+          "date",
+          "kind",
+          "occurrence_index",
+          "state",
+          "note",
+          "state_set_at"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "strength",
+              "cardio",
+              "mobility"
+            ]
+          },
+          "occurrence_index": {
+            "type": "integer",
+            "description": "1 to 24 (backend/core/cadence.py:MAX_TIMES_PER_DAY)."
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed",
+              null
+            ],
+            "description": "done, partial, skipped or missed once the owner marked it; null while pending."
+          },
+          "note": {
+            "type": "string",
+            "description": "Up to 500 characters."
+          },
+          "state_set_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ExerciseSessionRange": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The sessions due or marked from `from` to `to`, in a fixed order (backend/protocols/exercise_views.py:ExerciseSessionListView). No mapping is stated (Q1849).",
+        "required": [
+          "from",
+          "to",
+          "sessions"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseSession"
+            }
+          }
+        }
+      },
+      "ExerciseSessionRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of PUT /api/protocols/exercise/sessions/{day}/{kind}/{occurrence}/ (not checked against a response). Only `state` and `note` are accepted.",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "done",
+              "partial",
+              "skipped",
+              "missed"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       }
