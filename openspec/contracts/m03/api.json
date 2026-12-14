@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "biohack.it M03 substance registry API",
+    "title": "biohack.it M03 API: substance registry and protocols",
     "version": "1",
-    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:241). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723)."
+    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:241). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723). Part 3 adds the eleven protocol routes (backend/protocols/urls.py:25-34 and backend/protocols/public_urls.py): nine owner routes, where another user's protocol is a 404, and two anonymous public routes. Only an intervention states a mapping, OMOP DRUG_EXPOSURE as written in docs/omop/drug-exposure-mapping.md (Q1795). The M04 routes of backend/protocols/urls.py and the daily-log routes are still to describe."
   },
   "paths": {
     "/api/substances/": {
@@ -822,6 +822,467 @@
           "404": { "$ref": "#/components/responses/OwnerNotFound" }
         }
       }
+    },
+    "/api/protocols/": {
+      "get": {
+        "summary": "The signed-in user's own protocols in id order, as one list without pages (backend/protocols/views.py:128).",
+        "responses": {
+          "200": {
+            "description": "The list; empty when the user has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Protocol" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "summary": "Create a protocol in Draft, or import one that is already running (backend/protocols/views.py:132, backend/protocols/services.py:create).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProtocolCreate" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created protocol, with `version` and `notes` when it was imported as running.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProtocolChange" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, a key is not accepted, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProtocolRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "Either the request is signed in by browser session without a CSRF token, or a user who is not staff asked for `origin: curated`.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/protocols/{pk}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "One protocol of the signed-in user (backend/protocols/views.py:141).",
+        "responses": {
+          "200": {
+            "description": "The protocol.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Protocol" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Edit a protocol (backend/protocols/views.py:144, backend/protocols/services.py:edit). A Draft is edited in place; any later change is a new version and needs a reason.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProtocolEdit" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The protocol after the edit, with `version` when a new version was made.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProtocolChange" }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is refused, a reason or an acknowledgment is missing, nothing changed, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProtocolRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/protocols/{pk}/versions/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Every version of the protocol, oldest first, as one list (backend/protocols/views.py:160).",
+        "responses": {
+          "200": {
+            "description": "The versions; empty for a Draft that has none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/ProtocolVersion" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/protocols/{pk}/versions/{number}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "number",
+          "in": "path",
+          "required": true,
+          "description": "The version number, 1 for the first (backend/protocols/urls.py:29).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "One version of the protocol (backend/protocols/views.py:172). Read only.",
+        "responses": {
+          "200": {
+            "description": "The version.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ProtocolVersion" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/protocols/{pk}/ingredient-totals/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Label-contents totals of the protocol as it stands now (backend/protocols/views.py:180).",
+        "responses": {
+          "200": {
+            "description": "The totals.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/IngredientTotals" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/protocols/{pk}/publish/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Publish the latest version, or publish it again (backend/protocols/views.py:215, backend/protocols/publication.py:publish). A Draft cannot be published.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PublishRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The public view of the pinned version.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicProtocol" }
+              }
+            }
+          },
+          "400": {
+            "description": "The reason is missing, the protocol is a Draft, a withheld key is not an item of the version, a key is not accepted, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublishRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/protocols/{pk}/unpublish/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Take the publication down (backend/protocols/views.py:236, backend/protocols/publication.py:unpublish).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UnpublishRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The protocol is no longer public.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Unpublished" }
+              }
+            }
+          },
+          "400": {
+            "description": "The reason is missing, the protocol is not published, a key is not accepted, or the body is not a JSON object or not parseable JSON.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublishRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/protocols/{pk}/fork/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Copy a published protocol as the signed-in user's own Draft (backend/protocols/views.py:229, backend/protocols/forking.py:fork). Any signed-in user; the body is not read.",
+        "responses": {
+          "201": {
+            "description": "The new Draft, with its lineage in `forked_from`.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Protocol" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "404": {
+            "description": "No protocol with this id has a live publication. The same answer for a missing, a private and an unpublished protocol, so nothing shows that it exists.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/protocols/{pk}/diff/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (Django int converter, backend/protocols/urls.py:25-34).",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "from",
+          "in": "query",
+          "required": true,
+          "description": "The version number to compare from: ASCII or Unicode decimal digits (str.isdecimal).",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "to",
+          "in": "query",
+          "required": true,
+          "description": "The version number to compare to.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Compare two versions of the protocol (backend/protocols/views.py:191).",
+        "responses": {
+          "200": {
+            "description": "The comparison.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Diff" }
+              }
+            }
+          },
+          "400": {
+            "description": "`from` or `to` is missing or is not a version number.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DiffRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/ProtocolNotFound" }
+        }
+      }
+    },
+    "/api/public/protocols/": {
+      "get": {
+        "summary": "Every published protocol in id order, as one list without pages (backend/protocols/views.py:262, mounted at backend/biohackit/api_urls.py:17). Anonymous: no credential is read, so no owner data is reachable. No 401 exists.",
+        "responses": {
+          "200": {
+            "description": "The public views; empty when nothing is published.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/PublicProtocol" }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:249). The `Retry-After` header is not checked by the contract tests.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/protocols/{pk}/": {
+      "parameters": [
+        {
+          "name": "pk",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol (backend/protocols/public_urls.py:8).",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "One published protocol (backend/protocols/views.py:268). Anonymous.",
+        "responses": {
+          "200": {
+            "description": "The public view.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublicProtocol" }
+              }
+            }
+          },
+          "404": {
+            "description": "No live publication has this protocol id; a private, a draft and an unpublished protocol all give the same answer.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "429": {
+            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:249). The `Retry-After` header is not checked by the contract tests.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -860,6 +1321,14 @@
       },
       "NotFound": {
         "description": "No row has the id in the path. Answered to staff only on a staff-only route: a signed-in user who is not staff gets 403 first.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "ProtocolNotFound": {
+        "description": "No protocol of the signed-in user has the id in the path, or (on a version route) the protocol has no such version. Another user's protocol and a missing one get the same answer (_mine, backend/protocols/views.py:116).",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" }
@@ -1599,6 +2068,1143 @@
           "detail": { "type": "string" },
           "decision": { "type": "string" },
           "substance": { "type": "string" }
+        }
+      },
+      "Intervention": {
+        "type": "object",
+        "x-omop": "DRUG_EXPOSURE",
+        "description": "One intervention of a protocol as the owner routes return it (_intervention_data, backend/protocols/views.py:28): the stored item exactly as stored, with the posology keys always present. OMOP mapping as stated in docs/omop/drug-exposure-mapping.md: an intervention is an export target of DRUG_EXPOSURE through intervention_to_omop_drug_exposure (backend/protocols/omop.py); that function has no HTTP route and nothing is stored in that form. Name, unit and route go to drug_source_value, dose_unit_source_value and route_source_value as stored; the amount, the schedule, the formulation and the product link go to no column (lines 18-22 and the column table of that file) (Q1795).",
+        "required": [
+          "name",
+          "amount",
+          "unit",
+          "schedule",
+          "basis",
+          "provenance",
+          "provenance_source",
+          "route",
+          "formulation",
+          "product_id",
+          "units_per_day"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kept as entered; at most 500 characters."
+          },
+          "amount": {
+            "type": "string",
+            "description": "An exact decimal string such as \"6\" or \"0.5\", never a number; \"\" when none."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Kept as entered, not a UCUM code; \"\" when none."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "Free text; \"\" when none."
+          },
+          "basis": {
+            "type": "string",
+            "enum": ["absolute", "per_body_weight"]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": ["", "human-derived", "animal-derived"]
+          },
+          "provenance_source": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "",
+              "oral",
+              "sublingual",
+              "topical",
+              "intranasal",
+              "inhaled",
+              "subcutaneous",
+              "intramuscular",
+              "other"
+            ]
+          },
+          "formulation": {
+            "type": "string"
+          },
+          "product_id": {
+            "type": ["integer", "null"],
+            "description": "The id of one of the owner's products, or null."
+          },
+          "units_per_day": {
+            "type": "string",
+            "description": "A decimal string; \"\" when none."
+          },
+          "absolute_dose": {
+            "type": "null",
+            "description": "Present, and null, only for a per-body-weight item: nothing derives an absolute dose from it."
+          },
+          "genomic": {
+            "type": "boolean",
+            "description": "Present, and true, only for a genomic item."
+          }
+        }
+      },
+      "StoredIntervention": {
+        "type": "object",
+        "x-omop": "DRUG_EXPOSURE",
+        "description": "One intervention exactly as stored in a version snapshot (backend/protocols/facets.py:_intervention): the optional keys are written only when set. Same OMOP export target as Intervention (docs/omop/drug-exposure-mapping.md); no export reads a snapshot through an HTTP route (Q1795).",
+        "required": ["name", "amount", "unit", "schedule"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kept as entered; at most 500 characters."
+          },
+          "amount": {
+            "type": "string",
+            "description": "An exact decimal string such as \"6\" or \"0.5\", never a number; \"\" when none."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Kept as entered, not a UCUM code; \"\" when none."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "Free text; \"\" when none."
+          },
+          "basis": {
+            "type": "string",
+            "enum": ["absolute", "per_body_weight"]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": ["", "human-derived", "animal-derived"]
+          },
+          "provenance_source": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "",
+              "oral",
+              "sublingual",
+              "topical",
+              "intranasal",
+              "inhaled",
+              "subcutaneous",
+              "intramuscular",
+              "other"
+            ]
+          },
+          "formulation": {
+            "type": "string"
+          },
+          "product_id": {
+            "type": "integer",
+            "description": "Present only when set."
+          },
+          "units_per_day": {
+            "type": "string"
+          },
+          "genomic": {
+            "type": "boolean",
+            "description": "Present, and true, only for a genomic item."
+          }
+        }
+      },
+      "PublicIntervention": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One intervention of the public view (backend/protocols/publication.py:_public_item): the stored item without product_id and units_per_day. A genomic item is never public. No mapping is stated for the public view; the repository maps only the stored intervention (Q1795).",
+        "required": ["name", "amount", "unit", "schedule"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Kept as entered; at most 500 characters."
+          },
+          "amount": {
+            "type": "string",
+            "description": "An exact decimal string such as \"6\" or \"0.5\", never a number; \"\" when none."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Kept as entered, not a UCUM code; \"\" when none."
+          },
+          "schedule": {
+            "type": "string",
+            "description": "Free text; \"\" when none."
+          },
+          "basis": {
+            "type": "string",
+            "enum": ["absolute", "per_body_weight"]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": ["", "human-derived", "animal-derived"]
+          },
+          "provenance_source": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "",
+              "oral",
+              "sublingual",
+              "topical",
+              "intranasal",
+              "inhaled",
+              "subcutaneous",
+              "intramuscular",
+              "other"
+            ]
+          },
+          "formulation": {
+            "type": "string"
+          }
+        }
+      },
+      "Cycle": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An on and off cycle (backend/protocols/facets.py:_cycle). No FHIR or OMOP mapping is stated for a cycle (Q1795).",
+        "required": ["label", "on_days", "off_days"],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "on_days": {
+            "type": "integer",
+            "description": "Zero or more."
+          },
+          "off_days": {
+            "type": "integer",
+            "description": "Zero or more."
+          }
+        }
+      },
+      "Measure": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A marker to follow (backend/protocols/facets.py:_measure). `loinc_code` is kept as typed and is not checked against the LOINC table, so it is not marked as a coded field (Q1796). No mapping is stated (Q1795).",
+        "required": ["loinc_code", "purpose"],
+        "properties": {
+          "loinc_code": {
+            "type": "string",
+            "description": "Text as entered, 1 to 500 characters; not validated as a LOINC code."
+          },
+          "purpose": {
+            "type": "string",
+            "enum": ["efficacy", "safety", "baseline"]
+          },
+          "genomic": {
+            "type": "boolean",
+            "description": "Present, and true, only for a genomic marker; the public view never lists one."
+          }
+        }
+      },
+      "Lineage": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Where a fork comes from (_lineage, backend/protocols/views.py:46): the source protocol and the exact version copied. The owner of the fork sees it even when the source was taken down.",
+        "required": ["protocol", "version", "version_id"],
+        "properties": {
+          "protocol": {
+            "type": ["integer", "null"],
+            "description": "The id of the source protocol, or null if it was deleted."
+          },
+          "version": {
+            "type": "integer",
+            "description": "The number of the copied version."
+          },
+          "version_id": {
+            "type": "integer"
+          }
+        }
+      },
+      "PublicLineage": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The lineage of the public view (backend/protocols/publication.py:_public_lineage): shown only while the source is itself published.",
+        "required": ["protocol", "version"],
+        "properties": {
+          "protocol": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "integer"
+          }
+        }
+      },
+      "Protocol": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A protocol of the signed-in user (_protocol_data, backend/protocols/views.py:57; model backend/protocols/models.py:72). No FHIR or OMOP mapping of the protocol itself is stated in the repository; only its interventions have one (see Intervention) (Q1795).",
+        "required": [
+          "id",
+          "title",
+          "state",
+          "origin",
+          "level",
+          "in_effect_since",
+          "tracked_since",
+          "history",
+          "lineage_note",
+          "interventions",
+          "cycles",
+          "measures",
+          "goals",
+          "latest_version",
+          "published",
+          "forked_from"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string",
+            "description": "1 to 200 characters."
+          },
+          "state": {
+            "type": "string",
+            "enum": ["draft", "active", "paused", "completed"]
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["curated", "community"]
+          },
+          "level": {
+            "type": "string",
+            "enum": ["", "medical", "research"],
+            "description": "Empty until the owner chooses; never inferred."
+          },
+          "in_effect_since": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "YYYY-MM-DD, or null."
+          },
+          "tracked_since": {
+            "type": "string",
+            "format": "date"
+          },
+          "history": {
+            "type": "string",
+            "enum": ["analytic", "synthesized"]
+          },
+          "lineage_note": {
+            "type": "string"
+          },
+          "interventions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Intervention" }
+          },
+          "cycles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Cycle" }
+          },
+          "measures": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measure" }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latest_version": {
+            "type": ["integer", "null"],
+            "description": "The number of the newest version, or null while the protocol is a Draft with no version."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "True while a publication of this protocol is live."
+          },
+          "forked_from": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/Lineage" },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Plain-language list of what a Draft still lacks; present only in the Draft state."
+          }
+        }
+      },
+      "ProtocolChange": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The protocol after a create or an edit (_result, backend/protocols/views.py:120): the Protocol fields, plus `version` when the change made a new version (a Draft edited in place makes none) and `notes` on an import of a running protocol.",
+        "required": [
+          "id",
+          "title",
+          "state",
+          "origin",
+          "level",
+          "in_effect_since",
+          "tracked_since",
+          "history",
+          "lineage_note",
+          "interventions",
+          "cycles",
+          "measures",
+          "goals",
+          "latest_version",
+          "published",
+          "forked_from"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string",
+            "description": "1 to 200 characters."
+          },
+          "state": {
+            "type": "string",
+            "enum": ["draft", "active", "paused", "completed"]
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["curated", "community"]
+          },
+          "level": {
+            "type": "string",
+            "enum": ["", "medical", "research"],
+            "description": "Empty until the owner chooses; never inferred."
+          },
+          "in_effect_since": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "YYYY-MM-DD, or null."
+          },
+          "tracked_since": {
+            "type": "string",
+            "format": "date"
+          },
+          "history": {
+            "type": "string",
+            "enum": ["analytic", "synthesized"]
+          },
+          "lineage_note": {
+            "type": "string"
+          },
+          "interventions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Intervention" }
+          },
+          "cycles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Cycle" }
+          },
+          "measures": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measure" }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latest_version": {
+            "type": ["integer", "null"],
+            "description": "The number of the newest version, or null while the protocol is a Draft with no version."
+          },
+          "published": {
+            "type": "boolean",
+            "description": "True while a publication of this protocol is live."
+          },
+          "forked_from": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/Lineage" },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Plain-language list of what a Draft still lacks; present only in the Draft state."
+          },
+          "version": { "$ref": "#/components/schemas/ProtocolVersion" },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Present only on a create that imports a protocol already running: an invitation to add history (BACKFILL_NOTE, backend/protocols/views.py:22)."
+          }
+        }
+      },
+      "ProtocolCreate": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of POST /api/protocols/ (backend/protocols/services.py:create). `title` is required. `state` is refused: a new protocol starts in draft. `origin` is community (default) or curated (staff only). `already_running: true` needs `in_effect_since` (not in the future) and makes version 1 in state active, with `reason` and, when due, `acknowledge: true`. Unknown keys are a 400. Not checked by the contract tests: they validate response bodies only.",
+        "required": ["title"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["medical", "research"]
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["curated", "community"]
+          },
+          "already_running": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "acknowledge": {
+            "type": "boolean"
+          },
+          "in_effect_since": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "history": {
+            "type": "string",
+            "enum": ["analytic", "synthesized"]
+          },
+          "lineage_note": {
+            "type": "string"
+          },
+          "interventions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "ProtocolEdit": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of PATCH /api/protocols/{pk}/ (backend/protocols/views.py:ProtocolDetailView.patch). Any of title, level, state, interventions, cycles, measures, goals (tracked: each change is a new version once the protocol left Draft, and needs `reason`); in_effect_since, history, lineage_note (Draft only); `reason`; `acknowledge`. Not checked by the contract tests.",
+        "required": [],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["medical", "research"]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["draft", "active", "paused", "completed"]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "acknowledge": {
+            "type": "boolean"
+          },
+          "in_effect_since": {
+            "type": ["string", "null"],
+            "format": "date"
+          },
+          "history": {
+            "type": "string",
+            "enum": ["analytic", "synthesized"]
+          },
+          "lineage_note": {
+            "type": "string"
+          },
+          "interventions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "measures": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "PublishRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of POST /api/protocols/{pk}/publish/ (backend/protocols/views.py:PublishView). `reason` is required; `withheld_items` lists item keys such as `measures[1]`; leave it out to carry the earlier ones over. Any other key is a 400. Not checked by the contract tests.",
+        "required": ["reason"],
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "withheld_items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      },
+      "UnpublishRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Request body of POST /api/protocols/{pk}/unpublish/ (backend/protocols/views.py:UnpublishView). `reason` is required; any other key is a 400. Not checked by the contract tests.",
+        "required": ["reason"],
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ProtocolRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a create or an edit was refused: one message, as text, under one key. The key is the refused field (`title`, `level`, `state`, `origin`, `already_running`, `in_effect_since`, `history`, `lineage_note`, `interventions`, `cycles`, `measures`, `goals`, `reason`, `acknowledge`), the path of an item (for example `interventions[0].name`, `goals[1]`, `measures[0].purpose`), or `detail` (a key that is not accepted, a body that is not a JSON object or not parseable JSON, `Nothing changed.`, a Draft-only field on a later state). The path keys cannot be listed, so any key holds text; the tests assert that there is exactly one key (Q1798).",
+        "required": [],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "already_running": {
+            "type": "string"
+          },
+          "in_effect_since": {
+            "type": "string"
+          },
+          "history": {
+            "type": "string"
+          },
+          "lineage_note": {
+            "type": "string"
+          },
+          "interventions": {
+            "type": "string"
+          },
+          "cycles": {
+            "type": "string"
+          },
+          "measures": {
+            "type": "string"
+          },
+          "goals": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "acknowledge": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "string"
+        }
+      },
+      "PublishRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a publish or unpublish was refused: one message under `reason` (missing), `withheld_items` or `detail` (a draft, not published, a key that is not accepted, a body that is not a JSON object or not parseable JSON).",
+        "required": [],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "withheld_items": {
+            "type": "string"
+          }
+        }
+      },
+      "DiffRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a diff was refused: `from` or `to` is missing or is not a version number, one message under the parameter's name.",
+        "required": [],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
+      "ChangeEvent": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One change event of a version (backend/protocols/models.py:137, _version_data): the field path and its old and new value, kept as stored.",
+        "required": ["field", "old", "new", "timestamp", "actor", "reason"],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "old": {
+            "description": "Any JSON value, or null."
+          },
+          "new": {
+            "description": "Any JSON value, or null."
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "integer",
+            "description": "The id of the user who made the change."
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ProtocolSnapshot": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The tracked fields of a protocol at one version, as stored (backend/protocols/services.py:snapshot). Immutable.",
+        "required": [
+          "title",
+          "level",
+          "state",
+          "interventions",
+          "cycles",
+          "measures",
+          "goals"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": ["", "medical", "research"]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["draft", "active", "paused", "completed"]
+          },
+          "interventions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StoredIntervention" }
+          },
+          "cycles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Cycle" }
+          },
+          "measures": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measure" }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ProtocolVersion": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One immutable version (_version_data, backend/protocols/views.py:87; model backend/protocols/models.py:116). Read only: no update or delete route exists. No mapping is stated for a version (Q1795).",
+        "required": [
+          "number",
+          "origin",
+          "level",
+          "created_at",
+          "actor",
+          "reason",
+          "snapshot",
+          "events"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "description": "1 for the first version."
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["curated", "community"]
+          },
+          "level": {
+            "type": "string",
+            "enum": ["", "medical", "research"]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "snapshot": { "$ref": "#/components/schemas/ProtocolSnapshot" },
+          "events": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ChangeEvent" }
+          }
+        }
+      },
+      "TotalContribution": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One product's share of a total.",
+        "required": [
+          "product",
+          "product_name",
+          "intervention_index",
+          "units_per_day",
+          "per_day",
+          "label_source",
+          "amount_per_unit",
+          "ingredient_label_source"
+        ],
+        "properties": {
+          "product": {
+            "type": "integer"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "intervention_index": {
+            "type": "integer"
+          },
+          "units_per_day": {
+            "type": "string"
+          },
+          "per_day": {
+            "type": "string"
+          },
+          "label_source": {
+            "type": "string"
+          },
+          "amount_per_unit": {
+            "type": "string"
+          },
+          "ingredient_label_source": {
+            "type": "string"
+          }
+        }
+      },
+      "SubstanceTotal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The total of one substance in one unit: the sum of the label amounts declared by the products, as an exact decimal string; units are never converted.",
+        "required": ["unit", "amount", "contributions"],
+        "properties": {
+          "unit": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "contributions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TotalContribution" }
+          }
+        }
+      },
+      "WithoutAmount": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A product ingredient that declares no amount or no unit: listed, never counted.",
+        "required": [
+          "product",
+          "product_name",
+          "intervention_index",
+          "amount",
+          "label_source"
+        ],
+        "properties": {
+          "product": {
+            "type": "integer"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "intervention_index": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "null"
+          },
+          "label_source": {
+            "type": "string"
+          }
+        }
+      },
+      "TotalsSubstance": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One substance found in the products of the protocol.",
+        "required": ["substance", "name", "totals", "without_amount"],
+        "properties": {
+          "substance": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "totals": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SubstanceTotal" }
+          },
+          "without_amount": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/WithoutAmount" }
+          }
+        }
+      },
+      "IngredientTotals": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A total of what product labels declare, per substance and unit (backend/protocols/ingredient_totals.py). It is not a recommended dose or a posology (`note`). No mapping is stated (Q1795).",
+        "required": [
+          "protocol",
+          "kind",
+          "note",
+          "substances",
+          "items_without_units_per_day"
+        ],
+        "properties": {
+          "protocol": {
+            "type": "integer"
+          },
+          "kind": {
+            "const": "label-contents-total"
+          },
+          "note": {
+            "type": "string"
+          },
+          "substances": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TotalsSubstance" }
+          },
+          "items_without_units_per_day": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "x-mapping": "none",
+              "description": "An intervention that names a product but no units per day: listed, never counted.",
+              "required": ["intervention_index", "product"],
+              "properties": {
+                "intervention_index": {
+                  "type": "integer"
+                },
+                "product": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "FacetDiff": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The comparison of one facet: `changed` and the unified text diff lines.",
+        "required": ["changed", "unified"],
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          },
+          "unified": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "FieldChange": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One leaf that differs between two versions (backend/protocols/diffing.py:changed_fields).",
+        "required": ["field", "old", "new"],
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "old": {
+            "description": "Any JSON value, or null."
+          },
+          "new": {
+            "description": "Any JSON value, or null."
+          }
+        }
+      },
+      "Diff": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A deterministic comparison of two versions (backend/protocols/diffing.py:diff_snapshots; no AI). `from` and `to` are the version numbers asked for.",
+        "required": ["from", "to", "facets", "changes"],
+        "properties": {
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          },
+          "facets": {
+            "type": "object",
+            "x-mapping": "none",
+            "description": "One comparison per facet.",
+            "required": ["interventions", "doses", "cycles", "measures"],
+            "properties": {
+              "interventions": { "$ref": "#/components/schemas/FacetDiff" },
+              "doses": { "$ref": "#/components/schemas/FacetDiff" },
+              "cycles": { "$ref": "#/components/schemas/FacetDiff" },
+              "measures": { "$ref": "#/components/schemas/FacetDiff" }
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/FieldChange" }
+          }
+        }
+      },
+      "PublicProtocol": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The public view of the pinned version (public_data, backend/protocols/publication.py:156): no owner data, no withheld or genomic item, no product link. Returned by publish too. No mapping is stated (Q1795).",
+        "required": [
+          "id",
+          "title",
+          "origin",
+          "level",
+          "state",
+          "published_version",
+          "cycles",
+          "goals",
+          "forked_from",
+          "interventions",
+          "measures"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["curated", "community"]
+          },
+          "level": {
+            "type": "string",
+            "enum": ["", "medical", "research"]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["draft", "active", "paused", "completed"]
+          },
+          "published_version": {
+            "type": "integer"
+          },
+          "cycles": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Cycle" }
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "forked_from": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/PublicLineage" },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "interventions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/PublicIntervention" }
+          },
+          "measures": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Measure" }
+          }
+        }
+      },
+      "Unpublished": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The answer to an unpublish.",
+        "required": ["id", "published"],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "published": {
+            "const": false
+          }
         }
       }
     }

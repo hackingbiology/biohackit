@@ -18,6 +18,7 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 | M00 accounts and profiles | `openspec/contracts/m00/api.json` | the nine routes of `backend/accounts/urls.py` | `backend/tests/test_contract_m00.py` |
 | M01 terminology and reference data | `openspec/contracts/m01/api.json` | the two routes of `backend/terminology/urls.py` | `backend/tests/test_contract_m01.py` |
 | M02 biomarkers and labs | `openspec/contracts/m02/api.json` | the fourteen routes of `backend/core/urls.py` (lab reports, results, imports) | `backend/tests/test_contract_m02.py` |
+| M03 substances and protocols | `openspec/contracts/m03/api.json` | the eighteen routes of `backend/substances/urls.py` and the eleven protocol routes of `backend/protocols/urls.py` and `public_urls.py` (M04 routes of those files and the daily-log routes pending) | `backend/tests/test_contract_m03.py`, `backend/tests/test_contract_m03_protocols.py` |
 
 The other contracts are written by tasks d03 and d05 to d13.
 A module directory is named with the module id in lower case: `m00`, `m01`, ...

@@ -249,11 +249,19 @@ def _nodes(node: Any) -> list[dict[str, Any]]:
 # scenario: product-walkthrough::broken-or-unmapped-contract
 def test_no_mapping_and_no_code_system_is_written():
     """The repository states no FHIR or OMOP mapping for a registry resource and no
-    system URI for a substance code (Q1720, Q1721), so the contract writes none."""
+    system URI for a substance code (Q1720, Q1721), so the contract writes none. The
+    only mapping in the file is the OMOP one of a stored protocol intervention, stated
+    in docs/omop/drug-exposure-mapping.md (Q1795, test_contract_m03_protocols.py)."""
     schemas = CONTRACT["components"]["schemas"]
-    assert all(schema["x-mapping"] == "none" for schema in schemas.values())
+    mapped = {name for name, schema in schemas.items() if "x-omop" in schema}
+    assert mapped <= {"Intervention", "StoredIntervention"}
+    assert all(
+        schema["x-mapping"] == "none"
+        for name, schema in schemas.items()
+        if name not in mapped
+    )
     keys = {key for node in _nodes(CONTRACT) for key in node}
-    assert not keys & {"x-fhir", "x-omop", "x-coded", "x-code-system"}
+    assert not keys & {"x-fhir", "x-coded", "x-code-system"}
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -309,7 +317,9 @@ def route_differences(
         assert resolve(_concrete(path)).func.view_class is view_class
         routed[path] = _methods(view_class)
     described = {
-        path: set(item) & check.METHODS for path, item in contract["paths"].items()
+        path: set(item) & check.METHODS
+        for path, item in contract["paths"].items()
+        if path.startswith(PREFIX)
     }
     differences = [
         f"{path}: the contract path does not resolve to a route"
@@ -332,7 +342,7 @@ def route_differences(
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_every_substance_route_and_method_is_in_the_contract_or_pending():
     assert route_differences(CONTRACT, PENDING_LATER_PARTS) == []
-    assert set(CONTRACT["paths"]) == {
+    assert {path for path in CONTRACT["paths"] if path.startswith(PREFIX)} == {
         LIST,
         DETAIL,
         CODES,
@@ -1810,6 +1820,7 @@ def test_contract_lists_exactly_the_statuses_called_in_this_file():
     listed = {
         (method.upper(), path, int(status))
         for path, item in CONTRACT["paths"].items()
+        if path.startswith(PREFIX)
         for method, operation in item.items()
         if method in check.METHODS
         for status in operation["responses"]
