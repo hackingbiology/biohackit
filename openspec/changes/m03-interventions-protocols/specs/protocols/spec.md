@@ -68,3 +68,31 @@ The system SHALL document the mapping of a tracked intervention to FHIR Medicati
 - **WHEN** a tracked intervention is exported as an OMOP DRUG_EXPOSURE row
 - **THEN** `drug_concept_id` is empty when no vocabulary is loaded
 - **AND** the source value is exported as stored
+
+### Requirement: Protocol pages for the owner
+The system SHALL give a signed-in user read-only browser pages for their own protocols, using only the owner endpoints under `/api/protocols/`. A list page SHALL link each protocol to a detail page. The detail page SHALL show the protocol's `origin` and `level`, and each intervention with its name, amount, unit, schedule, route, posology basis and provenance exactly as the API returns them, and SHALL list the versions with a link to compare two of them. A comparison page SHALL show the facet comparisons and field changes the diff endpoint returns. No page SHALL compute, convert or infer a value; an empty `level` SHALL be shown as not chosen. The unit and schedule are shown as entered, because the API stores neither as a UCUM code nor as a FHIR Timing (Q1870). Text SHALL be English, with Italian and Chinese falling back to English, and the pages SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: The list shows the user's protocols
+- **WHEN** a signed-in user opens the protocol list and the API returns two protocols
+- **THEN** each protocol is shown with its title, state, origin and level
+- **AND** each title links to its detail page
+
+#### Scenario: The detail shows the current version
+- **WHEN** a user opens a protocol that has interventions and a latest version
+- **THEN** each intervention shows name, amount, unit, schedule, route, posology basis and provenance as the API returned them
+- **AND** the origin and level of the protocol are shown, and an empty level reads as not chosen
+
+#### Scenario: The detail lists the version history
+- **WHEN** a protocol has versions 1 and 2
+- **THEN** both versions are listed with number, date, origin, level and reason
+- **AND** a link opens the comparison of version 1 with version 2
+
+#### Scenario: The comparison shows two versions
+- **WHEN** a user opens the comparison of version 1 with version 2
+- **THEN** each facet the API marks as changed shows its unified lines, and each field change shows its old and new value
+- **AND** a facet that is not changed is stated as unchanged
+
+#### Scenario: Empty, missing and failing states are stated in plain language
+- **WHEN** the list is empty, the protocol is not found, the comparison is refused, or the API fails
+- **THEN** a plain-language message says which of these happened
+- **AND** a signed-out user is offered the sign-in link

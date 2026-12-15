@@ -922,6 +922,177 @@ export const installStrings: Record<Locale, InstallStrings> = {
   zh: installEn,
 };
 
+export interface ProtocolStrings {
+  lang: string;
+  listTitle: string;
+  titleList: string;
+  titleDetail: string;
+  titleDiff: string;
+  history: string;
+  historyAnalytic: string;
+  historySynthesized: string;
+  lineageNote: string;
+  cyclesHeading: string;
+  noCycles: string;
+  cycleLine: string;
+  listIntro: string;
+  loading: string;
+  empty: string;
+  notFound: string;
+  signIn: string;
+  signInLink: string;
+  genericError: string;
+  refused: string;
+  backToList: string;
+  backToProtocol: string;
+  state: string;
+  origin: string;
+  level: string;
+  levelNone: string;
+  originCurated: string;
+  originCommunity: string;
+  levelMedical: string;
+  levelResearch: string;
+  stateDraft: string;
+  stateActive: string;
+  statePaused: string;
+  stateCompleted: string;
+  currentHeading: string;
+  currentVersion: string;
+  noVersion: string;
+  trackedSince: string;
+  inEffectSince: string;
+  notGiven: string;
+  stillMissing: string;
+  interventionsHeading: string;
+  noInterventions: string;
+  interventionsCaption: string;
+  colName: string;
+  colAmount: string;
+  colUnit: string;
+  colSchedule: string;
+  colRoute: string;
+  colBasis: string;
+  colProvenance: string;
+  colFormulation: string;
+  basisAbsolute: string;
+  basisPerBodyWeight: string;
+  provenanceHuman: string;
+  provenanceAnimal: string;
+  asEntered: string;
+  historyHeading: string;
+  noHistory: string;
+  historyCaption: string;
+  colVersion: string;
+  colDate: string;
+  colReason: string;
+  colCompare: string;
+  compareWithPrevious: string;
+  diffTitle: string;
+  diffIntro: string;
+  facetInterventions: string;
+  facetDoses: string;
+  facetCycles: string;
+  facetMeasures: string;
+  facetUnchanged: string;
+  changesHeading: string;
+  noChanges: string;
+  fieldChange: string;
+  emptyValue: string;
+  diffMissingQuery: string;
+  diffNotFound: string;
+}
+
+const protocolEn: ProtocolStrings = {
+  // The strings are English for every locale until translated, so the content says so (WCAG 3.1.1).
+  lang: "en",
+  titleList: "My protocols — biohack.it",
+  titleDetail: "Protocol — biohack.it",
+  titleDiff: "Compare versions — biohack.it",
+  history: "History:",
+  historyAnalytic: "recorded as it happened",
+  historySynthesized: "rebuilt afterwards",
+  lineageNote: "Note on origin:",
+  cyclesHeading: "Cycles",
+  noCycles: "This protocol has no cycles.",
+  cycleLine: "{label}: {on} days on, {off} days off",
+  listTitle: "My protocols",
+  listIntro: "These are the protocols you own. This page only shows them; it changes nothing.",
+  loading: "Loading…",
+  empty: "You have no protocols yet.",
+  notFound: "This protocol was not found. It may not exist, or it may belong to someone else.",
+  signIn: "Please sign in to see your protocols.",
+  signInLink: "Sign in",
+  genericError: "Something went wrong while loading. Please try again later.",
+  refused: "These two versions cannot be compared.",
+  backToList: "Back to my protocols",
+  backToProtocol: "Back to the protocol",
+  state: "State:",
+  origin: "Origin:",
+  level: "Level:",
+  levelNone: "not chosen",
+  originCurated: "curated",
+  originCommunity: "community",
+  levelMedical: "medical",
+  levelResearch: "research",
+  stateDraft: "draft",
+  stateActive: "active",
+  statePaused: "paused",
+  stateCompleted: "completed",
+  currentHeading: "Current version",
+  currentVersion: "Latest version: {n}",
+  noVersion: "This protocol is a draft and has no saved version yet.",
+  trackedSince: "Tracked since:",
+  inEffectSince: "In effect since:",
+  notGiven: "not given",
+  stillMissing: "Still missing:",
+  interventionsHeading: "Interventions",
+  noInterventions: "This protocol has no interventions.",
+  interventionsCaption: "Interventions of the current version",
+  colName: "Name",
+  colAmount: "Amount",
+  colUnit: "Unit",
+  colSchedule: "Schedule",
+  colRoute: "Route",
+  colBasis: "Dose basis",
+  colProvenance: "Provenance",
+  colFormulation: "Formulation",
+  basisAbsolute: "absolute",
+  basisPerBodyWeight: "per body weight",
+  provenanceHuman: "human-derived",
+  provenanceAnimal: "animal-derived",
+  asEntered: "Unit and schedule are shown as they were entered. They are not converted.",
+  historyHeading: "Version history",
+  noHistory: "No version has been saved yet.",
+  historyCaption: "Saved versions of this protocol",
+  colVersion: "Version",
+  colDate: "Saved on",
+  colReason: "Reason",
+  colCompare: "Compare",
+  compareWithPrevious: "Compare version {from} with version {to}",
+  diffTitle: "Compare version {from} with version {to}",
+  diffIntro: "Lines starting with - were removed and lines starting with + were added.",
+  facetInterventions: "Interventions",
+  facetDoses: "Doses",
+  facetCycles: "Cycles",
+  facetMeasures: "Measures",
+  facetUnchanged: "unchanged",
+  changesHeading: "Field changes",
+  noChanges: "No field changed.",
+  fieldChange: "{field}: {old} → {new}",
+  emptyValue: "empty",
+  diffMissingQuery: "Choose two versions from the version history of the protocol.",
+  diffNotFound:
+    "This comparison was not found. The protocol or one of the two versions may not exist, or the protocol may belong to someone else.",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const protocolStrings: Record<Locale, ProtocolStrings> = {
+  en: protocolEn,
+  it: protocolEn,
+  zh: protocolEn,
+};
+
 export function pickLocale(lang: string | undefined): Locale {
   const l = (lang ?? "en").toLowerCase();
   if (l.startsWith("it")) return "it";

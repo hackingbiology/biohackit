@@ -18,6 +18,24 @@
   { "route": "/demo", "path": "/demo" },
   { "route": "/offline", "path": "/offline" },
   { "route": "/onboarding", "path": "/onboarding" },
+  {
+    "route": "/protocols",
+    "path": "/protocols",
+    "fixture": "protocols.json",
+    "expect": "ul li a"
+  },
+  {
+    "route": "/protocols/[id]",
+    "path": "/protocols/9",
+    "fixture": "protocols.json",
+    "expect": "table"
+  },
+  {
+    "route": "/protocols/[id]/diff",
+    "path": "/protocols/9/diff?from=1&to=2",
+    "fixture": "protocols.json",
+    "expect": "[data-testid='unified-doses']"
+  },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },
   { "route": "/today", "path": "/today" },

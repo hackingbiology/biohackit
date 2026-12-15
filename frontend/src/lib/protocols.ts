@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// biohack.it — open-source biohacking platform
+// Copyright (C) HackingBiology 2026 — https://biohack.it
+// Full license text: https://www.gnu.org/licenses/agpl-3.0.html
+
+// Read-only client for the owner protocol endpoints. Types follow
+// openspec/contracts/m03/api.json (schemas Protocol, ProtocolVersion, Diff).
+// The browser session cookie authenticates every call; nothing is written.
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export type Level = "" | "medical" | "research";
+export type Origin = "curated" | "community";
+
+export interface Intervention {
+  name: string;
+  /** An exact decimal string, "" when none; shown as received. */
+  amount: string;
+  /** Kept as entered, not a UCUM code. */
+  unit: string;
+  /** Free text, not a FHIR Timing. */
+  schedule: string;
+  basis: "absolute" | "per_body_weight";
+  provenance: "" | "human-derived" | "animal-derived";
+  provenance_source: string;
+  route: string;
+  formulation: string;
+}
+
+export interface Cycle {
+  label: string;
+  on_days: number;
+  off_days: number;
+}
+
+export interface Measure {
+  loinc_code: string;
+  purpose: "efficacy" | "safety" | "baseline";
+}
+
+export interface Protocol {
+  id: number;
+  title: string;
+  state: "draft" | "active" | "paused" | "completed";
+  origin: Origin;
+  level: Level;
+  in_effect_since: string | null;
+  tracked_since: string;
+  /** analytic: recorded as it happened; synthesized: rebuilt afterwards. */
+  history: "analytic" | "synthesized";
+  lineage_note: string;
+  interventions: Intervention[];
+  cycles: Cycle[];
+  measures: Measure[];
+  goals: string[];
+  latest_version: number | null;
+  missing?: string[];
+}
+
+export interface ProtocolVersion {
+  number: number;
+  origin: Origin;
+  level: Level;
+  created_at: string;
+  reason: string;
+}
+
+export interface FacetDiff {
+  changed: boolean;
+  unified: string[];
+}
+
+export interface FieldChange {
+  field: string;
+  old: unknown;
+  new: unknown;
+}
+
+export interface Diff {
+  from: number;
+  to: number;
+  facets: Record<"interventions" | "doses" | "cycles" | "measures", FacetDiff>;
+  changes: FieldChange[];
+}
+
+/** `data` is set only for a 200 whose body has the expected shape. */
+export interface Fetched<T> {
+  status: number;
+  data: T | null;
+  /** The message of a refusal (a 400 body), when the API gave one. */
+  detail: string;
+}
+
+async function readJson(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+function refusalOf(body: unknown): string {
+  if (typeof body !== "object" || body === null) return "";
+  for (const value of Object.values(body)) {
+    if (typeof value === "string") return value;
+    if (Array.isArray(value) && typeof value[0] === "string") return value[0];
+  }
+  return "";
+}
+
+async function get<T>(
+  path: string,
+  fits: (body: unknown) => boolean,
+): Promise<Fetched<T>> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "GET",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const body = await readJson(res);
+  const ok = res.status === 200 && fits(body);
+  return {
+    status: res.status,
+    data: ok ? (body as T) : null,
+    detail: res.status === 400 ? refusalOf(body) : "",
+  };
+}
+
+const isObject = (body: unknown): boolean =>
+  typeof body === "object" && body !== null && !Array.isArray(body);
+
+const base = (id: string): string => `/api/protocols/${encodeURIComponent(id)}/`;
+
+export function fetchProtocols(): Promise<Fetched<Protocol[]>> {
+  return get("/api/protocols/", Array.isArray);
+}
+
+export function fetchProtocol(id: string): Promise<Fetched<Protocol>> {
+  return get(base(id), isObject);
+}
+
+export function fetchVersions(id: string): Promise<Fetched<ProtocolVersion[]>> {
+  return get(`${base(id)}versions/`, Array.isArray);
+}
+
+export function fetchDiff(
+  id: string,
+  from: string,
+  to: string,
+): Promise<Fetched<Diff>> {
+  const query = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+  return get(`${base(id)}diff/?${query}`, isObject);
+}

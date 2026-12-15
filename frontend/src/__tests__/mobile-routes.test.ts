@@ -42,7 +42,7 @@ describe("mobile gate route list", () => {
         continue;
       }
       const shape = entry.route.replace(/\[[^\]]+\]/g, "[^/]+");
-      expect(entry.path).toMatch(new RegExp(`^${shape}$`));
+      expect(entry.path).toMatch(new RegExp(`^${shape}(\\?.*)?$`));
       expect(entry.expect).toBeTruthy();
       expect(loadFixture(entry.fixture ?? "").length).toBeGreaterThan(0);
     }

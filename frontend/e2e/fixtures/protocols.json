@@ -1,0 +1,117 @@
+{
+  "description": "Owner protocol answers for /protocols /protocols/9 and /protocols/9/diff, so the mobile gate renders the list, the intervention table and the version table instead of the signed-out message. Placeholder values only, same shape as openspec/contracts/m03/api.json: the names, doses and units are not real.",
+  "responses": [
+    {
+      "pathname": "/api/protocols/",
+      "status": 200,
+      "body": [
+        {
+          "id": 9,
+          "title": "Placeholder protocol",
+          "state": "active",
+          "origin": "community",
+          "level": "",
+          "in_effect_since": null,
+          "tracked_since": "2026-01-02",
+          "interventions": [],
+          "cycles": [],
+          "measures": [],
+          "goals": [],
+          "latest_version": 2
+        }
+      ]
+    },
+    {
+      "pathname": "/api/protocols/9/",
+      "status": 200,
+      "body": {
+        "id": 9,
+        "title": "Placeholder protocol",
+        "state": "active",
+        "origin": "community",
+        "level": "",
+        "in_effect_since": null,
+        "tracked_since": "2026-01-02",
+        "interventions": [
+          {
+            "name": "Placeholder substance A",
+            "amount": "1.5",
+            "unit": "xa",
+            "schedule": "placeholder schedule text",
+            "basis": "absolute",
+            "provenance": "",
+            "provenance_source": "",
+            "route": "oral",
+            "formulation": ""
+          }
+        ],
+        "cycles": [],
+        "measures": [],
+        "goals": [],
+        "latest_version": 2
+      }
+    },
+    {
+      "pathname": "/api/protocols/9/versions/",
+      "status": 200,
+      "body": [
+        {
+          "number": 1,
+          "origin": "community",
+          "level": "",
+          "created_at": "2026-01-02T03:04:05Z",
+          "reason": "first version",
+          "actor": 1,
+          "snapshot": {},
+          "events": []
+        },
+        {
+          "number": 2,
+          "origin": "community",
+          "level": "",
+          "created_at": "2026-01-03T03:04:05Z",
+          "reason": "corrected a dose",
+          "actor": 1,
+          "snapshot": {},
+          "events": []
+        }
+      ]
+    },
+    {
+      "pathname": "/api/protocols/9/diff/",
+      "status": 200,
+      "body": {
+        "from": 1,
+        "to": 2,
+        "facets": {
+          "interventions": {
+            "changed": false,
+            "unified": []
+          },
+          "doses": {
+            "changed": true,
+            "unified": [
+              "-amount 1",
+              "+amount 2"
+            ]
+          },
+          "cycles": {
+            "changed": false,
+            "unified": []
+          },
+          "measures": {
+            "changed": false,
+            "unified": []
+          }
+        },
+        "changes": [
+          {
+            "field": "level",
+            "old": "",
+            "new": "research"
+          }
+        ]
+      }
+    }
+  ]
+}
