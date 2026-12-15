@@ -67,6 +67,14 @@ def runtime_cfg() -> dict:
     return jload(STATE / "scale.json", {})
 
 
+def weekly_cap(rc: dict) -> float:
+    """Weekly share cap; scale.json may lower it temporarily (weekly_share_pct + share_until ISO date)."""
+    until = rc.get("share_until")
+    if "weekly_share_pct" in rc and until and time.time() < dt.datetime.fromisoformat(until).timestamp():
+        return float(rc["weekly_share_pct"])
+    return CFG["weekly_share_pct"]
+
+
 def burn_active() -> bool:
     return time.time() < dt.datetime.fromisoformat(CFG["burn_until"]).timestamp()
 
@@ -186,10 +194,11 @@ def budget_status() -> dict:
     # measured share from real utilization deltas; USD fallback only when the usage sample is stale
     share = dpct if util is not None else usd / usd_per_pct
     elapsed = min(1.0, max(0.0, (time.time() - week_start) / (7 * 86400)))
-    allowed = min(CFG["weekly_share_pct"], CFG["weekly_share_pct"] * elapsed + CFG["pace_headroom_pct"])
+    rc = runtime_cfg()
+    cap = weekly_cap(rc)
+    allowed = min(cap, cap * elapsed + CFG["pace_headroom_pct"])
     ok = share < allowed and (util is None or util < CFG["account_stop_pct"])
     burn = burn_active()
-    rc = runtime_cfg()
     lanes = 1
     if burn:
         # pace line: from the account level at burn start to burn_target_pct at burn_until
@@ -536,7 +545,7 @@ def write_digest(history: list[dict]) -> None:
     body = [f"# Daily digest {n:%Y-%m-%d}", "",
             f"**Traceability:** {mx.strip()}  ",
             f"**Tasks (24h):** {len(day)} run, {len(day) - len(failed)} merged, {len(failed)} failed  ",
-            f"**Budget:** autodev share {b['share']}% of weekly limit (allowed now {b['allowed']}%, cap {CFG['weekly_share_pct']}%), account {b['account']}%, {b['usd_week']} USD-equiv this week  ",
+            f"**Budget:** autodev share {b['share']}% of weekly limit (allowed now {b['allowed']}%, cap {weekly_cap(runtime_cfg())}%), account {b['account']}%, {b['usd_week']} USD-equiv this week  ",
             f"**Staging:** http://51.158.36.151:18800", "", "## Merged", commits.strip() or "- none", "",
             "## Failed / abandoned"] + [f"- `{h['slug']}` {h.get('status')}: {(h.get('detail') or '')[:300].replace(chr(10), ' ')}" for h in failed] + \
            ["" if failed else "- none", "", "## New questions and defaults taken (docs/QUESTIONS.md)", q_new.strip() or "- none", ""]
