@@ -31,11 +31,11 @@ CFG = {
     "account_stop_pct": 90.0,
     "pace_headroom_pct": 6.0,
     "usd_per_pct_default": 4.0,
-    # Fabio 2026-11-28: "consume the whole weekly budget by tomorrow 20:00, many agents in parallel, Fable".
+    # Fabio 2026-12-20: Fable burn until 22:50 Rome, all available tokens. Earlier: 2026-11-28 "consume the whole weekly budget by tomorrow 20:00, many agents in parallel, Fable".
     # Burn mode until burn_until: parallel lanes, all roles on Fable, pace toward burn_target_pct of the account.
-    "burn_until": "2026-12-13T21:00:00+00:00",
-    "burn_target_pct": 95.0,
-    "burn_stop_pct": 97.0,
+    "burn_until": "2026-12-20T21:50:00+00:00",
+    "burn_target_pct": 100.0,
+    "burn_stop_pct": 100.0,
     "lanes_max": 10,
     "lanes_min": 3,
     "models": {"planner": "opus", "implementer": "sonnet", "reviewer": "opus", "verifier": "sonnet"},
