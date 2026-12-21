@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProtocolActions } from "@/components/ProtocolActions";
+import { ProtocolDraftEdit } from "@/components/ProtocolDraftEdit";
 import {
   levelWords,
   originWords,
@@ -23,6 +24,7 @@ import {
   fetchProtocol,
   fetchVersions,
   type Intervention,
+  type Protocol,
   type ProtocolVersion,
 } from "@/lib/protocols";
 
@@ -129,13 +131,15 @@ export function ProtocolDetail() {
   useDocumentTitle(t.titleDetail);
   const protocol = useLoaded(id, () => fetchProtocol(id ?? ""));
   const versions = useLoaded(id, () => fetchVersions(id ?? ""));
+  // The draft as last saved from the edit form; it replaces what was loaded.
+  const [saved, setSaved] = useState<Protocol | null>(null);
 
   const back = { href: "/protocols", label: t.backToList };
   if (protocol.load !== "ok" || !protocol.data) {
     const load = protocol.load === "ok" ? "error" : protocol.load;
     return <ProblemView load={load} detail={protocol.detail} t={t} back={back} />;
   }
-  const p = protocol.data;
+  const p = saved ?? protocol.data;
   const origins = originWords(t);
   return (
     <main lang={t.lang} className="mx-auto max-w-5xl space-y-6 p-4 sm:p-8">
@@ -165,16 +169,19 @@ export function ProtocolDetail() {
           </li>
         )}
       </ul>
-      {p.missing && p.missing.length > 0 && (
-        <div>
-          <p>{t.stillMissing}</p>
-          <ul className="list-disc pl-6">
-            {p.missing.map((m) => (
-              <li key={m}>{m}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {/* Always mounted, so a list that appears after a draft save is announced. */}
+      <div role="status" aria-live="polite">
+        {p.missing && p.missing.length > 0 && (
+          <>
+            <p>{t.stillMissing}</p>
+            <ul className="list-disc pl-6">
+              {p.missing.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
 
       <section aria-labelledby="current-heading" className="space-y-3">
         <h2 id="current-heading" className="text-xl font-semibold">
@@ -220,6 +227,8 @@ export function ProtocolDetail() {
           </p>
         )}
       </section>
+
+      <ProtocolDraftEdit protocol={p} t={t} onSaved={setSaved} />
 
       <ProtocolActions id={String(p.id)} protocol={p} t={t} />
 

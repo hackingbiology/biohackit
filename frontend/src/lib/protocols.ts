@@ -3,7 +3,7 @@
 // Copyright (C) HackingBiology 2026 — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
-// Client for the owner protocol endpoints (reads, publish, unpublish, fork). Types follow
+// Client for the owner protocol endpoints (reads, draft create and edit, publish, unpublish, fork). Types follow
 // openspec/contracts/m03/api.json (schemas Protocol, ProtocolVersion, Diff).
 // The browser session cookie plus the X-CSRFToken header authenticate every call.
 
@@ -103,11 +103,13 @@ async function readJson(res: Response): Promise<unknown> {
   }
 }
 
+/** The first message of a 400 body as "<path>: <message>" (a bare message for a general `detail`), so the user can tell which row failed. */
 function refusalOf(body: unknown): string {
   if (typeof body !== "object" || body === null) return "";
-  for (const value of Object.values(body)) {
-    if (typeof value === "string") return value;
-    if (Array.isArray(value) && typeof value[0] === "string") return value[0];
+  for (const [key, value] of Object.entries(body)) {
+    const message = typeof value === "string" ? value : Array.isArray(value) ? value[0] : null;
+    if (typeof message !== "string") continue;
+    return key === "detail" || key === "non_field_errors" ? message : `${key}: ${message}`;
   }
   return "";
 }
@@ -173,6 +175,7 @@ async function act<T>(
   path: string,
   body: Record<string, unknown> | null,
   expected: number,
+  method: "POST" | "PATCH" = "POST",
 ): Promise<Acted<T>> {
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -180,7 +183,7 @@ async function act<T>(
   };
   if (body !== null) headers["Content-Type"] = "application/json";
   const res = await fetch(`${API_URL}${path}`, {
-    method: "POST",
+    method,
     credentials: "include",
     headers,
     body: body === null ? undefined : JSON.stringify(body),
@@ -213,4 +216,14 @@ export function unpublishProtocol(
 
 export function forkProtocol(id: string): Promise<Acted<Protocol>> {
   return act(`${base(id)}fork/`, null, 201);
+}
+
+/** `POST /api/protocols/`: a new draft; the body is sent exactly as built by the form. */
+export function createProtocol(body: Record<string, unknown>): Promise<Acted<Protocol>> {
+  return act("/api/protocols/", body, 201);
+}
+
+/** `PATCH /api/protocols/<id>/` on a draft: only the changed fields, never a reason. */
+export function patchProtocol(id: string, body: Record<string, unknown>): Promise<Acted<Protocol>> {
+  return act(base(id), body, 200, "PATCH");
 }

@@ -119,3 +119,30 @@ The system SHALL give a signed-in user, on the detail page of their own protocol
 - **WHEN** the API refuses a publish, unpublish or copy with a 400, 401, 403 or 404
 - **THEN** the message of a 400 is shown as the API gave it, and a fixed sentence is shown for the other statuses
 - **AND** the message is announced as an alert
+
+### Requirement: Protocol draft builder for the owner
+The system SHALL give a signed-in user a static page `/protocols/new` that creates a draft protocol, and, on the detail page of their own protocol, a form that edits the draft in place while its state is `draft`, using only `POST /api/protocols/` and `PATCH /api/protocols/<id>/`. The forms SHALL cover the title (required), the level (medical, research or not chosen), goals, interventions (name, amount, unit, schedule, dose basis, provenance with its source, route, formulation), measures (LOINC code and purpose) and cycles. Amount, unit and LOINC code SHALL be sent exactly as typed, with no conversion or lookup; route and purpose SHALL be closed choices using the values of the API; a provenance SHALL need a source before any request is sent. A create with an empty title SHALL send no request and show a message linked to the field. A successful create SHALL open the new draft. A draft edit SHALL send only the changed fields and no reason, and SHALL show the `missing` list of the response. The edit form SHALL NOT be offered once the protocol has left `draft`. A refusal of the API SHALL be shown in plain language: the message of a 400 as the API gave it, and a fixed sentence for a signed-out, a not found or a failed call. Messages SHALL be announced to assistive technology. No page SHALL compute or infer a value. Text SHALL be English, with Italian and Chinese falling back to English, and the pages SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: A new draft is created from the builder
+- **WHEN** a user submits `/protocols/new` with an empty title
+- **THEN** no request is sent and a message linked to the title field asks for a title
+- **AND** with a title, the request carries the amount, unit and LOINC code exactly as typed, and the page then opens the new draft
+
+#### Scenario: A draft is edited in place without a reason
+- **WHEN** a user changes a field of a draft on its detail page and saves
+- **THEN** a `PATCH` carries only the changed fields and no `reason`, and the page shows the saved draft
+- **AND** a save with no change sends no request
+
+#### Scenario: Builder shows what is still missing
+- **WHEN** the API answers a save with a `missing` list
+- **THEN** each item of the list is shown in plain words
+
+#### Scenario: Builder shows an API refusal in plain language
+- **WHEN** the API refuses a create or an edit with a 400, 401, 403 or 404
+- **THEN** the message of a 400 is shown as the API gave it, and a fixed sentence is shown for the other statuses
+- **AND** the message is announced as an alert and nothing is opened
+
+#### Scenario: A saved draft is editable in place
+- **WHEN** the detail page shows a protocol whose state is `draft`
+- **THEN** the edit form is offered, filled with the saved values
+- **AND** it is not offered when the state is not `draft`

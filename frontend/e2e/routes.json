@@ -24,6 +24,7 @@
     "fixture": "protocols.json",
     "expect": "ul li a"
   },
+  { "route": "/protocols/new", "path": "/protocols/new", "expect": "form" },
   {
     "route": "/protocols/[id]",
     "path": "/protocols/9",

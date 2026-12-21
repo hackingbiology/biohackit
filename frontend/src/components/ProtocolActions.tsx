@@ -315,14 +315,20 @@ export function ProtocolActions({ id, protocol, t, open = goTo }: Props) {
   const [published, setPublished] = useState(protocol.published);
   // Kept here, because the unpublish form leaves the page when it succeeds.
   const [done, setDone] = useState({ text: "", n: 0 });
+  // What the status region shows: cleared first and set on the next tick, so a repeated message is announced again.
+  const [shown, setShown] = useState("");
   const heading = useRef<HTMLHeadingElement | null>(null);
   const change = (now: boolean) => (text: string) => {
     setPublished(now);
-    setDone((now) => ({ text, n: now.n + 1 }));
+    setShown("");
+    setDone((before) => ({ text, n: before.n + 1 }));
   };
   // The unpublish form unmounts with the focus inside it; the heading takes the focus over.
   useEffect(() => {
-    if (done.n > 0) heading.current?.focus();
+    if (done.n === 0) return;
+    heading.current?.focus();
+    const tick = setTimeout(() => setShown(done.text), 0);
+    return () => clearTimeout(tick);
   }, [done]);
   return (
     <section aria-labelledby="share-heading" className="space-y-6">
@@ -330,8 +336,8 @@ export function ProtocolActions({ id, protocol, t, open = goTo }: Props) {
         {t.shareHeading}
       </h2>
       <p>{published ? t.sharedNow : t.notSharedNow}</p>
-      <p key={done.n} role="status" aria-live="polite" className="font-semibold">
-        {done.text}
+      <p role="status" aria-live="polite" className="font-semibold">
+        {shown}
       </p>
       <PublishForm id={id} protocol={protocol} t={t} onPublished={change(true)} />
       {published && (

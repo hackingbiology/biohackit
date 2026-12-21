@@ -35,6 +35,11 @@ export function ProtocolList() {
     <main lang={t.lang} className="mx-auto max-w-3xl space-y-4 p-4 sm:p-8">
       <h1 className="text-2xl font-bold">{t.listTitle}</h1>
       <p>{t.listIntro}</p>
+      <p>
+        <Link href="/protocols/new" className="inline-flex min-h-11 items-center rounded border px-4 py-2 font-medium underline">
+          {t.newProtocol}
+        </Link>
+      </p>
       {data.length === 0 ? (
         <p role="status">{t.empty}</p>
       ) : (

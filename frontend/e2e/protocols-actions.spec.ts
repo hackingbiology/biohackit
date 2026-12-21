@@ -77,7 +77,7 @@ test("an API refusal is shown as the API gave it, with no violations", async ({ 
   await open(page, true, posts);
   await page.locator("#publish-reason").fill("placeholder reason");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(page.locator("#publish-error")).toHaveText("Give a reason.");
+  await expect(page.locator("#publish-error")).toHaveText("reason: Give a reason.");
   expect(posts).toEqual(["/api/protocols/9/publish/"]);
   await noViolations(page);
 });
@@ -95,6 +95,6 @@ test("the refusal message keeps its contrast with the dark colour scheme", async
   await open(page, true, []);
   await page.locator("#publish-reason").fill("placeholder reason");
   await page.getByRole("button", { name: "Publish", exact: true }).click();
-  await expect(page.locator("#publish-error")).toHaveText("Give a reason.");
+  await expect(page.locator("#publish-error")).toHaveText("reason: Give a reason.");
   await noViolations(page);
 });

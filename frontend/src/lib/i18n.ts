@@ -1028,6 +1028,67 @@ export interface ProtocolStrings {
   actionRefused: string;
   actionSignIn: string;
   actionNotFound: string;
+  newProtocol: string;
+  titleNew: string;
+  newTitle: string;
+  newIntro: string;
+  editHeading: string;
+  editIntro: string;
+  fieldTitle: string;
+  fieldLevel: string;
+  levelHint: string;
+  fieldGoals: string;
+  goalLabel: string;
+  addGoal: string;
+  removeGoal: string;
+  interventionLegend: string;
+  addIntervention: string;
+  removeIntervention: string;
+  amountHint: string;
+  unitHint: string;
+  fieldBasis: string;
+  fieldProvenance: string;
+  provenanceNone: string;
+  fieldProvenanceSource: string;
+  fieldRoute: string;
+  routeNone: string;
+  measureLegend: string;
+  addMeasure: string;
+  removeMeasure: string;
+  fieldLoinc: string;
+  loincHint: string;
+  fieldPurpose: string;
+  purposeEfficacy: string;
+  purposeSafety: string;
+  purposeBaseline: string;
+  cycleLegend: string;
+  addCycle: string;
+  removeCycle: string;
+  fieldCycleLabel: string;
+  fieldOnDays: string;
+  fieldOffDays: string;
+  createButton: string;
+  saveButton: string;
+  saved: string;
+  created: string;
+  nothingChanged: string;
+  needTitle: string;
+  needName: string;
+  needSource: string;
+  needProvenance: string;
+  needLoinc: string;
+  needCycleLabel: string;
+  needDays: string;
+  measuresHeading: string;
+  protocolGone: string;
+  routeOral: string;
+  routeSublingual: string;
+  routeTopical: string;
+  routeIntranasal: string;
+  routeInhaled: string;
+  routeSubcutaneous: string;
+  routeIntramuscular: string;
+  routeOther: string;
 }
 
 const protocolEn: ProtocolStrings = {
@@ -1140,6 +1201,67 @@ const protocolEn: ProtocolStrings = {
   actionRefused: "The request was refused.",
   actionSignIn: "Your session has ended. Please sign in again.",
   actionNotFound: "This protocol is not published or was not found, so nothing was done.",
+  newProtocol: "New protocol",
+  titleNew: "New protocol — biohack.it",
+  newTitle: "New protocol",
+  newIntro: "Start a draft. Only the title is required. A draft is private and you can change it as often as you like. Amounts, units and codes are saved exactly as you type them; nothing is converted or looked up.",
+  editHeading: "Edit this draft",
+  editIntro: "You can change this draft in place. No reason is needed while it is a draft.",
+  fieldTitle: "Title (required)",
+  fieldLevel: "Level",
+  levelHint: "Medical or research. It is your choice; nothing is inferred.",
+  fieldGoals: "Goals",
+  goalLabel: "Goal {n}",
+  addGoal: "Add a goal",
+  removeGoal: "Remove goal {n}",
+  interventionLegend: "Intervention {n}",
+  addIntervention: "Add an intervention",
+  removeIntervention: "Remove intervention {n}",
+  amountHint: "Type the amount as a plain number such as 0.5. It is saved as typed.",
+  unitHint: "As you write it, for example mg. It is not converted.",
+  fieldBasis: "Dose basis",
+  fieldProvenance: "Provenance",
+  provenanceNone: "not given",
+  fieldProvenanceSource: "Source of the provenance",
+  fieldRoute: "Route",
+  routeNone: "not given",
+  measureLegend: "Measure {n}",
+  addMeasure: "Add a measure",
+  removeMeasure: "Remove measure {n}",
+  fieldLoinc: "LOINC code",
+  loincHint: "Typed as given. It is not looked up.",
+  fieldPurpose: "Purpose",
+  purposeEfficacy: "efficacy",
+  purposeSafety: "safety",
+  purposeBaseline: "baseline",
+  cycleLegend: "Cycle {n}",
+  addCycle: "Add a cycle",
+  removeCycle: "Remove cycle {n}",
+  fieldCycleLabel: "Cycle name",
+  fieldOnDays: "Days on",
+  fieldOffDays: "Days off",
+  createButton: "Create draft",
+  saveButton: "Save changes",
+  saved: "Draft saved.",
+  created: "Draft created. Opening it now.",
+  nothingChanged: "Nothing has changed, so nothing was saved.",
+  needTitle: "Please give the protocol a title.",
+  needName: "Please give each intervention a name.",
+  needSource: "Please give the source of the provenance, or set the provenance to not given.",
+  needProvenance: "Please choose the provenance for this source, or clear the source.",
+  needLoinc: "Please give each measure a LOINC code.",
+  needCycleLabel: "Please give each cycle a name.",
+  needDays: "Please type days on and days off as whole numbers, zero or more.",
+  measuresHeading: "Measures",
+  protocolGone: "This draft was not found, so nothing was saved.",
+  routeOral: "oral",
+  routeSublingual: "sublingual",
+  routeTopical: "topical",
+  routeIntranasal: "intranasal",
+  routeInhaled: "inhaled",
+  routeSubcutaneous: "subcutaneous",
+  routeIntramuscular: "intramuscular",
+  routeOther: "other",
 };
 
 // IT and ZH fall back to EN until translated (Q86).
