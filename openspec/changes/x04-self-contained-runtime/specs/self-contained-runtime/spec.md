@@ -93,12 +93,12 @@ The LOINC import SHALL write each table in fixed-size batches inside its one tra
 The frontend SHALL be built as static files that the same process serves on the same origin as the API; pages that need server data SHALL fetch it in the browser; no route SHALL depend on a Node.js runtime.
 
 #### Scenario: Every route works from the static build
-- **WHEN** the static build is served by `biohackit serve` and each frontend route is opened, including dynamic routes such as `/labs/reports/<id>`
+- **WHEN** the static build is served by `biohackit serve` and each frontend route is opened, including every dynamic route (`/labs/reports/<id>`, `/protocols/<id>`, `/protocols/<id>/diff`)
 - **THEN** each page renders, signed-out access to a protected page leads to sign-in, and no request goes to a Node.js process
 
 #### Scenario: Client routes fall back to the exported page
-- **WHEN** the export folder is set and `/today`, `/labs/reports/42` and an unknown path are requested
-- **THEN** `/today` returns `today.html`, `/labs/reports/42` returns the pre-rendered report shell, the unknown path returns `404.html` with status 404, `_next/static/` files are cacheable as immutable, and a path leaving the folder returns 404
+- **WHEN** the export folder is set and `/today`, `/labs/reports/42`, `/protocols/7`, `/protocols/7/diff?from=1&to=2` and an unknown path are requested
+- **THEN** `/today` returns `today.html`, `/labs/reports/42`, `/protocols/7` and `/protocols/7/diff` return their pre-rendered shell (a `.txt` payload request returns the shell `.txt`), an exported file of the same path wins over the shell, a test fails when a `[param]` page under `frontend/src/app` has no shell fallback, the unknown path returns `404.html` with status 404, `_next/static/` files are cacheable as immutable, and a path leaving the folder returns 404
 
 #### Scenario: Backend paths are never shadowed
 - **WHEN** `/api/`, `/_allauth/`, `/admin/`, `/accounts/` or `/static/` paths are requested while the export folder is set

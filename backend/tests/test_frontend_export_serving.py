@@ -10,6 +10,7 @@ from django.test import Client, override_settings
 from django.urls import clear_url_caches
 
 import biohackit.urls
+from biohackit.frontend_views import DYNAMIC_ROUTES
 
 
 def _write(root: Path, name: str, text: str) -> None:
@@ -26,6 +27,10 @@ def export(tmp_path: Path) -> Iterator[Path]:
     _write(out, "labs/index.html", "LABS")
     _write(out, "labs/reports/shell.html", "REPORT-SHELL")
     _write(out, "labs/reports/shell.txt", "REPORT-RSC")
+    _write(out, "protocols/shell.html", "PROTOCOL-SHELL")
+    _write(out, "protocols/shell.txt", "PROTOCOL-RSC")
+    _write(out, "protocols/shell/diff.html", "DIFF-SHELL")
+    _write(out, "protocols/shell/diff.txt", "DIFF-RSC")
     _write(out, "404.html", "NOT-FOUND-PAGE")
     _write(out, "_next/static/chunks/app.js", "console.log(1)")
     _write(tmp_path / "secret", "settings.py", "SECRET")
@@ -61,6 +66,42 @@ def test_client_routes_fall_back_to_the_exported_page(export: Path) -> None:
     assert "javascript" in asset["Content-Type"]
     assert client.head("/today").status_code == 200
     assert client.post("/today").status_code == 405
+
+
+def test_every_dynamic_route_has_a_shell_fallback(export: Path) -> None:
+    # scenario: self-contained-runtime::client-routes-fall-back-to-the-exported-page
+    client = Client()
+    expected = {
+        "/protocols/7": "PROTOCOL-SHELL",
+        "/protocols/7.txt": "PROTOCOL-RSC",
+        "/protocols/7/diff?from=1&to=2": "DIFF-SHELL",
+        "/protocols/7/diff.txt": "DIFF-RSC",
+    }
+    for path, body in expected.items():
+        response = client.get(path)
+        assert (response.status_code, _body(response)) == (200, body), path
+    unknown = client.get("/protocols/7/unknown")
+    assert (unknown.status_code, _body(unknown)) == (404, "NOT-FOUND-PAGE")
+
+
+def test_an_exported_file_wins_over_the_shell(export: Path) -> None:
+    # scenario: self-contained-runtime::client-routes-fall-back-to-the-exported-page
+    _write(export, "protocols/7.html", "REAL-SEVEN")
+    assert _body(Client().get("/protocols/7")) == "REAL-SEVEN"
+
+
+def test_every_dynamic_frontend_route_is_in_the_route_table() -> None:
+    # scenario: self-contained-runtime::every-route-works-from-the-static-build
+    app = Path(__file__).resolve().parents[2] / "frontend" / "src" / "app"
+    assert app.is_dir()
+    missing = []
+    for page in sorted(app.rglob("page.tsx")):
+        route = page.parent.relative_to(app).as_posix()
+        if "[" in route and route not in DYNAMIC_ROUTES:
+            missing.append(f"frontend/src/app/{route}")
+    assert not missing, f"no shell fallback in DYNAMIC_ROUTES for: {missing}"
+    for route in DYNAMIC_ROUTES:
+        assert (app / route / "page.tsx").is_file(), f"stale route table entry {route}"
 
 
 def test_traversal_is_rejected(export: Path) -> None:
