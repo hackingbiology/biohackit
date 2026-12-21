@@ -1001,6 +1001,33 @@ export interface ProtocolStrings {
   emptyValue: string;
   diffMissingQuery: string;
   diffNotFound: string;
+  shareHeading: string;
+  sharedNow: string;
+  notSharedNow: string;
+  reasonLabel: string;
+  reasonHint: string;
+  reasonRequired: string;
+  publishHeading: string;
+  publishIntro: string;
+  withholdLegend: string;
+  withholdHint: string;
+  withholdChange: string;
+  withholdIntervention: string;
+  withholdMeasure: string;
+  publishButton: string;
+  publishDone: string;
+  unpublishHeading: string;
+  unpublishIntro: string;
+  unpublishButton: string;
+  unpublishDone: string;
+  forkHeading: string;
+  forkIntro: string;
+  forkButton: string;
+  forkDone: string;
+  working: string;
+  actionRefused: string;
+  actionSignIn: string;
+  actionNotFound: string;
 }
 
 const protocolEn: ProtocolStrings = {
@@ -1084,6 +1111,35 @@ const protocolEn: ProtocolStrings = {
   diffMissingQuery: "Choose two versions from the version history of the protocol.",
   diffNotFound:
     "This comparison was not found. The protocol or one of the two versions may not exist, or the protocol may belong to someone else.",
+  shareHeading: "Sharing",
+  sharedNow: "This protocol is published. Other people can see its public view and copy it.",
+  notSharedNow: "This protocol is not published. Only you can see it.",
+  reasonLabel: "Reason (required)",
+  reasonHint: "Say in a few words why you are doing this. The reason is kept in the record.",
+  reasonRequired: "Please give a reason.",
+  publishHeading: "Publish",
+  publishIntro:
+    "Publishing shares the latest saved version. Genomic items are never shared. Items stay as they were chosen before. To change which items are kept private, tick the box below, then tick the items to keep private.",
+  withholdLegend: "Keep these items private",
+  withholdHint:
+    "Ticking items here replaces any earlier choice for this protocol. Leave the box above unticked to keep the earlier choice.",
+  withholdChange: "Change which items are kept private (otherwise earlier choices stay as they are)",
+  withholdIntervention: "Intervention {n}: {name}",
+  withholdMeasure: "Measure {n}: {name}",
+  publishButton: "Publish",
+  publishDone: "Published. The latest saved version is now shared.",
+  unpublishHeading: "Unpublish",
+  unpublishIntro: "Unpublishing takes the public view down. Copies that others already made stay theirs.",
+  unpublishButton: "Unpublish",
+  unpublishDone: "Unpublished. The protocol is private again.",
+  forkHeading: "Copy",
+  forkIntro: "Make your own draft copy of the published version. Withheld and genomic items are not copied.",
+  forkButton: "Copy as my draft",
+  forkDone: "Copy created. Opening it now.",
+  working: "Working…",
+  actionRefused: "The request was refused.",
+  actionSignIn: "Your session has ended. Please sign in again.",
+  actionNotFound: "This protocol is not published or was not found, so nothing was done.",
 };
 
 // IT and ZH fall back to EN until translated (Q86).

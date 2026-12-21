@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ProtocolActions } from "@/components/ProtocolActions";
 import {
   levelWords,
   originWords,
@@ -219,6 +220,8 @@ export function ProtocolDetail() {
           </p>
         )}
       </section>
+
+      <ProtocolActions id={String(p.id)} protocol={p} t={t} />
 
       <p>
         <Link href="/protocols" className="underline">

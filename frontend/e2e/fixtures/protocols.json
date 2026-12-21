@@ -17,7 +17,9 @@
           "cycles": [],
           "measures": [],
           "goals": [],
-          "latest_version": 2
+          "latest_version": 2,
+          "published": true,
+          "forked_from": null
         }
       ]
     },
@@ -48,7 +50,9 @@
         "cycles": [],
         "measures": [],
         "goals": [],
-        "latest_version": 2
+        "latest_version": 2,
+        "published": true,
+        "forked_from": null
       }
     },
     {

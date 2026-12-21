@@ -47,5 +47,6 @@ Ordering: tasks with no new dependency first. Each TG is one implementer run (~6
 
 ## TG-l — Browser pages
 - [x] Part 1 (read-only): protocol list, detail (current version, version history) and two-version comparison pages on the owner endpoints; EN first, IT/ZH fall back to EN; WCAG 2.2 AA; mobile gate covers the routes. Req: M03 "Protocol pages for the owner". Q34 answered. Pages and tests are done 2026-12-15 (Q1870-Q1872). The single-process runtime now serves the shell for `/protocols/<id>` and `/protocols/<id>/diff` (Q1873, done 2026-12-20).
-- [ ] Part 2: protocol builder (edit, publish, unpublish, fork). Depends on: part 1.
+- [x] Part 2a: owner actions on the protocol detail page: publish (reason, per-item withholds), unpublish (reason) and fork of a published protocol, on the existing endpoints. Req: M03 "Protocol publishing actions for the owner". Done 2026-12-21 (Q1920-Q1921).
+- [ ] Part 2b: protocol builder (create and edit). Depends on: part 2a.
 - [ ] Part 3: substance search and review queue pages. Depends on: part 1.

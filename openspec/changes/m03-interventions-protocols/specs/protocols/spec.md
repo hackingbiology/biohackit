@@ -96,3 +96,26 @@ The system SHALL give a signed-in user read-only browser pages for their own pro
 - **WHEN** the list is empty, the protocol is not found, the comparison is refused, or the API fails
 - **THEN** a plain-language message says which of these happened
 - **AND** a signed-out user is offered the sign-in link
+
+### Requirement: Protocol publishing actions for the owner
+The system SHALL give a signed-in user, on the detail page of their own protocol, forms to publish it, to unpublish it and to copy it, using only `POST /api/protocols/<id>/publish/`, `/unpublish/` and `/fork/`. Publishing and unpublishing SHALL each need a reason; the page SHALL send no request while the reason is empty and SHALL link its message to the field. Publishing SHALL offer each intervention and measure as an item that can be withheld, and SHALL send `withheld_items` (the ticked items, an empty list when none is ticked) only when the owner chooses to change the withheld items; otherwise the key is left out so the API keeps the earlier choice, as stated beside the choices. The copy action SHALL be offered only while the protocol is published, and a successful copy SHALL open the new draft. A refusal of the API SHALL be shown in plain language: the message of a 400 as the API gave it, and a fixed sentence for a signed-out, a not found or a failed call. Status and error messages SHALL be announced to assistive technology. No page SHALL compute a value. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: Publishing needs a reason
+- **WHEN** a user submits the publish form with an empty reason
+- **THEN** no request is sent and a message linked to the reason field asks for a reason
+- **AND** a reason is sent in the publish request when it is given, with `withheld_items` only when the owner chose to change the withheld items
+
+#### Scenario: Unpublishing needs a reason
+- **WHEN** a user submits the unpublish form with an empty reason
+- **THEN** no request is sent and a message linked to the reason field asks for a reason
+- **AND** a given reason is sent in the unpublish request, and the page then shows the protocol as not published
+
+#### Scenario: A published protocol can be forked
+- **WHEN** a user copies a published protocol and the API answers with the new draft
+- **THEN** the page opens the new draft
+- **AND** the copy action is not offered while the protocol is not published
+
+#### Scenario: An API refusal is shown in plain language
+- **WHEN** the API refuses a publish, unpublish or copy with a 400, 401, 403 or 404
+- **THEN** the message of a 400 is shown as the API gave it, and a fixed sentence is shown for the other statuses
+- **AND** the message is announced as an alert

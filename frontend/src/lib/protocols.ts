@@ -3,9 +3,11 @@
 // Copyright (C) HackingBiology 2026 — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
-// Read-only client for the owner protocol endpoints. Types follow
+// Client for the owner protocol endpoints (reads, publish, unpublish, fork). Types follow
 // openspec/contracts/m03/api.json (schemas Protocol, ProtocolVersion, Diff).
-// The browser session cookie authenticates every call; nothing is written.
+// The browser session cookie plus the X-CSRFToken header authenticate every call.
+
+import { csrfToken } from "@/lib/allauth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -54,6 +56,8 @@ export interface Protocol {
   measures: Measure[];
   goals: string[];
   latest_version: number | null;
+  /** True while a publication of this protocol is live. */
+  published: boolean;
   missing?: string[];
 }
 
@@ -150,4 +154,63 @@ export function fetchDiff(
 ): Promise<Fetched<Diff>> {
   const query = `from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
   return get(`${base(id)}diff/?${query}`, isObject);
+}
+
+/** The answer to a write call: the status, the new body on success, the refusal text on a 400. */
+export interface Acted<T> {
+  status: number;
+  data: T | null;
+  detail: string;
+}
+
+/** Fields of PublicProtocol that the page reads (openspec/contracts/m03/api.json). */
+export interface Published {
+  id: number;
+  published_version: number;
+}
+
+async function act<T>(
+  path: string,
+  body: Record<string, unknown> | null,
+  expected: number,
+): Promise<Acted<T>> {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-CSRFToken": csrfToken(),
+  };
+  if (body !== null) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers,
+    body: body === null ? undefined : JSON.stringify(body),
+  });
+  const parsed = await readJson(res);
+  const ok = res.status === expected && isObject(parsed);
+  return {
+    status: res.status,
+    data: ok ? (parsed as T) : null,
+    detail: res.status === 400 ? refusalOf(parsed) : "",
+  };
+}
+
+/** `withheld` null leaves the key out, so the API keeps earlier choices; a list, even empty, replaces them. */
+export function publishProtocol(
+  id: string,
+  reason: string,
+  withheld: string[] | null,
+): Promise<Acted<Published>> {
+  const body = withheld === null ? { reason } : { reason, withheld_items: withheld };
+  return act(`${base(id)}publish/`, body, 200);
+}
+
+export function unpublishProtocol(
+  id: string,
+  reason: string,
+): Promise<Acted<{ id: number; published: false }>> {
+  return act(`${base(id)}unpublish/`, { reason }, 200);
+}
+
+export function forkProtocol(id: string): Promise<Acted<Protocol>> {
+  return act(`${base(id)}fork/`, null, 201);
 }
