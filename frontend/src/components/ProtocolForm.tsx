@@ -31,7 +31,7 @@ export function saveProblem(res: Acted<unknown>, t: ProtocolStrings): string {
   if (res.status === 400) return res.detail || t.actionRefused;
   if (res.status === 401 || res.status === 403) return t.actionSignIn;
   if (res.status === 404) return t.protocolGone;
-  return t.genericError;
+  return t.saveFailed;
 }
 
 function problemText(p: Problem, t: ProtocolStrings): string {
@@ -310,9 +310,15 @@ interface Props {
   idPrefix: string;
   /** The level of the section headings: one below the heading above the form. */
   Heading: "h2" | "h3";
+  /** The form as last saved: "not chosen" is offered only while its level is empty. Defaults to `start`. */
+  baseline?: FormState;
+  /** Extra checks run after the form's own; a refusal says what to show and which field to focus. */
+  check?: () => { text: string; field: string } | null;
+  /** Extra fields (reason, acknowledgment), placed before the messages. */
+  children?: ReactNode;
 }
 
-export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix, Heading }: Props) {
+export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix, Heading, baseline, check, children }: Props) {
   const [form, setForm] = useState<FormState>(start);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [error, setError] = useState("");
@@ -329,6 +335,12 @@ export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix
       document.getElementById(found.field)?.focus();
       return;
     }
+    const extra = check?.() ?? null;
+    if (extra) {
+      setError(extra.text);
+      document.getElementById(extra.field)?.focus();
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -338,7 +350,7 @@ export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix
         queueMicrotask(() => alert.current?.focus());
       }
     } catch {
-      setError(t.genericError);
+      setError(t.saveFailed);
       queueMicrotask(() => alert.current?.focus());
     } finally {
       setBusy(false);
@@ -369,7 +381,7 @@ export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix
             onChange={(e) => set({ level: e.target.value as FormState["level"] })}
             className={input}
           >
-            {start.level === "" && <option value="">{t.levelNone}</option>}
+            {(baseline ?? start).level === "" && <option value="">{t.levelNone}</option>}
             <option value="medical">{t.levelMedical}</option>
             <option value="research">{t.levelResearch}</option>
           </select>
@@ -442,6 +454,7 @@ export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix
           {t.addCycle}
         </button>
       </section>
+      {children}
       {/* Both live regions stay in the page, so a screen reader announces what is put into them. */}
       <p id={ALERT} ref={alert} tabIndex={-1} role="alert" className="font-semibold text-red-800 dark:text-red-300">
         {error}

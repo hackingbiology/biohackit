@@ -46,7 +46,7 @@ export function ProtocolDraftEdit({ protocol, t, onSaved }: Props) {
         {t.editHeading}
       </h2>
       <p>{t.editIntro}</p>
-      <ProtocolForm start={start} t={t} submitLabel={t.saveButton} onSubmit={save} status={status} idPrefix="edit" Heading="h3" />
+      <ProtocolForm start={start} t={t} submitLabel={t.saveButton} onSubmit={save} status={status} idPrefix="edit" Heading="h3" baseline={saved} />
     </section>
   );
 }

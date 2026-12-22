@@ -146,3 +146,34 @@ The system SHALL give a signed-in user a static page `/protocols/new` that creat
 - **WHEN** the detail page shows a protocol whose state is `draft`
 - **THEN** the edit form is offered, filled with the saved values
 - **AND** it is not offered when the state is not `draft`
+
+### Requirement: Protocol state and versioned edit actions for the owner
+The system SHALL give a signed-in user, on the detail page of their own protocol, a control to change its state and a form to edit it as a new version, using only `PATCH /api/protocols/<id>/`. The state control SHALL be offered unless the protocol is `completed` and SHALL offer only the moves the API allows: draft to active, active to paused or completed, paused to active or completed. The edit form SHALL be offered while the protocol is `active` or `paused`. Both SHALL need a reason; the page SHALL send no request while the reason is empty and SHALL link its message to the reason field. Leaving draft SHALL need a level already saved on the protocol; the page SHALL send no request without one. When the API answers a 400 about `acknowledge`, or when moving to `active` a protocol at level `research` or with an animal-derived item, the page SHALL show the statement of the API (a fixed sentence when the API has not yet given one) with an acknowledgment checkbox, and SHALL send `acknowledge: true` only after the user has ticked it, never otherwise. A non-draft edit SHALL send only the changed fields plus the reason. After a success the new version SHALL appear in the history. A refusal of the API SHALL be shown in plain language: the message of a 400 as the API gave it, and a fixed sentence for a signed-out, a not found or a failed call, announced as an alert. The save-failed sentence SHALL say that nothing was saved. Once a level has been saved, the level field SHALL NOT offer "not chosen". No page SHALL compute or infer a value. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: Leaving draft needs a reason and a level
+- **WHEN** a user submits the state control of a draft with an empty reason, or the draft has no level
+- **THEN** no request is sent and a message linked to the reason field (or, for a missing level, an alert) says what is needed
+- **AND** with a reason and a level, the request carries `state: active` and the reason, and the new version appears in the history
+
+#### Scenario: State moves offer only the allowed transitions
+- **WHEN** the detail page shows a protocol in state draft, active, paused or completed
+- **THEN** the state control offers active, paused or completed, active or completed, and nothing (it is absent) respectively
+
+#### Scenario: The acknowledgment is asked for and sent only when ticked
+- **WHEN** the API answers a state move or an edit with a 400 about `acknowledge`
+- **THEN** the statement of the API and an acknowledgment checkbox are shown, and the request is not repeated by itself
+- **AND** a resend with the box ticked carries `acknowledge: true`, while a request sent with the box unticked carries no `acknowledge` key
+
+#### Scenario: A non-draft edit sends the changed fields and a reason
+- **WHEN** a user changes a field of an active or paused protocol and saves with a reason
+- **THEN** a `PATCH` carries only the changed fields and the reason, with no `acknowledge` unless ticked
+- **AND** a save with an empty reason sends no request and shows a message linked to the reason field
+
+#### Scenario: State and edit refusals are shown in plain language
+- **WHEN** the API refuses a state move or a versioned edit with a 400, 401, 403 or 404, or the call fails
+- **THEN** the message of a 400 is shown as the API gave it, and a fixed sentence is shown for the other statuses, the failed call saying that nothing was saved
+- **AND** the message is announced as an alert
+
+#### Scenario: A saved level cannot silently go back to not chosen
+- **WHEN** a level has been saved on a draft
+- **THEN** the level field no longer offers "not chosen" and the saved values become the baseline for the next save

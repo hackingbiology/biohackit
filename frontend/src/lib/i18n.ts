@@ -1081,6 +1081,20 @@ export interface ProtocolStrings {
   needDays: string;
   measuresHeading: string;
   protocolGone: string;
+  saveFailed: string;
+  savedVersion: string;
+  versionedHeading: string;
+  versionedIntro: string;
+  saveVersionButton: string;
+  stateChangeHeading: string;
+  leaveDraftIntro: string;
+  stateChangeIntro: string;
+  stateTargetLabel: string;
+  stateChangeButton: string;
+  stateChanged: string;
+  needLevelFirst: string;
+  ackExpected: string;
+  ackLabel: string;
   routeOral: string;
   routeSublingual: string;
   routeTopical: string;
@@ -1254,6 +1268,20 @@ const protocolEn: ProtocolStrings = {
   needDays: "Please type days on and days off as whole numbers, zero or more.",
   measuresHeading: "Measures",
   protocolGone: "This draft was not found, so nothing was saved.",
+  saveFailed: "Something went wrong. Nothing was saved. Try again.",
+  savedVersion: "Saved as a new version.",
+  versionedHeading: "Edit as a new version",
+  versionedIntro: "Every saved change becomes a new version in the history. Say why in the reason. Earlier versions are never changed.",
+  saveVersionButton: "Save as a new version",
+  stateChangeHeading: "Change the state",
+  leaveDraftIntro: "Leaving draft makes this the first version of the protocol. It needs a level and a reason.",
+  stateChangeIntro: "Each change of state is a new version in the history, with your reason.",
+  stateTargetLabel: "Move to",
+  stateChangeButton: "Change the state",
+  stateChanged: "State changed. The new version is in the history.",
+  needLevelFirst: "Please choose a level (medical or research) in the form above and save it first.",
+  ackExpected: "This protocol is research level or has animal-derived items. Starting it needs your explicit confirmation.",
+  ackLabel: "I have read this and I confirm.",
   routeOral: "oral",
   routeSublingual: "sublingual",
   routeTopical: "topical",

@@ -48,7 +48,7 @@ test("publishing without a reason sends no request and links the error to the fi
   const posts: string[] = [];
   await open(page, false, posts);
   await page.getByRole("button", { name: "Publish", exact: true }).click();
-  const field = page.getByLabel("Reason (required)").first();
+  const field = page.locator("#publish-reason");
   await expect(page.getByRole("alert").filter({ hasText: "Please give a reason." })).toBeVisible();
   await expect(field).toBeFocused();
   const describedBy = (await field.getAttribute("aria-describedby")) ?? "";

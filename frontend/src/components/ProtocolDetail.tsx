@@ -9,6 +9,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProtocolActions } from "@/components/ProtocolActions";
 import { ProtocolDraftEdit } from "@/components/ProtocolDraftEdit";
+import { ProtocolStateChange } from "@/components/ProtocolStateChange";
+import { ProtocolVersionedEdit } from "@/components/ProtocolVersionedEdit";
 import {
   levelWords,
   originWords,
@@ -133,6 +135,13 @@ export function ProtocolDetail() {
   const versions = useLoaded(id, () => fetchVersions(id ?? ""));
   // The draft as last saved from the edit form; it replaces what was loaded.
   const [saved, setSaved] = useState<Protocol | null>(null);
+  // Versions created from this page; they are shown after the ones loaded.
+  const [added, setAdded] = useState<ProtocolVersion[]>([]);
+  const onSaved = (next: Protocol) => {
+    setSaved(next);
+    const made = next.version;
+    if (made) setAdded((now) => [...now.filter((v) => v.number !== made.number), made]);
+  };
 
   const back = { href: "/protocols", label: t.backToList };
   if (protocol.load !== "ok" || !protocol.data) {
@@ -220,7 +229,11 @@ export function ProtocolDetail() {
           {t.historyHeading}
         </h2>
         {versions.load === "ok" && versions.data ? (
-          <History id={String(p.id)} versions={versions.data} t={t} />
+          <History
+            id={String(p.id)}
+            versions={[...versions.data, ...added.filter((a) => !versions.data?.some((v) => v.number === a.number))]}
+            t={t}
+          />
         ) : (
           <p role={versions.load === "loading" ? undefined : "alert"}>
             {versions.load === "loading" ? t.loading : t.genericError}
@@ -228,7 +241,11 @@ export function ProtocolDetail() {
         )}
       </section>
 
-      <ProtocolDraftEdit protocol={p} t={t} onSaved={setSaved} />
+      <ProtocolDraftEdit protocol={p} t={t} onSaved={onSaved} />
+
+      <ProtocolStateChange protocol={p} t={t} onSaved={onSaved} />
+
+      <ProtocolVersionedEdit key={p.state === "draft" ? "draft" : "live"} protocol={p} t={t} onSaved={onSaved} />
 
       <ProtocolActions id={String(p.id)} protocol={p} t={t} />
 

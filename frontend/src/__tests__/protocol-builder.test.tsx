@@ -248,7 +248,8 @@ test("the edit form is offered for a draft and absent once the protocol has left
   showDetail(draft({ id: 6, state: "active", latest_version: 1 }));
   await screen.findByRole("heading", { level: 1 });
   expect(screen.queryByRole("heading", { name: t.editHeading })).not.toBeInTheDocument();
-  expect(screen.queryByLabelText(t.fieldTitle)).not.toBeInTheDocument();
+  // The draft form is gone; a non-draft protocol gets the versioned form, which needs a reason.
+  expect(screen.queryByRole("button", { name: t.saveButton })).not.toBeInTheDocument();
 });
 
 // scenario: protocols::publishing-needs-a-reason

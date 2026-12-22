@@ -59,6 +59,8 @@ export interface Protocol {
   /** True while a publication of this protocol is live. */
   published: boolean;
   missing?: string[];
+  /** Set only on the answer to a PATCH that created a version. */
+  version?: ProtocolVersion;
 }
 
 export interface ProtocolVersion {
@@ -223,7 +225,7 @@ export function createProtocol(body: Record<string, unknown>): Promise<Acted<Pro
   return act("/api/protocols/", body, 201);
 }
 
-/** `PATCH /api/protocols/<id>/` on a draft: only the changed fields, never a reason. */
+/** `PATCH /api/protocols/<id>/`: only the changed fields; a reason (and `acknowledge`) only once the draft is left. */
 export function patchProtocol(id: string, body: Record<string, unknown>): Promise<Acted<Protocol>> {
   return act(base(id), body, 200, "PATCH");
 }
