@@ -46,6 +46,13 @@ export function ProtocolVersionedEdit({ protocol, t, onSaved }: Props) {
     return null;
   }
 
+  /** A statement captured for other changes must not stay on screen for these. */
+  function edited(form: FormState): boolean {
+    if (ra.askedKey === "" || JSON.stringify(changesOf(saved, form)) === ra.askedKey) return false;
+    ra.reset();
+    return true;
+  }
+
   if (protocol.state !== "active" && protocol.state !== "paused") return null;
   return (
     <section aria-labelledby="versioned-heading" className="space-y-3">
@@ -62,6 +69,7 @@ export function ProtocolVersionedEdit({ protocol, t, onSaved }: Props) {
         status={status}
         idPrefix="ver"
         Heading="h3"
+        onEdit={edited}
         check={() => ra.check(t.reasonRequired, "ver-reason")}
       >
         <ReasonAckFields state={ra} t={t} prefix="ver" errorId="pb-alert" />

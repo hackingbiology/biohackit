@@ -998,6 +998,13 @@
           ],
           "heading": "`POST /api/substances/extractions/<id>/commit/`",
           "level": 2
+        },
+        {
+          "anchor": "api-substances-browser-page-for-reviewers",
+          "body": "`/substances/review` (static page) uses `GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/` and `GET /api/substances/`. A name is resolved only to a substance the reviewer chose; suggested substances are listed first and never preselected. A non-staff user gets the API's `403`, shown as a plain \"reviewers only\" sentence.",
+          "endpoints": [],
+          "heading": "Browser page for reviewers",
+          "level": 2
         }
       ],
       "title": "M03 substances API (TG-a)"

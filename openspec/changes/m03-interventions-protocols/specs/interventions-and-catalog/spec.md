@@ -62,3 +62,21 @@ The system SHALL give a signed-in user a static page `/substances` that lists th
 - **WHEN** the lookup is submitted empty, or the API answers 400, 429, 401 or 403, or a call fails, or the list is empty
 - **THEN** an empty name sends no request and a message linked to the field says what is needed, a 400 is shown as the API gave it, a 429 asks the user to wait and try again, and a signed-out answer links to sign-in
 - **AND** the lookup message is announced once in one live region and focus moves to it, the filter count or "no match" sentence is a separate polite status message, and an empty catalog says so in words
+
+### Requirement: Substance review pages for staff
+The system SHALL give a signed-in staff reviewer a static page `/substances/review` that works the review queue and the unreviewed synonyms on the existing staff endpoints only (`GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/`) and `GET /api/substances/` for names, with no new route with a parameter and no backend change. Each queue item SHALL show the submitted name, its language, the reason and the suggested substances by name. A suggested substance SHALL be offered only as a choice: no choice is preselected, none is shown as resolved, and a resolve request SHALL be sent only after the reviewer chose a substance, carrying exactly that substance. A reject SHALL need a confirm step and SHALL send no body. The synonym list SHALL show only synonyms with no reviewer, each with its name, language, source and target substance name, and an approval SHALL update the row from the API's answer. A non-staff user (403) SHALL see a plain sentence that the page is for reviewers only and no list; a 400 SHALL be shown as the API gave it, a 404 and a 429 as fixed sentences, a 401 with a link to sign-in, and a failed fetch, a failed action or an empty list in plain language. Each action SHALL have one polite live region to which focus moves. The page SHALL seed or invent no substance, synonym or choice. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: A staff reviewer resolves or rejects a queued name
+- **WHEN** the queue lists an open item with a suggested substance, and the reviewer chooses a substance and resolves it, or rejects it and confirms
+- **THEN** the item shows the submitted name, language, reason and the suggested substance by name, with nothing preselected or shown as resolved
+- **AND** resolving without a choice sends no request and says so, resolving sends `{substance: <chosen id>}` only, and rejecting sends no body and only after the confirm step
+
+#### Scenario: A staff reviewer approves an unreviewed synonym
+- **WHEN** the synonym list holds rows with and without a reviewer, and the reviewer approves one
+- **THEN** only the rows without a reviewer are listed, each with name, language, source and target substance name
+- **AND** the approved row is updated from the API's answer and announced once
+
+#### Scenario: The review pages refuse and fail in plain language
+- **WHEN** the lists answer 403, 401 or fail, or an action answers 400, 404, 429, 401 or fails, or a list is empty
+- **THEN** a 403 shows a plain reviewers-only sentence and no list, a 401 links to sign-in, a 400 is shown as given, a 404 and a 429 get fixed sentences, and an empty queue or synonym list says so in words
+- **AND** a failed action says that nothing was changed

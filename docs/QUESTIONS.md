@@ -867,3 +867,9 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Q1998 (M03 TG-l part 3a, default taken):** the bottom navigation had one link (Today). Default taken: **add a second link, Substances, beside it**; Protocols is not added here (it is reached from Today's flow already planned in M03 TG-l) and is left to a later navigation task.
 
 **Q1999 (M03 TG-l part 3a, default taken):** the acknowledgment statement and tick of a state move are keyed on the protocol id, version, level, interventions and the target state, so a draft edit that changes the level or the interventions clears them (review ticket on part 2b step 2). Default taken: **key on that content; measures, goals and cycles do not change the API's acknowledgment decision and are not part of the key**. Is that decision list complete in the API?
+
+**Q2020 (M03 TG-l part 3b, default taken):** the review page loads only the open items (the API's default status) and does not show resolved or rejected ones. Default taken: **open only**; an item closed on the page stays visible until reload so its answer can be read. Should staff also browse closed items?
+
+**Q2021 (M03 TG-l part 3b, default taken):** a reviewer can choose any catalog substance for a queued name, not only the suggested ones, because the API accepts any existing substance id. Default taken: **suggested substances are listed first in their own group, the rest of the catalog after them, and nothing is preselected**. Should the choice be limited to the suggestions?
+
+**Q2022 (M03 TG-l part 3b, default taken):** the page is linked from `/substances` to everyone, and a non-staff user gets the plain 403 sentence; the page does not know in advance who is staff (no endpoint says so). Default taken: **show the link to all signed-in users**. Should the API expose a staff flag so the link can be hidden?

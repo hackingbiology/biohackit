@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { ProtocolStrings } from "@/lib/i18n";
 import {
   emptyCycle,
@@ -316,17 +316,26 @@ interface Props {
   baseline?: FormState;
   /** Extra checks run after the form's own; a refusal says what to show and which field to focus. */
   check?: () => { text: string; field: string } | null;
+  /** Called after each edit of the form; true when it dropped a captured acknowledgment, so the sentence asking for it goes too. */
+  onEdit?: (form: FormState) => boolean;
   /** Extra fields (reason, acknowledgment), placed before the messages. */
   children?: ReactNode;
 }
 
-export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix, Heading, baseline, check, children }: Props) {
+export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix, Heading, baseline, check, onEdit, children }: Props) {
   const [form, setForm] = useState<FormState>(start);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const alert = useRef<HTMLParagraphElement | null>(null);
   const set = (patch: Partial<FormState>) => setForm((now) => ({ ...now, ...patch }));
+
+  useEffect(() => {
+    // The sentence tells the user to read a statement and tick a box that are now gone.
+    if (onEdit?.(form)) setError((e) => (e === t.ackNeeded ? "" : e));
+    // Runs on a change of the form only; `onEdit` and `t` are read as of that render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();

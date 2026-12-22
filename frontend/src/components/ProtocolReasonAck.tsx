@@ -19,6 +19,8 @@ export interface ReasonAck {
   /** The checkbox is shown: the page knows it is needed, or the API asked. */
   asked: boolean;
   statement: string;
+  /** What the statement was captured for (see `extras`); empty when none. */
+  askedKey: string;
   checked: boolean;
   setChecked: (now: boolean) => void;
   /** Null when the reason is given; otherwise marks the field and returns what to say and where to go. */
@@ -48,6 +50,7 @@ export function useReasonAck(expected: boolean): ReasonAck {
     missing,
     asked,
     statement,
+    askedKey,
     checked,
     setChecked,
     check(text, field) {

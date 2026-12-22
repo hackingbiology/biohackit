@@ -416,3 +416,26 @@ test("an acknowledge refusal of an edit shows the fixed sentence, not the API fi
   expect(await screen.findByText(t.ackNeeded)).toHaveAttribute("role", "alert");
   expect(screen.queryByText(/acknowledge:/)).toBeNull();
 });
+
+// scenario: protocols::the-acknowledgment-is-asked-for-and-sent-only-when-ticked
+test("editing the versioned form after an acknowledge refusal removes the tick and the alert, and the next save has no acknowledge", async () => {
+  const user = userEvent.setup();
+  showDetail(protocol({ state: "active", latest_version: 1 }));
+  await screen.findByRole("heading", { name: t.versionedHeading });
+  reply(PATCH, { status: 400, body: { acknowledge: ["Edit statement."] } });
+  await user.selectOptions(screen.getByLabelText(t.fieldLevel), "research");
+  await user.type(field("ver-reason"), "Why");
+  await user.click(screen.getByRole("button", { name: t.saveVersionButton }));
+  await user.click(await screen.findByRole("checkbox", { name: t.ackLabel }));
+  expect(screen.getByText(t.ackNeeded)).toBeInTheDocument();
+
+  await user.type(screen.getByLabelText(t.fieldTitle), " more");
+  expect(screen.queryByRole("checkbox", { name: t.ackLabel })).toBeNull();
+  expect(screen.queryByText(t.ackNeeded)).toBeNull();
+  expect(screen.queryByText("Edit statement.")).toBeNull();
+
+  reply(PATCH, { status: 400, body: { detail: "Stop." } });
+  await user.click(screen.getByRole("button", { name: t.saveVersionButton }));
+  expect(await screen.findByText("Stop.")).toBeInTheDocument();
+  expect(patches()[1].body).not.toHaveProperty("acknowledge");
+});

@@ -27,6 +27,11 @@ export function SubstanceCatalog() {
     <main lang={t.lang} className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
       <h1 className="text-2xl font-bold">{t.heading}</h1>
       <p>{t.intro}</p>
+      <p>
+        <Link href="/substances/review" className="underline">
+          {t.reviewLink}
+        </Link>
+      </p>
       <SubstanceLookup t={t} />
       <section aria-labelledby="substance-list-heading" className="space-y-3">
         <h2 id="substance-list-heading" className="text-xl font-semibold">

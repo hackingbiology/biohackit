@@ -91,3 +91,7 @@ Body `{decision: "corrected", substance: <id>}` or `{decision: "left_out"}`; onl
 ## `POST /api/substances/extractions/<id>/commit/`
 
 `400` with a plain message while any not-understood item has no decision, or if already committed. Otherwise sets `committed_at` and returns the extraction (Q124).
+
+## Browser page for reviewers
+
+`/substances/review` (static page) uses `GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/` and `GET /api/substances/`. A name is resolved only to a substance the reviewer chose; suggested substances are listed first and never preselected. A non-staff user gets the API's `403`, shown as a plain "reviewers only" sentence.

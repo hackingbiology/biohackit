@@ -43,6 +43,12 @@
     "fixture": "substances.json",
     "expect": "ul li ul li"
   },
+  {
+    "route": "/substances/review",
+    "path": "/substances/review",
+    "fixture": "substance-review.json",
+    "expect": "ul li select"
+  },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },
   { "route": "/today", "path": "/today" },

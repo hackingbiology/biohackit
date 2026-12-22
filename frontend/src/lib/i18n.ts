@@ -1340,6 +1340,7 @@ export interface SubstanceStrings {
   resolvedLine: string;
   notUnderstood: string;
   reviewItem: string;
+  reviewLink: string;
 }
 
 const substanceEn: SubstanceStrings = {
@@ -1380,6 +1381,7 @@ const substanceEn: SubstanceStrings = {
   resolvedLine: "Found:",
   notUnderstood: "This name was not understood. It has been queued for review by a person; nothing was guessed.",
   reviewItem: "Review item number:",
+  reviewLink: "For reviewers: the review queue and synonym approval",
 };
 
 export const substanceStrings: Record<Locale, SubstanceStrings> = {
@@ -1394,3 +1396,112 @@ export function pickLocale(lang: string | undefined): Locale {
   if (l.startsWith("zh")) return "zh";
   return "en";
 }
+
+export interface ReviewStrings {
+  lang: string;
+  title: string;
+  heading: string;
+  intro: string;
+  back: string;
+  loading: string;
+  signIn: string;
+  signInLink: string;
+  forbidden: string;
+  genericError: string;
+  tooMany: string;
+  notFound: string;
+  failed: string;
+  working: string;
+  queueHeading: string;
+  queueEmpty: string;
+  submittedName: string;
+  language: string;
+  languageNone: string;
+  reason: string;
+  reasonNames: Record<string, string>;
+  reasonUnknown: string;
+  candidates: string;
+  candidatesNone: string;
+  chooseLabel: string;
+  choosePrompt: string;
+  chooseCandidates: string;
+  chooseOthers: string;
+  needChoice: string;
+  resolveButton: string;
+  rejectButton: string;
+  rejectAsk: string;
+  rejectConfirm: string;
+  rejectCancel: string;
+  resolvedTo: string;
+  rejected: string;
+  substanceNumber: string;
+  synonymHeading: string;
+  synonymIntro: string;
+  synonymEmpty: string;
+  synonymFor: string;
+  synonymSource: string;
+  sourceNone: string;
+  approveButton: string;
+  approved: string;
+}
+
+const reviewEn: ReviewStrings = {
+  lang: "en",
+  title: "Review names — biohack.it",
+  heading: "Review queue and synonyms",
+  intro:
+    "For reviewers. Names that the lookup did not understand wait here. Choose the substance yourself, or reject the name; nothing is chosen for you. Suggested substances are only suggestions.",
+  back: "Back to the substance catalog",
+  loading: "Loading…",
+  signIn: "Please sign in to use this page.",
+  signInLink: "Sign in",
+  forbidden: "This page is for reviewers only. Your account is not a reviewer account.",
+  genericError: "Something went wrong while loading. Please try again later.",
+  tooMany: "Too many requests in a short time. Please wait a minute and try again.",
+  notFound: "This entry no longer exists. Nothing was changed. Please reload the page.",
+  failed: "That did not work. Nothing was changed. Please try again.",
+  working: "Working…",
+  queueHeading: "Names waiting for review",
+  queueEmpty: "No name is waiting for review.",
+  submittedName: "Submitted name:",
+  language: "Language:",
+  languageNone: "not given",
+  reason: "Why it was queued:",
+  reasonNames: {
+    no_match: "No substance in the catalog matches this name.",
+    unreviewed_synonym: "The name matches a synonym that no reviewer has approved yet.",
+    near_match: "The name is close to a known name but not the same.",
+    several_substances: "The name matches more than one substance.",
+    no_code: "The matching substance has no stored code.",
+  },
+  reasonUnknown: "The system gave a reason this page does not know.",
+  candidates: "Suggested substances (not chosen):",
+  candidatesNone: "none suggested",
+  chooseLabel: "Substance for this name",
+  choosePrompt: "Choose a substance",
+  chooseCandidates: "Suggested",
+  chooseOthers: "All other substances",
+  needChoice: "Please choose a substance first. Nothing was sent.",
+  resolveButton: "Resolve to the chosen substance",
+  rejectButton: "Reject this name",
+  rejectAsk: "Reject this name? It leaves the queue and is not linked to any substance.",
+  rejectConfirm: "Yes, reject it",
+  rejectCancel: "Keep it in the queue",
+  resolvedTo: "Resolved to:",
+  rejected: "Rejected. It is no longer in the queue.",
+  substanceNumber: "Substance number",
+  synonymHeading: "Synonyms not yet reviewed",
+  synonymIntro: "A synonym only resolves a name after a reviewer approves it. Check the language and the source before you approve.",
+  synonymEmpty: "No synonym is waiting for approval.",
+  synonymFor: "For substance:",
+  synonymSource: "Source:",
+  sourceNone: "not given",
+  approveButton: "Approve this synonym",
+  approved: "Approved. It now resolves this name.",
+};
+
+export const reviewStrings: Record<Locale, ReviewStrings> = {
+  en: reviewEn,
+  it: reviewEn,
+  zh: reviewEn,
+};

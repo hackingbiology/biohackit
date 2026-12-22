@@ -1,0 +1,45 @@
+{
+  "description": "Staff answers for /substances/review, so the mobile gate renders an open queue item with its suggested substance, and an unreviewed synonym. Placeholder values only, same shape as GET /api/substances/review-queue/, /synonyms/ and /: names, ids and sources are not real.",
+  "responses": [
+    {
+      "pathname": "/api/substances/",
+      "status": 200,
+      "body": [
+        { "id": 1, "name": "Placeholder substance A", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [] },
+        { "id": 2, "name": "Placeholder substance B", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [] }
+      ]
+    },
+    {
+      "pathname": "/api/substances/review-queue/",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "submitted_name": "Placeholder submitted name",
+          "language": "it",
+          "reason": "no_match",
+          "candidate_substance_ids": [2],
+          "status": "open",
+          "created_at": "2026-01-02T10:00:00Z",
+          "resolved_by": null,
+          "resolved_substance": null
+        }
+      ]
+    },
+    {
+      "pathname": "/api/substances/synonyms/",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "substance": 1,
+          "name": "Placeholder synonym",
+          "language": "fr",
+          "source": "Placeholder source, not a real citation",
+          "reviewer": null,
+          "reviewed_at": null
+        }
+      ]
+    }
+  ]
+}
