@@ -40,14 +40,18 @@ export function ProtocolStateChange({ protocol, t, onSaved }: Props) {
   const options = NEXT[protocol.state];
   const [chosen, setChosen] = useState<State | "">("");
   const target = chosen !== "" && options.includes(chosen) ? chosen : (options[0] ?? "active");
+  // A draft is edited in place, so the version number does not change: key on what the API judges.
+  const content = JSON.stringify([protocol.level, protocol.interventions]);
+  const [error, setError] = useState("");
   const ra = useReasonAck(mayNeedAck(protocol, target));
   const { reset } = ra;
   // A statement captured for other content must not be acknowledged here.
   useEffect(() => {
     reset();
+    // The sentence tells the user to read a statement and tick a box that are now gone.
+    setError((e) => (e === t.ackNeeded ? "" : e));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [protocol.id, protocol.latest_version, protocol.level, target]);
-  const [error, setError] = useState("");
+  }, [protocol.id, protocol.latest_version, content, target]);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const alert = useRef<HTMLParagraphElement | null>(null);

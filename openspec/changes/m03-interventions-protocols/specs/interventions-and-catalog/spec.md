@@ -44,3 +44,21 @@ The system SHALL store, for Evipedia-derived catalog data, review identifiers an
 - **WHEN** a substance is linked to an Evipedia review
 - **THEN** the review identifier and PMIDs are stored
 - **AND** no review text is stored
+
+### Requirement: Substance catalog page for signed-in users
+The system SHALL give a signed-in user a static page `/substances` that lists the substance catalog from `GET /api/substances/` and looks up a name with `POST /api/substances/resolve/`, with no other endpoint and no route with a parameter. The list SHALL show, for each substance, its name, its class with that class's source and fetch date when the API gave them, and each code exactly as stored with its system, source and fetch date; a code the API marks provisional SHALL be marked as provisional in words. A name filter SHALL be a case-insensitive substring test on the names as returned, without fuzzy ranking. The lookup SHALL show the API's answer as given: a resolved substance with its codes, or a statement that the name was not understood and has been queued for review; a candidate or near match SHALL NOT be shown as resolved. A 400 SHALL be shown as the API gave it, a 429 as a fixed sentence asking to wait and try again, and a signed-out, failed or empty state in plain language announced once. The page SHALL compute or infer no value, and SHALL seed or invent no substance, code or synonym. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: The catalog list shows each code with its source and fetch date
+- **WHEN** the API returns substances with codes, one of them provisional
+- **THEN** each substance shows its name, class and codes with system, source and fetch date exactly as stored
+- **AND** the provisional code is marked as provisional in words, and typing in the name filter keeps only the substances whose name contains the text, ignoring case
+
+#### Scenario: A name lookup shows the resolved substance or says it was queued
+- **WHEN** a signed-in user submits a name and the API answers `resolved` with a substance
+- **THEN** that substance and its codes are shown as the API gave them
+- **AND** when the API answers `ambiguous`, the page says that the name was not understood and has been queued for review, and shows no substance as resolved even if the answer lists candidates
+
+#### Scenario: The lookup and the list refuse and fail in plain language
+- **WHEN** the lookup is submitted empty, or the API answers 400, 429, 401 or 403, or a call fails, or the list is empty
+- **THEN** an empty name sends no request and a message linked to the field says what is needed, a 400 is shown as the API gave it, a 429 asks the user to wait and try again, and a signed-out answer links to sign-in
+- **AND** the lookup message is announced once in one live region and focus moves to it, the filter count or "no match" sentence is a separate polite status message, and an empty catalog says so in words

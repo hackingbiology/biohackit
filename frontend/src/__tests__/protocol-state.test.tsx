@@ -170,7 +170,8 @@ test("a research protocol shows the box; acknowledge is sent only after it is ti
   expect(patches()).toHaveLength(1);
   expect(patches()[0].body).toEqual({ state: "active", reason: "Go" });
   expect(patches()[0].body).not.toHaveProperty("acknowledge");
-  expect(screen.getAllByRole("alert").some((a) => a.textContent?.includes("Statement of the API."))).toBe(true);
+  expect(screen.getAllByRole("alert").some((a) => a.textContent === t.ackNeeded)).toBe(true);
+  expect(screen.getAllByRole("alert").some((a) => a.textContent?.includes("acknowledge:"))).toBe(false);
   expect(screen.getByRole("checkbox", { name: t.ackLabel })).not.toBeChecked();
 
   await user.click(screen.getByRole("checkbox", { name: t.ackLabel }));
@@ -365,4 +366,53 @@ test("a move to completed keeps the confirmation in the page", async () => {
   const status = await screen.findByText(t.stateChanged);
   expect(status).toHaveAttribute("role", "status");
   expect(screen.queryByRole("button", { name: t.stateChangeButton })).toBeNull();
+});
+
+// scenario: protocols::the-acknowledgment-is-asked-for-and-sent-only-when-ticked
+test("a tick is dropped when a draft edit changes the content, and the resend carries no acknowledge", async () => {
+  const user = userEvent.setup();
+  showDetail(protocol({ level: "research" }));
+  await screen.findByRole("heading", { name: t.stateChangeHeading });
+  reply(PATCH, { status: 400, body: { acknowledge: ["Statement of the API."] } });
+  await user.type(field("state-reason"), "Go");
+  await user.click(screen.getByRole("button", { name: t.stateChangeButton }));
+  await user.click(await screen.findByRole("checkbox", { name: t.ackLabel }));
+  expect(screen.getByRole("checkbox", { name: t.ackLabel })).toBeChecked();
+
+  // Save the draft with an added animal-derived item: the page returns the protocol with new content.
+  const changed = protocol({
+    level: "research",
+    interventions: [
+      ...protocol().interventions,
+      { ...protocol().interventions[0], name: "Substance B", provenance: "animal-derived", provenance_source: "Source B" },
+    ],
+  });
+  reply(PATCH, { status: 200, body: { ...changed, missing: [] } });
+  await user.click(screen.getByRole("button", { name: t.addIntervention }));
+  await user.type(screen.getAllByLabelText(t.colName).at(-1) as HTMLElement, "Substance B");
+  await user.selectOptions(screen.getAllByLabelText(t.fieldProvenance).at(-1) as HTMLElement, "animal-derived");
+  await user.type(screen.getAllByLabelText(t.fieldProvenanceSource).at(-1) as HTMLElement, "Source B");
+  await user.click(screen.getByRole("button", { name: t.saveButton }));
+  await screen.findByText(t.saved);
+  expect(screen.queryByRole("checkbox", { name: t.ackLabel })).toBeNull();
+  expect(screen.queryAllByRole("alert").some((x) => x.textContent === t.ackNeeded)).toBe(false);
+
+  reply(PATCH, { status: 400, body: { detail: "Stop." } });
+  await user.click(screen.getByRole("button", { name: t.stateChangeButton }));
+  expect(await screen.findByText("Stop.")).toBeInTheDocument();
+  const last = patches().at(-1);
+  expect(last?.body).not.toHaveProperty("acknowledge");
+});
+
+// scenario: protocols::state-and-edit-refusals-are-shown-in-plain-language
+test("an acknowledge refusal of an edit shows the fixed sentence, not the API field prefix", async () => {
+  const user = userEvent.setup();
+  showDetail(protocol({ state: "active", latest_version: 1 }));
+  await screen.findByRole("heading", { name: t.versionedHeading });
+  reply(PATCH, { status: 400, body: { acknowledge: ["Edit statement."] } });
+  await user.selectOptions(screen.getByLabelText(t.fieldLevel), "research");
+  await user.type(field("ver-reason"), "Why");
+  await user.click(screen.getByRole("button", { name: t.saveVersionButton }));
+  expect(await screen.findByText(t.ackNeeded)).toHaveAttribute("role", "alert");
+  expect(screen.queryByText(/acknowledge:/)).toBeNull();
 });

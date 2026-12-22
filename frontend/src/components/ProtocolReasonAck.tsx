@@ -9,7 +9,7 @@ import { useState } from "react";
 import type { ProtocolStrings } from "@/lib/i18n";
 
 /** The API names the field of a refusal: `acknowledge: <statement>` (docs/api-protocols.md). */
-const ASKED = "acknowledge: ";
+export const ASKED = "acknowledge: ";
 
 export interface ReasonAck {
   reason: string;

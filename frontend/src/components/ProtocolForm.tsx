@@ -20,6 +20,7 @@ import {
   type MeasureForm,
   type Problem,
 } from "@/lib/protocol-form";
+import { ASKED } from "@/components/ProtocolReasonAck";
 import type { Acted } from "@/lib/protocols";
 
 const input = "w-full min-h-11 rounded border p-2";
@@ -28,6 +29,7 @@ const ALERT = "pb-alert";
 
 /** The words for a refused or failed save; a 400 is the API's own message. */
 export function saveProblem(res: Acted<unknown>, t: ProtocolStrings): string {
+  if (res.status === 400 && res.detail.startsWith(ASKED)) return t.ackNeeded;
   if (res.status === 400) return res.detail || t.actionRefused;
   if (res.status === 401 || res.status === 403) return t.actionSignIn;
   if (res.status === 404) return t.protocolGone;

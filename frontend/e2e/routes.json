@@ -37,6 +37,12 @@
     "fixture": "protocols.json",
     "expect": "[data-testid='unified-doses']"
   },
+  {
+    "route": "/substances",
+    "path": "/substances",
+    "fixture": "substances.json",
+    "expect": "ul li ul li"
+  },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },
   { "route": "/today", "path": "/today" },

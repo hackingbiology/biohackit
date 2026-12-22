@@ -864,9 +864,10 @@ export const todayStrings: Record<Locale, TodayStrings> = {
 export interface NavStrings {
   label: string;
   today: string;
+  substances: string;
 }
 
-const navEn: NavStrings = { label: "Main", today: "Today" };
+const navEn: NavStrings = { label: "Main", today: "Today", substances: "Substances" };
 
 export const navStrings: Record<Locale, NavStrings> = {
   en: navEn,
@@ -1094,6 +1095,7 @@ export interface ProtocolStrings {
   stateChanged: string;
   needLevelFirst: string;
   ackExpected: string;
+  ackNeeded: string;
   ackLabel: string;
   routeOral: string;
   routeSublingual: string;
@@ -1281,6 +1283,7 @@ const protocolEn: ProtocolStrings = {
   stateChanged: "State changed. The new version is in the history.",
   needLevelFirst: "Please choose a level (medical or research) in the form above and save it first.",
   ackExpected: "This protocol is research level or has animal-derived items. Starting it needs your explicit confirmation.",
+  ackNeeded: "Your confirmation is needed. Read the statement, tick the box and send again.",
   ackLabel: "I have read this and I confirm.",
   routeOral: "oral",
   routeSublingual: "sublingual",
@@ -1297,6 +1300,92 @@ export const protocolStrings: Record<Locale, ProtocolStrings> = {
   en: protocolEn,
   it: protocolEn,
   zh: protocolEn,
+};
+
+export interface SubstanceStrings {
+  lang: string;
+  title: string;
+  heading: string;
+  intro: string;
+  loading: string;
+  signIn: string;
+  signInLink: string;
+  genericError: string;
+  empty: string;
+  filterLabel: string;
+  filterHint: string;
+  noMatch: string;
+  count: string;
+  listHeading: string;
+  classLabel: string;
+  classNone: string;
+  classFrom: string;
+  fetchedOn: string;
+  codesHeading: string;
+  noCodes: string;
+  codeSystem: string;
+  codeValue: string;
+  codeSource: string;
+  codeFetched: string;
+  provisional: string;
+  lookupHeading: string;
+  lookupIntro: string;
+  lookupLabel: string;
+  lookupButton: string;
+  working: string;
+  needName: string;
+  tooMany: string;
+  signedOut: string;
+  failed: string;
+  resolvedLine: string;
+  notUnderstood: string;
+  reviewItem: string;
+}
+
+const substanceEn: SubstanceStrings = {
+  lang: "en",
+  title: "Substances — biohack.it",
+  heading: "Substance catalog",
+  intro: "The substances the platform knows, with the codes stored for each, where each code comes from and when it was fetched. Nothing here is advice.",
+  loading: "Loading…",
+  signIn: "Please sign in to see the substance catalog.",
+  signInLink: "Sign in",
+  genericError: "Something went wrong while loading. Please try again later.",
+  empty: "The catalog has no substances yet.",
+  filterLabel: "Filter the list by name",
+  filterHint: "Shows the substances whose name contains what you type. It does not search synonyms; use the lookup below for that.",
+  noMatch: "No substance name contains that text.",
+  count: "Substances shown:",
+  listHeading: "Substances",
+  classLabel: "Class:",
+  classNone: "not recorded",
+  classFrom: "source",
+  fetchedOn: "fetched on",
+  codesHeading: "Codes",
+  noCodes: "No code is stored for this substance.",
+  codeSystem: "System",
+  codeValue: "Code",
+  codeSource: "Source",
+  codeFetched: "Fetched on",
+  provisional: "Provisional: not yet confirmed by a reviewer.",
+  lookupHeading: "Look up a name",
+  lookupIntro: "Type a substance name. It is matched exactly against names reviewed by people; a name that is not matched is not guessed.",
+  lookupLabel: "Substance name",
+  lookupButton: "Look up",
+  working: "Working…",
+  needName: "Please type a name to look up.",
+  tooMany: "Too many lookups in a short time. Please wait a minute and try again.",
+  signedOut: "Please sign in again to look up a name.",
+  failed: "The lookup did not work. Nothing was changed. Please try again.",
+  resolvedLine: "Found:",
+  notUnderstood: "This name was not understood. It has been queued for review by a person; nothing was guessed.",
+  reviewItem: "Review item number:",
+};
+
+export const substanceStrings: Record<Locale, SubstanceStrings> = {
+  en: substanceEn,
+  it: substanceEn,
+  zh: substanceEn,
 };
 
 export function pickLocale(lang: string | undefined): Locale {

@@ -31,6 +31,15 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
             {t.today}
           </Link>
         </li>
+        <li>
+          <Link
+            href="/substances"
+            aria-current={pathname === "/substances" ? "page" : undefined}
+            className="inline-flex min-h-12 min-w-24 items-center justify-center px-4 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+          >
+            {t.substances}
+          </Link>
+        </li>
       </ul>
     </nav>
   );

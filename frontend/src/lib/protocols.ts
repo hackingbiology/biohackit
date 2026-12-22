@@ -116,7 +116,7 @@ function refusalOf(body: unknown): string {
   return "";
 }
 
-async function get<T>(
+export async function get<T>(
   path: string,
   fits: (body: unknown) => boolean,
 ): Promise<Fetched<T>> {
@@ -134,7 +134,7 @@ async function get<T>(
   };
 }
 
-const isObject = (body: unknown): boolean =>
+export const isObject = (body: unknown): boolean =>
   typeof body === "object" && body !== null && !Array.isArray(body);
 
 const base = (id: string): string => `/api/protocols/${encodeURIComponent(id)}/`;
@@ -173,7 +173,7 @@ export interface Published {
   published_version: number;
 }
 
-async function act<T>(
+export async function act<T>(
   path: string,
   body: Record<string, unknown> | null,
   expected: number,
