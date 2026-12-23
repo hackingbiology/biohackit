@@ -21,12 +21,12 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
       aria-label={t.label}
       className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-background dark:border-slate-700"
     >
-      <ul className="flex justify-center">
+      <ul className="flex flex-wrap justify-center">
         <li>
           <Link
             href="/today"
             aria-current={current ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-24 items-center justify-center px-4 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
           >
             {t.today}
           </Link>
@@ -35,16 +35,25 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
           <Link
             href="/substances"
             aria-current={pathname === "/substances" ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-24 items-center justify-center px-4 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
           >
             {t.substances}
           </Link>
         </li>
         <li>
           <Link
+            href="/nutrition"
+            aria-current={pathname === "/nutrition" ? "page" : undefined}
+            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+          >
+            {t.nutrition}
+          </Link>
+        </li>
+        <li>
+          <Link
             href="/settings"
             aria-current={pathname === "/settings" ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-24 items-center justify-center px-4 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
           >
             {t.settings}
           </Link>

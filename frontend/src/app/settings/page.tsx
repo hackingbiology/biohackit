@@ -17,8 +17,13 @@ export default function SettingsPage() {
   // IT/ZH fall back to EN strings: mark them so the language is exposed (WCAG 3.1.2).
   const textLang = locale === "en" ? undefined : "en";
   useDocumentTitle(t.title);
+  // "not set yet" only when the API answered username null; until then or after a failed read, say so.
   const [current, setCurrent] = useState<string | null>(null);
+  const [read, setRead] = useState<"loading" | "loaded" | "failed">("loading");
   const [announcement, setAnnouncement] = useState("");
+
+  const shown =
+    read === "loading" ? t.loading : read === "failed" ? t.loadFailed : (current ?? t.none);
 
   return (
     <main className="mx-auto max-w-sm space-y-6 p-6 pb-20 sm:p-8">
@@ -28,7 +33,7 @@ export default function SettingsPage() {
       </div>
       <p lang={textLang}>
         <span className="text-sm font-medium">{t.current}</span>{" "}
-        <strong data-testid="current-username">{current ?? t.none}</strong>
+        <strong data-testid="current-username">{shown}</strong>
       </p>
       <p role="status" aria-live="polite" lang={textLang} className="text-sm">
         {announcement}
@@ -36,9 +41,14 @@ export default function SettingsPage() {
       <UsernameForm
         saveLabel={t.save}
         saveLang={textLang}
-        onLoaded={setCurrent}
+        onLoaded={(name) => {
+          setCurrent(name);
+          setRead("loaded");
+        }}
+        onFailed={() => setRead("failed")}
         onSaved={(name) => {
           setCurrent(name);
+          setRead("loaded");
           setAnnouncement(`${t.saved} ${name}`);
         }}
       />

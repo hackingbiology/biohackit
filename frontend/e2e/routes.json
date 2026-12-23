@@ -16,6 +16,12 @@
     "expect": "table"
   },
   { "route": "/demo", "path": "/demo" },
+  {
+    "route": "/nutrition",
+    "path": "/nutrition",
+    "fixture": "nutrition.json",
+    "expect": "select#nutrition-pattern"
+  },
   { "route": "/offline", "path": "/offline" },
   { "route": "/onboarding", "path": "/onboarding" },
   {

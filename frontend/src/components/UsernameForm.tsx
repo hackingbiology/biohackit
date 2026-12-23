@@ -25,12 +25,15 @@ export function UsernameForm({
   saveLabel,
   saveLang,
   onLoaded,
+  onFailed,
   onSaved,
 }: {
   saveLabel: string;
   /** Language of saveLabel when it differs from the page language (WCAG 3.1.2). */
   saveLang?: string;
   onLoaded?: (username: string | null) => void;
+  /** Called when the current username could not be read (a refusal, a bad answer or no network). */
+  onFailed?: () => void;
   onSaved: (username: string) => void;
 }) {
   const t = usernameStrings[useBrowserLocale()];
@@ -44,11 +47,15 @@ export function UsernameForm({
     let live = true;
     fetchUsername()
       .then((state) => {
-        if (!live || !state) return;
+        if (!live) return;
+        if (!state) {
+          onFailed?.();
+          return;
+        }
         setValue(state.username ?? state.suggestion ?? "");
         onLoaded?.(state.username);
       })
-      .catch(() => undefined);
+      .catch(() => live && onFailed?.());
     return () => {
       live = false;
     };

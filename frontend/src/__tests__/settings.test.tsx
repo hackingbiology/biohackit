@@ -12,7 +12,10 @@ jest.doMock("next/navigation", () => ({
 type Reply = { status: number; body: unknown };
 let patches: unknown[] = [];
 
-function backend(patch: Reply) {
+function backend(
+  patch: Reply,
+  get: Reply = { status: 200, body: { username: "bob", suggestion: null } },
+) {
   patches = [];
   global.fetch = jest.fn(async (input: unknown, init?: { method?: string; body?: string }) => {
     const url = String(input);
@@ -22,7 +25,7 @@ function backend(patch: Reply) {
       r = patch;
     } else if (url.includes("/auth/session")) {
       r = { status: 200, body: { meta: { is_authenticated: true } } };
-    } else r = { status: 200, body: { username: "bob", suggestion: null } };
+    } else r = get;
     return { ok: r.status < 400, status: r.status, json: async () => r.body };
   }) as unknown as typeof fetch;
 }
@@ -83,6 +86,28 @@ describe("settings page", () => {
     expect(screen.getByRole("button", { name: settingsStrings.en.save })).toHaveAttribute(
       "lang",
       "en",
+    );
+  });
+
+  test("shows a loading text, then 'could not load' (not 'not set yet') when the read fails", async () => {
+    backend({ status: 200, body: {} }, { status: 500, body: {} });
+    const Page = (await import("@/app/settings/page")).default;
+    render(<Page />);
+    expect(screen.getByTestId("current-username")).toHaveTextContent(settingsStrings.en.loading);
+    await waitFor(() =>
+      expect(screen.getByTestId("current-username")).toHaveTextContent(
+        settingsStrings.en.loadFailed,
+      ),
+    );
+    expect(screen.queryByText(settingsStrings.en.none)).toBeNull();
+  });
+
+  test("says 'not set yet' only when the API answered username null", async () => {
+    backend({ status: 200, body: {} }, { status: 200, body: { username: null, suggestion: "x" } });
+    const Page = (await import("@/app/settings/page")).default;
+    render(<Page />);
+    await waitFor(() =>
+      expect(screen.getByTestId("current-username")).toHaveTextContent(settingsStrings.en.none),
     );
   });
 });

@@ -865,6 +865,7 @@ export interface NavStrings {
   label: string;
   today: string;
   substances: string;
+  nutrition: string;
   settings: string;
 }
 
@@ -872,6 +873,7 @@ const navEn: NavStrings = {
   label: "Main",
   today: "Today",
   substances: "Substances",
+  nutrition: "Nutrition",
   settings: "Settings",
 };
 
@@ -880,6 +882,8 @@ export interface SettingsStrings {
   intro: string;
   current: string;
   none: string;
+  loading: string;
+  loadFailed: string;
   save: string;
   saved: string;
 }
@@ -889,6 +893,8 @@ const settingsEn: SettingsStrings = {
   intro: "Other people see your username, not your e-mail address.",
   current: "Your username:",
   none: "not set yet",
+  loading: "loading…",
+  loadFailed: "could not load",
   save: "Save username",
   saved: "Username saved. It is now",
 };
@@ -904,6 +910,110 @@ export const navStrings: Record<Locale, NavStrings> = {
   en: navEn,
   it: navEn,
   zh: navEn,
+};
+
+export interface NutritionStrings {
+  lang: string;
+  title: string;
+  intro: string;
+  loading: string;
+  loadError: string;
+  planHeading: string;
+  noPlan: string;
+  pattern: string;
+  patternChoose: string;
+  patterns: Record<string, string>;
+  windowStart: string;
+  windowEnd: string;
+  windowHint: string;
+  carbohydrate: string;
+  protein: string;
+  fat: string;
+  splitHint: string;
+  savePlan: string;
+  saving: string;
+  planSaved: string;
+  saveError: string;
+  adherenceHeading: string;
+  day: string;
+  dayHint: string;
+  noEntry: string;
+  pickDay: string;
+  note: string;
+  noteHint: string;
+  markFollowed: string;
+  markDeviated: string;
+  clearDay: string;
+  daySaved: string;
+  dayCleared: string;
+  recentHeading: string;
+  states: Record<string, string>;
+  tdeeHeading: string;
+  tdeeNone: string;
+  tdeeMissingIntro: string;
+  tdeeFields: string;
+  profileFields: Record<string, string>;
+}
+
+const nutritionEn: NutritionStrings = {
+  lang: "en",
+  title: "Nutrition",
+  intro:
+    "Declare how you plan to eat, then note each day whether you followed it. Nothing is filled in for you.",
+  loading: "Loading…",
+  loadError: "Could not load this part. Try again later.",
+  planHeading: "Your plan",
+  noPlan: "You have not declared a plan yet.",
+  pattern: "Eating pattern",
+  patternChoose: "Choose a pattern",
+  patterns: {
+    omad: "One meal a day",
+    calorie_restriction: "Calorie restriction",
+    intermittent_fasting: "Intermittent fasting",
+    conventional: "Conventional meals",
+  },
+  windowStart: "Eating window starts (optional)",
+  windowEnd: "Eating window ends (optional)",
+  windowHint: "Give both times, or leave both empty.",
+  carbohydrate: "Carbohydrate, % (optional)",
+  protein: "Protein, % (optional)",
+  fat: "Fat, % (optional)",
+  splitHint: "Give all three shares, or leave all empty. They must add up to 100.",
+  savePlan: "Save plan",
+  saving: "Saving…",
+  planSaved: "Plan saved.",
+  saveError: "The plan could not be saved.",
+  adherenceHeading: "Daily log",
+  day: "Day",
+  dayHint: "Pick a day to say whether you followed your plan.",
+  noEntry: "No entry",
+  pickDay: "Pick a day first.",
+  note: "What was different (optional)",
+  noteHint: "The note is kept only when you mark the day as deviated.",
+  markFollowed: "Mark as followed",
+  markDeviated: "Mark as deviated",
+  clearDay: "Clear this day",
+  daySaved: "Day saved.",
+  dayCleared: "Day cleared.",
+  recentHeading: "Last 7 days",
+  states: { followed: "Followed", deviated: "Deviated" },
+  tdeeHeading: "Energy expenditure (TDEE)",
+  tdeeNone: "No number yet.",
+  tdeeMissingIntro: "What is missing:",
+  tdeeFields: "Empty profile parts:",
+  profileFields: {
+    date_of_birth: "date of birth",
+    sex: "sex",
+    ethnicity: "ethnicity",
+    height_cm: "height",
+  },
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const nutritionStrings: Record<Locale, NutritionStrings> = {
+  en: nutritionEn,
+  it: nutritionEn,
+  zh: nutritionEn,
 };
 
 export interface OfflineStrings {

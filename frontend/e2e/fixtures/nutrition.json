@@ -1,0 +1,31 @@
+{
+  "description": "Nutrition endpoints for /nutrition, so the mobile gate renders the plan form and the day log. Placeholder values only.",
+  "responses": [
+    {
+      "pathname": "/api/protocols/nutrition/plan/",
+      "status": 200,
+      "body": {
+        "pattern": "conventional",
+        "window_start": null,
+        "window_end": null,
+        "carbohydrate_percent": null,
+        "protein_percent": null,
+        "fat_percent": null,
+        "updated_at": "2026-01-01T00:00:00+00:00"
+      }
+    },
+    {
+      "pathname": "/api/protocols/nutrition/tdee/",
+      "status": 200,
+      "body": {
+        "value": null,
+        "unit": null,
+        "formula": null,
+        "activity_level": null,
+        "missing": [
+          { "code": "formula_source", "message": "No TDEE formula with a cited source is stored." }
+        ]
+      }
+    }
+  ]
+}
