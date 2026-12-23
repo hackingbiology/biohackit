@@ -13,60 +13,33 @@ export function BottomNav() {
   return <NavLinks pathname={usePathname()} />;
 }
 
+const LINKS = [
+  { href: "/today", key: "today" },
+  { href: "/nutrition", key: "nutrition" },
+  { href: "/exercise", key: "exercise" },
+  { href: "/more", key: "more" },
+] as const;
+
+// Four links in one row: 4 x 4rem fits 320 px, so the bar keeps the 3rem height the layout reserves (WCAG 2.4.11).
 export function NavLinks({ pathname }: { pathname: string | null }) {
   const t = navStrings[pickLocale("en")];
-  const current = pathname === "/today";
   return (
     <nav
       aria-label={t.label}
       className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-background dark:border-slate-700"
     >
-      <ul className="flex flex-wrap justify-center">
-        <li>
-          <Link
-            href="/today"
-            aria-current={current ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
-          >
-            {t.today}
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/substances"
-            aria-current={pathname === "/substances" ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
-          >
-            {t.substances}
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/nutrition"
-            aria-current={pathname === "/nutrition" ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
-          >
-            {t.nutrition}
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/exercise"
-            aria-current={pathname === "/exercise" ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
-          >
-            {t.exercise}
-          </Link>
-        </li>
-        <li>
-          <Link
-            href="/settings"
-            aria-current={pathname === "/settings" ? "page" : undefined}
-            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
-          >
-            {t.settings}
-          </Link>
-        </li>
+      <ul className="flex flex-nowrap justify-around">
+        {LINKS.map(({ href, key }) => (
+          <li key={href} className="min-w-0 flex-1">
+            <Link
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+              className="flex min-h-12 items-center justify-center px-1 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+            >
+              {t[key]}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

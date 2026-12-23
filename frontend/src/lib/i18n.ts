@@ -867,6 +867,7 @@ export interface NavStrings {
   substances: string;
   nutrition: string;
   exercise: string;
+  more: string;
   settings: string;
 }
 
@@ -876,6 +877,7 @@ const navEn: NavStrings = {
   substances: "Substances",
   nutrition: "Nutrition",
   exercise: "Exercise",
+  more: "More",
   settings: "Settings",
 };
 
@@ -1737,4 +1739,146 @@ export const reviewStrings: Record<Locale, ReviewStrings> = {
   en: reviewEn,
   it: reviewEn,
   zh: reviewEn,
+};
+
+export interface MoreStrings {
+  lang: string;
+  title: string;
+  intro: string;
+  sections: { href: string; label: string }[];
+}
+
+const moreEn: MoreStrings = {
+  lang: "en",
+  title: "More",
+  intro: "All sections of the app.",
+  sections: [
+    { href: "/substances", label: "Substances" },
+    { href: "/therapies", label: "Therapies" },
+    { href: "/exercise", label: "Exercise" },
+    { href: "/nutrition", label: "Nutrition" },
+    { href: "/settings", label: "Settings" },
+  ],
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const moreStrings: Record<Locale, MoreStrings> = { en: moreEn, it: moreEn, zh: moreEn };
+
+export interface TherapiesStrings {
+  lang: string;
+  title: string;
+  intro: string;
+  loading: string;
+  loadError: string;
+  saveError: string;
+  typeHeading: string;
+  typeHint: string;
+  typeName: string;
+  parameterLegend: string;
+  parameterName: string;
+  parameterUnit: string;
+  addParameter: string;
+  removeParameter: string;
+  addType: string;
+  typeAdded: string;
+  needTypeName: string;
+  setupHeading: string;
+  needType: string;
+  therapyType: string;
+  chooseType: string;
+  cadenceMode: string;
+  modes: Record<string, string>;
+  timesPerDay: string;
+  weekdays: string;
+  weekdayNames: string[];
+  intervalDays: string;
+  startDate: string;
+  valuesLegend: string;
+  valuesHint: string;
+  value: string;
+  unit: string;
+  definedUnit: string;
+  needUnit: string;
+  needStart: string;
+  needMode: string;
+  needDays: string;
+  addTherapy: string;
+  therapyAdded: string;
+  listHeading: string;
+  noTherapies: string;
+  startsOn: string;
+  noValues: string;
+  showSessions: string;
+  hideSessions: string;
+  sessionsLoading: string;
+  sessionsError: string;
+  noSessions: string;
+  dueOn: string;
+  noState: string;
+  states: Record<string, string>;
+  nextPage: string;
+  working: string;
+}
+
+const therapiesEn: TherapiesStrings = {
+  lang: "en",
+  title: "Therapies",
+  intro:
+    "Add your own kinds of therapy, set one up with its schedule and values, and see its stored sessions. Nothing is filled in for you: no dose, no default and no range comes from this app.",
+  loading: "Loading…",
+  loadError: "Could not load this part. Try again later.",
+  saveError: "This could not be saved.",
+  typeHeading: "Add a kind of therapy",
+  typeHint: "A kind of therapy has a name and parameters. Each parameter has a name and a unit.",
+  typeName: "Name of the kind of therapy",
+  parameterLegend: "Parameters",
+  parameterName: "Parameter name",
+  parameterUnit: "Parameter unit",
+  addParameter: "Add a parameter",
+  removeParameter: "Remove parameter",
+  addType: "Add kind of therapy",
+  typeAdded: "Kind of therapy added.",
+  needTypeName: "Give the kind of therapy a name.",
+  setupHeading: "Set up a therapy",
+  needType: "Add a kind of therapy first.",
+  therapyType: "Kind of therapy",
+  chooseType: "Choose one",
+  cadenceMode: "How often",
+  modes: { daily: "Every day", days_of_week: "On certain weekdays", interval: "Every few days" },
+  timesPerDay: "Sessions per day",
+  weekdays: "Weekdays",
+  weekdayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  intervalDays: "Days between sessions",
+  startDate: "Starts on",
+  valuesLegend: "Values",
+  valuesHint: "Optional. A value needs its unit. Leave a value empty to store none.",
+  value: "Value",
+  unit: "Unit",
+  definedUnit: "unit of this parameter:",
+  needUnit: "Give a unit for each value you enter.",
+  needStart: "Give a start date.",
+  needMode: "Choose how often.",
+  needDays: "Choose at least one weekday.",
+  addTherapy: "Set up therapy",
+  therapyAdded: "Therapy set up.",
+  listHeading: "Your therapies",
+  noTherapies: "You have not set up a therapy yet.",
+  startsOn: "starts",
+  noValues: "No values stored.",
+  showSessions: "Show sessions",
+  hideSessions: "Hide sessions",
+  sessionsLoading: "Loading sessions…",
+  sessionsError: "Could not load the sessions.",
+  noSessions: "No sessions are stored for this therapy.",
+  dueOn: "Due",
+  noState: "No state",
+  states: { done: "Done", partial: "Partial", skipped: "Skipped", missed: "Missed" },
+  nextPage: "Next sessions",
+  working: "Saving…",
+};
+
+export const therapiesStrings: Record<Locale, TherapiesStrings> = {
+  en: therapiesEn,
+  it: therapiesEn,
+  zh: therapiesEn,
 };

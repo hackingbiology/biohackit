@@ -139,6 +139,27 @@ for (const entry of loadRoutes()) {
   });
 }
 
+// scenario: mobile-experience::no-horizontal-scroll-at-320-px
+test("the bottom nav stays on one row and is no taller than the space the layout reserves", async ({ page }) => {
+  const entry = loadRoutes().find((candidate) => candidate.route === "/more");
+  expect(entry, "routes.json lists /more").toBeDefined();
+  await stubApi(page, entry as RouteEntry);
+  await page.goto("/more", { waitUntil: "networkidle" });
+  const measured = await page.evaluate(() => {
+    const nav = Array.from(document.querySelectorAll("nav")).find((n) => getComputedStyle(n).position === "fixed");
+    const items = Array.from(nav?.querySelectorAll("li") ?? []);
+    return {
+      count: items.length,
+      tops: items.map((li) => (li as HTMLElement).offsetTop),
+      navHeight: nav?.getBoundingClientRect().height ?? 0,
+      reserved: parseFloat(getComputedStyle(document.body).paddingBottom),
+    };
+  });
+  expect(measured.count).toBeGreaterThanOrEqual(2);
+  expect(new Set(measured.tops).size, "every nav item is on the same row").toBe(1);
+  expect(measured.navHeight, "nav height fits the bottom padding of the body").toBeLessThanOrEqual(measured.reserved);
+});
+
 // scenario: mobile-experience::mobile-gate-blocks-a-page-that-fails
 test("the canary page fails every check, named by route, width and check", async ({ page }) => {
   test.skip(!CANARY_PRESENT, "the canary page exists only in the scratch copy of mobile_gate.py");

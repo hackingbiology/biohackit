@@ -29,8 +29,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-pb-16">
-      <body className="min-h-screen bg-background text-foreground pb-16 antialiased">
+    <html lang="en" className="scroll-pb-14">
+      <body className="min-h-screen bg-background text-foreground pb-14 antialiased">
         <DemoBanner />
         {children}
         <BottomNav />

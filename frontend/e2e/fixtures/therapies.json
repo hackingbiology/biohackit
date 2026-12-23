@@ -1,0 +1,36 @@
+{
+  "description": "Therapy endpoints for /therapies, so the mobile gate renders the forms, a therapy and its sessions. Placeholder names and values only.",
+  "responses": [
+    {
+      "pathname": "/api/protocols/therapy-types/",
+      "status": 200,
+      "body": [{ "id": 1, "name": "Example type", "parameters": [{ "name": "Example parameter", "unit": "example-unit" }] }]
+    },
+    {
+      "pathname": "/api/protocols/therapies/",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "therapy_type": 1,
+          "therapy_type_name": "Example type",
+          "cadence": { "mode": "daily", "times_per_day": 1, "days_of_week": null, "interval_days": null },
+          "start_date": "2026-01-01",
+          "values": [{ "parameter": "Example parameter", "value": "1", "unit": "example-unit" }]
+        }
+      ]
+    },
+    {
+      "pathname": "/api/protocols/therapies/1/sessions/",
+      "status": 200,
+      "body": {
+        "count": 1,
+        "next": null,
+        "previous": null,
+        "results": [
+          { "id": 1, "therapy": 1, "due_date": "2026-01-01", "occurrence_index": 1, "state": null, "state_set_at": null }
+        ]
+      }
+    }
+  ]
+}
