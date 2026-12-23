@@ -87,7 +87,7 @@ One of your therapies, in the same shape as the list.
 
 ## Nutrition plan (M04 TG-h part 1)
 
-Source: `backend/protocols/nutrition.py`, `backend/protocols/nutrition_views.py`. Owner-only: no route takes a user id or a row id, so each one reads and writes your own rows only; what you have not stored is `404`. Everything stored is what you declared. Nothing is filled in, nothing is seeded, and no food or nutrient record from an external database is stored (Q141, Q142, Q145). All these routes share one rate limit per user (scope `nutrition`, 60 per minute by default, `NUTRITION_THROTTLE_RATE`); above it the answer is `429` (Q454). A refused body is `400` with the reason under `detail`. There is no screen, no calendar entry and no export for these rows yet.
+Source: `backend/protocols/nutrition.py`, `backend/protocols/nutrition_views.py`. Owner-only: no route takes a user id or a row id, so each one reads and writes your own rows only; what you have not stored is `404`. Everything stored is what you declared. Nothing is filled in, nothing is seeded, and no food or nutrient record from an external database is stored (Q141, Q142, Q145). All these routes share one rate limit per user (scope `nutrition`, 60 per minute by default, `NUTRITION_THROTTLE_RATE`); above it the answer is `429` (Q454). A refused body is `400` with the reason under `detail`. The `/nutrition` page uses only these routes. There is no calendar entry and no export for these rows yet.
 
 ## `GET|PUT /api/protocols/nutrition/plan/`
 
@@ -107,7 +107,7 @@ Always answers `{value: null, unit: null, formula: null, activity_level, missing
 
 ## Exercise profile (M04 TG-j part 1)
 
-Source: `backend/protocols/exercise.py`, `backend/protocols/exercise_views.py`. Owner-only: no route takes a user id or a row id, so each one reads and writes your own rows only; what you have not declared or planned is `404`. You say what you do and whether you did it. Sets, repetitions, loads, durations and intensities are not asked for and cannot be stored: a body with such a key is refused. No MET value is stored or shown (Q143). Nothing is filled in and nothing is seeded. All these routes share one rate limit per user (scope `exercise`, 60 per minute by default, `EXERCISE_THROTTLE_RATE`); above it the answer is `429` (Q478). A refused body is `400` with the reason under `detail`. There is no screen, no calendar entry and no export for these rows yet, and VO2max is not part of this API yet.
+Source: `backend/protocols/exercise.py`, `backend/protocols/exercise_views.py`. Owner-only: no route takes a user id or a row id, so each one reads and writes your own rows only; what you have not declared or planned is `404`. You say what you do and whether you did it. Sets, repetitions, loads, durations and intensities are not asked for and cannot be stored: a body with such a key is refused. No MET value is stored or shown (Q143). Nothing is filled in and nothing is seeded. All these routes share one rate limit per user (scope `exercise`, 60 per minute by default, `EXERCISE_THROTTLE_RATE`); above it the answer is `429` (Q478). A refused body is `400` with the reason under `detail`. The `/exercise` page uses only these routes. There is no calendar entry and no export for these rows yet, and VO2max is not part of this API yet.
 
 ## `GET|PUT /api/protocols/exercise/profile/`
 

@@ -866,6 +866,7 @@ export interface NavStrings {
   today: string;
   substances: string;
   nutrition: string;
+  exercise: string;
   settings: string;
 }
 
@@ -874,6 +875,7 @@ const navEn: NavStrings = {
   today: "Today",
   substances: "Substances",
   nutrition: "Nutrition",
+  exercise: "Exercise",
   settings: "Settings",
 };
 
@@ -1014,6 +1016,96 @@ export const nutritionStrings: Record<Locale, NutritionStrings> = {
   en: nutritionEn,
   it: nutritionEn,
   zh: nutritionEn,
+};
+
+export interface ExerciseStrings {
+  lang: string;
+  title: string;
+  intro: string;
+  loading: string;
+  loadError: string;
+  saveError: string;
+  profileHeading: string;
+  noProfile: string;
+  activitiesLegend: string;
+  kinds: Record<string, string>;
+  hiit: string;
+  scheduleHint: string;
+  schedule: string;
+  modes: Record<string, string>;
+  modeNone: string;
+  timesPerDay: string;
+  weekdays: string;
+  weekdayNames: string[];
+  intervalDays: string;
+  startDate: string;
+  startDateHint: string;
+  saveProfile: string;
+  saving: string;
+  profileSaved: string;
+  sessionsHeading: string;
+  day: string;
+  dayHint: string;
+  pickDay: string;
+  noSessions: string;
+  noState: string;
+  states: Record<string, string>;
+  occurrence: string;
+  note: string;
+  noteHint: string;
+  clear: string;
+  sessionSaved: string;
+  sessionCleared: string;
+  notDue: string;
+}
+
+const exerciseEn: ExerciseStrings = {
+  lang: "en",
+  title: "Exercise",
+  intro:
+    "Say which kinds of exercise you do, optionally when, then mark each session as done, partial, skipped or missed. Nothing is filled in for you, and only the state of each session is kept.",
+  loading: "Loading…",
+  loadError: "Could not load this part. Try again later.",
+  saveError: "This could not be saved.",
+  profileHeading: "Your activity",
+  noProfile: "You have not declared your activity yet.",
+  activitiesLegend: "What do you do?",
+  kinds: { strength: "Strength", cardio: "Cardio", mobility: "Mobility" },
+  hiit: "I do HIIT (high-intensity interval training)",
+  scheduleHint: "A schedule is optional. Without one, no sessions are listed for you to mark.",
+  schedule: "Schedule",
+  modes: { daily: "Every day", days_of_week: "On certain weekdays", interval: "Every few days" },
+  modeNone: "No schedule",
+  timesPerDay: "Sessions per day",
+  weekdays: "Weekdays",
+  weekdayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  intervalDays: "Days between sessions",
+  startDate: "Schedule starts on",
+  startDateHint: "Needed when any activity has a schedule.",
+  saveProfile: "Save activity",
+  saving: "Saving…",
+  profileSaved: "Activity saved.",
+  sessionsHeading: "Sessions",
+  day: "Day",
+  dayHint: "Pick a day to see its sessions.",
+  pickDay: "Pick a day first.",
+  noSessions: "No sessions are planned for this day. Add a schedule to your activity to get some.",
+  noState: "No state",
+  states: { done: "Done", partial: "Partial", skipped: "Skipped", missed: "Missed" },
+  occurrence: "session",
+  note: "Note (optional)",
+  noteHint: "Free text, up to 500 characters.",
+  clear: "Clear",
+  sessionSaved: "Session saved.",
+  sessionCleared: "Session cleared.",
+  notDue: "This session is no longer planned.",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const exerciseStrings: Record<Locale, ExerciseStrings> = {
+  en: exerciseEn,
+  it: exerciseEn,
+  zh: exerciseEn,
 };
 
 export interface OfflineStrings {

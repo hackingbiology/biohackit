@@ -57,7 +57,7 @@ export interface Tdee {
   missing: Missing[];
 }
 
-const isObject = (body: unknown): body is Record<string, unknown> =>
+export const isObject = (body: unknown): body is Record<string, unknown> =>
   typeof body === "object" && body !== null && !Array.isArray(body);
 
 async function readJson(res: Response): Promise<unknown> {
@@ -68,17 +68,49 @@ async function readJson(res: Response): Promise<unknown> {
   }
 }
 
-/** The first message of a 400 body, as "<field>: <message>" unless it is a general `detail`. */
-function refusalOf(body: unknown): string {
+const SHARE_LABELS: Record<string, string> = {
+  carbohydrate_percent: "Carbohydrate",
+  protein_percent: "Protein",
+  fat_percent: "Fat",
+};
+const WINDOW_LABELS: Record<string, string> = {
+  window_start: "Eating window starts",
+  window_end: "Eating window ends",
+};
+
+/** Known backend refusals as plain words, using the labels the user sees; null for any other text. */
+function plainRefusal(message: string): string | null {
+  if (message.startsWith("pattern must be one of")) return "Choose an eating pattern.";
+  if (message.startsWith("give all of carbohydrate_percent"))
+    return "Give all three shares (Carbohydrate, Protein, Fat), or leave all empty.";
+  if (message === "give both window_start and window_end, or neither")
+    return "Give both eating window times, or leave both empty.";
+  if (message === "window_start and window_end must differ")
+    return "The eating window must start and end at different times.";
+  const negative = /^(\w+) must not be negative$/.exec(message);
+  if (negative && SHARE_LABELS[negative[1]]) return `${SHARE_LABELS[negative[1]]} must not be negative.`;
+  const clock = /^(\w+) must be a 24-hour time/.exec(message);
+  if (clock && WINDOW_LABELS[clock[1]]) return `${WINDOW_LABELS[clock[1]]} must be a time such as 12:00.`;
+  return null;
+}
+
+/** The first message of a 400 body, in plain words when known, else as received ("<field>: <message>"). */
+export function refusalOf(body: unknown): string {
   if (!isObject(body)) return "";
   for (const [key, value] of Object.entries(body)) {
     const message = typeof value === "string" ? value : Array.isArray(value) ? value[0] : null;
-    if (typeof message === "string") return key === "detail" ? message : `${key}: ${message}`;
+    if (typeof message !== "string") continue;
+    const plain = plainRefusal(message);
+    if (plain) return plain;
+    return key === "detail" ? message : `${key}: ${message}`;
   }
   return "";
 }
 
-async function call<T>(
+/** One owner-API call (also used by lib/exercise.ts): `base` is the route prefix, `refuse` reads a 400 body. */
+export async function callOwner<T>(
+  base: string,
+  refuse: (body: unknown) => string,
   method: "GET" | "PUT" | "DELETE",
   path: string,
   fits: (body: unknown) => boolean,
@@ -87,7 +119,7 @@ async function call<T>(
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method !== "GET") headers["X-CSRFToken"] = csrfToken();
   if (payload !== undefined) headers["Content-Type"] = "application/json";
-  const res = await fetch(`${API_URL}${BASE}${path}`, {
+  const res = await fetch(`${API_URL}${base}${path}`, {
     method,
     credentials: "include",
     headers,
@@ -98,9 +130,16 @@ async function call<T>(
   return {
     status: res.status,
     data: ok && method !== "DELETE" ? (body as T) : null,
-    detail: res.status === 400 ? refusalOf(body) : "",
+    detail: res.status === 400 ? refuse(body) : "",
   };
 }
+
+const call = <T>(
+  method: "GET" | "PUT" | "DELETE",
+  path: string,
+  fits: (body: unknown) => boolean,
+  payload?: unknown,
+) => callOwner<T>(BASE, refusalOf, method, path, fits, payload);
 
 const isPlan = (body: unknown): boolean => isObject(body) && typeof body.pattern === "string";
 const isDay = (body: unknown): boolean =>

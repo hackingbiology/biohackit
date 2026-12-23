@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { NutritionStrings } from "@/lib/i18n";
 import {
@@ -58,9 +58,15 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
   const [recent, setRecent] = useState<Day[] | null>(null);
   const [recentFailed, setRecentFailed] = useState(false);
   const [refresh, setRefresh] = useState(0);
+  // Counts finished writes: a read started before one must not overwrite what the write stored.
+  const writes = useRef(0);
+  const dayNow = useRef("");
 
   // The local date is known only in the browser (the static HTML has none).
   useEffect(() => setDay(localDate()), []);
+  useEffect(() => {
+    dayNow.current = day;
+  }, [day]);
 
   useEffect(() => {
     setProblem("");
@@ -71,11 +77,12 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
       return;
     }
     let live = true;
+    const started = writes.current;
     setEntry("loading");
     setProblem("");
     fetchDay(day)
       .then((res) => {
-        if (!live) return;
+        if (!live || writes.current !== started) return;
         if (res.data) {
           setEntry(res.data);
           setNote(res.data.note);
@@ -84,7 +91,7 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
           setNote("");
         }
       })
-      .catch(() => live && setEntry("error"));
+      .catch(() => live && writes.current === started && setEntry("error"));
     return () => {
       live = false;
     };
@@ -113,8 +120,11 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
     try {
       const res = await saveDay(day, state, state === "deviated" && note.trim() ? note : null);
       if (res.data) {
-        setEntry(res.data);
-        setNote(res.data.note);
+        if (dayNow.current === day) {
+          writes.current += 1;
+          setEntry(res.data);
+          setNote(res.data.note);
+        }
         setAnnounce(t.daySaved);
         setRefresh(refresh + 1);
       } else setProblem(res.detail || t.saveError);
@@ -133,8 +143,11 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
     try {
       const res = await clearDay(day);
       if (res.status === 204 || res.status === 404) {
-        setEntry("none");
-        setNote("");
+        if (dayNow.current === day) {
+          writes.current += 1;
+          setEntry("none");
+          setNote("");
+        }
         setAnnounce(t.dayCleared);
         setRefresh(refresh + 1);
       } else setProblem(res.detail || t.saveError);
@@ -145,6 +158,7 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
     }
   }
 
+  const blocked = busy || !day || entry === "loading";
   const known = typeof entry === "object";
   let current = "";
   if (entry === "loading") current = t.loading;
@@ -163,7 +177,6 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
           id="nutrition-day"
           type="date"
           value={day}
-          disabled={busy}
           onChange={(e) => setDay(e.target.value)}
           aria-describedby="nutrition-day-hint"
           className="block w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-slate-500"
@@ -201,16 +214,16 @@ export function AdherencePanel({ t }: { t: NutritionStrings }) {
         {announce}
       </p>
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button disabled={busy || !day} onClick={() => mark("followed")} className="min-h-11">
+        <Button disabled={blocked} onClick={() => mark("followed")} className="min-h-11">
           {t.markFollowed}
         </Button>
-        <Button disabled={busy || !day} onClick={() => mark("deviated")} className="min-h-11">
+        <Button disabled={blocked} onClick={() => mark("deviated")} className="min-h-11">
           {t.markDeviated}
         </Button>
         {known && entry.state !== null && (
           <Button
             variant="secondary"
-            disabled={busy || !day}
+            disabled={blocked}
             onClick={clear}
             className="min-h-11"
           >

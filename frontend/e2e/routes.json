@@ -7,6 +7,12 @@
   { "route": "/docs/changelog", "path": "/docs/changelog" },
   { "route": "/docs/user-guide", "path": "/docs/user-guide" },
   { "route": "/ecosystem", "path": "/ecosystem" },
+  {
+    "route": "/exercise",
+    "path": "/exercise",
+    "fixture": "exercise.json",
+    "expect": "input#exercise-hiit"
+  },
   { "route": "/labs/import", "path": "/labs/import" },
   { "route": "/labs/new", "path": "/labs/new" },
   {

@@ -1,0 +1,38 @@
+{
+  "description": "Exercise endpoints for /exercise, so the mobile gate renders the activity form and the day's sessions. Placeholder values only.",
+  "responses": [
+    {
+      "pathname": "/api/protocols/exercise/profile/",
+      "status": 200,
+      "body": {
+        "strength": true,
+        "cardio": false,
+        "mobility": false,
+        "hiit": false,
+        "strength_cadence": { "mode": "daily", "times_per_day": 1, "days_of_week": null, "interval_days": null },
+        "cardio_cadence": null,
+        "mobility_cadence": null,
+        "start_date": "2026-01-01",
+        "updated_at": "2026-01-01T00:00:00+00:00"
+      }
+    },
+    {
+      "pathname": "/api/protocols/exercise/sessions/",
+      "status": 200,
+      "body": {
+        "from": "2026-01-01",
+        "to": "2026-01-01",
+        "sessions": [
+          {
+            "date": "2026-01-01",
+            "kind": "strength",
+            "occurrence_index": 1,
+            "state": null,
+            "note": "",
+            "state_set_at": null
+          }
+        ]
+      }
+    }
+  ]
+}

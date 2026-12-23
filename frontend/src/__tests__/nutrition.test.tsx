@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import { test, expect, jest, beforeEach } from "@jest/globals";
+import { test, expect, jest, beforeEach, describe } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import NutritionPage from "@/app/nutrition/page";
 import { nutritionStrings } from "@/lib/i18n";
+import { refusalOf } from "@/lib/nutrition";
 
 interface Reply {
   status: number;
@@ -12,6 +13,8 @@ interface Reply {
 }
 
 let replies: Record<string, Reply> = {};
+// Calls to hold back until released, in order, per "METHOD path".
+let holds: Record<string, Promise<void>[]> = {};
 let sent: { method: string; path: string; body: unknown }[] = [];
 
 const t = nutritionStrings.en;
@@ -38,6 +41,7 @@ const MISSING = {
 
 beforeEach(() => {
   sent = [];
+  holds = {};
   replies = {
     [`GET ${PLAN}`]: { status: 404, body: {} },
     [`GET ${LIST}`]: { status: 200, body: { from: "x", to: "y", days: [] } },
@@ -47,6 +51,7 @@ beforeEach(() => {
     const path = new URL(String(url)).pathname;
     const method = init?.method ?? "GET";
     sent.push({ method, path, body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
+    await holds[`${method} ${path}`]?.shift();
     const r = replies[`${method} ${path}`] ?? { status: method === "GET" ? 404 : 500, body: {} };
     return { status: r.status, json: async () => r.body } as unknown as Response;
   }) as unknown as typeof fetch;
@@ -283,4 +288,103 @@ test("the last 7 days are listed as stored, with 'no entry' for a day without a 
     `2026-03-04: ${t.noEntry}`,
     `2026-03-05: ${t.states.deviated} — Late dinner`,
   ]);
+});
+
+function hold(key: string): () => void {
+  let release = () => {};
+  (holds[key] ??= []).push(new Promise<void>((resolve) => (release = resolve)));
+  return () => release();
+}
+
+test("the mark buttons stay disabled while the day is loading, so nothing is saved over a read", async () => {
+  const user = userEvent.setup();
+  const release = hold(`GET ${DAY}`);
+  await openForm();
+  fireEvent.change(screen.getByLabelText(t.day), { target: { value: "2026-03-05" } });
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.loading));
+  const followed = screen.getByRole("button", { name: t.markFollowed });
+  expect(followed).toBeDisabled();
+  expect(screen.getByRole("button", { name: t.markDeviated })).toBeDisabled();
+  await user.click(followed);
+  expect(dayWrites()).toEqual([]);
+  release();
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.noEntry));
+  expect(screen.getByRole("button", { name: t.markFollowed })).toBeEnabled();
+});
+
+test("a day read that resolves after the save does not overwrite the saved state and note", async () => {
+  const user = userEvent.setup();
+  const saved = { date: "2026-03-05", state: "deviated", note: "Late dinner", state_set_at: "x" };
+  replies[`PUT ${DAY}`] = { status: 200, body: saved };
+  await openForm();
+  fireEvent.change(screen.getByLabelText(t.day), { target: { value: "2026-03-05" } });
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.noEntry));
+  await user.type(screen.getByLabelText(t.note), "Late dinner");
+  const releasePut = hold(`PUT ${DAY}`);
+  await user.click(screen.getByRole("button", { name: t.markDeviated }));
+  // While the save is in flight the user leaves the day and comes back: a new read starts, and it
+  // will answer from before the save.
+  fireEvent.change(screen.getByLabelText(t.day), { target: { value: "2026-03-06" } });
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.noEntry));
+  const releaseRead = hold(`GET ${DAY}`);
+  fireEvent.change(screen.getByLabelText(t.day), { target: { value: "2026-03-05" } });
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.loading));
+  releasePut();
+  await waitFor(() =>
+    expect(screen.getByTestId("day-state")).toHaveTextContent(t.states.deviated),
+  );
+  releaseRead();
+  await waitFor(() => expect(screen.getByText(t.daySaved)).toBeInTheDocument());
+  expect(screen.getByTestId("day-state")).toHaveTextContent(t.states.deviated);
+  expect(screen.getByLabelText(t.note)).toHaveValue("Late dinner");
+});
+
+test("a save that finishes after the user moved to another day does not show on that day", async () => {
+  const user = userEvent.setup();
+  replies[`PUT ${DAY}`] = {
+    status: 200,
+    body: { date: "2026-03-05", state: "followed", note: "", state_set_at: "x" },
+  };
+  await openForm();
+  fireEvent.change(screen.getByLabelText(t.day), { target: { value: "2026-03-05" } });
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.noEntry));
+  const releasePut = hold(`PUT ${DAY}`);
+  await user.click(screen.getByRole("button", { name: t.markFollowed }));
+  fireEvent.change(screen.getByLabelText(t.day), { target: { value: "2026-03-06" } });
+  await waitFor(() => expect(screen.getByTestId("day-state")).toHaveTextContent(t.noEntry));
+  releasePut();
+  await waitFor(() => expect(screen.getByText(t.daySaved)).toBeInTheDocument());
+  expect(screen.getByTestId("day-state")).toHaveTextContent(t.noEntry);
+});
+
+describe("known refusals are shown in plain words with the labels the user sees", () => {
+  const plain = (detail: string) => refusalOf({ detail });
+  test("no pattern", () => {
+    expect(plain("pattern must be one of omad, calorie_restriction")).toBe("Choose an eating pattern.");
+  });
+  test("partial split", () => {
+    expect(
+      plain("give all of carbohydrate_percent, protein_percent, fat_percent, or none"),
+    ).toBe("Give all three shares (Carbohydrate, Protein, Fat), or leave all empty.");
+  });
+  test("negative share", () => {
+    expect(plain("protein_percent must not be negative")).toBe("Protein must not be negative.");
+  });
+  test("missing window start or end", () => {
+    expect(plain("give both window_start and window_end, or neither")).toBe(
+      "Give both eating window times, or leave both empty.",
+    );
+  });
+  test("equal window times and a bad time", () => {
+    expect(plain("window_start and window_end must differ")).toBe(
+      "The eating window must start and end at different times.",
+    );
+    expect(plain('window_end must be a 24-hour time such as "12:00"')).toBe(
+      "Eating window ends must be a time such as 12:00.",
+    );
+  });
+  test("any other text is shown as received", () => {
+    expect(plain("something else")).toBe("something else");
+    expect(refusalOf({ note: ["too long"] })).toBe("note: too long");
+  });
 });

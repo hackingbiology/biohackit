@@ -51,6 +51,15 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
         </li>
         <li>
           <Link
+            href="/exercise"
+            aria-current={pathname === "/exercise" ? "page" : undefined}
+            className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+          >
+            {t.exercise}
+          </Link>
+        </li>
+        <li>
+          <Link
             href="/settings"
             aria-current={pathname === "/settings" ? "page" : undefined}
             className="inline-flex min-h-12 min-w-16 items-center justify-center px-2 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
