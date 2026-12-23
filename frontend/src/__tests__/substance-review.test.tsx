@@ -231,3 +231,14 @@ test("the reason code is shown as a sentence, an unknown code gets a generic one
   expect(screen.getByText("Unknown name 8")).not.toHaveAttribute("lang");
   expect(screen.getByText("Synonym 4")).toHaveAttribute("lang", "fr");
 });
+
+test("free-text language is not put in lang, a well-formed tag still is", async () => {
+  showPage(
+    [item(7, { language: "Italian words" }), item(8, { language: "it" })],
+    [synonym(4, { language: "Italian words" }), synonym(5, { language: "it" })],
+  );
+  expect(await screen.findByText("Unknown name 7")).not.toHaveAttribute("lang");
+  expect(screen.getByText("Unknown name 8")).toHaveAttribute("lang", "it");
+  expect(screen.getByText("Synonym 4")).not.toHaveAttribute("lang");
+  expect(screen.getByText("Synonym 5")).toHaveAttribute("lang", "it");
+});

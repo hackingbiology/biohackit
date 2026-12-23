@@ -865,9 +865,40 @@ export interface NavStrings {
   label: string;
   today: string;
   substances: string;
+  settings: string;
 }
 
-const navEn: NavStrings = { label: "Main", today: "Today", substances: "Substances" };
+const navEn: NavStrings = {
+  label: "Main",
+  today: "Today",
+  substances: "Substances",
+  settings: "Settings",
+};
+
+export interface SettingsStrings {
+  title: string;
+  intro: string;
+  current: string;
+  none: string;
+  save: string;
+  saved: string;
+}
+
+const settingsEn: SettingsStrings = {
+  title: "Settings",
+  intro: "Other people see your username, not your e-mail address.",
+  current: "Your username:",
+  none: "not set yet",
+  save: "Save username",
+  saved: "Username saved. It is now",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const settingsStrings: Record<Locale, SettingsStrings> = {
+  en: settingsEn,
+  it: settingsEn,
+  zh: settingsEn,
+};
 
 export const navStrings: Record<Locale, NavStrings> = {
   en: navEn,
@@ -1497,7 +1528,7 @@ const reviewEn: ReviewStrings = {
   synonymSource: "Source:",
   sourceNone: "not given",
   approveButton: "Approve this synonym",
-  approved: "Approved. It now resolves this name.",
+  approved: "Approved. This synonym is now marked as reviewed.",
 };
 
 export const reviewStrings: Record<Locale, ReviewStrings> = {

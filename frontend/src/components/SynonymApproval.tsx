@@ -8,6 +8,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { Message, problemText, useMessage } from "@/components/SubstanceReviewBits";
 import type { ReviewStrings } from "@/lib/i18n";
+import { langAttr } from "@/lib/lang";
 import { approveSynonym, type Synonym } from "@/lib/substances";
 
 interface RowProps {
@@ -41,7 +42,7 @@ function SynonymRow({ synonym, t, nameOf, onChanged }: RowProps) {
   return (
     <li className="space-y-2 rounded border border-slate-700 p-3 break-words">
       <p className="font-medium">
-        <span lang={synonym.language || undefined}>{synonym.name}</span>
+        <span lang={langAttr(synonym.language)}>{synonym.name}</span>
       </p>
       <p>
         {t.language} {synonym.language === "" ? t.languageNone : synonym.language}

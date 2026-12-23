@@ -49,6 +49,12 @@
     "fixture": "substance-review.json",
     "expect": "ul li select"
   },
+  {
+    "route": "/settings",
+    "path": "/settings",
+    "fixture": "settings.json",
+    "expect": "input#username"
+  },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },
   { "route": "/today", "path": "/today" },

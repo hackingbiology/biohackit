@@ -40,6 +40,15 @@ export function NavLinks({ pathname }: { pathname: string | null }) {
             {t.substances}
           </Link>
         </li>
+        <li>
+          <Link
+            href="/settings"
+            aria-current={pathname === "/settings" ? "page" : undefined}
+            className="inline-flex min-h-12 min-w-24 items-center justify-center px-4 text-sm font-semibold underline-offset-4 aria-[current=page]:underline"
+          >
+            {t.settings}
+          </Link>
+        </li>
       </ul>
     </nav>
   );

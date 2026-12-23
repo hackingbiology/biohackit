@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Message, problemText, useMessage } from "@/components/SubstanceReviewBits";
 import type { ReviewStrings } from "@/lib/i18n";
+import { langAttr } from "@/lib/lang";
 import { rejectItem, resolveItem, type ReviewItem, type Substance } from "@/lib/substances";
 
 interface RowProps {
@@ -83,7 +84,7 @@ function QueueRow({ item, t, catalog, nameOf, onChanged }: RowProps) {
   return (
     <li className="space-y-2 rounded border border-slate-700 p-3 break-words">
       <p>
-        <span className="font-medium">{t.submittedName}</span> <span lang={item.language || undefined}>{item.submitted_name}</span>
+        <span className="font-medium">{t.submittedName}</span> <span lang={langAttr(item.language)}>{item.submitted_name}</span>
       </p>
       <p>
         {t.language} {item.language === "" ? t.languageNone : item.language}
