@@ -689,6 +689,42 @@ export interface LabStrings {
   validationError: string;
   validationAnnounce: string;
   validationControlsFor: string;
+  convHeading: string;
+  convIntro: string;
+  convLabel: string;
+  convHint: string;
+  convButton: string;
+  convWorking: string;
+  convNeed: string;
+  convReportedLine: string;
+  convConvertedLine: string;
+  convSourceLine: string;
+  convNone: string;
+  convSame: string;
+  convInvalid: string;
+  convNotFound: string;
+  convSignIn: string;
+  convTooMany: string;
+  convError: string;
+  calcHeading: string;
+  calcIntro: string;
+  calcLoading: string;
+  calcEmpty: string;
+  calcError: string;
+  calcSignIn: string;
+  calcNotFound: string;
+  calcTooMany: string;
+  calcBadge: string;
+  calcSourceLine: string;
+  calcInputsLabel: string;
+  calcInputLine: string;
+  calcInputConverted: string;
+  calcNotComputable: string;
+  calcReasonUnknown: string;
+  calcUnitNote: string;
+  calcRoleNumerator: string;
+  calcRoleDenominator: string;
+  calcReasons: Record<string, string>;
 }
 
 const labEn: LabStrings = {
@@ -798,6 +834,50 @@ const labEn: LabStrings = {
   validationError: "The change was not saved. Try again.",
   validationAnnounce: "Result {n} is now: {state}",
   validationControlsFor: "result {n}, {loinc}",
+  convHeading: "Show a result in another unit",
+  convIntro: "Type a UCUM unit code to see a result converted. Only conversions stored with a source are used, and the value as reported always stays visible.",
+  convLabel: "Unit to show result {n} ({loinc}) in",
+  convHint: "A UCUM code, for example the unit code printed on a lab report. Nothing is guessed.",
+  convButton: "Show in this unit",
+  convWorking: "Converting…",
+  convNeed: "Type a unit code first.",
+  convReportedLine: "Reported: {value} {unit}",
+  convConvertedLine: "In {unit}: {value}",
+  convSourceLine: "Conversion source:",
+  convNone: "No conversion known, shown as reported.",
+  convSame: "That is the unit it was reported in, shown as reported.",
+  convInvalid: "That unit is not known. Nothing was changed.",
+  convNotFound: "This result was not found. Nothing was changed.",
+  convSignIn: "Sign in to convert this result.",
+  convTooMany: "Too many requests in a short time. Please wait a minute and try again.",
+  convError: "The conversion could not be loaded. Try again.",
+  calcHeading: "Calculated markers",
+  calcIntro: "These values are calculated from results in this report. They are not measured by a laboratory.",
+  calcLoading: "Loading calculated markers…",
+  calcEmpty: "No calculated markers are defined.",
+  calcError: "The calculated markers could not be loaded.",
+  calcSignIn: "Sign in to see the calculated markers.",
+  calcNotFound: "Calculated markers for this report were not found.",
+  calcTooMany: "Too many requests in a short time. Please wait a minute and try again.",
+  calcBadge: "calculated",
+  calcSourceLine: "Definition source:",
+  calcInputsLabel: "Inputs",
+  calcInputLine: "{role}: result {id}, {loinc}, used {value} {unit}, reported {reportedValue} {reportedUnit}, collected {collected}, reported on {reportedAt}",
+  calcInputConverted: "This input was converted. Conversion source:",
+  calcNotComputable: "Not computable",
+  calcReasonUnknown: "An input could not be used.",
+  calcUnitNote: "Units:",
+  calcRoleNumerator: "Numerator",
+  calcRoleDenominator: "Denominator",
+  calcReasons: {
+    "missing_input:numerator": "The numerator result is missing from this report.",
+    "missing_input:denominator": "The denominator result is missing from this report.",
+    "ambiguous_input:numerator": "The report has several numerator results, so none was chosen.",
+    "ambiguous_input:denominator": "The report has several denominator results, so none was chosen.",
+    "unit_not_convertible:numerator": "The numerator result is in a unit with no stored conversion.",
+    "unit_not_convertible:denominator": "The denominator result is in a unit with no stored conversion.",
+    "denominator_zero": "The denominator result is zero.",
+  },
 };
 
 // IT and ZH fall back to EN until translated (Q86).
@@ -2077,6 +2157,7 @@ export interface CheckStrings {
   nothingChanged: string;
   refreshFailed: string;
   readAgain: string;
+  readAgainDone: string;
   backLink: string;
 }
 
@@ -2124,6 +2205,7 @@ const checkEn: CheckStrings = {
   nothingChanged: "Nothing was changed.",
   refreshFailed: "Your decision was saved, but the list could not be refreshed. Press “Read the list again” to see it.",
   readAgain: "Read the list again",
+  readAgainDone: "The list was read again.",
   backLink: "Back to the substance catalog",
 };
 

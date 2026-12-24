@@ -53,7 +53,7 @@ beforeEach(() => {
   replies = [];
   document.cookie = "csrftoken=tok123";
   fetchMock = jest.fn(async (url: unknown) => {
-    const isRanges = String(url).includes("/ranges/");
+    const isRanges = /\/(ranges|calculated)\//.test(String(url));
     const r = (isRanges ? undefined : replies.shift()) ?? { status: 500, body: {} };
     return { status: r.status, json: async () => r.body } as unknown as Response;
   }) as unknown as jest.Mock<typeof fetch>;

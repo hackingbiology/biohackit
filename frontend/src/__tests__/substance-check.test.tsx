@@ -263,6 +263,33 @@ test("a decision that was saved but whose re-read fails says the list could not 
   await user.click(screen.getByRole("button", { name: t.readAgain }));
   await waitFor(() => expect(screen.queryByRole("button", { name: t.readAgain })).toBeNull());
   expect(screen.queryByRole("combobox")).toBeNull();
+  // The re-read is announced and focus moves on (to Save: nothing is left to decide).
+  expect(await screen.findByText(t.readAgainDone)).toBeInTheDocument();
+  await waitFor(() => expect(save()).toHaveFocus());
+});
+
+// scenario: interventions-and-catalog::a-not-understood-name-is-corrected-or-left-out
+test("while the list is stale every decide control is locked, even for a name with the same normalised text", async () => {
+  replies[`POST ${EXTRACTIONS}`] = { status: 201, body: extraction([item(1, "Mystery one"), item(2, "mystery one")]) };
+  const user = await submitList("Mystery one\nmystery one");
+  await user.click(screen.getByRole("button", { name: t.checkButton }));
+  await screen.findByRole("heading", { name: t.itemsHeading });
+  replies[`POST ${EXTRACTIONS}7/items/1/decide/`] = { status: 200, body: item(1, "Mystery one", { decision: "left_out" }) };
+  await user.click(screen.getByRole("button", { name: `${t.leaveOutButton} (Mystery one)` }));
+  await user.click(screen.getByRole("button", { name: new RegExp(t.confirmYes) }));
+  await screen.findByText(t.refreshFailed);
+  const writesBefore = writes().length;
+  // Name two is still shown as undecided, but its controls must not act on an out-of-date list.
+  const second = screen.getByRole("button", { name: `${t.leaveOutButton} (mystery one)` });
+  await user.click(second);
+  expect(screen.queryByRole("button", { name: new RegExp(t.confirmYes) })).toBeNull();
+  expect(writes()).toHaveLength(writesBefore);
+  expect(second).toHaveAttribute("aria-disabled", "true");
+  await user.selectOptions(screen.getByLabelText(`${t.chooseLabel} (mystery one)`), "1");
+  const correct = screen.getByRole("button", { name: `${t.correctButton} (mystery one)` });
+  expect(correct).toHaveAttribute("aria-disabled", "true");
+  await user.click(correct);
+  expect(writes()).toHaveLength(writesBefore);
 });
 
 // scenario: interventions-and-catalog::a-not-understood-name-is-corrected-or-left-out

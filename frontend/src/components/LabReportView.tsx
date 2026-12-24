@@ -7,7 +7,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CalculatedMarkers } from "@/components/CalculatedMarkers";
 import { RangeCheck } from "@/components/RangeCheck";
+import { ResultConversionControl } from "@/components/ResultConversion";
 import { ResultRanges } from "@/components/ResultRanges";
 import {
   fetchReport,
@@ -51,7 +53,7 @@ function stateText(state: string, t: LabStrings): string {
 const small =
   "rounded border border-slate-700 px-3 py-2 text-sm font-semibold disabled:opacity-50";
 
-const ACTIONS: { state: OwnerValidationState; label: keyof LabStrings }[] = [
+const ACTIONS: { state: OwnerValidationState; label: "actConfirm" | "actDispute" | "actRetract" }[] = [
   { state: "user_confirmed", label: "actConfirm" },
   { state: "disputed", label: "actDispute" },
   { state: "retracted", label: "actRetract" },
@@ -98,6 +100,7 @@ export function LabReportView() {
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [announce, setAnnounce] = useState("");
   const [pending, setPending] = useState<number | null>(null);
+  const [validationChanges, setValidationChanges] = useState(0);
   const stateLines = useRef<Record<number, HTMLParagraphElement | null>>({});
   const undoneHeading = useRef<HTMLHeadingElement>(null);
 
@@ -150,6 +153,7 @@ export function LabReportView() {
       const out = await setValidationState(r.id, to);
       if (out.kind === "ok") {
         const next = out.result;
+        setValidationChanges((c) => c + 1);
         setReport((rep) =>
           rep
             ? { ...rep, results: rep.results.map((x) => (x.id === next.id ? next : x)) }
@@ -376,6 +380,28 @@ export function LabReportView() {
           />
         ))}
       </section>
+
+      <section aria-labelledby="conversion-heading" className="space-y-4">
+        <h2 id="conversion-heading" className="text-xl font-semibold">
+          {t.convHeading}
+        </h2>
+        <p>{t.convIntro}</p>
+        <ul className="space-y-4">
+          {report.results.map((r, i) => (
+            <ResultConversionControl
+              key={r.id}
+              resultId={r.id}
+              n={i + 1}
+              loinc={r.loinc_code}
+              value={r.reported_value}
+              unit={r.reported_unit}
+              t={t}
+            />
+          ))}
+        </ul>
+      </section>
+
+      <CalculatedMarkers reportId={report.id} refresh={validationChanges} t={t} />
 
       {report.origin === "import" ? (
         <button type="button" className={button} disabled={busy} onClick={onUndo}>

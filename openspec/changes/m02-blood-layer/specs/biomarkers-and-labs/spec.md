@@ -121,3 +121,23 @@ The system SHALL let a user roll back a lab report import. Rolling back SHALL re
 #### Scenario: Rollback removes the retained original
 - **WHEN** a user rolls back an import whose original report file was retained
 - **THEN** that stored file is removed together with the `LabReport`, so no uploaded document is left behind
+
+### Requirement: Unit conversion and calculated markers on the lab report page
+The system SHALL let a signed-in owner, on `/labs/reports/<id>`, view each result in another UCUM unit typed by the user, through `GET /api/labs/results/<id>/convert/` only, and see the report's calculated markers through `GET /api/labs/reports/<id>/calculated/` only. The page SHALL keep the reported value and unit on screen after a conversion, SHALL show a conversion as the API returns it with its source, and SHALL say in plain words when no conversion is known and show the value as reported. It SHALL label each marker as calculated, list its inputs with their dates, and show a marker that is not computable with its reasons and no value. The client SHALL hold no conversion factor, ratio definition or unit list. A refusal (400, 401, 404, 429) SHALL be said in plain words. This applies `s01-spec-discovery` "Unit conversion between unit systems" and "Deterministic calculated markers" to the report page.
+
+#### Scenario: A converted result keeps its reported value on the report page
+- **WHEN** the owner asks for a result in a unit for which the API returns a conversion
+- **THEN** the converted value is shown with its unit and its source
+- **AND** the reported value and unit remain on screen
+
+#### Scenario: No conversion known is said in plain words on the report page
+- **WHEN** the API answers that the result was not converted
+- **THEN** the page says that no conversion is known and shows the value as reported
+
+#### Scenario: A calculated marker lists inputs and dates on the report page
+- **WHEN** the API returns a computed marker
+- **THEN** the page shows its name, its value, the label calculated, and each input with its collected and reported dates
+
+#### Scenario: A not computable marker shows no value on the report page
+- **WHEN** the API returns a marker that is not computable
+- **THEN** the page shows no number for it and names the missing input

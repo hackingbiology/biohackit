@@ -358,3 +358,99 @@ export async function setValidationState(
   if (res.status !== 200 || typeof body.id !== "number") return { kind: "error" };
   return { kind: "ok", result: body as unknown as ReportResult };
 }
+
+export interface MarkerSource {
+  name: string;
+  version: string;
+  url: string;
+}
+
+/** GET /api/labs/results/<id>/convert/ (openspec/contracts/m02/api.json, ResultConversion). */
+export interface ResultConversion {
+  result_id: number;
+  reported_value: string;
+  reported_unit: string;
+  value: string;
+  unit: string;
+  converted: boolean;
+  reason: "same_unit" | "no_conversion_known" | null;
+  conversion_source: MarkerSource | null;
+}
+
+export type ConversionOutcome =
+  | { kind: "ok"; conversion: ResultConversion }
+  | { kind: "invalid"; detail: string }
+  | { kind: "not_found" | "unauthorised" | "too_many" | "error" };
+
+/** One result in a UCUM unit the user typed; only a stored, sourced conversion is used by the API. */
+export async function fetchResultConversion(
+  resultId: number,
+  ucum: string,
+): Promise<ConversionOutcome> {
+  const res = await request(
+    "GET",
+    `/api/labs/results/${resultId}/convert/?unit=${encodeURIComponent(ucum)}`,
+  );
+  if (res.status === 404) return { kind: "not_found" };
+  if (res.status === 401 || res.status === 403) return { kind: "unauthorised" };
+  if (res.status === 429) return { kind: "too_many" };
+  const body = await readJson(res);
+  if (res.status === 400) return { kind: "invalid", detail: messages(body.unit)[0] ?? "" };
+  if (res.status !== 200 || typeof body.converted !== "boolean") return { kind: "error" };
+  return { kind: "ok", conversion: body as unknown as ResultConversion };
+}
+
+export interface CalculatedInput {
+  role: "numerator" | "denominator";
+  lab_result_id: number;
+  loinc_code: string;
+  value_used: string;
+  unit_used: string;
+  reported_value: string;
+  reported_unit: string;
+  collected_at: string | null;
+  reported_at: string | null;
+  converted: boolean;
+  conversion_source: MarkerSource | null;
+}
+
+export interface ComputedMarker {
+  name: string;
+  calculated: true;
+  source: MarkerSource;
+  status: "computed";
+  value: string;
+  unit_note: string;
+  inputs: CalculatedInput[];
+}
+
+export interface NotComputableMarker {
+  name: string;
+  calculated: true;
+  source: MarkerSource;
+  status: "not_computable";
+  value: null;
+  reasons: string[];
+}
+
+export type CalculatedMarker = ComputedMarker | NotComputableMarker;
+
+export type CalculatedOutcome =
+  | { kind: "ok"; markers: CalculatedMarker[] }
+  | { kind: "not_found" | "unauthorised" | "too_many" | "error" };
+
+/** GET /api/labs/reports/<id>/calculated/: every stored definition, computed by the API. */
+export async function fetchCalculatedMarkers(
+  reportId: number | string,
+): Promise<CalculatedOutcome> {
+  const res = await request(
+    "GET",
+    `/api/labs/reports/${encodeURIComponent(String(reportId))}/calculated/`,
+  );
+  if (res.status === 404) return { kind: "not_found" };
+  if (res.status === 401 || res.status === 403) return { kind: "unauthorised" };
+  if (res.status === 429) return { kind: "too_many" };
+  const body = await readJson(res);
+  if (res.status !== 200 || !Array.isArray(body.markers)) return { kind: "error" };
+  return { kind: "ok", markers: body.markers as CalculatedMarker[] };
+}

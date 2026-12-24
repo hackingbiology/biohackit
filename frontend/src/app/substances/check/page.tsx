@@ -151,8 +151,10 @@ export default function SubstanceCheckPage() {
     if (!extraction) return;
     const fresh = await run(() => getExtraction(extraction.id));
     if (fresh) {
+      moveOn.current = true;
       setStale(false);
       setExtraction(fresh);
+      notice.say(t.readAgainDone, false, true);
     }
   }
 
@@ -240,7 +242,7 @@ export default function SubstanceCheckPage() {
                 t={t}
                 item={item}
                 substances={substances}
-                locked={busy || committed}
+                locked={busy || committed || stale}
                 onCorrect={(i, substance) => void decide(i, { decision: "corrected", substance })}
                 onLeaveOut={(i) => void decide(i, { decision: "left_out" })}
               />

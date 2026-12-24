@@ -889,3 +889,11 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Q2197 (M03 TG-l part 5, default taken):** the frontend had no axe library for unit tests (only `@axe-core/playwright`, used by the mobile gate, which scans only a route's first screen). Default taken: **`axe-core` 4.13.0 (already in the pnpm store as a dependency of `@axe-core/playwright`) is added as a dev dependency and the unit tests run it on the form, the result view with decide controls and alert, and the committed view (colour contrast is left to the mobile gate, as jsdom has no layout)**. Should `jest-axe` be used instead?
 
 **Q2198 (M03 TG-l part 5, default taken):** the page lives under `/substances`, whose layout already requires sign-in. Default taken: **no own `layout.tsx` for `/substances/check`, so the guard is not wrapped twice**. Should every route repeat its own guard?
+
+**Q2220 (M02 TG-o part 4, default taken):** no list of UCUM units is stored in the client and the API has no endpoint that lists the stored units. Default taken: **the owner types the UCUM code; the API's own 400 sentence (or a fixed one) says when it is not a stored unit**. Should a read-only list of stored units be added to the API so the page can offer a picker?
+
+**Q2221 (M02 TG-o part 4, default taken):** the conversion value has up to 18 decimal places and a marker value up to 28 significant digits, "never rounded for display" by the API. Default taken: **the page shows the strings exactly as sent, with no rounding**. Should a rounded display be offered next to the full one?
+
+**Q2222 (M02 TG-o part 4, default taken):** the API gives no "SI" or "US" label for a unit (Q81). Default taken: **the page speaks of "another unit" and never labels a unit SI or US**. Should units be labelled once the API says which system they are in?
+
+**Q2223 (M02 TG-o part 4, default taken):** the `unit_note` of a computed marker is an English sentence from the API (not a UCUM code, not translated). Default taken: **it is shown as sent, after the label "Units:"; IT/ZH fall back to EN for the page strings anyway (Q86)**. Should the API send codes the page can translate?

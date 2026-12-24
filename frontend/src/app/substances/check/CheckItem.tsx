@@ -120,7 +120,14 @@ export function CheckItem({ t, item, substances, locked, onCorrect, onLeaveOut }
               </div>
             </div>
           ) : (
-            <Button id={`${prefix}-leave`} type="button" variant="secondary" onClick={() => askLeaveOut(true)} className="min-h-11">
+            <Button
+              id={`${prefix}-leave`}
+              type="button"
+              variant="secondary"
+              aria-disabled={locked}
+              onClick={() => !locked && askLeaveOut(true)}
+              className="min-h-11 aria-disabled:opacity-50"
+            >
               {t.leaveOutButton}
               <span className="sr-only"> ({item.submitted_name})</span>
             </Button>
