@@ -62,7 +62,7 @@ export function SessionsPanel({ t, therapy }: { t: TherapiesStrings; therapy: Th
   function onSaved(row: SessionRow) {
     writes.current += 1;
     saved.current.set(row.id, { row, at: writes.current });
-    setAnnounce(`${t.stateSaved} ${therapy.therapy_type_name} ${row.due_date} #${row.occurrence_index}, ${row.state} ${t.stateSetAt} ${row.state_set_at}`);
+    setAnnounce(`${t.stateSaved} ${therapy.therapy_type_name} ${row.due_date} #${row.occurrence_index}, ${row.state === null ? t.noState : (t.states[row.state] ?? row.state)} ${t.stateSetAt} ${row.state_set_at}`);
     setSessions((s) => (s.state === "idle" ? s : { ...s, rows: s.rows.map((x) => (x.id === row.id ? row : x)) }));
   }
 

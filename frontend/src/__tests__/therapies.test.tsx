@@ -469,3 +469,37 @@ test("switching the therapy type clears the missing-unit error", async () => {
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(screen.getByLabelText(`${t.unit}: Water temperature`)).not.toHaveAttribute("aria-invalid");
 });
+
+test("the focused state button keeps focus while the mark is saved, with no disabled attribute", async () => {
+  const user = await openSessions([sessionRow(1, null)]);
+  const group = await screen.findByRole("group", { name: "Cold plunge 2026-03-01 #1" });
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((r) => (release = r));
+  const real = global.fetch;
+  global.fetch = jest.fn(async (url: unknown, init?: RequestInit) => {
+    if (String(url).includes("therapy-sessions")) await gate;
+    return real(url as string, init);
+  }) as unknown as typeof fetch;
+  replies["POST /api/protocols/therapy-sessions/1/state/"] = { status: 200, body: sessionRow(1, "done") };
+  const done = within(group).getByRole("button", { name: "Done" });
+  await user.click(done);
+  await waitFor(() => expect(done).toHaveAttribute("aria-disabled", "true"));
+  expect(done).not.toBeDisabled();
+  expect(done).toHaveFocus();
+  await user.click(within(group).getByRole("button", { name: "Missed" }));
+  release();
+  await waitFor(() => expect(done).toHaveAttribute("aria-disabled", "false"));
+  expect(sent.filter((s) => s.path === "/api/protocols/therapy-sessions/1/state/")).toHaveLength(1);
+});
+
+test("the announcement after a save uses the translated state label, not the raw code", async () => {
+  const user = await openSessions([sessionRow(1, null)]);
+  const group = await screen.findByRole("group", { name: "Cold plunge 2026-03-01 #1" });
+  replies["POST /api/protocols/therapy-sessions/1/state/"] = {
+    status: 200,
+    body: { ...sessionRow(1, "partial"), state_set_at: "2026-03-01T08:00:00Z" },
+  };
+  await user.click(within(group).getByRole("button", { name: "Partial" }));
+  const status = await screen.findByText(new RegExp(`^${t.stateSaved}`));
+  expect(status).toHaveTextContent(`${t.stateSaved} Cold plunge 2026-03-01 #1, ${t.states.partial} ${t.stateSetAt}`);
+});

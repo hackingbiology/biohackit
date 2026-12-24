@@ -80,3 +80,21 @@ The system SHALL give a signed-in staff reviewer a static page `/substances/revi
 - **WHEN** the lists answer 403, 401 or fail, or an action answers 400, 404, 429, 401 or fails, or a list is empty
 - **THEN** a 403 shows a plain reviewers-only sentence and no list, a 401 links to sign-in, a 400 is shown as given, a 404 and a 429 get fixed sentences, and an empty queue or synonym list says so in words
 - **AND** a failed action says that nothing was changed
+
+### Requirement: Product label pages for the owner
+The system SHALL give a signed-in user a static page `/products`, with no route with a parameter, that works their own products on the existing owner endpoints only (`GET` and `POST /api/substances/products/`, `POST .../products/<id>/ingredients/`, `PATCH` and `DELETE .../products/<id>/ingredients/<ingredient id>/`) and `GET /api/substances/` for substance names only, with no backend change. The list SHALL show, for each product, its name, label source and label fetch date, and for each ingredient its substance name, its amount per unit exactly as the API returned the text, its unit, and its label source; an ingredient with no amount SHALL say "no amount on the label". The add-product form SHALL require a name, a label source and a fetch date and SHALL fill in no default date. An ingredient form SHALL offer the catalog substances with none preselected; an amount SHALL need a unit, and an amount without a unit SHALL be blocked in the form with an invalid mark and focus, and SHALL send no request. The substance of an ingredient SHALL NOT be changeable on edit, and removing an ingredient SHALL need a confirm step before any `DELETE` is sent. The page SHALL compute, round, sum, convert or seed no amount, unit, product or ingredient. A 400 SHALL be shown field by field as the API gave it, a 404 and a 429 as fixed sentences, a 401 with a link to sign-in, and a failed call or an empty list in plain language. Each action SHALL have one polite live region to which focus moves. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: A product is added with its label source and fetch date
+- **WHEN** a signed-in user fills in a name, a label source and a fetch date and adds the product
+- **THEN** the form has no default date and sends nothing while one of the three is empty, and says which is missing
+- **AND** the request carries exactly those three values, and the new product is listed with its label source and fetch date
+
+#### Scenario: An ingredient is declared, edited or removed with a unit or no amount
+- **WHEN** a user declares an ingredient by choosing a catalog substance, with an amount and a unit or with no amount, then edits it, then removes it
+- **THEN** no substance is preselected, an amount without a unit is blocked in the form and sends no request, and the API's amount text is shown as is, with no rounding or sum
+- **AND** the substance cannot be changed on edit, and the `DELETE` is sent only after the user confirms
+
+#### Scenario: The product pages refuse and fail in plain language
+- **WHEN** a call answers 400, 404, 429 or 401, or fails, or the product list is empty
+- **THEN** a 400 is shown field by field as the API gave it, a 404 and a 429 get fixed sentences, a 401 links to sign-in, and an empty list says so in words
+- **AND** each action is announced once in one polite live region to which focus moves, and a failed action says that nothing was changed

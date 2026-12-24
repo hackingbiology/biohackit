@@ -56,9 +56,9 @@ export function SessionControl({
             key={s}
             type="button"
             aria-pressed={session.state === s}
-            disabled={busy}
+            aria-disabled={busy}
             onClick={() => void pick(s)}
-            className="min-h-11 min-w-11 rounded border px-3 aria-pressed:bg-neutral-200 aria-pressed:font-semibold dark:aria-pressed:bg-neutral-700"
+            className="min-h-11 min-w-11 rounded border px-3 aria-disabled:opacity-50 aria-pressed:bg-neutral-200 aria-pressed:font-semibold dark:aria-pressed:bg-neutral-700"
           >
             {t.states[s]}
           </button>

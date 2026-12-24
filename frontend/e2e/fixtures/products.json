@@ -1,0 +1,29 @@
+{
+  "description": "Product and catalog answers for /products, so the mobile gate renders the add form, a product with an ingredient that has an amount and one with no amount, and the ingredient form. Placeholder names and values only, same shape as GET /api/substances/products/ and GET /api/substances/: none of it is real label data.",
+  "responses": [
+    {
+      "pathname": "/api/substances/products/",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "name": "Placeholder product",
+          "label_source": "https://example.invalid/placeholder/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "label_fetched_on": "2026-01-02",
+          "ingredients": [
+            { "id": 1, "substance": 1, "amount_per_unit": "1", "unit": "placeholder-unit", "label_source": "https://example.invalid/placeholder/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" },
+            { "id": 2, "substance": 2, "amount_per_unit": null, "unit": null, "label_source": "Placeholder source, not a real citation" }
+          ]
+        }
+      ]
+    },
+    {
+      "pathname": "/api/substances/",
+      "status": 200,
+      "body": [
+        { "id": 1, "name": "Placeholder substance A", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [] },
+        { "id": 2, "name": "Placeholder substance B", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [] }
+      ]
+    }
+  ]
+}

@@ -32,6 +32,12 @@
   { "route": "/offline", "path": "/offline" },
   { "route": "/onboarding", "path": "/onboarding" },
   {
+    "route": "/products",
+    "path": "/products",
+    "fixture": "products.json",
+    "expect": "select"
+  },
+  {
     "route": "/protocols",
     "path": "/protocols",
     "fixture": "protocols.json",

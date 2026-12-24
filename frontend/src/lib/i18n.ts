@@ -1755,6 +1755,7 @@ const moreEn: MoreStrings = {
   sections: [
     { href: "/substances", label: "Substances" },
     { href: "/therapies", label: "Therapies" },
+    { href: "/products", label: "Products" },
     { href: "/exercise", label: "Exercise" },
     { href: "/nutrition", label: "Nutrition" },
     { href: "/settings", label: "Settings" },
@@ -1903,4 +1904,128 @@ export const therapiesStrings: Record<Locale, TherapiesStrings> = {
   en: therapiesEn,
   it: therapiesEn,
   zh: therapiesEn,
+};
+
+export interface ProductsStrings {
+  lang: string;
+  title: string;
+  intro: string;
+  loading: string;
+  loadError: string;
+  signIn: string;
+  signInLink: string;
+  notFound: string;
+  tooMany: string;
+  saveError: string;
+  working: string;
+  addHeading: string;
+  productName: string;
+  labelSource: string;
+  fetchedOn: string;
+  addProduct: string;
+  productAdded: string;
+  needName: string;
+  needSource: string;
+  needDate: string;
+  listHeading: string;
+  noProducts: string;
+  labelFrom: string;
+  fetched: string;
+  noIngredients: string;
+  ingredientsHeading: string;
+  noAmount: string;
+  perUnit: string;
+  noUnit: string;
+  ingredientSource: string;
+  substance: string;
+  chooseSubstance: string;
+  noCatalog: string;
+  amount: string;
+  amountHint: string;
+  unit: string;
+  addIngredient: string;
+  ingredientAdded: string;
+  needSubstance: string;
+  needUnit: string;
+  edit: string;
+  save: string;
+  cancel: string;
+  ingredientSaved: string;
+  substanceFixed: string;
+  remove: string;
+  confirmRemove: string;
+  confirmYes: string;
+  ingredientRemoved: string;
+  nothingChanged: string;
+  fields: Record<string, string>;
+}
+
+const productsEn: ProductsStrings = {
+  lang: "en",
+  title: "Products",
+  intro:
+    "Your own products and the ingredients their labels declare. Every product and every ingredient carries the label it comes from. Amounts are shown exactly as stored: nothing is estimated, added up or converted.",
+  loading: "Loading…",
+  loadError: "Could not load your products. Try again later.",
+  signIn: "Please sign in to see your products.",
+  signInLink: "Sign in",
+  notFound: "This product or ingredient was not found. Reload the page.",
+  tooMany: "Too many requests. Wait a moment and try again.",
+  saveError: "This could not be saved. Nothing was changed.",
+  working: "Saving…",
+  addHeading: "Add a product",
+  productName: "Product name",
+  labelSource: "Label source",
+  fetchedOn: "Label fetch date",
+  addProduct: "Add product",
+  productAdded: "Product added.",
+  needName: "Give the product a name.",
+  needSource: "Say where the label comes from.",
+  needDate: "Give the date you fetched the label.",
+  listHeading: "Your products",
+  noProducts: "You have not added a product yet.",
+  labelFrom: "Label source:",
+  fetched: "fetched on",
+  noIngredients: "No ingredients declared yet.",
+  ingredientsHeading: "Ingredients",
+  noAmount: "no amount on the label",
+  perUnit: "per unit",
+  noUnit: "no unit",
+  ingredientSource: "Label source:",
+  substance: "Substance",
+  chooseSubstance: "Choose a substance",
+  noCatalog: "The substance catalog is empty, so no ingredient can be declared yet.",
+  amount: "Amount per unit",
+  amountHint: "As printed on the label, for example 500 or 0.25. Leave empty if the label gives no amount.",
+  unit: "Unit",
+  addIngredient: "Declare ingredient",
+  ingredientAdded: "Ingredient declared.",
+  needSubstance: "Choose a substance.",
+  needUnit: "Give a unit for the amount, or empty the amount.",
+  edit: "Edit",
+  save: "Save",
+  cancel: "Cancel",
+  ingredientSaved: "Ingredient saved.",
+  substanceFixed: "The substance cannot be changed. Remove this ingredient and declare another.",
+  remove: "Remove",
+  confirmRemove: "Remove this ingredient from the product?",
+  confirmYes: "Yes, remove",
+  ingredientRemoved: "Ingredient removed.",
+  nothingChanged: "Nothing was changed.",
+  fields: {
+    name: "Name",
+    label_source: "Label source",
+    label_fetched_on: "Fetch date",
+    substance: "Substance",
+    amount_per_unit: "Amount per unit",
+    unit: "Unit",
+    detail: "Request",
+  },
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const productsStrings: Record<Locale, ProductsStrings> = {
+  en: productsEn,
+  it: productsEn,
+  zh: productsEn,
 };
