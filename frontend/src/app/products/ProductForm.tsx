@@ -15,7 +15,7 @@ import { Notice, problemText, useNotice } from "./notice";
 type Field = "name" | "label_source" | "label_fetched_on";
 
 /** Add a product. Name, label source and fetch date are all required; no date is filled in. */
-export function ProductForm({ t, onAdded }: { t: ProductsStrings; onAdded: () => Promise<void> }) {
+export function ProductForm({ t, onAdded }: { t: ProductsStrings; onAdded: () => Promise<boolean> }) {
   const [name, setName] = useState("");
   const [source, setSource] = useState("");
   const [date, setDate] = useState("");
@@ -42,8 +42,8 @@ export function ProductForm({ t, onAdded }: { t: ProductsStrings; onAdded: () =>
         setName("");
         setSource("");
         setDate("");
-        await onAdded();
-        notice.say(t.productAdded);
+        const fresh = await onAdded();
+        notice.say(fresh ? t.productAdded : `${t.productAdded} ${t.refreshFailed}`);
       } else {
         const p = problemText(t, res);
         notice.say(p.text, p.signIn);

@@ -28,16 +28,22 @@ export default function ProductsPage() {
   useDocumentTitle(t.title);
   const [loaded, setLoaded] = useState<Loaded>({ state: "loading" });
 
-  const load = useCallback(async () => {
+  // Resolves true when the list was read again. A failed read keeps the last ready data, so a change that was
+  // saved is not hidden behind a load error; the caller then says the list could not be refreshed.
+  const load = useCallback(async (): Promise<boolean> => {
+    const failed = (prev: Loaded): Loaded => (prev.state === "ready" ? prev : { state: "error" });
     try {
       const [products, substances] = await Promise.all([fetchProducts(), fetchSubstances()]);
-      if (products.status === 401 || products.status === 403) setLoaded({ state: "signed-out" });
-      else if (products.data && substances.data)
+      if (products.data && substances.data) {
         setLoaded({ state: "ready", products: products.data, substances: substances.data });
-      else setLoaded({ state: "error" });
+        return true;
+      }
+      const out = products.status === 401 || products.status === 403;
+      setLoaded((prev) => (out ? { state: "signed-out" } : failed(prev)));
     } catch {
-      setLoaded({ state: "error" });
+      setLoaded(failed);
     }
+    return false;
   }, []);
 
   useEffect(() => {

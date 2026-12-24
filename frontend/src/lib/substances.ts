@@ -6,7 +6,7 @@
 // Client for the substance catalog read and the name lookup (docs/api-substances.md). Types follow
 // backend/substances/views.py (`_substance_data`, `_code_data`, ResolveNameView). Values are shown as received.
 
-import { act, get, type Acted, type Fetched } from "@/lib/protocols";
+import { act, get, isObject, type Acted, type Fetched } from "@/lib/protocols";
 
 export interface SubstanceCode {
   id: number;
@@ -95,4 +95,58 @@ export function fetchSynonyms(): Promise<Fetched<Synonym[]>> {
 
 export function approveSynonym(id: number): Promise<Acted<Synonym>> {
   return act(`${SYNONYMS}${id}/approve/`, null, 200);
+}
+
+/** One name of a submitted list (backend/substances/views.py `_extraction_item_data`; the fields the page reads). */
+export interface ExtractionItem {
+  id: number;
+  submitted_name: string;
+  language: string;
+  status: "resolved" | "not_understood";
+  /** The catalog substance the name was recognised as. */
+  substance: number | null;
+  decision: "" | "corrected" | "left_out";
+  decided_substance: number | null;
+}
+
+/** `submitted`, `recognised` and `not_understood` are counted by the API; the page never counts. */
+export interface Extraction {
+  id: number;
+  committed_at: string | null;
+  submitted: number;
+  recognised: number;
+  not_understood: number;
+  items: ExtractionItem[];
+}
+
+export interface ExtractionEntry {
+  name: string;
+  /** Left out of the request when empty (the API does not use it to match, Q118). */
+  language?: string;
+}
+
+const EXTRACTIONS = "/api/substances/extractions/";
+
+/** The most names one check takes (`MAX_ENTRIES` in backend/substances/extraction.py, Q121). */
+export const MAX_CHECK_ENTRIES = 50;
+
+export function submitExtraction(entries: ExtractionEntry[]): Promise<Acted<Extraction>> {
+  return act(EXTRACTIONS, { entries }, 201);
+}
+
+export function getExtraction(id: number): Promise<Fetched<Extraction>> {
+  return get(`${EXTRACTIONS}${id}/`, isObject);
+}
+
+/** `substance` is sent for "corrected" only. */
+export function decideExtractionItem(
+  extraction: number,
+  item: number,
+  decision: { decision: "corrected"; substance: number } | { decision: "left_out" },
+): Promise<Acted<ExtractionItem>> {
+  return act(`${EXTRACTIONS}${extraction}/items/${item}/decide/`, decision, 200);
+}
+
+export function commitExtraction(id: number): Promise<Acted<Extraction>> {
+  return act(`${EXTRACTIONS}${id}/commit/`, null, 200);
 }

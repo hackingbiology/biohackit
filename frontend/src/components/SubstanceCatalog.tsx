@@ -28,6 +28,11 @@ export function SubstanceCatalog() {
       <h1 className="text-2xl font-bold">{t.heading}</h1>
       <p>{t.intro}</p>
       <p>
+        <Link href="/substances/check" className="underline">
+          {t.checkLink}
+        </Link>
+      </p>
+      <p>
         <Link href="/substances/review" className="underline">
           {t.reviewLink}
         </Link>

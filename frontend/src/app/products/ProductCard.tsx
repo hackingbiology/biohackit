@@ -31,7 +31,7 @@ export function ProductCard({
   t: ProductsStrings;
   product: Product;
   substances: Substance[];
-  reload: () => Promise<void>;
+  reload: () => Promise<boolean>;
 }) {
   const [editing, setEditing] = useState<number | null>(null);
   const [removing, setRemoving] = useState<number | null>(null);
@@ -73,9 +73,14 @@ export function ProductCard({
       if (res.data) {
         setEditing(null);
         setRemoving(null);
-        await reload();
-        notice.say(done);
-        return true; // stays locked until the reloaded product arrives, so a late second click cannot repeat the write
+        const fresh = await reload();
+        notice.say(fresh ? done : `${done} ${t.refreshFailed}`);
+        // Stays locked until the reloaded product arrives, so a late second click cannot repeat the write.
+        // With no reloaded product the card cannot be trusted to change, so it is unlocked.
+        if (fresh) return true;
+        running.current = false;
+        setBusy(false);
+        return true;
       }
       const p = problemText(t, res);
       notice.say(p.text, p.signIn);

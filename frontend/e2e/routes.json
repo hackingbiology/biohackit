@@ -62,6 +62,7 @@
     "fixture": "substances.json",
     "expect": "ul li ul li"
   },
+  { "route": "/substances/check", "path": "/substances/check", "expect": "textarea" },
   {
     "route": "/substances/review",
     "path": "/substances/review",

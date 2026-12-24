@@ -1576,6 +1576,7 @@ export interface SubstanceStrings {
   notUnderstood: string;
   reviewItem: string;
   reviewLink: string;
+  checkLink: string;
 }
 
 const substanceEn: SubstanceStrings = {
@@ -1617,6 +1618,7 @@ const substanceEn: SubstanceStrings = {
   notUnderstood: "This name was not understood. It has been queued for review by a person; nothing was guessed.",
   reviewItem: "Review item number:",
   reviewLink: "For reviewers: the review queue and synonym approval",
+  checkLink: "Check a list of names",
 };
 
 export const substanceStrings: Record<Locale, SubstanceStrings> = {
@@ -1957,6 +1959,7 @@ export interface ProductsStrings {
   confirmYes: string;
   ingredientRemoved: string;
   nothingChanged: string;
+  refreshFailed: string;
   fields: Record<string, string>;
 }
 
@@ -2012,6 +2015,7 @@ const productsEn: ProductsStrings = {
   confirmYes: "Yes, remove",
   ingredientRemoved: "Ingredient removed.",
   nothingChanged: "Nothing was changed.",
+  refreshFailed: "The list could not be refreshed, so it may be out of date. Reload the page to see it.",
   fields: {
     name: "Name",
     label_source: "Label source",
@@ -2028,4 +2032,104 @@ export const productsStrings: Record<Locale, ProductsStrings> = {
   en: productsEn,
   it: productsEn,
   zh: productsEn,
+};
+
+export interface CheckStrings {
+  lang: "en";
+  title: string;
+  heading: string;
+  intro: string;
+  namesLabel: string;
+  namesHint: string;
+  languageLabel: string;
+  languageHint: string;
+  checkButton: string;
+  working: string;
+  needNames: string;
+  tooManyNames: string;
+  catalogFailed: string;
+  summaryHeading: string;
+  submitted: string;
+  recognised: string;
+  notUnderstood: string;
+  itemsHeading: string;
+  recognisedAs: string;
+  correctedTo: string;
+  leftOut: string;
+  chooseLabel: string;
+  chooseSubstance: string;
+  needSubstance: string;
+  correctButton: string;
+  leaveOutButton: string;
+  confirmLeaveOut: string;
+  confirmYes: string;
+  cancel: string;
+  decided: string;
+  saveButton: string;
+  saveHint: string;
+  saved: string;
+  checkAnother: string;
+  signIn: string;
+  signInLink: string;
+  notFound: string;
+  tooMany: string;
+  failed: string;
+  nothingChanged: string;
+  refreshFailed: string;
+  readAgain: string;
+  backLink: string;
+}
+
+const checkEn: CheckStrings = {
+  lang: "en",
+  title: "Check a list of substances — biohack.it",
+  heading: "Check a list of substances",
+  intro:
+    "Paste substance names, one per line. Each name is matched exactly against the catalog, as in the name lookup; a name that is not matched is not guessed, and is queued for review by a person. You decide each name that was not understood, then save the list.",
+  namesLabel: "Substance names, one per line",
+  namesHint: "At most 50 names. Blank lines are ignored.",
+  languageLabel: "Language of the names (optional)",
+  languageHint: "For example en or it. It is sent with every name and does not change how names are matched.",
+  checkButton: "Check the list",
+  working: "Working…",
+  needNames: "Please type at least one name.",
+  tooManyNames: "Too many names. Please send at most 50 at a time.",
+  catalogFailed: "The catalog could not be read, so a name cannot be corrected now. You can still leave names out.",
+  summaryHeading: "Result",
+  submitted: "submitted",
+  recognised: "recognised",
+  notUnderstood: "not understood",
+  itemsHeading: "Names",
+  recognisedAs: "Recognised as",
+  correctedTo: "Corrected to",
+  leftOut: "Left out of the list.",
+  chooseLabel: "Correct to a substance",
+  chooseSubstance: "Choose a substance",
+  needSubstance: "Choose a substance.",
+  correctButton: "Use this substance",
+  leaveOutButton: "Leave this name out",
+  confirmLeaveOut: "Leave this name out of the list?",
+  confirmYes: "Yes, leave it out",
+  cancel: "Cancel",
+  decided: "Decision saved. The same name elsewhere in the list follows it.",
+  saveButton: "Save the list",
+  saveHint: "Decide every name that was not understood to save the list.",
+  saved: "The list is saved. It cannot be changed any more.",
+  checkAnother: "Check another list",
+  signIn: "Please sign in again.",
+  signInLink: "Sign in",
+  notFound: "This list was not found.",
+  tooMany: "Too many requests in a short time. Please wait a minute and try again.",
+  failed: "That did not work. Please try again.",
+  nothingChanged: "Nothing was changed.",
+  refreshFailed: "Your decision was saved, but the list could not be refreshed. Press “Read the list again” to see it.",
+  readAgain: "Read the list again",
+  backLink: "Back to the substance catalog",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const checkStrings: Record<Locale, CheckStrings> = {
+  en: checkEn,
+  it: checkEn,
+  zh: checkEn,
 };

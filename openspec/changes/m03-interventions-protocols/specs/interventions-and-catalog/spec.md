@@ -98,3 +98,21 @@ The system SHALL give a signed-in user a static page `/products`, with no route 
 - **WHEN** a call answers 400, 404, 429 or 401, or fails, or the product list is empty
 - **THEN** a 400 is shown field by field as the API gave it, a 404 and a 429 get fixed sentences, a 401 links to sign-in, and an empty list says so in words
 - **AND** each action is announced once in one polite live region to which focus moves, and a failed action says that nothing was changed
+
+### Requirement: Substance list check page for signed-in users
+The system SHALL give a signed-in user a static page `/substances/check`, linked from `/substances` and with no route with a parameter, that checks a pasted list of substance names on the existing extraction endpoints only (`POST /api/substances/extractions/`, `GET .../extractions/<id>/`, `POST .../extractions/<id>/items/<item id>/decide/`, `POST .../extractions/<id>/commit/`) and `GET /api/substances/` for substance names only, with no backend change. The page SHALL take one name per line and an optional language, SHALL send nothing for an empty list, and SHALL show the counts "submitted", "recognised" and "not understood" exactly as the API returned them, in one polite live region, with the status of each name. Each name that was not understood SHALL be corrected to a catalog substance, with none preselected, or confirmed as left out after a confirm step before any request is sent; a name decided once SHALL show the decision the API applied to the same normalised name elsewhere in the list. The page SHALL offer Save only when no name is left undecided, and a saved list SHALL be read-only. The page SHALL match, count, compute or invent nothing, SHALL create no synonym, and SHALL offer no editing of proposed fields. A refusal SHALL be shown as the API's sentence without its field name, a 404 and a 429 as fixed sentences, a 401 with a link to sign-in, and a failed call in plain language saying that nothing was changed. Each action SHALL be announced in one polite live region to which focus moves. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.
+
+#### Scenario: The list check shows submitted, recognised and not understood
+- **WHEN** a signed-in user pastes names, one per line, with or without a language, and checks the list
+- **THEN** nothing is sent for an empty list, the request carries one entry per non-blank line, and the counts are the API's own
+- **AND** each name is listed with its status, a recognised name with its substance name
+
+#### Scenario: A not-understood name is corrected or left out
+- **WHEN** a user corrects a name that was not understood to a catalog substance, or leaves it out after the confirm step, and then saves the list
+- **THEN** no substance is preselected, a correction without a chosen substance sends nothing, and no request leaves the page before the confirm step
+- **AND** the same normalised name elsewhere in the list shows the same decision, Save is offered only when nothing is undecided, and a saved list cannot be changed
+
+#### Scenario: The list check refuses and fails in plain language
+- **WHEN** a call answers 400, 404, 429 or 401, or fails, or the catalog cannot be read
+- **THEN** a 400 such as "Decide the 1 name(s) not understood before saving." is shown as the API gave it, a 404 and a 429 get fixed sentences, a 401 links to sign-in, and a failed call says that nothing was changed
+- **AND** each action is announced once in one polite live region to which focus moves, and without the catalog a name can still be left out

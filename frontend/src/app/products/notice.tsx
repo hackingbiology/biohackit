@@ -14,6 +14,8 @@ export interface Msg {
   text: string;
   signIn: boolean;
   id: number;
+  /** A quiet message is announced without moving focus, so focus stays where the user is working. */
+  quiet?: boolean;
 }
 
 /** The words for a refused request: sign-in for 401/403, fixed sentences for 404 and 429, the API's fields for a 400. */
@@ -31,22 +33,24 @@ export function problemText(t: ProductsStrings, res: Reply<unknown>): { text: st
 export function useNotice() {
   const [msg, setMsg] = useState<Msg | null>(null);
   const count = useRef(0);
-  const say = (text: string, signIn = false) => {
+  const say = (text: string, signIn = false, quiet = false) => {
     count.current += 1;
-    setMsg({ text, signIn, id: count.current });
+    setMsg({ text, signIn, id: count.current, quiet });
   };
-  return { msg, say };
+  const clear = () => setMsg(null);
+  return { msg, say, clear };
 }
 
 /** The one polite live region of an action. Focus moves to it when it gets a message (WCAG 3.3.1, 4.1.3). */
-export function Notice({ t, msg }: { t: ProductsStrings; msg: Msg | null }) {
+export function Notice({ t, msg }: { t: { signInLink: string }; msg: Msg | null }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (msg) ref.current?.focus();
+    if (msg && !msg.quiet) ref.current?.focus();
   }, [msg]);
   return (
     <p ref={ref} role="status" tabIndex={-1} className="text-sm">
-      {msg?.text}
+      {/* A quiet message is a new node each time, so the same words are announced again (WCAG 4.1.3). */}
+      {msg?.quiet ? <span key={msg.id}>{msg.text}</span> : msg?.text}
       {msg?.signIn && (
         <>
           {" "}

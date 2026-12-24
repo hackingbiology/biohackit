@@ -264,3 +264,30 @@ test("focus moves into the edit form and the confirm group, and returns to the o
   await user.click(screen.getByRole("button", { name: t.cancel }));
   expect(screen.getByRole("button", { name: `${t.remove} (Alpha)` })).toHaveFocus();
 });
+
+// scenario: interventions-and-catalog::the-product-pages-refuse-and-fail-in-plain-language
+test("a saved change whose reload fails keeps the list and says the list could not be refreshed", async () => {
+  const user = await withProduct([ingredient(3, 1, "500", "mg")]);
+  replies[`PATCH ${PRODUCTS}5/ingredients/3/`] = { status: 200, body: ingredient(3, 1, "500", "mg") };
+  replies[`GET ${PRODUCTS}`] = { status: 500, body: {} };
+  await user.click(screen.getByRole("button", { name: `${t.edit} (Alpha)` }));
+  await user.click(screen.getByRole("button", { name: t.save }));
+  expect(await screen.findByText(`${t.ingredientSaved} ${t.refreshFailed}`)).toHaveFocus();
+  expect(screen.getByRole("heading", { name: "Product P" })).toBeInTheDocument();
+  expect(screen.queryByText(t.loadError)).toBeNull();
+});
+
+// scenario: interventions-and-catalog::the-product-pages-refuse-and-fail-in-plain-language
+test("an added product whose reload fails keeps the form and says the list could not be refreshed", async () => {
+  const user = userEvent.setup();
+  render(<ProductsPage />);
+  await user.type(await screen.findByLabelText(t.productName), "Product P");
+  await user.type(screen.getByLabelText(t.labelSource), "Label of product P");
+  await user.type(screen.getByLabelText(t.fetchedOn), "2026-02-03");
+  replies[`POST ${PRODUCTS}`] = { status: 201, body: product([]) };
+  replies[`GET ${PRODUCTS}`] = { status: 500, body: {} };
+  await user.click(screen.getByRole("button", { name: t.addProduct }));
+  expect(await screen.findByText(`${t.productAdded} ${t.refreshFailed}`)).toHaveFocus();
+  expect(screen.getByLabelText(t.productName)).toBeInTheDocument();
+  expect(screen.queryByText(t.loadError)).toBeNull();
+});
