@@ -65,7 +65,16 @@ export interface TherapyInput {
 }
 
 /** Known backend refusals as plain words; null for any other text. */
-function plainRefusal(message: string): string | null {
+function plainRefusal(message: string, key: string): string | null {
+  if (message.startsWith("must be a date") && (key === "from" || key === "to"))
+    return key === "from" ? "Give the first day of the window." : "Give the last day of the window.";
+  const ahead = /^sessions can be created up to (\d+) days ahead \(until (\S+)\)$/.exec(message);
+  if (ahead) return `Sessions can be created up to ${ahead[1]} days ahead, until ${ahead[2]}. Choose an earlier last day.`;
+  const back = /^sessions can be created up to (\d+) days back \(from (\S+)\)$/.exec(message);
+  if (back) return `Sessions can be created up to ${back[1]} days back, from ${back[2]}. Choose a later first day.`;
+  const cap = /^a therapy can store at most (\d+) sessions$/.exec(message);
+  if (cap) return `A therapy can store at most ${cap[1]} sessions. This window would go over that, so choose a shorter one.`;
+  if (message.startsWith("state must be one of")) return "Choose done, partial, skipped or missed.";
   if (message === "name is required") return "Give the therapy type a name.";
   if (message === "parameter name is required") return "Every parameter needs a name.";
   if (message === "parameter unit is required") return "Every parameter needs a unit.";
@@ -91,7 +100,7 @@ function refusalOf(body: unknown): string {
   for (const [key, value] of Object.entries(body)) {
     const message = typeof value === "string" ? value : Array.isArray(value) ? value[0] : null;
     if (typeof message !== "string") continue;
-    return plainRefusal(message) ?? (key === "detail" ? message : `${key}: ${message}`);
+    return plainRefusal(message, key) ?? (key === "detail" ? message : `${key}: ${message}`);
   }
   return "";
 }
@@ -101,6 +110,7 @@ async function call<T>(
   path: string,
   fits: (body: unknown) => boolean,
   payload?: unknown,
+  okStatus: number = method === "POST" ? 201 : 200,
 ): Promise<Fetched<T>> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method === "POST") {
@@ -119,7 +129,7 @@ async function call<T>(
   } catch {
     body = null;
   }
-  const ok = res.status === (method === "POST" ? 201 : 200) && fits(body);
+  const ok = res.status === okStatus && fits(body);
   return {
     status: res.status,
     data: ok ? (body as T) : null,
@@ -150,3 +160,17 @@ export const fetchSessions = (therapyId: number, page: number) =>
     "/therapies/" + therapyId + "/sessions/?page=" + page,
     (b) => isObject(b) && Array.isArray(b.results) && b.results.every(isSessionRow),
   );
+
+/** Create the missing sessions of a date window, all pending; the reply lists the window's sessions (200). */
+export const generateSessions = (therapyId: number, from: string, to: string) =>
+  call<SessionRow[]>(
+    "POST",
+    "/therapies/" + therapyId + "/sessions/",
+    (b) => Array.isArray(b) && b.every(isSessionRow),
+    { from, to },
+    200,
+  );
+
+/** Mark one session done, partial, skipped or missed (200). The API has no way to clear a state. */
+export const setSessionState = (sessionId: number, state: string) =>
+  call<SessionRow>("POST", "/therapy-sessions/" + sessionId + "/state/", isSessionRow, { state }, 200);

@@ -31,6 +31,10 @@ function valuesOf(type: TherapyType, typed: Typed[]): ValueRow[] {
   );
 }
 
+/** Index of the first parameter that has a value but no unit, or -1. */
+const firstMissingUnit = (type: TherapyType, typed: Typed[]): number =>
+  type.parameters.findIndex((_, i) => typed[i]?.value.trim() && !typed[i].unit.trim());
+
 /** Set up a therapy of one of the user's types: cadence, start date and, per parameter, a value with its unit. */
 export function TherapyForm({
   t,
@@ -51,6 +55,7 @@ export function TherapyForm({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const [done, setDone] = useState(false);
+  const [badUnit, setBadUnit] = useState(-1);
 
   if (types.length === 0) return <p>{t.needType}</p>;
   const type = types.find((x) => String(x.id) === typeId);
@@ -60,20 +65,34 @@ export function TherapyForm({
     const next = types.find((x) => String(x.id) === id);
     setTyped((next?.parameters ?? []).map(() => ({ value: "", unit: "" })));
     setDone(false);
+    setBadUnit(-1);
+    setProblem("");
   };
-  const editTyped = (i: number, change: Partial<Typed>) =>
+  const editTyped = (i: number, change: Partial<Typed>) => {
     setTyped(typed.map((x, at) => (at === i ? { ...x, ...change } : x)));
+    if (i === badUnit && change.unit?.trim()) {
+      setBadUnit(-1);
+      setProblem("");
+    }
+  };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setProblem("");
     setDone(false);
+    setBadUnit(-1);
     if (!type) return setProblem(t.chooseType);
     if (mode === "") return setProblem(t.needMode);
     if (mode === "days_of_week" && days.length === 0) return setProblem(t.needDays);
     if (!start) return setProblem(t.needStart);
+    const missing = firstMissingUnit(type, typed);
+    if (missing >= 0) {
+      setBadUnit(missing);
+      setProblem(`${t.needUnitFor} ${type.parameters[missing].name}.`);
+      document.getElementById(`therapy-unit-${missing}`)?.focus();
+      return;
+    }
     const values = valuesOf(type, typed);
-    if (values.some((v) => !v.unit)) return setProblem(t.needUnit);
     const cadence: Cadence = {
       mode,
       times_per_day: numberOrText(times),
@@ -216,7 +235,10 @@ export function TherapyForm({
                   autoComplete="off"
                   value={typed[i]?.unit ?? ""}
                   onChange={(e) => editTyped(i, { unit: e.target.value })}
-                  aria-describedby={`therapy-unit-${i}-hint`}
+                  aria-invalid={badUnit === i ? true : undefined}
+                  aria-describedby={
+                    badUnit === i ? `therapy-unit-${i}-hint therapy-problem` : `therapy-unit-${i}-hint`
+                  }
                   className={fieldClass}
                 />
                 <p id={`therapy-unit-${i}-hint`} className="text-sm text-slate-600 dark:text-slate-300">
@@ -228,7 +250,7 @@ export function TherapyForm({
         </fieldset>
       )}
       {problem && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+        <p id="therapy-problem" role="alert" className="text-sm text-red-700 dark:text-red-300">
           {problem}
         </p>
       )}

@@ -1798,7 +1798,7 @@ export interface TherapiesStrings {
   value: string;
   unit: string;
   definedUnit: string;
-  needUnit: string;
+  needUnitFor: string;
   needStart: string;
   needMode: string;
   needDays: string;
@@ -1813,11 +1813,22 @@ export interface TherapiesStrings {
   sessionsLoading: string;
   sessionsError: string;
   noSessions: string;
-  dueOn: string;
   noState: string;
   states: Record<string, string>;
   nextPage: string;
   working: string;
+  createLegend: string;
+  fromDate: string;
+  toDate: string;
+  createSessions: string;
+  needWindow: string;
+  sessionsCreated: string;
+  noneInWindow: string;
+  windowReversed: string;
+  stateSetAt: string;
+  stateSaved: string;
+  sessionGone: string;
+  tooMany: string;
 }
 
 const therapiesEn: TherapiesStrings = {
@@ -1855,7 +1866,7 @@ const therapiesEn: TherapiesStrings = {
   value: "Value",
   unit: "Unit",
   definedUnit: "unit of this parameter:",
-  needUnit: "Give a unit for each value you enter.",
+  needUnitFor: "Give a unit for the value of",
   needStart: "Give a start date.",
   needMode: "Choose how often.",
   needDays: "Choose at least one weekday.",
@@ -1870,11 +1881,22 @@ const therapiesEn: TherapiesStrings = {
   sessionsLoading: "Loading sessions…",
   sessionsError: "Could not load the sessions.",
   noSessions: "No sessions are stored for this therapy.",
-  dueOn: "Due",
   noState: "No state",
   states: { done: "Done", partial: "Partial", skipped: "Skipped", missed: "Missed" },
   nextPage: "Next sessions",
   working: "Saving…",
+  createLegend: "Create sessions for a window",
+  fromDate: "First day",
+  toDate: "Last day",
+  createSessions: "Create sessions",
+  needWindow: "Give the first and the last day.",
+  sessionsCreated: "Sessions for this window are stored, none marked yet unless you marked them.",
+  noneInWindow: "No sessions fall in this window. Check the days and the therapy start date.",
+  windowReversed: "The first day must not be after the last day.",
+  stateSetAt: "set at",
+  stateSaved: "State saved.",
+  sessionGone: "This therapy or session was not found. Reload the page.",
+  tooMany: "Too many requests. Wait a moment and try again.",
 };
 
 export const therapiesStrings: Record<Locale, TherapiesStrings> = {
