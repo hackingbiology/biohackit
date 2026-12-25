@@ -454,3 +454,34 @@ export async function fetchCalculatedMarkers(
   if (res.status !== 200 || !Array.isArray(body.markers)) return { kind: "error" };
   return { kind: "ok", markers: body.markers as CalculatedMarker[] };
 }
+
+export interface PanelMarker {
+  biomarker_id: number;
+  loinc_code: string;
+}
+
+/** One organ-system panel (openspec/contracts/m02/api.json, PanelCompleteness). */
+export interface PanelCompleteness {
+  name: string;
+  source: MarkerSource;
+  expected_count: number;
+  present_count: number;
+  present: PanelMarker[];
+  missing: PanelMarker[];
+  last_collected_at: string | null;
+  age_days: number | null;
+  sparse: boolean;
+}
+
+export type CompletenessOutcome =
+  | { kind: "ok"; panels: PanelCompleteness[] }
+  | { kind: "unauthorised" | "error" };
+
+/** GET /api/labs/completeness/: per panel, how many expected markers have a result. */
+export async function fetchCompleteness(): Promise<CompletenessOutcome> {
+  const res = await request("GET", "/api/labs/completeness/");
+  if (res.status === 401 || res.status === 403) return { kind: "unauthorised" };
+  const body = await readJson(res);
+  if (res.status !== 200 || !Array.isArray(body.panels)) return { kind: "error" };
+  return { kind: "ok", panels: body.panels as PanelCompleteness[] };
+}

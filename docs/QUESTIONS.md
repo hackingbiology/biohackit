@@ -897,3 +897,11 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Q2222 (M02 TG-o part 4, default taken):** the API gives no "SI" or "US" label for a unit (Q81). Default taken: **the page speaks of "another unit" and never labels a unit SI or US**. Should units be labelled once the API says which system they are in?
 
 **Q2223 (M02 TG-o part 4, default taken):** the `unit_note` of a computed marker is an English sentence from the API (not a UCUM code, not translated). Default taken: **it is shown as sent, after the label "Units:"; IT/ZH fall back to EN for the page strings anyway (Q86)**. Should the API send codes the page can translate?
+
+**Q2245 (M02 TG-h part 2, default taken):** how to word "last updated" from `age_days`. Default taken: **up to 30 days in days ("3 days ago", "today"), from 31 days whole months = floor(age_days / 30) ("4 months ago"), through `Intl.RelativeTimeFormat` in English; computed from `age_days` only, never from the clock**. Should the page use calendar months or years for old data?
+
+**Q2246 (M02 TG-h part 2, default taken):** the task asks for the panel source "citation and fetch date", but `PanelCompleteness.source` carries only name, version and url (openspec/contracts/m02/api.json). Default taken: **the page shows name, version and url inside a details element and no fetch date**. Should the API add the fetch date?
+
+**Q2247 (M02 TG-h part 2, default taken):** the API gives LOINC codes only, no marker names. Default taken: **markers are listed by LOINC code, as the task says; no name is invented**. Should the API return a display name per marker?
+
+**Q2248 (M02 TG-h part 2, default taken):** no panels are seeded (Q84). Default taken: **the empty state says "No organ-system groupings are defined yet, so there is nothing to show."** Should it also say who defines the groupings?

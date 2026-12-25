@@ -725,6 +725,23 @@ export interface LabStrings {
   calcRoleNumerator: string;
   calcRoleDenominator: string;
   calcReasons: Record<string, string>;
+  complLink: string;
+  complTitle: string;
+  complIntro: string;
+  complLoading: string;
+  complHeading: string;
+  complNoDate: string;
+  complSparse: string;
+  complPresent: string;
+  complMissing: string;
+  complNone: string;
+  complSource: string;
+  complSourceLine: string;
+  complEmpty: string;
+  complSignIn: string;
+  complError: string;
+  complRetry: string;
+  complFuture: string;
 }
 
 const labEn: LabStrings = {
@@ -878,6 +895,23 @@ const labEn: LabStrings = {
     "unit_not_convertible:denominator": "The denominator result is in a unit with no stored conversion.",
     "denominator_zero": "The denominator result is zero.",
   },
+  complLink: "See how complete your results are",
+  complTitle: "Completeness by organ system",
+  complIntro: "For each organ-system group, how many of its expected markers you have a result for, and how recent the newest one is.",
+  complLoading: "Loading…",
+  complHeading: "{name}: {present}/{expected}, last updated {when}",
+  complNoDate: "no dated result yet",
+  complSparse: "Sparse data: some expected markers are missing",
+  complPresent: "Markers with a result (LOINC code)",
+  complMissing: "Markers without a result (LOINC code)",
+  complNone: "none",
+  complSource: "Source of this group",
+  complSourceLine: "{name} {version} — {url}",
+  complEmpty: "No organ-system groupings are defined yet, so there is nothing to show.",
+  complSignIn: "Please sign in to see your completeness.",
+  complError: "We could not load your completeness. Please try again.",
+  complRetry: "Try again",
+  complFuture: "dated in the future",
 };
 
 // IT and ZH fall back to EN until translated (Q86).
@@ -1838,6 +1872,7 @@ const moreEn: MoreStrings = {
     { href: "/substances", label: "Substances" },
     { href: "/therapies", label: "Therapies" },
     { href: "/products", label: "Products" },
+    { href: "/labs/completeness", label: "Lab completeness" },
     { href: "/exercise", label: "Exercise" },
     { href: "/nutrition", label: "Nutrition" },
     { href: "/settings", label: "Settings" },

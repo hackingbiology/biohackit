@@ -13,6 +13,12 @@
     "fixture": "exercise.json",
     "expect": "input#exercise-hiit"
   },
+  {
+    "route": "/labs/completeness",
+    "path": "/labs/completeness",
+    "fixture": "lab-completeness.json",
+    "expect": "details"
+  },
   { "route": "/labs/import", "path": "/labs/import" },
   { "route": "/labs/new", "path": "/labs/new" },
   {

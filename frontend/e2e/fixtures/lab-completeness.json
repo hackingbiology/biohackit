@@ -1,0 +1,27 @@
+{
+  "description": "One sparse panel for /labs/completeness so the mobile gate renders a panel section instead of the empty state. Placeholder values: the group name, LOINC codes and source are not real.",
+  "responses": [
+    {
+      "pathname": "/api/labs/completeness/",
+      "status": 200,
+      "body": {
+        "panels": [
+          {
+            "name": "Group A",
+            "source": { "name": "Source X", "version": "1", "url": "https://example.org/x" },
+            "expected_count": 3,
+            "present_count": 1,
+            "present": [{ "biomarker_id": 1, "loinc_code": "0000-0" }],
+            "missing": [
+              { "biomarker_id": 2, "loinc_code": "0000-1" },
+              { "biomarker_id": 3, "loinc_code": "0000-2" }
+            ],
+            "last_collected_at": "2026-01-02T03:04:05Z",
+            "age_days": 125,
+            "sparse": true
+          }
+        ]
+      }
+    }
+  ]
+}

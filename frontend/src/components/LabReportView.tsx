@@ -416,6 +416,9 @@ export function LabReportView() {
         </Link>{" "}
         <Link href="/labs/new" className="underline">
           {t.newLink}
+        </Link>{" "}
+        <Link href="/labs/completeness" className="underline">
+          {t.complLink}
         </Link>
       </p>
     </main>
