@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// biohack.it — open-source biohacking platform
+// Copyright (C) HackingBiology 2026 — https://biohack.it
+// Full license text: https://www.gnu.org/licenses/agpl-3.0.html
+
+// Client for GET /api/daily-log/intakes/?date= and POST /api/daily-log/intakes/<id>/state/
+// (backend/protocols/daily_schedule.py, daily_log_views.py). The dose and slot are read from the
+// plan; the POST body holds the state and, for a partial intake only, an amount and a unit.
+
+import { csrfToken } from "@/lib/allauth";
+import { isObject } from "@/lib/nutrition";
+import type { Fetched } from "@/lib/protocols";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+export const INTAKE_STATES = ["done", "partial", "skipped", "missed"] as const;
+export type IntakeState = (typeof INTAKE_STATES)[number];
+
+export interface IntakeDose {
+  amount: string;
+  unit: string;
+  basis: "absolute" | "per_body_weight";
+}
+
+export interface Intake {
+  id: number;
+  intervention: string;
+  slot: string;
+  dose: IntakeDose;
+  state: string | null;
+}
+
+export interface IntakeGroup {
+  slot: string;
+  intakes: Intake[];
+}
+
+export interface IntakeDay {
+  date: string;
+  groups: IntakeGroup[];
+}
+
+export interface SavedState {
+  id: number;
+  state: string | null;
+  amount: string | null;
+  unit: string;
+}
+
+export function isIntakeState(value: string): value is IntakeState {
+  return (INTAKE_STATES as readonly string[]).includes(value);
+}
+
+function isDose(value: unknown): value is IntakeDose {
+  return (
+    isObject(value) &&
+    typeof value.amount === "string" &&
+    typeof value.unit === "string" &&
+    (value.basis === "absolute" || value.basis === "per_body_weight")
+  );
+}
+
+function isIntake(value: unknown): value is Intake {
+  return (
+    isObject(value) &&
+    typeof value.id === "number" &&
+    typeof value.intervention === "string" &&
+    typeof value.slot === "string" &&
+    isDose(value.dose) &&
+    (value.state === null || typeof value.state === "string")
+  );
+}
+
+function isGroup(value: unknown): value is IntakeGroup {
+  return (
+    isObject(value) &&
+    typeof value.slot === "string" &&
+    Array.isArray(value.intakes) &&
+    value.intakes.every(isIntake)
+  );
+}
+
+const isDay = (body: unknown): body is IntakeDay =>
+  isObject(body) &&
+  typeof body.date === "string" &&
+  Array.isArray(body.groups) &&
+  body.groups.every(isGroup);
+
+const isSaved = (body: unknown): body is SavedState =>
+  isObject(body) &&
+  typeof body.id === "number" &&
+  (body.state === null || typeof body.state === "string") &&
+  (body.amount === null || typeof body.amount === "string") &&
+  typeof body.unit === "string";
+
+async function readBody(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/** The text of a 400 body (`{"detail": ...}` or `{"date": ...}`), else "". */
+function refusalOf(body: unknown): string {
+  if (!isObject(body)) return "";
+  for (const value of Object.values(body)) {
+    const message = Array.isArray(value) ? value[0] : value;
+    if (typeof message === "string") return message;
+  }
+  return "";
+}
+
+/** Due intakes of one day (YYYY-MM-DD), grouped by slot, with the dose and unit of the plan. */
+export async function fetchIntakes(date: string): Promise<Fetched<IntakeDay>> {
+  const res = await fetch(`${API_URL}/api/daily-log/intakes/?date=${encodeURIComponent(date)}`, {
+    method: "GET",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const body = await readBody(res);
+  return {
+    status: res.status,
+    data: res.status === 200 && isDay(body) ? body : null,
+    detail: res.status === 400 ? refusalOf(body) : "",
+  };
+}
+
+export interface StateInput {
+  state: IntakeState;
+  /** Only with `partial`, and only together with a unit. */
+  amount?: string;
+  unit?: string;
+}
+
+/** Mark one intake. Only `state`, `amount` and `unit` are ever sent: the dose is never typed again. */
+export async function setIntakeState(id: number, input: StateInput): Promise<Fetched<SavedState>> {
+  const payload: Record<string, string> = { state: input.state };
+  if (input.amount !== undefined && input.unit !== undefined) {
+    payload.amount = input.amount;
+    payload.unit = input.unit;
+  }
+  const res = await fetch(`${API_URL}/api/daily-log/intakes/${id}/state/`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+      "X-CSRFToken": csrfToken(),
+    },
+    body: JSON.stringify(payload),
+  });
+  const body = await readBody(res);
+  return {
+    status: res.status,
+    data: res.status === 200 && isSaved(body) ? body : null,
+    detail: res.status === 400 ? refusalOf(body) : "",
+  };
+}

@@ -1,0 +1,30 @@
+{
+  "description": "One due intake in one slot for /intakes, so the mobile gate renders the check-off list instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
+  "responses": [
+    {
+      "pathname": "/api/daily-log/intakes/",
+      "status": 200,
+      "body": {
+        "date": "2026-01-02",
+        "groups": [
+          {
+            "slot": "morning",
+            "intakes": [
+              {
+                "id": 1,
+                "protocol": 1,
+                "intervention_key": "0",
+                "intervention": "Example item",
+                "occurrence_index": 0,
+                "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+                "slot": "morning",
+                "state": null
+              }
+            ]
+          }
+        ],
+        "reminders": []
+      }
+    }
+  ]
+}

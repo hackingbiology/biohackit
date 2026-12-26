@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { todayStrings, pickLocale, type TodayStrings } from "@/lib/i18n";
+import { intakesStrings, todayStrings, pickLocale, type TodayStrings } from "@/lib/i18n";
 import {
   fetchToday,
   localDate,
@@ -117,6 +117,11 @@ export default function TodayPage() {
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
       <h1 className="mb-4 text-2xl font-bold">{t.title}</h1>
+      <p className="mb-4">
+        <Link href="/intakes" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          {intakesStrings[pickLocale("en")].todayLink}
+        </Link>
+      </p>
       {load === "loading" && <p>{t.loading}</p>}
       {load === "error" && <p role="alert">{t.loadError}</p>}
       {load === "signedOut" && (

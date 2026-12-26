@@ -1009,6 +1009,80 @@ export const todayStrings: Record<Locale, TodayStrings> = {
   zh: todayEn,
 };
 
+export interface IntakesStrings {
+  lang: string;
+  title: string;
+  intro: string;
+  todayLink: string;
+  loading: string;
+  loadError: string;
+  empty: string;
+  dateLabel: string;
+  unscheduled: string;
+  slotLabel: string;
+  doseLabel: string;
+  noDose: string;
+  notMarked: string;
+  stateLegend: string;
+  states: Record<string, string>;
+  amountLabel: string;
+  unitLabel: string;
+  amountHint: string;
+  save: string;
+  chooseFirst: string;
+  perBodyWeight: string;
+  saved: string;
+  needUnit: string;
+  badAmount: string;
+  badDate: string;
+  gone: string;
+  tooMany: string;
+  saveError: string;
+}
+
+const intakesEn: IntakesStrings = {
+  lang: "en",
+  title: "Intakes",
+  intro: "What is due on the day you choose, with the dose from your plan. Choose what happened for each one.",
+  todayLink: "Check off intakes",
+  loading: "Loading…",
+  loadError: "We could not load the intakes. Please try again.",
+  empty: "No intakes are due on this day.",
+  dateLabel: "Day",
+  unscheduled: "No set time of day",
+  slotLabel: "Slot",
+  doseLabel: "Dose",
+  noDose: "No dose in the plan",
+  notMarked: "Not marked",
+  stateLegend: "What happened",
+  states: {
+    done: "Done",
+    partial: "Partly done",
+    skipped: "Skipped (on purpose)",
+    missed: "Missed (forgot)",
+  },
+  amountLabel: "Amount taken (optional)",
+  unitLabel: "Unit",
+  amountHint: "Leave the amount empty if you do not know it.",
+  save: "Save",
+  chooseFirst: "Choose what happened first.",
+  perBodyWeight: "per body weight",
+  saved: "Saved",
+  needUnit: "Give a unit with the amount, for example mg.",
+  badAmount: "Give the amount as a plain number such as 2 or 0.5.",
+  badDate: "Choose a valid day.",
+  gone: "This intake no longer exists. Reload the day.",
+  tooMany: "Too many requests in a short time. Please wait a minute and try again.",
+  saveError: "We could not save that. Please try again.",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const intakesStrings: Record<Locale, IntakesStrings> = {
+  en: intakesEn,
+  it: intakesEn,
+  zh: intakesEn,
+};
+
 export interface NavStrings {
   label: string;
   today: string;
@@ -1908,6 +1982,7 @@ const moreEn: MoreStrings = {
     { href: "/products", label: "Products" },
     { href: "/labs", label: "Lab reports" },
     { href: "/labs/completeness", label: "Lab completeness" },
+    { href: "/intakes", label: "Intakes" },
     { href: "/exercise", label: "Exercise" },
     { href: "/nutrition", label: "Nutrition" },
     { href: "/settings", label: "Settings" },
