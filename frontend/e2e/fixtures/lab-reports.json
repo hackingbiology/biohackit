@@ -1,0 +1,18 @@
+{
+  "description": "Two report summaries for /labs, with a next page, so the mobile gate renders the list instead of the empty state. Placeholder values: the laboratory names and dates are not real.",
+  "responses": [
+    {
+      "pathname": "/api/labs/reports/",
+      "status": 200,
+      "body": {
+        "count": 22,
+        "next": "http://localhost:8000/api/labs/reports/?page=2",
+        "previous": null,
+        "results": [
+          { "id": 9, "collected_at": "2026-01-02T03:04:05Z", "laboratory": "Lab X", "origin": "manual", "result_count": 3 },
+          { "id": 8, "collected_at": null, "laboratory": null, "origin": "import", "result_count": 12 }
+        ]
+      }
+    }
+  ]
+}

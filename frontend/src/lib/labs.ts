@@ -473,6 +473,34 @@ export interface PanelCompleteness {
   sparse: boolean;
 }
 
+export interface LabReportSummary {
+  id: number;
+  collected_at: string | null;
+  laboratory: string | null;
+  origin: string;
+  result_count: number;
+}
+
+export type ReportListOutcome =
+  | { kind: "ok"; count: number; hasNext: boolean; reports: LabReportSummary[] }
+  | { kind: "unauthorised" | "error" };
+
+/** GET /api/labs/reports/?page=n: the caller's own reports, newest first, 20 a page. */
+export async function fetchLabReports(page: number): Promise<ReportListOutcome> {
+  const res = await request("GET", `/api/labs/reports/?page=${page}`);
+  if (res.status === 401 || res.status === 403) return { kind: "unauthorised" };
+  const body = await readJson(res);
+  if (res.status !== 200 || !Array.isArray(body.results) || typeof body.count !== "number") {
+    return { kind: "error" };
+  }
+  return {
+    kind: "ok",
+    count: body.count,
+    hasNext: typeof body.next === "string",
+    reports: body.results as LabReportSummary[],
+  };
+}
+
 export type CompletenessOutcome =
   | { kind: "ok"; panels: PanelCompleteness[] }
   | { kind: "unauthorised" | "error" };

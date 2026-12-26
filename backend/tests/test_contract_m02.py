@@ -684,6 +684,16 @@ def test_helper_reads_only_plain_json_so_the_fhir_schema_is_read_through_a_copy(
     assert back == CONTRACT
 
 
+# --- GET /api/labs/reports/ -----------------------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_report_list_follows_the_contract(client, report, others_report):
+    body = matches("GET", REPORTS, client.get(REPORTS), 200)
+    assert [r["id"] for r in body["results"]] == [report.pk]
+    assert matches("GET", REPORTS, client.get(REPORTS + "?page=1"), 200) == body
+
+
 # --- GET /api/labs/completeness/ ------------------------------------------------------
 
 
@@ -1274,7 +1284,7 @@ BY_ID = [
     ("GET", CALCULATED),
     ("GET", PHENOAGE),
 ]
-EVERY_OPERATION = [("GET", COMPLETENESS), ("POST", REPORTS), *BY_ID]
+EVERY_OPERATION = [("GET", COMPLETENESS), ("GET", REPORTS), ("POST", REPORTS), *BY_ID]
 
 
 def call(api: APIClient, method: str, path: str) -> Any:
@@ -2391,6 +2401,8 @@ def test_contract_lists_exactly_the_statuses_called_in_this_file():
 
 
 CALLED = {
+    ("GET", REPORTS, 200),
+    ("GET", REPORTS, 401),
     ("GET", COMPLETENESS, 200),
     ("GET", COMPLETENESS, 401),
     ("POST", REPORTS, 201),

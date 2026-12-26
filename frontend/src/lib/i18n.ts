@@ -742,6 +742,23 @@ export interface LabStrings {
   complError: string;
   complRetry: string;
   complFuture: string;
+  listTitle: string;
+  listIntro: string;
+  listLoading: string;
+  listEmpty: string;
+  listSignIn: string;
+  listError: string;
+  listRetry: string;
+  listNoDate: string;
+  listNoLab: string;
+  listResults: string;
+  listOriginManual: string;
+  listOriginImport: string;
+  listOpen: string;
+  listPrevious: string;
+  listNext: string;
+  listPage: string;
+  listActions: string;
 }
 
 const labEn: LabStrings = {
@@ -912,6 +929,23 @@ const labEn: LabStrings = {
   complError: "We could not load your completeness. Please try again.",
   complRetry: "Try again",
   complFuture: "dated in the future",
+  listTitle: "Your lab reports",
+  listIntro: "Every lab report you have imported or typed in, newest first.",
+  listLoading: "Loading…",
+  listEmpty: "You have no lab reports yet. Import a CSV file or type a report in by hand to start.",
+  listSignIn: "Please sign in to see your lab reports.",
+  listError: "We could not load your lab reports. Please try again.",
+  listRetry: "Try again",
+  listNoDate: "no collected date",
+  listNoLab: "laboratory not given",
+  listResults: "{n} results",
+  listOriginManual: "typed by hand",
+  listOriginImport: "imported",
+  listOpen: "Open report {id}",
+  listPrevious: "Previous page",
+  listNext: "Next page",
+  listPage: "Page {page}",
+  listActions: "Add or check results",
 };
 
 // IT and ZH fall back to EN until translated (Q86).
@@ -1872,6 +1906,7 @@ const moreEn: MoreStrings = {
     { href: "/substances", label: "Substances" },
     { href: "/therapies", label: "Therapies" },
     { href: "/products", label: "Products" },
+    { href: "/labs", label: "Lab reports" },
     { href: "/labs/completeness", label: "Lab completeness" },
     { href: "/exercise", label: "Exercise" },
     { href: "/nutrition", label: "Nutrition" },

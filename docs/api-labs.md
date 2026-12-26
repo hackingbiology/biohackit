@@ -12,6 +12,14 @@ cookie. A session request that changes data (POST, PATCH, DELETE) must also send
 `X-CSRFToken` header with the value of the `csrftoken` cookie, otherwise the answer is `403`
 and nothing is stored. A request with no valid credentials is still refused with `401`.
 
+## `GET /api/labs/reports/`
+
+The caller's own reports, newest first (the latest `collected_at` among a report's results,
+reports without one last, then the highest id), 20 per page. The `page` query parameter picks
+the page. The answer is `{count, next, previous, results}`; each result holds `id`,
+`collected_at`, `laboratory`, `origin` and `result_count`. Another user's report is never
+listed. Without a session the answer is `401`. The `/labs` page shows this list.
+
 ## `POST /api/labs/reports/`
 
 Creates a report with `origin = manual`, owned by the caller, and all its results in one

@@ -10,12 +10,14 @@ from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.db.models import Count, F, Max
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import status  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
+from rest_framework.pagination import PageNumberPagination  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.request import Request  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.response import Response  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
@@ -273,12 +275,40 @@ def _field_errors(exc: Any) -> dict[str, Any]:
     }
 
 
+class LabReportPagination(PageNumberPagination):  # type: ignore[misc]  # base is Any: DRF untyped
+    page_size = 20
+
+
+def _report_summary(report: LabReport) -> dict[str, Any]:
+    return {
+        "id": report.pk,
+        "collected_at": report.collected_at,  # type: ignore[attr-defined]  # annotation
+        "laboratory": report.laboratory,
+        "origin": report.origin,
+        "result_count": report.result_count,  # type: ignore[attr-defined]  # annotation
+    }
+
+
 class LabReportCreateView(APIView):  # type: ignore[misc]  # base is Any: DRF untyped
-    """POST: type in a lab report and its results. origin is always `manual`, owner is the
+    """GET: the caller's own reports, newest collected date first, one page at a time.
+    POST: type in a lab report and its results. origin is always `manual`, owner is the
     caller. All rows are stored in one transaction; the first invalid result rolls back
     everything and the 400 names the result index and field."""
 
-    http_method_names = ["post", "options"]
+    http_method_names = ["get", "head", "post", "options"]
+
+    def get(self, request: Request) -> Response:
+        reports = (
+            LabReport.objects.filter(owner=request.user)
+            .annotate(
+                collected_at=Max("labresult__collected_at"),
+                result_count=Count("labresult"),
+            )
+            .order_by(F("collected_at").desc(nulls_last=True), "-pk")
+        )
+        paginator = LabReportPagination()
+        page = paginator.paginate_queryset(reports, request, view=self)
+        return paginator.get_paginated_response([_report_summary(r) for r in page])
 
     def post(self, request: Request) -> Response:
         data = request.data

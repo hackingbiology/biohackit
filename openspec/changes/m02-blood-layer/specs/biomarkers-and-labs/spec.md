@@ -141,3 +141,23 @@ The system SHALL let a signed-in owner, on `/labs/reports/<id>`, view each resul
 #### Scenario: A not computable marker shows no value on the report page
 - **WHEN** the API returns a marker that is not computable
 - **THEN** the page shows no number for it and names the missing input
+
+### Requirement: Owner lists their own lab reports
+The system SHALL let a signed-in user list their own lab reports through `GET /api/labs/reports/`, newest first by collected date (the latest `collected_at` among the report's results; reports without one come last) and then by id, one page at a time with the total count. Each entry SHALL carry the id, the collected date, the laboratory, the origin and the number of results, and the list SHALL cost a fixed number of database queries. The system SHALL never list another user's report. A static `/labs` page SHALL show the list with links to `/labs/reports/<id>`, `/labs/import`, `/labs/new` and `/labs/completeness`, and SHALL say in plain words when there is no report.
+
+#### Scenario: Owner lists own lab reports newest first
+- **WHEN** a signed-in user asks for their lab reports
+- **THEN** only their own reports are returned, newest collected date first and then highest id first
+- **AND** each entry has its id, collected date, laboratory, origin and result count
+
+#### Scenario: Anonymous cannot list lab reports
+- **WHEN** a request without a session asks for the list
+- **THEN** the answer is 401 and no report is returned
+
+#### Scenario: Lab report list is paged
+- **WHEN** the owner has more reports than one page holds
+- **THEN** the answer holds one page with the total count and the page parameter selects the next one
+
+#### Scenario: Empty lab report list in plain words
+- **WHEN** the owner has no lab report
+- **THEN** the `/labs` page says so in plain words and offers import and manual entry

@@ -14,6 +14,12 @@
     "expect": "input#exercise-hiit"
   },
   {
+    "route": "/labs",
+    "path": "/labs",
+    "fixture": "lab-reports.json",
+    "expect": "main ul li a[href^='/labs/reports/']"
+  },
+  {
     "route": "/labs/completeness",
     "path": "/labs/completeness",
     "fixture": "lab-completeness.json",

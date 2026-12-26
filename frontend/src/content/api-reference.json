@@ -179,6 +179,18 @@
           "level": 2
         },
         {
+          "anchor": "api-labs-get-api-labs-reports",
+          "body": "The caller's own reports, newest first (the latest `collected_at` among a report's results,\nreports without one last, then the highest id), 20 per page. The `page` query parameter picks\nthe page. The answer is `{count, next, previous, results}`; each result holds `id`,\n`collected_at`, `laboratory`, `origin` and `result_count`. Another user's report is never\nlisted. Without a session the answer is `401`. The `/labs` page shows this list.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/labs/reports/"
+            }
+          ],
+          "heading": "`GET /api/labs/reports/`",
+          "level": 2
+        },
+        {
           "anchor": "api-labs-post-api-labs-reports",
           "body": "Creates a report with `origin = manual`, owned by the caller, and all its results in one\ntransaction.\n\n```json\n{\n  \"laboratory\": \"optional, applies to results that name none\",\n  \"results\": [\n    {\n      \"loinc_code\": \"required, must be a stored analyte\",\n      \"reported_value\": \"required, decimal as a string, at most 6 decimals\",\n      \"reported_unit\": \"required, as the lab reported it\",\n      \"laboratory\": \"optional\", \"method\": \"optional\", \"device\": \"optional\",\n      \"collected_at\": \"optional ISO 8601 with UTC offset\",\n      \"reported_at\": \"optional ISO 8601 with UTC offset\"\n    }\n  ]\n}\n```\n\n- `201` with the report and its results. Each result has the stored fields,\n  `validation_state` (`entered`), `aggregation_eligible` (true only with laboratory,\n  method and a confirmed state, see below), `normalised_value` / `normalised_unit` (empty unless a stored conversion\n  exists) and `plausibility`.\n- `400` if any result is invalid (unknown LOINC code, more than 6 decimals, DEXA or\n  microbiome without laboratory and method, naive time, ...). The body names the result\n  index and field, e.g. `{\"results\": {\"1\": {\"reported_value\": [\"...\"]}}}`; nothing is stored.\n- `401` when not logged in.",
           "endpoints": [
@@ -1125,6 +1137,11 @@
       "anchor": "api-labs-post-api-labs-imports-getbased-preview-get-based-archive-preview",
       "method": "POST",
       "path": "/api/labs/imports/getbased/preview/"
+    },
+    {
+      "anchor": "api-labs-get-api-labs-reports",
+      "method": "GET",
+      "path": "/api/labs/reports/"
     },
     {
       "anchor": "api-labs-post-api-labs-reports",

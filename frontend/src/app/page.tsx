@@ -51,6 +51,11 @@ export default function Home() {
           </Link>
         </p>
         <p>
+          <Link href="/labs" className="underline">
+            Your lab reports
+          </Link>
+        </p>
+        <p>
           <Link href="/labs/import" className="underline">
             {lab.title}
           </Link>
