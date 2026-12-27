@@ -1219,6 +1219,15 @@ export interface SettingsStrings {
   loadFailed: string;
   save: string;
   saved: string;
+  servicesHeading: string;
+  servicesIntro: string;
+  servicesLoading: string;
+  servicesFailed: string;
+  emailLabel: string;
+  aiLabel: string;
+  ocrLabel: string;
+  notConfigured: string;
+  mailKinds: Record<"file" | "console" | "smtp" | "other", string>;
 }
 
 const settingsEn: SettingsStrings = {
@@ -1230,6 +1239,21 @@ const settingsEn: SettingsStrings = {
   loadFailed: "could not load",
   save: "Save username",
   saved: "Username saved. It is now",
+  servicesHeading: "Optional services",
+  servicesIntro:
+    "Everything core works without these. A service that is not set up says so here.",
+  servicesLoading: "loading…",
+  servicesFailed: "could not load",
+  emailLabel: "E-mail",
+  aiLabel: "AI-written text",
+  ocrLabel: "Reading text from scans (OCR)",
+  notConfigured: "not configured",
+  mailKinds: {
+    file: "messages are saved as files on this computer",
+    console: "messages are printed to the server log",
+    smtp: "messages are sent by an e-mail server",
+    other: "a custom e-mail setup is in use",
+  },
 };
 
 // IT and ZH fall back to EN until translated (Q86).

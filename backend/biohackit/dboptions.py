@@ -39,6 +39,14 @@ def ensure_data_dir(data_dir: Path) -> Path:
     return data_dir
 
 
+def mail_dir(data_dir: Path) -> Path:
+    """The default mail folder, <data dir>/mail, created owner-only (messages hold codes)."""
+    folder = ensure_data_dir(data_dir) / "mail"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    folder.chmod(0o700)
+    return folder
+
+
 def sqlite_database(data_dir: Path) -> dict[str, Any]:
     """Django DATABASES entry for the default SQLite file: WAL, one writer at a time.
 

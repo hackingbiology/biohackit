@@ -23,6 +23,8 @@ function backend(
     if (init?.method === "PATCH") {
       patches.push(JSON.parse(String(init.body)));
       r = patch;
+    } else if (url.includes("/api/services/")) {
+      r = { status: 200, body: { email: "file", ai: "not_configured", ocr: "not_configured" } };
     } else if (url.includes("/auth/session")) {
       r = { status: 200, body: { meta: { is_authenticated: true } } };
     } else r = get;
@@ -57,6 +59,16 @@ describe("settings page", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       `${settingsStrings.en.saved} robert`,
     );
+  });
+
+  // scenario: self-contained-runtime::offline-desktop
+  test("lists the optional services and says AI and OCR are not configured", async () => {
+    backend({ status: 200, body: { username: "robert" } });
+    await open();
+    const list = await screen.findByTestId("services-list");
+    expect(list).toHaveTextContent(settingsStrings.en.mailKinds.file);
+    expect(list).toHaveTextContent(`${settingsStrings.en.aiLabel}: not configured`);
+    expect(list).toHaveTextContent(`${settingsStrings.en.ocrLabel}: not configured`);
   });
 
   test.each(["taken", "email"] as const)("shows a %s refusal next to the field", async (code) => {

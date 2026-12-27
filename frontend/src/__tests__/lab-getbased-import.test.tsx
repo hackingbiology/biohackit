@@ -145,6 +145,20 @@ test("with several profiles none is preselected and nothing is confirmed until o
   const sent = fetchMock.mock.calls[1][1]?.body as FormData;
   expect(sent.get("profile_id")).toBe("b");
   expect(calls().every(([u]) => u.includes("/preview/"))).toBe(true);
+  replies.push({
+    status: 201,
+    body: {
+      report_id: 9,
+      stored_count: 1,
+      left_out: { calculated: 0, deleted: 0 },
+      original_retained: false,
+    },
+  });
+  await user.click(screen.getByRole("button", { name: "Save report" }));
+  expect(await screen.findByRole("link", { name: "View report" })).toBeInTheDocument();
+  expect(calls()[2][0].endsWith("/getbased/confirm/")).toBe(true);
+  const confirmed = fetchMock.mock.calls[2][1]?.body as FormData;
+  expect(confirmed.get("profile_id")).toBe("b");
 });
 
 test("a stored import shows counts, links the report and can be undone", async () => {

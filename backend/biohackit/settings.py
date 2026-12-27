@@ -12,6 +12,7 @@ import environ
 
 from biohackit.dboptions import (
     default_data_dir,
+    mail_dir,
     sqlite_database,
     with_trgm_threshold,
 )
@@ -24,7 +25,7 @@ env = environ.Env(
     CORS_ALLOWED_ORIGINS=(list, []),
     CSRF_TRUSTED_ORIGINS=(list, []),
     NOINDEX=(bool, False),
-    EMAIL_BACKEND=(str, "django.core.mail.backends.smtp.EmailBackend"),
+    EMAIL_BACKEND=(str, "django.core.mail.backends.filebased.EmailBackend"),
 )
 # Read .env file if present; CI/production inject env vars directly.
 environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
@@ -36,8 +37,13 @@ ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 # Staging only: ask crawlers not to index any response (see core.middleware).
 NOINDEX = env("NOINDEX")
-# Staging sets the console backend: no mail transport is configured there.
+# Default: messages are written as files under <data dir>/mail (x04 d3), so a start
+# with no mail settings works offline. An explicit EMAIL_BACKEND wins (staging: console).
 EMAIL_BACKEND = env("EMAIL_BACKEND")
+if EMAIL_BACKEND.endswith("filebased.EmailBackend"):
+    EMAIL_FILE_PATH = str(
+        mail_dir(default_data_dir(sys.platform, os.environ, Path.home()))
+    )
 
 # --- Application definition ------------------------------------------------- #
 INSTALLED_APPS = [

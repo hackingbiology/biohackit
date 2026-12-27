@@ -76,6 +76,18 @@
           "level": 2
         },
         {
+          "anchor": "api-accounts-get-api-services",
+          "body": "Authenticated (JWT, or the browser session cookie). Read-only status of the optional services (`backend/core/services_status.py`, see `docs/services.md`): `email` is `file`, `console`, `smtp` or `other`; `ai` and `ocr` are `not_configured`. It never returns hosts, keys or paths. Without valid credentials: `401` or `403`.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/services/"
+            }
+          ],
+          "heading": "`GET /api/services/`",
+          "level": 2
+        },
+        {
           "anchor": "api-accounts-get-api-demo-personas",
           "body": "Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Returns the demo users (`is_demo`) as a list of `display_name`, `username` (the demo sign-in identifier) and `password` (the `BIOHACKIT_DEMO_PASSWORD` setting). There is no `email` field. In demo mode `POST /api/auth/register/` answers `403`, and the allauth account, social and headless sign-up paths are refused.",
           "endpoints": [
@@ -1377,6 +1389,11 @@
       "anchor": "api-protocols-get-api-public-protocols-and-get-api-public-protocols-id",
       "method": "GET",
       "path": "/api/public/protocols/<id>/"
+    },
+    {
+      "anchor": "api-accounts-get-api-services",
+      "method": "GET",
+      "path": "/api/services/"
     },
     {
       "anchor": "api-substances-get-post-api-substances",

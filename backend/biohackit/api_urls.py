@@ -8,9 +8,12 @@
 # built (TG2 adds accounts/auth, TG3 adds domain stubs, etc.).
 from django.urls import include, path
 
+from core.services_status import ServicesStatusView
+
 urlpatterns: list = [
     path("", include("accounts.urls")),
     path("terminology/", include("terminology.urls")),
+    path("services/", ServicesStatusView.as_view()),
     path("labs/", include("core.urls")),
     path("protocols/", include("protocols.urls")),
     path("daily-log/", include("protocols.daily_log_urls")),

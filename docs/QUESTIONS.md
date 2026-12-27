@@ -905,3 +905,11 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Q2247 (M02 TG-h part 2, default taken):** the API gives LOINC codes only, no marker names. Default taken: **markers are listed by LOINC code, as the task says; no name is invented**. Should the API return a display name per marker?
 
 **Q2248 (M02 TG-h part 2, default taken):** no panels are seeded (Q84). Default taken: **the empty state says "No organ-system groupings are defined yet, so there is nothing to show."** Should it also say who defines the groupings?
+
+**Q2470 (x04 d3, default taken):** the default e-mail backend becomes the file backend, one file per message under `<data dir>/mail` (owner-only). Default taken: **an explicit `EMAIL_BACKEND` always wins (staging keeps console); the folder is created only when the file backend is in use**. Should old mail files be pruned after some days?
+
+**Q2471 (x04 d3, default taken):** `GET /api/services/` is open to any signed-in user, because the task says "authenticated" and the account model has no owner role. Default taken: **any signed-in user; it returns only the e-mail kind (file/console/smtp/other) and "not_configured" for AI and OCR, never hosts, keys or paths**. Should it be restricted to staff?
+
+**Q2472 (x04 d3, default taken):** there are no AI or OCR features in `backend/`, so nothing can be configured. Default taken: **both are fixed `not_configured` values with no fake setting; the real check is added when the first AI or OCR feature lands**. OK?
+
+**Q2473 (x04 d3, default taken):** IT and ZH wording for the services lines. Default taken: **fall back to EN (Q86), marked lang="en"**.
