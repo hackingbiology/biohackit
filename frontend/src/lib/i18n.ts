@@ -583,7 +583,113 @@ export const labImportStrings: Record<Locale, LabImportStrings> = {
   zh: labImportEn,
 };
 
+export interface LabGetbasedStrings {
+  title: string;
+  intro: string;
+  fileLabel: string;
+  fileHelp: string;
+  check: string;
+  checking: string;
+  noFile: string;
+  profileLegend: string;
+  profileHelp: string;
+  profileChoose: string;
+  profileNone: string;
+  summary: string;
+  tableCaption: string;
+  tableRegion: string;
+  colMarker: string;
+  colValue: string;
+  colUnit: string;
+  colDate: string;
+  colStatus: string;
+  colFlags: string;
+  matched: string;
+  mappingSource: string;
+  noFlags: string;
+  aiDetail: string;
+  save: string;
+  saving: string;
+  saveBlocked: string;
+  refused: string;
+  nothingStored: string;
+  savedTitle: string;
+  savedBody: string;
+  leftOut: string;
+  viewReport: string;
+  originalNotKept: string;
+  undo: string;
+  undoConfirm: string;
+  undone: string;
+  undoFailed: string;
+  savedLock: string;
+  signIn: string;
+  signInLink: string;
+  tooMany: string;
+  genericError: string;
+  csvLink: string;
+}
+
+const labGetbasedEn: LabGetbasedStrings = {
+  title: "Import from get-based",
+  intro:
+    "Choose a get-based export or an unencrypted labcharts backup. You see every row before anything is saved, and you can undo a saved import.",
+  fileLabel: "get-based file (.json)",
+  fileHelp:
+    "Encrypted backups cannot be read. If the file holds several profiles, you choose exactly one.",
+  check: "Check file",
+  checking: "Checking…",
+  noFile: "Choose a file first.",
+  profileLegend: "Choose one profile to import",
+  profileHelp: "The file holds several profiles. Only the one you choose is read.",
+  profileChoose: "Show this profile",
+  profileNone: "Choose a profile before you can continue.",
+  summary:
+    "{total} rows: {matched} matched, {notRecognised} not recognised, {leftOut} left out",
+  tableCaption: "Rows of your file and what happens to each one",
+  tableRegion: "Scrollable table",
+  colMarker: "Marker",
+  colValue: "Value",
+  colUnit: "Unit",
+  colDate: "Date",
+  colStatus: "Status",
+  colFlags: "Notes",
+  matched: "Matched to LOINC code {code}",
+  mappingSource: "Mapping source: {source}",
+  noFlags: "None",
+  aiDetail: "Model: {model}; provider: {provider}; {qualifier}",
+  save: "Save report",
+  saving: "Saving…",
+  saveBlocked:
+    "Save is not available. At least one row is not recognised, or no row can be imported.",
+  refused: "The file was not saved because some rows are not recognised.",
+  nothingStored: "Nothing was stored.",
+  savedTitle: "Report saved",
+  savedBody: "{count} results were stored in report number {id}.",
+  leftOut: "Left out: {deleted} deleted in get-based, {calculated} calculated.",
+  viewReport: "View report",
+  originalNotKept: "The original file was not kept.",
+  undo: "Undo this import",
+  undoConfirm: "Undo this import? The report and its results will be deleted.",
+  undone: "Import undone. The report was deleted.",
+  undoFailed: "The import was not undone. The report is still saved. Try again.",
+  savedLock: "Report number {id} is saved. Undo it before you check another file.",
+  signIn: "Please sign in to import lab results.",
+  signInLink: "Go to sign in",
+  tooMany: "Too many requests. Wait a moment and try again.",
+  genericError: "Something went wrong. Nothing was saved. Try again.",
+  csvLink: "Import a CSV file instead",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const labGetbasedStrings: Record<Locale, LabGetbasedStrings> = {
+  en: labGetbasedEn,
+  it: labGetbasedEn,
+  zh: labGetbasedEn,
+};
+
 export interface LabStrings {
+  getbasedLink: string;
   importLink: string;
   newLink: string;
   viewReport: string;
@@ -762,6 +868,7 @@ export interface LabStrings {
 }
 
 const labEn: LabStrings = {
+  getbasedLink: "Import from get-based",
   importLink: "Import a CSV file instead",
   newLink: "Type a report by hand instead",
   viewReport: "View report",

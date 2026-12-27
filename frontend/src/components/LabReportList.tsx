@@ -88,6 +88,9 @@ export function LabReportList() {
         <Link href="/labs/import" className={LINK}>
           {t.importLink}
         </Link>
+        <Link href="/labs/import/getbased" className={LINK}>
+          {t.getbasedLink}
+        </Link>
         <Link href="/labs/new" className={LINK}>
           {t.newLink}
         </Link>

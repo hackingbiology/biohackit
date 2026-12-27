@@ -32,6 +32,7 @@
     "expect": "details"
   },
   { "route": "/labs/import", "path": "/labs/import" },
+  { "route": "/labs/import/getbased", "path": "/labs/import/getbased" },
   { "route": "/labs/new", "path": "/labs/new" },
   {
     "route": "/labs/reports/[id]",

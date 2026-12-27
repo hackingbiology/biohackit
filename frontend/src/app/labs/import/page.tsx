@@ -140,6 +140,11 @@ export default function LabImportPage() {
           {lab.newLink}
         </Link>
       </p>
+      <p>
+        <Link href="/labs/import/getbased" className="underline">
+          {lab.getbasedLink}
+        </Link>
+      </p>
 
       <div role="alert" aria-live="assertive">
         {message !== "" && (

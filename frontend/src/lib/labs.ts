@@ -133,6 +133,135 @@ export async function confirmCsv(
   };
 }
 
+export interface GetbasedFlag {
+  code: string;
+  text: string;
+  model_id?: string;
+  provider?: string;
+  qualifier?: string;
+}
+
+export interface GetbasedRow {
+  marker: string;
+  value: string | null;
+  date: string | null;
+  status: "matched" | "not_recognised" | "not_imported";
+  reason: string;
+  loinc_code: string | null;
+  unit: string | null;
+  mapping_source: string | null;
+  flags: GetbasedFlag[];
+}
+
+export interface GetbasedSummary {
+  total: number;
+  matched: number;
+  not_recognised: number;
+  left_out: number;
+  left_out_deleted: number;
+  left_out_calculated: number;
+}
+
+export type GetbasedPreviewOutcome =
+  | { kind: "choose_profile"; profileIds: string[]; detail: string }
+  | {
+      kind: "preview";
+      rows: GetbasedRow[];
+      summary: GetbasedSummary;
+      canConfirm: boolean;
+    }
+  | { kind: "error"; status: number; detail: string };
+
+export type GetbasedConfirmOutcome =
+  | {
+      kind: "stored";
+      reportId: number;
+      storedCount: number;
+      leftOutCalculated: number;
+      leftOutDeleted: number;
+    }
+  | { kind: "refused"; rows: GetbasedRow[]; detail: string }
+  | { kind: "error"; status: number; detail: string };
+
+function getbasedForm(file: File, profileId?: string): FormData {
+  const form = new FormData();
+  form.append("file", file);
+  if (profileId) form.append("profile_id", profileId);
+  return form;
+}
+
+function numberOf(value: unknown): number {
+  return typeof value === "number" ? value : 0;
+}
+
+export async function previewGetbased(
+  file: File,
+  profileId?: string,
+): Promise<GetbasedPreviewOutcome> {
+  const res = await request(
+    "POST",
+    "/api/labs/imports/getbased/preview/",
+    getbasedForm(file, profileId),
+  );
+  const body = await readJson(res);
+  if (res.status !== 200) {
+    return { kind: "error", status: res.status, detail: detailOf(body) };
+  }
+  if (body.status === "choose_profile" && Array.isArray(body.profile_ids)) {
+    return {
+      kind: "choose_profile",
+      profileIds: body.profile_ids.filter(
+        (id): id is string => typeof id === "string",
+      ),
+      detail: detailOf(body),
+    };
+  }
+  const summary = (body.summary ?? {}) as Partial<GetbasedSummary>;
+  return {
+    kind: "preview",
+    rows: Array.isArray(body.rows) ? (body.rows as GetbasedRow[]) : [],
+    summary: {
+      total: numberOf(summary.total),
+      matched: numberOf(summary.matched),
+      not_recognised: numberOf(summary.not_recognised),
+      left_out: numberOf(summary.left_out),
+      left_out_deleted: numberOf(summary.left_out_deleted),
+      left_out_calculated: numberOf(summary.left_out_calculated),
+    },
+    canConfirm: body.can_confirm === true,
+  };
+}
+
+export async function confirmGetbased(
+  file: File,
+  profileId?: string,
+): Promise<GetbasedConfirmOutcome> {
+  const res = await request(
+    "POST",
+    "/api/labs/imports/getbased/confirm/",
+    getbasedForm(file, profileId),
+  );
+  const body = await readJson(res);
+  if (res.status === 201 && typeof body.report_id === "number") {
+    const left = (body.left_out ?? {}) as Record<string, unknown>;
+    return {
+      kind: "stored",
+      reportId: body.report_id,
+      storedCount: numberOf(body.stored_count),
+      leftOutCalculated: numberOf(left.calculated),
+      leftOutDeleted: numberOf(left.deleted),
+    };
+  }
+  if (res.status === 400 && Array.isArray(body.rows)) {
+    return {
+      kind: "refused",
+      rows: body.rows as GetbasedRow[],
+      detail: detailOf(body),
+    };
+  }
+  return { kind: "error", status: res.status, detail: detailOf(body) };
+}
+
 /** DELETE answers 204 with no body when the import is rolled back. */
 export async function rollbackReport(id: number): Promise<RollbackResult> {
   const res = await request("DELETE", `/api/labs/reports/${id}/`);
