@@ -83,3 +83,7 @@ Build order change (criteria unchanged): after x04 up to c1/c2, every module sti
 ## Build first, fix later (Fabio 2026-12-28)
 
 Implementation continues to full functionality of all modules, with every feature visible in coherent, realistic demo data. Known defects are recorded, not fixed now: one issue per finding, label `review`, register issue #401 (review round of 27 Dec 2026, reports in `docs/audit/2026-12-27/`). When the product is complete, Fabio reviews it and decides what stays and what changes; then a large round verifies, deduplicates and fixes the recorded defects (together with rows 13b and 14). First drafts of the changes for M05–M11 are in `docs/drafts/2026-12-27/`.
+
+## Focus: M05, M09 and M11 (Fabio 2026-12-28)
+
+M05 (daily log, measurement planning), M09 (dashboards, doctor view) and M11 (inventory, delegation, agent access) are specified and built first; with M01–M04 they make a product a person can use every day. M06, M07, M08, M10, M12 and M13 wait. Order: M05 → M09 → M11a → M11b → M11c. Each module gets a readable page in `docs/review/`; its code starts only after Fabio approves that page. The demo uses three invented, clearly marked personas. M08 (safety) must be done before real users are admitted. Tickets: #669, #670.

@@ -27,7 +27,7 @@ TZ = ZoneInfo("Europe/Rome")
 USAGE_FILE = Path("/var/lib/biohackit-usage/usage.json")
 
 CFG = {
-    "weekly_share_pct": 40.0,  # Fabio 2026-11-24
+    "weekly_share_pct": 10.0,  # Fabio 2026-12-28 (was 40 from 2026-11-24); scale.json may raise it until share_until
     "account_stop_pct": 90.0,
     "pace_headroom_pct": 6.0,
     "usd_per_pct_default": 4.0,
