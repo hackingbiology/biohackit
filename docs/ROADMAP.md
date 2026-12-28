@@ -79,3 +79,7 @@ Build order change (criteria unchanged): after x04 up to c1/c2, every module sti
   - a review UI to approve candidates;
   - outreach to Forever Healthy for a data partnership.
 - **Gate:** no optimal range is displayable without complete provenance (M01 gate).
+
+## Build first, fix later (Fabio 2026-12-28)
+
+Implementation continues to full functionality of all modules, with every feature visible in coherent, realistic demo data. Known defects are recorded, not fixed now: one issue per finding, label `review`, register issue #401 (review round of 27 Dec 2026, reports in `docs/audit/2026-12-27/`). When the product is complete, Fabio reviews it and decides what stays and what changes; then a large round verifies, deduplicates and fixes the recorded defects (together with rows 13b and 14). First drafts of the changes for M05–M11 are in `docs/drafts/2026-12-27/`.

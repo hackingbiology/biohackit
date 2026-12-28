@@ -1,0 +1,16 @@
+# [review] Protocol interventions are not linked to the substance catalog and carry no code
+
+Labels: review
+Parent: #401
+
+Part of #401
+
+Finding `x-data-model-F1` of the review of 27 Dec 2026. Severity given by the reviewer: **high**. Not yet verified; to be handled in the defect round after full implementation.
+
+- Severity: high
+- Evidence: `backend/protocols/facets.py:2-3` ("Names and units are kept as entered (no catalog or UCUM lookup until M03 TG-a/TG-b)") and `:164-173` (an intervention is `name`, `amount`, `unit`, `schedule` as text); `backend/protocols/services.py:169-179` (the only reference checked at write is `product_id`); `backend/demo/load.py:327-344` (the loader resolves a therapy to exactly one catalog substance, then stores only its name string); `backend/protocols/omop.py:91-92` and `backend/protocols/intake_export.py:64` (exports can only write the name as text); `docs/omop/drug-exposure-mapping.md:14,58`; `backend/protocols/models.py:279-288` (`IntakeConstraint` is keyed by `Substance`, which an intervention never names); `openspec/specs/interventions-and-catalog/spec.md:9-20`; `openspec/specs/data-standards-and-typing/spec.md:17-23`; `docs/ROADMAP.md:10-13`.
+- Why it matters: the substance catalog exists (`Substance`, `SubstanceCode`, synonyms, review queue), but the record of what a person takes never points to it. The main spec says every substance SHALL resolve to external identifiers and that an unresolved entry is marked ambiguous, "never left as silent free text". Today every stored intervention is exactly that. Consequences: no RxNorm, ATC, PubChem or UNII code can reach a FHIR or OMOP export; two users' "rapamycin" and "sirolimus" cannot be recognised as the same exposure; spacing rules and future safety rules, which are keyed by substance, cannot be applied to a protocol. Frozen criterion 2 (standards-coded database) is not met by the central record, and every protocol stored from now on will need a later resolution pass.
+- Relation to the drafts of the same day (as read during this review; they may change): the M05 draft adds an optional `substance_id` key set by the owner and forbids linking by name (`docs/drafts/2026-12-27/m05-daily-log-measurement-planning/proposal.md:53,147`, `specs/measurement-planning/spec.md:160`), while the M08 draft resolves by name when the key is missing (`docs/drafts/2026-12-27/m08-safety-guardrails/design.md:62-64`). The two rules disagree, and an optional key leaves every unlinked item as free text with no "ambiguous" mark.
+- Suggested fix: store a substance reference with each intervention at write time, through the existing resolver (`substances.synonyms.resolve_name`): the catalog id when resolved, otherwise the review item id and an `ambiguous` mark, always next to the name as entered. Prefer a relational child table per version (`version`, position, stable id, `substance` FK with `PROTECT` and null allowed, name as entered, amount as `DecimalField`, unit as entered plus optional `Unit` FK, route) and derive the JSON snapshot from it. Add a migration that tries to resolve existing names and queues the rest. Then write the codes into `medicationCodeableConcept.coding` and `drug_source_value`. Settle one resolution rule for M05 and M08 before either is built.
+
+Source: docs/audit/2026-12-27/cross/data-model.md
