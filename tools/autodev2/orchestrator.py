@@ -38,7 +38,8 @@ CFG = {
     "burn_stop_pct": 100.0,
     "lanes_max": 10,
     "lanes_min": 3,
-    "models": {"planner": "opus", "implementer": "opus", "reviewer": "opus", "verifier": "opus"},  # Fabio 2026-12-28: Opus for all roles
+    "models": dict.fromkeys(("planner", "implementer", "reviewer", "verifier"), "claude-opus-5-6"),  # Fabio 2026-12-28
+    "effort": "low",  # Fabio 2026-12-28: always low effort
     "burn_models": {"planner": "claude-fable-5-2", "implementer": "claude-fable-5-2", "reviewer": "claude-fable-5-2", "verifier": "claude-fable-5-2"},
     "max_gate_rounds": 3,
     "max_review_rounds": 2,
@@ -230,7 +231,7 @@ def agent(role: str, prompt: str, cwd: Path, tools: str, max_turns: int, task: s
     model = (CFG["burn_models"] if burn_active() else CFG["models"])[role]
     u0, _ = usage_pct()
     t0 = time.time()
-    cmd = ["claude", "-p", prompt, "--model", model, "--max-turns", str(max_turns),
+    cmd = ["claude", "-p", prompt, "--model", model, "--effort", CFG["effort"], "--max-turns", str(max_turns),
            "--output-format", "json", "--allowedTools", *[t.strip() for t in tools.split(",") if t.strip()]]
     try:
         p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3 * 3600,
