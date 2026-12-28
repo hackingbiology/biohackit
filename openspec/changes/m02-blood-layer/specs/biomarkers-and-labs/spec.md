@@ -142,6 +142,25 @@ The system SHALL let a signed-in owner, on `/labs/reports/<id>`, view each resul
 - **WHEN** the API returns a marker that is not computable
 - **THEN** the page shows no number for it and names the missing input
 
+### Requirement: Exports and PhenoAge on the lab report page
+The system SHALL let a signed-in owner, on `/labs/reports/<id>`, download the report as a FHIR R4 Bundle through `GET /api/labs/reports/<id>/fhir/` only, saved as `report-<id>-fhir.json`, and as OMOP MEASUREMENT rows through `GET /api/labs/reports/<id>/omop/` only, saved as `report-<id>-omop.json`. Each file SHALL hold the server's answer unchanged. When the OMOP answer has no row, the page SHALL say in plain words that every result is retracted and nothing is exported as a row. The owner SHALL be able to ask for PhenoAge by typing an age in years, through `GET /api/labs/reports/<id>/phenoage/?age_years=` only. The page SHALL show a result with its value and inputs exactly as the API returns them, and SHALL show a refusal in plain words with no number. The age SHALL NOT be stored by the page (no storage, no cookie), and the client SHALL compute no value. A 400 SHALL ask for the age as a number; 401, 404 and other failures SHALL be said in plain words.
+
+#### Scenario: Owner downloads FHIR and OMOP from the report page
+- **WHEN** the owner presses the FHIR or the OMOP download button
+- **THEN** a file named `report-<id>-fhir.json` or `report-<id>-omop.json` is saved with the server's answer unchanged
+
+#### Scenario: OMOP download of an all-retracted report says so
+- **WHEN** the OMOP answer has no row because every result is retracted
+- **THEN** the file holds the empty list of rows and the page says that all results are retracted
+
+#### Scenario: PhenoAge asked from the report page shows the refusal reason
+- **WHEN** the owner types an age and the API answers with a refusal
+- **THEN** the page says why in plain words, for example that the analyte codes are not verified yet, and shows no number
+
+#### Scenario: PhenoAge with an age that is not a number asks for a number
+- **WHEN** the API answers 400 to the age
+- **THEN** the page asks the owner to enter the age as a number and shows no result
+
 ### Requirement: Owner lists their own lab reports
 The system SHALL let a signed-in user list their own lab reports through `GET /api/labs/reports/`, newest first by collected date (the latest `collected_at` among the report's results; reports without one come last) and then by id, one page at a time with the total count. Each entry SHALL carry the id, the collected date, the laboratory, the origin and the number of results, and the list SHALL cost a fixed number of database queries. The system SHALL never list another user's report. A static `/labs` page SHALL show the list with links to `/labs/reports/<id>`, `/labs/import`, `/labs/new` and `/labs/completeness`, and SHALL say in plain words when there is no report.
 

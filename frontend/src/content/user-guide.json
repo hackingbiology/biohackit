@@ -110,6 +110,11 @@
       "step": "Look at a saved report"
     },
     {
+      "action": "On a saved report, \"Download as FHIR (.json)\" saves the file report-<number>-fhir.json and \"Download as OMOP rows (.json)\" saves report-<number>-omop.json, each exactly as the server sent it. Withdrawn results are not in the OMOP file; if every result is withdrawn the page says the file has no rows. Under \"PhenoAge\", type your age in years and press \"Compute\". Your age is used for this calculation only and is not saved. Today the answer is always \"Not computed: the analyte codes are not verified yet\", because the codes of the nine results PhenoAge needs have not been checked.",
+      "route": "frontend/src/app/labs/reports/[id]/page.tsx",
+      "step": "Download a report or ask for PhenoAge"
+    },
+    {
       "action": "The documentation index links to the AI surfaces map, the architecture page and this guide.",
       "route": "frontend/src/app/docs/page.tsx",
       "step": "Read the documentation"

@@ -8,7 +8,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CalculatedMarkers } from "@/components/CalculatedMarkers";
+import { PhenoAgePanel } from "@/components/PhenoAgePanel";
 import { RangeCheck } from "@/components/RangeCheck";
+import { ReportExports } from "@/components/ReportExports";
 import { ResultConversionControl } from "@/components/ResultConversion";
 import { ResultRanges } from "@/components/ResultRanges";
 import {
@@ -21,6 +23,7 @@ import {
   type StoredReport,
 } from "@/lib/labs";
 import {
+  labExportStrings,
   labImportStrings,
   labStrings,
   type LabStrings,
@@ -92,6 +95,7 @@ export function LabReportView() {
   const locale = useBrowserLocale();
   const t = labStrings[locale];
   const imp = labImportStrings[locale];
+  const exp = labExportStrings[locale];
   const [load, setLoad] = useState<Load>("loading");
   const [report, setReport] = useState<StoredReport | null>(null);
   const [undone, setUndone] = useState(false);
@@ -402,6 +406,11 @@ export function LabReportView() {
       </section>
 
       <CalculatedMarkers reportId={report.id} refresh={validationChanges} t={t} />
+
+      {/* A validation change can change the inputs, so an old answer is cleared. */}
+      <PhenoAgePanel key={validationChanges} reportId={report.id} x={exp} />
+
+      <ReportExports reportId={report.id} x={exp} />
 
       {report.origin === "import" ? (
         <button type="button" className={button} disabled={busy} onClick={onUndo}>

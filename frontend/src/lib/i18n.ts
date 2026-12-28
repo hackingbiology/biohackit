@@ -1062,6 +1062,167 @@ export const labStrings: Record<Locale, LabStrings> = {
   zh: labEn,
 };
 
+/** Downloads and PhenoAge on /labs/reports/<id> (M02 TG-i part 3, TG-j part 3). */
+export interface LabExportStrings {
+  exportHeading: string;
+  exportIntro: string;
+  exportFhir: string;
+  exportOmop: string;
+  exportSaved: string;
+  exportAllRetracted: string;
+  exportSignIn: string;
+  exportNotFound: string;
+  exportError: string;
+  phenoHeading: string;
+  phenoIntro: string;
+  phenoAgeLabel: string;
+  phenoAgeHint: string;
+  phenoCompute: string;
+  phenoLoading: string;
+  phenoResult: string;
+  phenoMortality: string;
+  phenoXb: string;
+  phenoConstants: string;
+  phenoMethod: string;
+  phenoInputs: string;
+  phenoInputLine: string;
+  phenoConverted: string;
+  phenoNotComputed: string;
+  phenoField: string;
+  phenoReasons: Record<string, string>;
+  phenoReasonUnknown: string;
+  phenoInvalidAge: string;
+  phenoSignIn: string;
+  phenoNotFound: string;
+  phenoError: string;
+}
+
+export const labExportStrings: Record<Locale, LabExportStrings> = {
+  en: {
+    exportHeading: "Download this report",
+    exportIntro: "Save the report as a file in a standard health data format. The file holds exactly what the server sent.",
+    exportFhir: "Download as FHIR (.json)",
+    exportOmop: "Download as OMOP rows (.json)",
+    exportSaved: "Saved {file}.",
+    exportAllRetracted: "All results are retracted, so the OMOP file has no rows.",
+    exportSignIn: "Please sign in to download this report.",
+    exportNotFound: "This report was not found, so nothing was downloaded.",
+    exportError: "The file could not be downloaded. Please try again.",
+    phenoHeading: "PhenoAge",
+    phenoIntro: "PhenoAge is an estimate of biological age calculated by the server from nine results of this report and your age. Your age is used only for this calculation and is not saved.",
+    phenoAgeLabel: "Your age in years",
+    phenoAgeHint: "A number, for example 42 or 42.5.",
+    phenoCompute: "Compute",
+    phenoLoading: "Computing…",
+    phenoResult: "PhenoAge: {value} years",
+    phenoMortality: "Mortality score:",
+    phenoXb: "Linear predictor (xb):",
+    phenoConstants: "Constants version:",
+    phenoMethod: "Method:",
+    phenoInputs: "Inputs used",
+    phenoInputLine: "{field}: result {id}, {value} {unit}",
+    phenoConverted: "(converted)",
+    phenoNotComputed: "Not computed",
+    phenoField: "Input concerned:",
+    phenoReasons: {
+      analyte_not_mapped: "Not computed: the analyte codes are not verified yet.",
+      ambiguous_analyte: "Not computed: this report has more than one result for an input, so none was chosen.",
+      unit_not_convertible: "Not computed: an input is in a unit with no stored conversion.",
+      missing_input: "Not computed: a required result is missing from this report.",
+      not_finite_input: "Not computed: an input is not a usable number.",
+      crp_not_positive: "Not computed: the C-reactive protein value must be above zero.",
+      mortality_score_out_of_range: "Not computed: the results give a score outside the range the method can use.",
+    },
+    phenoReasonUnknown: "Not computed: the server gave a reason this page does not know.",
+    phenoInvalidAge: "Enter your age as a number.",
+    phenoSignIn: "Please sign in to compute PhenoAge.",
+    phenoNotFound: "This report was not found.",
+    phenoError: "PhenoAge could not be loaded. Please try again.",
+  },
+  it: {
+    exportHeading: "Scarica questo referto",
+    exportIntro: "Salva il referto come file in un formato standard per i dati sanitari. Il file contiene esattamente ciò che ha inviato il server.",
+    exportFhir: "Scarica come FHIR (.json)",
+    exportOmop: "Scarica come righe OMOP (.json)",
+    exportSaved: "Salvato {file}.",
+    exportAllRetracted: "Tutti i risultati sono ritirati, quindi il file OMOP non ha righe.",
+    exportSignIn: "Accedi per scaricare questo referto.",
+    exportNotFound: "Questo referto non è stato trovato, quindi non è stato scaricato nulla.",
+    exportError: "Non è stato possibile scaricare il file. Riprova.",
+    phenoHeading: "PhenoAge",
+    phenoIntro: "PhenoAge è una stima dell'età biologica calcolata dal server da nove risultati di questo referto e dalla tua età. La tua età serve solo per questo calcolo e non viene salvata.",
+    phenoAgeLabel: "La tua età in anni",
+    phenoAgeHint: "Un numero, per esempio 42 o 42.5.",
+    phenoCompute: "Calcola",
+    phenoLoading: "Calcolo in corso…",
+    phenoResult: "PhenoAge: {value} anni",
+    phenoMortality: "Punteggio di mortalità:",
+    phenoXb: "Predittore lineare (xb):",
+    phenoConstants: "Versione delle costanti:",
+    phenoMethod: "Metodo:",
+    phenoInputs: "Dati usati",
+    phenoInputLine: "{field}: risultato {id}, {value} {unit}",
+    phenoConverted: "(convertito)",
+    phenoNotComputed: "Non calcolato",
+    phenoField: "Dato interessato:",
+    phenoReasons: {
+      analyte_not_mapped: "Non calcolato: i codici degli analiti non sono ancora verificati.",
+      ambiguous_analyte: "Non calcolato: questo referto ha più di un risultato per un dato, quindi non ne è stato scelto nessuno.",
+      unit_not_convertible: "Non calcolato: un dato è in un'unità senza conversione salvata.",
+      missing_input: "Non calcolato: manca un risultato necessario in questo referto.",
+      not_finite_input: "Non calcolato: un dato non è un numero utilizzabile.",
+      crp_not_positive: "Non calcolato: il valore della proteina C reattiva deve essere maggiore di zero.",
+      mortality_score_out_of_range: "Non calcolato: i risultati danno un punteggio fuori dall'intervallo che il metodo può usare.",
+    },
+    phenoReasonUnknown: "Non calcolato: il server ha dato un motivo che questa pagina non conosce.",
+    phenoInvalidAge: "Inserisci la tua età come numero.",
+    phenoSignIn: "Accedi per calcolare PhenoAge.",
+    phenoNotFound: "Questo referto non è stato trovato.",
+    phenoError: "Non è stato possibile caricare PhenoAge. Riprova.",
+  },
+  zh: {
+    exportHeading: "下载此报告",
+    exportIntro: "将报告保存为标准健康数据格式的文件。文件内容与服务器发送的完全一致。",
+    exportFhir: "下载为 FHIR (.json)",
+    exportOmop: "下载为 OMOP 行 (.json)",
+    exportSaved: "已保存 {file}。",
+    exportAllRetracted: "所有结果均已撤回，因此 OMOP 文件中没有行。",
+    exportSignIn: "请登录以下载此报告。",
+    exportNotFound: "未找到此报告，因此没有下载任何内容。",
+    exportError: "无法下载文件。请重试。",
+    phenoHeading: "PhenoAge",
+    phenoIntro: "PhenoAge 是由服务器根据此报告中的九项结果和您的年龄计算出的生物年龄估计值。您的年龄仅用于此次计算，不会被保存。",
+    phenoAgeLabel: "您的年龄（岁）",
+    phenoAgeHint: "一个数字，例如 42 或 42.5。",
+    phenoCompute: "计算",
+    phenoLoading: "正在计算…",
+    phenoResult: "PhenoAge：{value} 岁",
+    phenoMortality: "死亡风险评分：",
+    phenoXb: "线性预测值 (xb)：",
+    phenoConstants: "常数版本：",
+    phenoMethod: "方法：",
+    phenoInputs: "使用的数据",
+    phenoInputLine: "{field}：结果 {id}，{value} {unit}",
+    phenoConverted: "（已换算）",
+    phenoNotComputed: "未计算",
+    phenoField: "相关数据：",
+    phenoReasons: {
+      analyte_not_mapped: "未计算：分析物代码尚未经过核实。",
+      ambiguous_analyte: "未计算：此报告中某项数据有多个结果，因此没有选择任何一个。",
+      unit_not_convertible: "未计算：某项数据的单位没有已保存的换算。",
+      missing_input: "未计算：此报告缺少一项必需的结果。",
+      not_finite_input: "未计算：某项数据不是可用的数字。",
+      crp_not_positive: "未计算：C 反应蛋白的数值必须大于零。",
+      mortality_score_out_of_range: "未计算：这些结果得出的评分超出了该方法可用的范围。",
+    },
+    phenoReasonUnknown: "未计算：服务器给出了此页面无法识别的原因。",
+    phenoInvalidAge: "请以数字形式输入您的年龄。",
+    phenoSignIn: "请登录以计算 PhenoAge。",
+    phenoNotFound: "未找到此报告。",
+    phenoError: "无法加载 PhenoAge。请重试。",
+  },
+};
+
 export interface TodayStrings {
   title: string;
   loading: string;

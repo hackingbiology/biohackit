@@ -642,3 +642,89 @@ export async function fetchCompleteness(): Promise<CompletenessOutcome> {
   if (res.status !== 200 || !Array.isArray(body.panels)) return { kind: "error" };
   return { kind: "ok", panels: body.panels as PanelCompleteness[] };
 }
+
+export type ExportOutcome =
+  | { kind: "ok"; text: string; noRows: boolean }
+  | { kind: "not_found" | "unauthorised" | "error" };
+
+function exportProblem(status: number): ExportOutcome {
+  if (status === 404) return { kind: "not_found" };
+  if (status === 401 || status === 403) return { kind: "unauthorised" };
+  return { kind: "error" };
+}
+
+function reportPath(reportId: number | string, tail: string): string {
+  return `/api/labs/reports/${encodeURIComponent(String(reportId))}/${tail}`;
+}
+
+/** GET /api/labs/reports/<id>/fhir/: the Bundle text exactly as the server sent it. */
+export async function fetchReportFhir(reportId: number | string): Promise<ExportOutcome> {
+  const res = await request("GET", reportPath(reportId, "fhir/"));
+  if (res.status !== 200) return exportProblem(res.status);
+  return { kind: "ok", text: await res.text(), noRows: false };
+}
+
+/** GET /api/labs/reports/<id>/omop/: the text as sent; noRows when `rows` is empty (all retracted). */
+export async function fetchReportOmop(reportId: number | string): Promise<ExportOutcome> {
+  const res = await request("GET", reportPath(reportId, "omop/"));
+  if (res.status !== 200) return exportProblem(res.status);
+  const text = await res.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return { kind: "error" };
+  }
+  const rows = (body as { rows?: unknown } | null)?.rows;
+  if (!Array.isArray(rows)) return { kind: "error" };
+  return { kind: "ok", text, noRows: rows.length === 0 };
+}
+
+/** One PhenoAge input as the API returns it (openspec/contracts/m02/api.json, PhenoAgeResult). */
+export interface PhenoAgeInput {
+  field: string;
+  lab_result_id: number;
+  value: number;
+  unit: string;
+  converted: boolean;
+}
+
+export interface PhenoAgeResult {
+  phenoage_years: number;
+  mortality_score: number;
+  xb: number;
+  constants_version: string;
+  inputs: PhenoAgeInput[];
+  method: string;
+}
+
+export type PhenoAgeOutcome =
+  | { kind: "result"; result: PhenoAgeResult }
+  | { kind: "refused"; reason: string; field: string | null }
+  | { kind: "invalid_age" }
+  | { kind: "not_found" | "unauthorised" | "error" };
+
+/** GET /api/labs/reports/<id>/phenoage/?age_years=: the age is sent as typed and not stored. */
+export async function fetchReportPhenoAge(
+  reportId: number | string,
+  ageYears: string,
+): Promise<PhenoAgeOutcome> {
+  const res = await request(
+    "GET",
+    `${reportPath(reportId, "phenoage/")}?age_years=${encodeURIComponent(ageYears)}`,
+  );
+  if (res.status === 404) return { kind: "not_found" };
+  if (res.status === 401 || res.status === 403) return { kind: "unauthorised" };
+  if (res.status === 400) return { kind: "invalid_age" };
+  const body = await readJson(res);
+  if (res.status !== 200) return { kind: "error" };
+  const refusal = body.refusal as { reason?: unknown; field?: unknown } | undefined;
+  if (refusal && typeof refusal.reason === "string") {
+    const field = typeof refusal.field === "string" ? refusal.field : null;
+    return { kind: "refused", reason: refusal.reason, field };
+  }
+  if (typeof body.phenoage_years !== "number" || !Array.isArray(body.inputs)) {
+    return { kind: "error" };
+  }
+  return { kind: "result", result: body as unknown as PhenoAgeResult };
+}
