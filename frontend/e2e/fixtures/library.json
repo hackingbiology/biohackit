@@ -1,0 +1,66 @@
+{
+  "description": "Public protocol answers for /library and /library/protocol?id=7, so the mobile gate and e2e/library.spec.ts render the list (a research and a medical label) and a full detail instead of the failure message. Placeholder values only, same shape as PublicProtocol in openspec/contracts/m03/api.json: the titles, names, doses, units and codes are not real.",
+  "responses": [
+    {
+      "pathname": "/api/public/protocols/",
+      "status": 200,
+      "body": [
+        {
+          "id": 7,
+          "title": "Placeholder library protocol A",
+          "origin": "community",
+          "level": "research",
+          "state": "active",
+          "published_version": 3,
+          "cycles": [],
+          "goals": [],
+          "forked_from": { "protocol": 8, "version": 1 },
+          "interventions": [],
+          "measures": []
+        },
+        {
+          "id": 8,
+          "title": "Placeholder library protocol B",
+          "origin": "curated",
+          "level": "medical",
+          "state": "active",
+          "published_version": 1,
+          "cycles": [],
+          "goals": [],
+          "forked_from": null,
+          "interventions": [],
+          "measures": []
+        }
+      ]
+    },
+    {
+      "pathname": "/api/public/protocols/7/",
+      "status": 200,
+      "body": {
+        "id": 7,
+        "title": "Placeholder library protocol A",
+        "origin": "community",
+        "level": "research",
+        "state": "active",
+        "published_version": 3,
+        "cycles": [{ "label": "placeholder cycle", "on_days": 5, "off_days": 2 }],
+        "goals": ["placeholder goal text"],
+        "forked_from": { "protocol": 8, "version": 1 },
+        "interventions": [
+          {
+            "name": "Placeholder substance A",
+            "amount": "1.5",
+            "unit": "xa",
+            "schedule": "placeholder schedule text",
+            "basis": "absolute",
+            "provenance": "human-derived",
+            "provenance_source": "placeholder source",
+            "route": "oral",
+            "formulation": ""
+          }
+        ],
+        "measures": [{ "loinc_code": "0000-0", "purpose": "safety" }]
+      }
+    }
+  ]
+}

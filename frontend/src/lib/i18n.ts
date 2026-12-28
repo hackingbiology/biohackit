@@ -1890,6 +1890,100 @@ export const protocolStrings: Record<Locale, ProtocolStrings> = {
   zh: protocolEn,
 };
 
+export interface LibraryStrings {
+  lang: string;
+  titleList: string;
+  titleDetail: string;
+  listTitle: string;
+  listIntro: string;
+  loading: string;
+  empty: string;
+  levelResearch: string;
+  levelMedical: string;
+  levelNone: string;
+  levelNote: string;
+  publishedVersion: string;
+  goalsHeading: string;
+  noGoals: string;
+  noMeasures: string;
+  interventionsCaption: string;
+  measuresCaption: string;
+  colLoinc: string;
+  colPurpose: string;
+  forkedFrom: string;
+  notForked: string;
+  publicOnly: string;
+  missingId: string;
+  notFound: string;
+  throttled: string;
+  genericError: string;
+  backToLibrary: string;
+  forkHeading: string;
+  forkIntro: string;
+  forkButton: string;
+  forkWorking: string;
+  forkDone: string;
+  forkSignIn: string;
+  forkSignInLink: string;
+  forkSessionEnded: string;
+  forkNotFound: string;
+  forkThrottled: string;
+  forkFailed: string;
+  checkingSession: string;
+}
+
+const libraryEn: LibraryStrings = {
+  // The strings are English for every locale until translated, so the content says so (WCAG 3.1.1).
+  lang: "en",
+  titleList: "Protocol library — biohack.it",
+  titleDetail: "Library protocol — biohack.it",
+  listTitle: "Protocol library",
+  listIntro:
+    "Protocols that their authors have published. Anyone can read them. Each one shows only what its author chose to share.",
+  loading: "Loading…",
+  empty: "No protocol has been published yet.",
+  levelResearch: "Research level (experimental)",
+  levelMedical: "Medical level",
+  levelNone: "Level not chosen",
+  levelNote: "The author chose the level. It is not checked by anyone.",
+  publishedVersion: "Published version: {n}",
+  goalsHeading: "Goals",
+  noGoals: "No goals are shared.",
+  noMeasures: "No measures are shared.",
+  interventionsCaption: "Interventions of the published version",
+  measuresCaption: "Measures of the published version",
+  colLoinc: "LOINC code",
+  colPurpose: "Purpose",
+  forkedFrom: "Copied from library protocol {id}, version {version}",
+  notForked: "Not copied from a protocol in the library.",
+  publicOnly: "Items the author kept private and genomic items are never shown here.",
+  missingId: "No protocol was chosen. Pick one from the library.",
+  notFound: "This protocol was not found. It may not exist, or it may no longer be published.",
+  throttled: "Too many requests were made in a short time. Please wait a minute and try again.",
+  genericError: "Something went wrong while loading. Please try again later.",
+  backToLibrary: "Back to the library",
+  forkHeading: "Copy",
+  forkIntro:
+    "Make your own private draft from the published version. Its interventions and measures are copied. Goals, cycles, items the author kept private and genomic items are not copied.",
+  forkButton: "Copy as my draft",
+  forkWorking: "Copying…",
+  forkDone: "Copy created. Opening it now.",
+  forkSignIn: "To copy this protocol into your own protocols, please sign in.",
+  forkSignInLink: "Sign in to copy",
+  forkSessionEnded: "You are not signed in, so nothing was copied. Please sign in and try again.",
+  forkNotFound: "This protocol is no longer published or was not found, so nothing was copied.",
+  forkThrottled: "Too many requests were made in a short time, so nothing was copied. Please wait a minute and try again.",
+  forkFailed: "Something went wrong, so nothing was copied. Please try again later.",
+  checkingSession: "Checking whether you are signed in…",
+};
+
+// IT and ZH fall back to EN until translated (Q86).
+export const libraryStrings: Record<Locale, LibraryStrings> = {
+  en: libraryEn,
+  it: libraryEn,
+  zh: libraryEn,
+};
+
 export interface SubstanceStrings {
   lang: string;
   title: string;
@@ -2108,6 +2202,7 @@ const moreEn: MoreStrings = {
   title: "More",
   intro: "All sections of the app.",
   sections: [
+    { href: "/library", label: "Protocol library" },
     { href: "/substances", label: "Substances" },
     { href: "/therapies", label: "Therapies" },
     { href: "/products", label: "Products" },

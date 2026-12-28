@@ -177,3 +177,31 @@ The system SHALL give a signed-in user, on the detail page of their own protocol
 #### Scenario: A saved level cannot silently go back to not chosen
 - **WHEN** a level has been saved on a draft
 - **THEN** the level field no longer offers "not chosen" and the saved values become the baseline for the next save
+
+### Requirement: Public protocol library pages
+The system SHALL give anyone, signed in or not, a static page `/library` that lists the published protocols and a static page `/library/protocol?id=<id>` that shows one, using only `GET /api/public/protocols/` and `GET /api/public/protocols/<id>/`, sent without credentials. Wherever a protocol appears, the pages SHALL show its title, its origin (`curated` or `community`) and its level; the `research` level SHALL be labelled as experimental, in words and a style distinct from `medical`, and an empty level SHALL be shown as not chosen. The detail SHALL show the published version number, goals, cycles, interventions and measures exactly as the public API returns them and, when the API gives one, the protocol and version it was copied from, linked to its library page; it SHALL show nothing the API does not return. A visitor SHALL be offered a button that copies the protocol with `POST /api/protocols/<id>/fork/`, and a successful copy SHALL open the new draft at `/protocols/<new id>`; when the session check says the visitor is signed out, the sign-in link (returning to the same page) SHALL be offered instead of the button. Problems SHALL be shown in plain language with a fixed sentence for an empty library, a not found (404), a signed-out (401 or 403), a too many requests (429) and a failed call, announced to assistive technology. No page SHALL compute, convert or infer a value. Text SHALL be English, with Italian and Chinese falling back to English, and the pages SHALL meet WCAG 2.2 AA at 320, 375 and 768 px. The detail is a query-string page, not an `[id]` route, because the dynamic route table of the single-process runtime is backend code and this slice changes no backend file (Q2545).
+
+#### Scenario: The library lists published protocols with origin and level
+- **WHEN** anyone opens `/library` and the public API returns two published protocols
+- **THEN** each is shown with its title, origin, level and published version, and its title links to its library page
+- **AND** the list request is sent without credentials
+
+#### Scenario: The library detail shows only public items and lineage
+- **WHEN** a visitor opens the library page of a published protocol that was copied from another published protocol
+- **THEN** the goals, cycles, interventions and measures are shown exactly as the public API returned them, and nothing else about the owner
+- **AND** the protocol and version it was copied from are shown, linked to the library page of that protocol
+
+#### Scenario: A signed-in user forks from the library
+- **WHEN** a signed-in user presses the copy button on a library page and the API answers 201 with the new draft
+- **THEN** the page announces the copy and opens `/protocols/<new id>`
+- **AND** a 401, 403, 404 or 429 answer is shown as a fixed plain-language sentence and nothing is opened
+
+#### Scenario: An anonymous visitor is asked to sign in to fork
+- **WHEN** a visitor whose session check says they are signed out opens a library page
+- **THEN** no copy button is offered and no copy request is sent
+- **AND** a sign-in link is offered that returns to the same library page
+
+#### Scenario: Library empty, missing and failing states are plain language
+- **WHEN** the library is empty, the protocol is not found or not given, the public API answers 429, or the call fails
+- **THEN** a plain-language sentence says which of these happened, announced to assistive technology
+- **AND** a link leads back to the library

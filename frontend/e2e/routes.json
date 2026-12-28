@@ -40,6 +40,13 @@
     "fixture": "lab-report.json",
     "expect": "table"
   },
+  {
+    "route": "/library",
+    "path": "/library",
+    "fixture": "library.json",
+    "expect": "main ul li a[href^='/library/protocol']"
+  },
+  { "route": "/library/protocol", "path": "/library/protocol" },
   { "route": "/demo", "path": "/demo" },
   {
     "route": "/nutrition",
