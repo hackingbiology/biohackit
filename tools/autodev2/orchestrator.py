@@ -38,7 +38,7 @@ CFG = {
     "burn_stop_pct": 100.0,
     "lanes_max": 10,
     "lanes_min": 3,
-    "models": {"planner": "opus", "implementer": "sonnet", "reviewer": "opus", "verifier": "sonnet"},
+    "models": {"planner": "opus", "implementer": "opus", "reviewer": "opus", "verifier": "opus"},  # Fabio 2026-12-28: Opus for all roles
     "burn_models": {"planner": "claude-fable-5-2", "implementer": "claude-fable-5-2", "reviewer": "claude-fable-5-2", "verifier": "claude-fable-5-2"},
     "max_gate_rounds": 3,
     "max_review_rounds": 2,
