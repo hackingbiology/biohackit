@@ -17,7 +17,7 @@ import hashlib
 import json
 import re
 from collections import Counter
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from html.parser import HTMLParser
@@ -54,8 +54,14 @@ REASON_BAD_POST = "unusable-post"
 REASON_UNIT_PROPERTY = "unit-property-mismatch"
 
 REMOVALS_FILE = Path(__file__).with_name("removals.txt")
-_TOPIC_URL = re.compile(r"(?P<topic>https?://[^\s?#]+/t/\d+)\.json")
-_TOPIC_PATH = re.compile(r"(?:/[^/?#]+)*/t/\d+\.json")
+REASON_DUPLICATE_POST = "duplicate-post"
+REASON_STALE_CHUNK = "chunk-post-not-in-topic-stream"
+# A topic body (/t/<id>.json) or a chunk of its later posts
+# (/t/<id>/posts.json?post_ids[]=..., x05 a2c); both hold post_stream.posts.
+_TOPIC_URL = re.compile(
+    r"(?P<topic>https?://[^\s?#]+/t/\d+)(?:\.json|/posts\.json\?[^\s#]+)"
+)
+_TOPIC_PATH = re.compile(r"(?:/[^/?#]+)*/t/\d+(?:/posts)?\.json")
 _BLOCK_TAGS = {
     "p", "br", "li", "ul", "ol", "div", "tr", "table", "pre",
     "h1", "h2", "h3", "h4", "h5", "h6",
@@ -309,6 +315,7 @@ class Post:
     pseudonym: str
     day: str
     html: str
+    post_id: int | None = None  # Discourse post ``id``, as in post_stream.stream
 
 
 def _posts(snap: Snapshot) -> Iterator[Post | None]:
@@ -338,7 +345,10 @@ def _post(topic_url: str, post: object) -> Post | None:
         day = date.fromisoformat(created[:10]).isoformat()
     except ValueError:
         return None
-    return Post(f"{topic_url}/{number}", user.strip(), day, cooked)
+    post_id = post.get("id")
+    if not isinstance(post_id, int) or isinstance(post_id, bool):
+        post_id = None
+    return Post(f"{topic_url}/{number}", user.strip(), day, cooked, post_id)
 
 
 def unit_fits_property(unit: str, loinc_property: str) -> bool:
@@ -450,15 +460,20 @@ def _extract_post(
             yield record
 
 
-def listing_queries(snapshots: Path) -> list[str]:
+def listing_queries(
+    snapshots: Path, sources: Collection[str] | None = None
+) -> list[str]:
     """Sorted listing paths (tag, category, search) of verified snapshots.
 
     An entry whose file is missing or fails its hash check is not listed.
-    Topic fetches (``/t/<id>.json``) are not queries; ``page`` and
-    ``per_page`` are dropped so each listing counts once.
+    Topic fetches (``/t/<id>.json``, ``/t/<id>/posts.json``) are not queries;
+    ``page`` and ``per_page`` are dropped so each listing counts once. When
+    ``sources`` is given, only those source directories are read.
     """
     found: set[str] = set()
     for source_dir in _source_dirs(snapshots):
+        if sources is not None and source_dir.name not in sources:
+            continue
         for entry in _manifest(source_dir):
             snap = read_snapshot(source_dir, entry)
             if isinstance(snap, str):
@@ -473,6 +488,64 @@ def listing_queries(snapshots: Path) -> list[str]:
             ]
             found.add(parts.path + ("?" + urlencode(kept) if kept else ""))
     return sorted(found)
+
+
+def _topic_part(url: str) -> tuple[str, bool] | None:
+    """(topic URL, is a chunk) of a topic body or chunk URL, else None."""
+    found = _TOPIC_URL.fullmatch(url)
+    if found is None:
+        return None
+    return found["topic"], not url.endswith(".json")
+
+
+def _stream(snap: Snapshot) -> frozenset[int]:
+    """Post ids in ``post_stream.stream`` of a topic body; empty if unreadable."""
+    try:
+        stream = json.loads(snap.body)["post_stream"]["stream"]
+    except (ValueError, KeyError, TypeError):
+        return frozenset()
+    if not isinstance(stream, list):
+        return frozenset()
+    return frozenset(
+        i for i in stream if isinstance(i, int) and not isinstance(i, bool)
+    )
+
+
+def topic_streams(latest: Mapping[str, Snapshot]) -> dict[str, frozenset[int]]:
+    """Topic URL -> post ids of the stream in the newest body of that topic."""
+    streams: dict[str, frozenset[int]] = {}
+    for url, snap in latest.items():
+        part = _topic_part(url)
+        if part is not None and not part[1]:
+            streams[part[0]] = _stream(snap)
+    return streams
+
+
+def _current_posts(
+    snap: Snapshot, streams: Mapping[str, frozenset[int]], skipped: Counter[str]
+) -> Iterator[Post]:
+    """Usable posts of a snapshot; a chunk post only while its id is still in
+    the stream of the newest body of its topic.
+
+    The crawler writes no new snapshot (nor manifest line) for an unchanged
+    body, so fetch times cannot tell an old chunk from a current one; the
+    stream can: a post deleted or hidden since has left it.
+    """
+    part = _topic_part(snap.url)
+    stream = streams.get(part[0], frozenset()) if part and part[1] else None
+    for post in _posts(snap):
+        if post is None:
+            skipped[REASON_BAD_POST] += 1
+        elif stream is not None and post.post_id not in stream:
+            skipped[REASON_STALE_CHUNK] += 1
+        else:
+            yield post
+
+
+def _newest_first(snaps: list[Snapshot]) -> list[Snapshot]:
+    """Snapshots by (fetched_at, sha256) descending: a post stored in two
+    snapshots (topic body and a chunk) is read from the newest one."""
+    return sorted(snaps, key=lambda s: (s.fetched_at, s.sha256), reverse=True)
 
 
 def _source_dirs(snapshots: Path) -> list[Path]:
@@ -500,16 +573,19 @@ def extract(
     snapshot_count = post_count = 0
     for source_dir in _source_dirs(snapshots):
         source = source_dir.name
-        sources.append(source)
-        for snap in latest_snapshots(source_dir, skipped).values():
+        read_before = post_count
+        seen_posts: set[str] = set()
+        latest = latest_snapshots(source_dir, skipped)
+        streams = topic_streams(latest)
+        for snap in _newest_first(list(latest.values())):
             snapshot_count += 1
-            posts = list(_posts(snap))
-            if not posts:
+            if not any(True for _ in _posts(snap)):
                 skipped[REASON_NOT_A_POST_LIST] += 1
-            for post in posts:
-                if post is None:
-                    skipped[REASON_BAD_POST] += 1
+            for post in _current_posts(snap, streams, skipped):
+                if post.url in seen_posts:
+                    skipped[REASON_DUPLICATE_POST] += 1
                     continue
+                seen_posts.add(post.url)
                 post_count += 1
                 days.append(post.day)
                 records.extend(
@@ -521,6 +597,9 @@ def extract(
                         therapy_skipped,
                     )
                 )  # fmt: skip
+        # Q1400: only a source with at least one post read is provenance.
+        if post_count > read_before:
+            sources.append(source)
     records.sort(key=lambda r: tuple(sorted(r.items())))
     therapies.sort(key=lambda r: json.dumps(r, sort_keys=True))
     summary: dict[str, object] = {
@@ -528,7 +607,7 @@ def extract(
         "therapy_skipped": dict(sorted(therapy_skipped.items())),
         "corpus": {
             "sources": sources,
-            "queries": listing_queries(snapshots),
+            "queries": listing_queries(snapshots, sources),
             "snapshots": snapshot_count,
             "posts": post_count,
             "first_post_date": min(days, default=None),

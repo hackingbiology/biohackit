@@ -111,6 +111,23 @@ Run from the repository root with `DATABASE_URL` unset (SQLite) and
 `<crawl>` is the crawl output directory (`data/vendor/crawl/`, written by `tools/crawl/`),
 `<loinc>` the user-supplied LOINC release folder. Vendor data are never committed.
 
+The 2026-12-10 crawl fetched only the first page of each topic (`/t/<id>.json`). Since
+x05 a2c the crawler also fetches the later posts of each topic in chunks
+(`/t/<id>/posts.json?post_ids[]=...`), so recrawl first (operator only, with network) and
+then count again (Q1396 default (a)). The counts above are from the old crawl:
+
+```
+python3 tools/crawl/crawl.py --source rapamycin.news --out data/vendor/crawl/
+```
+
+`extract_demo` reads the chunk snapshots as posts of their topic (a post in two
+snapshots is read once; a chunk post whose id is no longer in the `post_stream.stream`
+of the newest copy of its topic is skipped as `chunk-post-not-in-topic-stream`, so a
+post deleted since is not read, while an unchanged chunk stays readable after its topic
+body changed) and its `corpus` block names only the sources, and their listing
+queries, that gave at least one post read (Q1400), so lifespan.io is not credited while
+it gives 0 posts.
+
 ```
 python backend/manage.py migrate --noinput
 python backend/manage.py import_loinc <loinc> --release-version 2.83

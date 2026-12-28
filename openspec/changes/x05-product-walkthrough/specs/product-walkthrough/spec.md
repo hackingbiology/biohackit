@@ -245,3 +245,21 @@ The repository SHALL hold the demo dataset as the single file `data/demo/persona
 #### Scenario: Unit gap output holds no poster text
 - **WHEN** a counted line has a number, a pseudonym, an e-mail address or a link where the unit would be
 - **THEN** `demo_unit_gap` counts the line and prints only the shape of that token, never the token
+
+### Requirement: Whole Discourse threads are crawled and read
+After each Discourse topic (`/t/<id>.json`) the demo crawler SHALL request, exactly once and in chunks of a fixed size, the post ids listed in the topic's `post_stream.stream` whose post is not in the topic's `post_stream.posts`, through `/t/<id>/posts.json?post_ids[]=<id>&...`, with the same `robots.txt` check, rate limit, snapshot and manifest as every other fetch, and never through `/search`. The extractor SHALL read the posts of such a chunk snapshot as posts of its topic, with the post URL `<base>/t/<id>/<post_number>`, and SHALL read a post that two snapshots hold once, from the snapshot fetched last; it SHALL read a post of a chunk snapshot only while its post id is in the `post_stream.stream` of the newest snapshot of its topic body, so a post deleted or hidden since an older crawl is not read, while an unchanged chunk (for which the crawler writes no new snapshot) is still read after its topic body changed.
+
+#### Scenario: Full thread fetched in chunks
+- **WHEN** a topic's `post_stream.stream` lists more post ids than its body holds
+- **THEN** the crawler requests every missing id exactly once, in chunks of at most the chunk size, after the topic, snapshots each chunk, requests no URL under `/search`, and skips and logs a chunk URL that `robots.txt` disallows
+
+#### Scenario: Later posts extracted with their post URL
+- **WHEN** a record comes from a post of a chunk snapshot
+- **THEN** it carries the pseudonym, the post URL `<base>/t/<id>/<post_number>`, the post date and the chunk snapshot hash, and a post also present in another snapshot of the same source is read once
+
+### Requirement: Corpus provenance credits only what was read
+The `corpus` block written by `extract_demo` SHALL list under `sources` only the sources from which at least one post was read, and under `queries` only the listing queries of those sources.
+
+#### Scenario: Source with no post read not credited
+- **WHEN** the snapshots of a source give no post read (for example only a WordPress listing, or only empty listings)
+- **THEN** that source and its listing queries are absent from `corpus.sources` and `corpus.queries`, while its snapshots are still counted

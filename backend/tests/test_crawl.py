@@ -7,6 +7,7 @@ import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
@@ -274,6 +275,76 @@ def wp_web(body: bytes) -> FakeWeb:
             f"{BASE}/wp-json/": crawl.Response(200, {}, body),
         }
     )
+
+
+def long_topic(stream: list[object], body_ids: list[int]) -> crawl.Response:
+    """A hand-written topic body: ``stream`` ids, posts only for ``body_ids``."""
+    posts = [{"id": i, "post_number": n + 1} for n, i in enumerate(body_ids)]
+    body = {"id": 101, "post_stream": {"posts": posts, "stream": stream}}
+    return crawl.Response(200, {}, json.dumps(body).encode())
+
+
+def thread_web(topic: crawl.Response, robots: bytes = ROBOTS_OPEN) -> FakeWeb:
+    return FakeWeb(
+        {
+            f"{BASE}/robots.txt": crawl.Response(200, {}, robots),
+            f"{BASE}/tag/alpha.json": [ok("tag_page.json"), EMPTY],
+            f"{BASE}/t/101/posts.json": crawl.Response(200, {}, b'{"post_stream": {}}'),
+            f"{BASE}/t/101.json": topic,
+            f"{BASE}/t/": ok("topic.json"),
+        }
+    )
+
+
+def chunk_ids(url: str) -> list[int]:
+    query = url.split("?", 1)[1]
+    return [int(v) for k, v in urllib.parse.parse_qsl(query) if k == "post_ids[]"]
+
+
+# scenario: product-walkthrough::full-thread-fetched-in-chunks
+# scenario: product-walkthrough::topics-listed-by-tag-and-category-never-by-search
+def test_missing_stream_ids_requested_once_in_chunks(tmp_path: Path) -> None:
+    body_ids = list(range(1, 21))
+    stream = body_ids + list(range(21, 66)) + [30, True, "x"]
+    web = thread_web(long_topic(stream, body_ids))
+    crawl.run(source(), make(web, tmp_path))
+    urls = [u for u, _ in web.requests]
+    chunks = [u for u in urls if u.startswith(f"{BASE}/t/101/posts.json?")]
+    assert [len(chunk_ids(u)) for u in chunks] == [20, 20, 5]
+    assert sorted(i for u in chunks for i in chunk_ids(u)) == list(range(21, 66))
+    assert urls.index(f"{BASE}/t/101.json") < urls.index(chunks[0])
+    assert all("post_ids[]=" in u for u in chunks)
+    assert not any("/search" in u for u in urls)
+    manifest = (tmp_path / "index.jsonl").read_text()
+    assert all(json.dumps(u) in manifest for u in chunks)
+    gaps = [b - a for a, b in zip(web.times, web.times[1:])]
+    assert all(gap >= 2.0 for gap in gaps)
+
+
+# scenario: product-walkthrough::full-thread-fetched-in-chunks
+def test_topic_whose_body_holds_every_post_gets_no_chunk(tmp_path: Path) -> None:
+    web = thread_web(long_topic([1, 2, 3], [1, 2, 3]))
+    crawl.run(source(), make(web, tmp_path))
+    assert not any("/posts.json" in u for u, _ in web.requests)
+    assert crawl._missing_post_ids({"post_stream": {"stream": None}}) == []
+    assert crawl._missing_post_ids([]) == []
+
+
+# scenario: product-walkthrough::full-thread-fetched-in-chunks
+# scenario: product-walkthrough::robots-disallowed-path-not-fetched
+def test_disallowed_chunk_urls_skipped_and_logged(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    robots = b"User-agent: *\nDisallow: /t/101/posts.json\n"
+    web = thread_web(long_topic(list(range(1, 31)), list(range(1, 21))), robots)
+    with caplog.at_level("INFO", logger="crawl"):
+        crawl.run(source(), make(web, tmp_path))
+    urls = [u for u, _ in web.requests]
+    assert f"{BASE}/t/101.json" in urls
+    assert not any("/posts.json" in u for u in urls)
+    assert "/posts.json" not in (tmp_path / "index.jsonl").read_text()
+    skips = [r.getMessage() for r in caplog.records if "disallows" in r.getMessage()]
+    assert len(skips) == 1 and "/t/101/posts.json?post_ids[]=" in skips[0]
 
 
 def test_sources_file_is_valid() -> None:

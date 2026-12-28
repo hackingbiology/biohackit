@@ -30,6 +30,9 @@ MAX_REDIRECTS = 5
 REDIRECT_STATUSES = (301, 302, 303, 307, 308)
 DEFAULT_RETRY_AFTER = 30.0
 SOURCES_FILE = Path(__file__).with_name("sources.json")
+# Post ids per /t/<id>/posts.json request: the ~20 posts a topic body returned
+# in the 2026-12-10 crawl (Q970 finding 4); no server limit was verified (Q2520).
+POSTS_CHUNK = 20
 
 log = logging.getLogger("crawl")
 
@@ -241,8 +244,54 @@ def _listing_paths(source: Source) -> list[str]:
     return paths
 
 
+def _missing_post_ids(topic: object) -> list[int]:
+    """Ids in ``post_stream.stream`` whose post is not in the topic body.
+
+    Discourse returns only the first posts of a topic in ``/t/<id>.json``;
+    ``stream`` lists the ids of every post (docs.discourse.org/openapi.json).
+    """
+    if not isinstance(topic, dict):
+        return []
+    stream_obj = topic.get("post_stream")
+    if not isinstance(stream_obj, dict):
+        return []
+    stream, posts = stream_obj.get("stream"), stream_obj.get("posts")
+    if not isinstance(stream, list):
+        return []
+    present = {
+        p["id"]
+        for p in (posts if isinstance(posts, list) else [])
+        if isinstance(p, dict) and isinstance(p.get("id"), int)
+    }
+    ids = [i for i in stream if isinstance(i, int) and not isinstance(i, bool)]
+    return [i for i in dict.fromkeys(ids) if i not in present]
+
+
+def _chunk_urls(base_url: str, topic_id: int, post_ids: list[int]) -> list[str]:
+    """``/t/<id>/posts.json?post_ids[]=..`` URLs, POSTS_CHUNK ids each."""
+    urls = []
+    for start in range(0, len(post_ids), POSTS_CHUNK):
+        chunk = post_ids[start : start + POSTS_CHUNK]
+        qs = urllib.parse.urlencode([("post_ids[]", i) for i in chunk], safe="[]")
+        urls.append(f"{base_url}/t/{topic_id}/posts.json?{qs}")
+    return urls
+
+
+def _crawl_topic(crawler: Crawler, base_url: str, topic_id: int) -> Iterator[str]:
+    """Yield the topic URL, then each chunk URL of its missing posts."""
+    topic_url = f"{base_url}/t/{topic_id}.json"
+    topic = crawler.fetch_json(topic_url)
+    yield topic_url
+    for chunk_url in _chunk_urls(base_url, topic_id, _missing_post_ids(topic)):
+        crawler.fetch_json(chunk_url)
+        yield chunk_url
+
+
 def crawl_discourse(crawler: Crawler, source: Source) -> Iterator[str]:
-    """Yield each URL fetched: listing pages, then each new topic once."""
+    """Yield each URL fetched: listing pages, then each new topic once.
+
+    Each topic is followed by the chunks of the posts its body does not hold.
+    """
     seen: set[int] = set()
     for path in _listing_paths(source):
         listed: set[int] = set()
@@ -255,9 +304,7 @@ def crawl_discourse(crawler: Crawler, source: Source) -> Iterator[str]:
             listed.update(ids)
             for topic_id in (i for i in ids if i not in seen):
                 seen.add(topic_id)
-                topic_url = f"{source.base_url}/t/{topic_id}.json"
-                crawler.fetch_json(topic_url)
-                yield topic_url
+                yield from _crawl_topic(crawler, source.base_url, topic_id)
 
 
 def crawl_wordpress(crawler: Crawler, source: Source) -> Iterator[str]:
