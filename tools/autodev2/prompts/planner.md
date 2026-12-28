@@ -65,7 +65,7 @@ Goal: reach the most complete implementation of ALL modules, each feature visibl
 Tickets #669 (focus) and #670 (demo personas). Read the answers of 2026-12-28 in docs/QUESTIONS.md. Do these in order, skipping what is merged:
 1. x05 c05: write the M05 change from docs/drafts/2026-12-27/m05-daily-log-measurement-planning/.
 2. x05 b3c: the invented demo personas. 3. x05 b3b: staging loads them.
-4. x05 c09: write the M09 change from its draft.
+4. M09: the change is written (openspec/changes/m09-dashboards-doctor-view/). Only its tasks marked (core) are yours; all its other tasks are reserved for an outside contributor, never schedule them. Now: s1, then r1. s2 and b4 wait for the approval of the overview.
 5. x05 c11, as three tasks and three changes: M11a procurement and inventory, M11b management and delegation, M11c agent access (ecosystem scan first where missing; the drafts hold only headings).
 How to write each change: criticise the draft first (wrong, superfluous, contradicting the code or the capability specs, dependent on a module that waits). Cut it to about 25-30 tasks that a developer or model with no product context can do without interpreting: every screen with its content, wording, empty and error states; an example using the demo personas; acceptance checks per task. No product choice stays implicit: it becomes a question with a default. A change may be split over two tasks. Features that need M06, M07, M08, M10 or M12 go to a "later" list, not into tasks.
 With each change, write `docs/review/<module>-overview.md` in Italian, at most two pages, plain words, for Fabio: what the user does, the screens, what stays out, and at most 10 choices for Fabio, each with the proposed answer.

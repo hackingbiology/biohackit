@@ -33,7 +33,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 - [ ] c06 (spec) M06 n-of-1 studies, statistics, scientific method
 - [ ] c07 (spec) M07 evidence layer and AI narration
 - [ ] c08 (spec) M08 safety guardrails
-- [ ] c09 (spec) M09 dashboards and doctor view
+- [x] c09 (spec) M09 dashboards and doctor view (`openspec/changes/m09-dashboards-doctor-view/`, 2026-12-28; code waits for Fabio's approval of `docs/review/m09-overview.md`)
 - [ ] c10 (spec) M10 genomics
 - [ ] c11 (spec) M11 procurement and inventory, management and delegation, agent access
 - [ ] c12 (spec) M12 community, analytics and open data

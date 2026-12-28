@@ -937,3 +937,25 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 **Answers (Fabio 2026-12-28) — focus and demo data (#669, #670):**
 - **Focus:** M05, M09 and M11 are specified and built first; the other modules without a change wait. The code of each starts only after Fabio approves its page in `docs/review/` (approval is recorded in this file).
 - **Q1395, Q1396, Q841 (demo personas):** the three personas are INVENTED, realistic and clearly marked as synthetic. This replaces the 2026-12-04 to 2026-12-11 rule that demo values come only from public posts, for the persona dataset only. The roles stay: self-tracker, person on a clinician-guided protocol, researcher running an n-of-1 study. No real person, forum pseudonym, post URL or invented citation is used. Synthetic values are never a source for ranges, distributions, evidence, statistics about people or open-data exports. The rule "never invent data" is unchanged everywhere else.
+
+## M09 — Dashboards and doctor view (2026-12-28, page for Fabio: docs/review/m09-overview.md)
+
+**Q2595** · Source of the dashboard groups (follow-up of Q84). Default taken: **one set of groups, stored with a published source that the core team proposes (m09 r1); until then every marker is under "Not in a group"**.
+
+**Q2596** · May the demo hold invented ranges, thresholds or rules? Default taken: **no; only the personas and their records are invented (Fabio 2026-12-28), references need a real source**.
+
+**Q2597** · Headline age delta without an uncertainty? Default taken: **no; the coverage summary is the headline until an interval with a cited source is stored**.
+
+**Q2598** · Trend rules (follow-up of Q25). Default taken: **stored rows with a cited source, never constants in code; never fewer than three results**.
+
+**Q2599** · Lifetime of a sharing link (Q27). Default taken: **the owner picks 7, 30 or 90 days, 30 preselected; a setting**.
+
+**Q2600** · Wrong passwords (Q31). Default taken: **5 consecutive failures lock the link for 15 minutes; settings**.
+
+**Q2601** · Doctor sheet: snapshot and PDF. Default taken: **a fixed snapshot kept until the owner deletes it; PDF through the browser's print**.
+
+**Q2602** · Public dashboard in this change? Default taken: **no; it comes with an explicit, recorded consent. Until then only the owner sees the dashboard**.
+
+**Q2603** · Dashboard in the navigation. Default taken: **bottom bar Today, Dashboard, More; Nutrition and Exercise move under More; sign-in still lands on /today**.
+
+**Q2604** · Language of the doctor sheet and /share. Default taken: **Italian and English complete from the start; Chinese after a native review**.
