@@ -29,6 +29,7 @@ import type {
   TherapiesStrings,
   ProductsStrings,
   CheckStrings,
+  MarkerStrings,
 } from "@/lib/i18n";
 
 export const aiSurfacesIt: AiSurfacesStrings = {
@@ -1184,4 +1185,31 @@ export const checkIt: CheckStrings = {
   readAgain: "Leggi di nuovo l'elenco",
   readAgainDone: "L'elenco è stato letto di nuovo.",
   backLink: "Torna al catalogo delle sostanze",
+};
+
+export const markerIt: MarkerStrings = {
+  summary: "{n} risultati, dal {first} al {last}. Ultimo: {value} {unit} il {date}.",
+  summaryOne: "1 risultato, dal {first} al {last}. Ultimo: {value} {unit} il {date}.",
+  oneResult: "Un solo risultato. Ne serve un secondo per confrontare.",
+  axisNote: "L'asse verticale non parte da zero.",
+  showTable: "Mostra come tabella",
+  moreSpans: "Altri {n} nella tabella",
+  colDate: "Data",
+  colValue: "Valore",
+  colUnit: "Unità",
+  colLaboratory: "Laboratorio",
+  colMethod: "Metodo",
+  colState: "Stato",
+  colActive: "Interventi attivi",
+  colLabRange: "Intervallo di laboratorio",
+  colOptimalRange: "Intervallo ottimale",
+  colSafety: "Soglia di sicurezza",
+  rangeLaboratory: "Intervallo di laboratorio",
+  rangeOptimal: "Intervallo ottimale",
+  rangeSafety: "Soglia di sicurezza",
+  statusInside: "dentro",
+  statusAbove: "sopra",
+  statusBelow: "sotto",
+  statusNotComparable: "non confrontabile",
+  statusNone: "nessuno memorizzato",
 };
