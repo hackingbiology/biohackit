@@ -39,7 +39,7 @@ Da approvare: Fabio. Ticket: #669. Dettagli: `openspec/changes/m05-daily-log-mea
 Studi n-of-1 nel calendario (M06), marcatori suggeriti dalle evidenze (M07), allarmi sui valori ed esami obbligatori prima di iniziare (M08), scorte in esaurimento (M11), questi dati nel dataset scaricabile (M12). Niente e-mail né notifiche push. Gli schemi come "i primi tre giorni del mese" non si possono ancora spuntare.
 
 ## Le tue scelte
-Se vanno bene tutte, basta "ok M05".
+Approvate da Fabio il 29 dicembre 2026 ("Ok m05").
 
 | # | Scelta | Proposta |
 |---|---|---|

@@ -1,13 +1,13 @@
 ## MODIFIED Requirements
 
 ### Requirement: Seed and enrich the catalog from Evipedia
-The system SHALL, when Evipedia exposes interventions and alternate names through a confirmed tool (Q108), seed and enrich its substance/intervention catalog from them (see `ai-uses-and-attribution`), to bootstrap coverage and multilingual entity resolution. Where no such tool is confirmed, the catalog SHALL NOT assume Evipedia as a source. Evipedia names SHALL enter the synonym table as unreviewed candidates with the Evipedia identifier as source, and SHALL resolve a submitted name only after a reviewer has approved them.
+The system SHALL seed and enrich its substance/intervention catalog from the published files of Evipedia (see `ai-uses-and-attribution` and the change `e01-evidence-catalog`), to bootstrap coverage and multilingual entity resolution. Evipedia names SHALL enter the synonym table as unreviewed candidates with the Evipedia identifier as source, and SHALL resolve a submitted name only after a reviewer has approved them or after the rule of `evidence-catalog` "Codes and names need agreement" has accepted them.
 
 #### Scenario: Alternate names aid resolution
-- **WHEN** the catalog is seeded or enriched from Evipedia through a confirmed tool
+- **WHEN** the catalog is seeded or enriched from Evipedia
 - **THEN** Evipedia intervention names and synonyms enter the synonym table as unreviewed candidates with the Evipedia identifier as source
-- **AND** a candidate resolves a submitted name only after review
-- **AND** Forever Healthy is attributed under the content terms confirmed in Q15
+- **AND** a candidate resolves a submitted name only after review, or after the agreement rule has accepted it
+- **AND** Forever Healthy is attributed under CC BY 4.0
 
 ## ADDED Requirements
 
@@ -25,7 +25,7 @@ The system SHALL store each external substance identifier (RxCUI, PubChem CID, U
 - **AND** no RxNorm release file, ATC tree, DDD table or UNII file is stored
 
 ### Requirement: Synonyms carry provenance and resolve only by exact match
-The system SHALL store each synonym with its language, source and reviewer, and SHALL resolve a submitted name only by exact match (after case and whitespace normalisation) on a reviewed synonym. Fuzzy or trigram matching, if used, SHALL only propose a candidate to the review queue and SHALL NOT resolve. (Source: docs/ecosystem/m03-interventions-protocols.md (b).)
+The system SHALL store each synonym with its language, source and reviewer, and SHALL resolve a submitted name only by exact match (after case and whitespace normalisation) on a reviewed synonym, or on one accepted by the agreement rule of `evidence-catalog`. Fuzzy or trigram matching, if used, SHALL only propose a candidate to the review queue and SHALL NOT resolve. (Source: docs/ecosystem/m03-interventions-protocols.md (b).)
 
 #### Scenario: A synonym without a reviewer does not resolve
 - **WHEN** a synonym exists with no reviewer
@@ -38,12 +38,12 @@ The system SHALL store each synonym with its language, source and reviewer, and 
 - **AND** the entry is not attached to the candidate substance
 
 ### Requirement: Evipedia content is stored as identifiers
-The system SHALL store, for Evipedia-derived catalog data, review identifiers and PubMed PMIDs, and SHALL NOT store Evipedia review text until the content licence is confirmed (Q15). Where Evipedia offers no alias tool, the synonym table SHALL be filled from reviewed entries with a cited source (Q108). (Source: docs/ecosystem/m03-interventions-protocols.md (d).)
+The substance tables SHALL store, for Evipedia-derived data, the review identifier only. The review text, its findings and its citations SHALL live in the evidence catalog (`e01-evidence-catalog`), under CC BY 4.0 with attribution, and SHALL NOT be copied into the substance tables.
 
 #### Scenario: An Evipedia link keeps no review text
 - **WHEN** a substance is linked to an Evipedia review
-- **THEN** the review identifier and PMIDs are stored
-- **AND** no review text is stored
+- **THEN** the substance row holds the link to the catalog entry
+- **AND** no review text is stored in the substance tables
 
 ### Requirement: Substance catalog page for signed-in users
 The system SHALL give a signed-in user a static page `/substances` that lists the substance catalog from `GET /api/substances/` and looks up a name with `POST /api/substances/resolve/`, with no other endpoint and no route with a parameter. The list SHALL show, for each substance, its name, its class with that class's source and fetch date when the API gave them, and each code exactly as stored with its system, source and fetch date; a code the API marks provisional SHALL be marked as provisional in words. A name filter SHALL be a case-insensitive substring test on the names as returned, without fuzzy ranking. The lookup SHALL show the API's answer as given: a resolved substance with its codes, or a statement that the name was not understood and has been queued for review; a candidate or near match SHALL NOT be shown as resolved. A 400 SHALL be shown as the API gave it, a 429 as a fixed sentence asking to wait and try again, and a signed-out, failed or empty state in plain language announced once. The page SHALL compute or infer no value, and SHALL seed or invent no substance, code or synonym. Text SHALL be English, with Italian and Chinese falling back to English, and the page SHALL meet WCAG 2.2 AA at 320, 375 and 768 px.

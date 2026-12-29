@@ -1044,3 +1044,15 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2640** · May the demo hold an invented safety rule or preparation? Default taken: **no, as Q2596; without a cited row the demo shows the sentence that no safety rule is stored**.
 
 **Q2641** · Languages of the new pages. Default taken: **English complete; Italian and Chinese fall back to English (Q86)**. Should Italian be complete from the start, as for the doctor sheet (Q2604)?
+
+## E01 evidence catalog (2026-12-29)
+
+**Answers (Fabio 2026-12-29, fourth round):** "Ok m05": the overview of M05 is approved with its proposed choices, so its code may start. The substance list is approved (closes Q2613 and Q111): "va bene, e assicuriamoci che ci sia una struttura a modo, scalabile e rinavigabile come buona evidenza di evipedia". Change: `e01-evidence-catalog`.
+
+**Correction to Q15** (fetched 2026-12-29): the content of Evipedia is under **CC BY 4.0**, not MIT. Sources: `https://evipedia.ai/openapi.yaml` (licence field) and the README of `forever-healthy/evipedia-project`. MIT covers AI4L and the MCP server. Storing, showing and exporting stay allowed, with the credit to evipedia.ai and the link to the review; the MIT notice is not the right one for the content.
+
+**Q2651** · Which entries? Default taken: **all reviews of Evipedia, also exercise, diets and procedures; only substances and products can be linked as a substance in a protocol**.
+
+**Q2652** · Must a person approve each name? Default taken: **no: the main name, and a name that two independent sources give for the same compound, are accepted by rule and marked so; shared, ambiguous or unconfirmed names wait for a person**. This relaxes the M03 rule of a reviewer for every name.
+
+**Q2653** · How often is the catalog refreshed? Default taken: **by hand with one command; a schedule is off by default**.

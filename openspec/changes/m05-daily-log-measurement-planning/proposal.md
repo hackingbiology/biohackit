@@ -1,6 +1,6 @@
 # M05 — Daily log, adherence and measurement planning
 
-Status: written 2026-12-29. **Code starts only after Fabio approves `docs/review/m05-overview.md`.** Ticket: #669.
+Status: written 2026-12-29. Approved by Fabio on 2026-12-29. Ticket: #669.
 
 ## Why
 - **Nothing is ever due.** `generate_intake_events` (`backend/protocols/intake.py:29`) is called only by tests, and an intervention has no typed schedule (`backend/protocols/facets.py:167`). A person who activates a protocol sees an empty daily log.

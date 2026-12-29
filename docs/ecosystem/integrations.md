@@ -32,7 +32,7 @@ Scan of the software the slides and the x01 proposal name as integration anchors
 - **Decision:** adopt as dependency
 - **Verified:** api.github.com/repos/forever-healthy/evipedia-mcp and raw.githubusercontent.com/forever-healthy/evipedia-mcp/main/README.md, 2026-11-24
 - **Licence note:** A Model Context Protocol server for evipedia.ai, published to npm as `evipedia-mcp` (per its README) and run over stdio. We would talk to it as a separate process. The README lists the tools `search_reviews`, `list_reviews`, `list_updates`, `get_conclusion`, `get_review`, `get_metadata` (includes PubMed PMIDs of citations), `suggest_review` and `get_version`. `suggest_review` submits to a public form, so it is outward-facing and must not be called by agents without Fabio's approval. The licence of the evipedia.ai review content itself was not fetched: unknown, see Q15 in docs/QUESTIONS.md (stored values need provenance).
-- **Provisional:** yes, the MCP server code is MIT but the evipedia.ai content licence is unknown (Q15); until answered we store only the review URL/ID and PMIDs, never review text.
+- **Provisional:** yes, the MCP server code is MIT but the evipedia.ai content licence is unknown (Q15); until answered we store only the review URL/ID and PMIDs, never review text. **Update 2026-12-29:** the content licence is CC BY 4.0 (Forever Healthy Foundation), read in https://evipedia.ai/openapi.yaml and in the README of forever-healthy/evipedia-project; MIT covers the server code only. Names, categories, conclusions, findings and citations are published as files (`/reviews.json`, `/evipedia-corpus.jsonl`): see `openspec/changes/e01-evidence-catalog/`.
 
 ## FHIR Python libraries
 

@@ -1,0 +1,101 @@
+## ADDED Requirements
+
+### Requirement: A catalog of interventions with permanent addresses
+The system SHALL hold a public catalog of interventions (substances, products, practices, procedures, avoidances), each with one permanent address, its source, its names and its kind. The kind SHALL come from a reviewed table and SHALL be `unknown` where the table does not decide.
+
+#### Scenario: One permanent address per entry
+- **WHEN** an entry changes its name or its text in a later release
+- **THEN** it keeps its address
+- **AND** a second entry with the same source and slug is refused
+
+#### Scenario: A kind is never guessed
+- **WHEN** an entry belongs to a mixed category and has no line of its own in the table
+- **THEN** its kind is `unknown` and the release report lists it
+
+### Requirement: Repeatable dated releases
+The system SHALL import a source as a dated release identified by the hash of its content, SHALL keep every version of an entry, and SHALL NOT delete an entry that the source withdraws. The import SHALL use no AI.
+
+#### Scenario: The same file changes nothing
+- **WHEN** a file with the hash of the last release is imported
+- **THEN** no row is written
+
+#### Scenario: A changed review keeps its old version
+- **WHEN** a release holds a new text for an entry
+- **THEN** a new version becomes the current one
+- **AND** the old version stays readable with its own findings, markers and citations
+
+#### Scenario: A withdrawn review stays readable
+- **WHEN** an entry is missing from a valid release
+- **THEN** it is marked withdrawn, and its last version is shown with a sentence that says so
+
+#### Scenario: A broken file writes nothing
+- **WHEN** a line is not valid, or more than 5% of the live entries are missing and the operator did not accept it
+- **THEN** the import stops with the reason and writes nothing
+
+#### Scenario: An unknown shape is kept whole and reported
+- **WHEN** a review does not have the expected sections or level headings
+- **THEN** its text is stored whole, no finding is derived from it, and the release report lists it
+
+### Requirement: Findings keep the source's level
+The system SHALL store each benefit and risk with the level, the conflict mark and the text the source gave, and SHALL NOT compute, merge or change a level.
+
+#### Scenario: Levels are those of the source
+- **WHEN** a benefit stands under "Medium" and is marked "Conflicted"
+- **THEN** it is stored and shown as medium and conflicted, as given by that source
+
+#### Scenario: A level is readable without colour
+- **WHEN** a page shows a level
+- **THEN** the level is written as a word
+
+### Requirement: The catalog can be browsed from every side
+The system SHALL let anyone go from a category, an effect, a marker or a study to the entries that hold it, and from an entry to each of them, without an account.
+
+#### Scenario: From a category to an entry and back
+- **WHEN** a visitor opens a category and then an entry
+- **THEN** the entry links to its category, its markers, its studies and its history
+
+#### Scenario: From an effect to the interventions
+- **WHEN** a visitor searches a benefit or a risk
+- **THEN** the page lists the entries that report it, each with its level
+
+#### Scenario: From a marker to the interventions
+- **WHEN** a visitor opens a marker
+- **THEN** the page lists the entries that name it, each with the reason the source gives
+
+#### Scenario: One study leads to every entry that cites it
+- **WHEN** two entries cite the same PubMed id
+- **THEN** the study exists once and leads to both
+
+#### Scenario: Lists stay constant as the catalog grows
+- **WHEN** the catalog holds ten times more entries
+- **THEN** a page of a list needs the same number of queries
+
+### Requirement: Attribution and safety of outside text
+The system SHALL show, with every text of a source, the source, its licence, the link to the original and the review date, and SHALL treat that text as untrusted.
+
+#### Scenario: Every text carries its source
+- **WHEN** a page or an answer of the API holds text of Evipedia
+- **THEN** it names Evipedia and Forever Healthy, CC BY 4.0, the link and the review date
+
+#### Scenario: Outside text cannot run code
+- **WHEN** a review holds HTML, a script or a link that is not `https`
+- **THEN** the page shows none of them as active content
+
+### Requirement: Codes and names need agreement
+The system SHALL write a compound code for an entry only when its main name and at least one other name lead to the same single compound and no other name leads to a different one. A name SHALL resolve without a reviewer only when it is the main name of one entry, or when two independent sources give it for the same compound; the acceptance by rule and both sources SHALL be stored.
+
+#### Scenario: A code needs two names that agree
+- **WHEN** only the main name leads to a compound, or two names lead to different compounds
+- **THEN** no code is written and the case goes to the review list with what was found
+
+#### Scenario: A plant has no compound code
+- **WHEN** no name of an entry leads to a compound
+- **THEN** the entry is complete without a code and the page says so
+
+#### Scenario: A shared name does not resolve
+- **WHEN** a name belongs to two entries, or the source marks it ambiguous
+- **THEN** it does not resolve by rule and the entries are shown as candidates
+
+#### Scenario: A name confirmed by two sources resolves
+- **WHEN** Evipedia and Wikidata give the same name for the same compound, and no other entry holds it
+- **THEN** the name resolves, marked as accepted by rule with both sources

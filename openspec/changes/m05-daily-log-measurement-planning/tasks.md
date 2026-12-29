@@ -1,6 +1,6 @@
 # M05 tasks
 
-- **Code starts only after Fabio's approval of `docs/review/m05-overview.md` is recorded in `docs/QUESTIONS.md`.**
+- The overview was approved by Fabio on 2026-12-29 (`docs/QUESTIONS.md`).
 - **(core)** = done by the core team. All other tasks can go to a contributor. Order = dependency, unless "after" says otherwise. After a2, groups B and C can run side by side.
 - Each task includes its tests, with a `scenario:` comment for each scenario it covers, and passes the gates; "Done when" is what must be true besides that.
 - Slugs belong to `daily-log-and-adherence` in group B, to `measurement-planning` in group C, and are written in full elsewhere.
@@ -8,7 +8,7 @@
 - Do not add a dependency, an interval, a threshold, a LOINC code or a source.
 
 ## A. Before the code, and the shared base
-- **The catalog must hold substances** before r1 and g1: today it is empty, so nothing could be linked and no rule could apply (Q2613).
+- **The catalog must hold substances** before r1 and g1: the change `e01-evidence-catalog` (up to t8) fills it. r1 also reads the catalog's rows "what to measure and why" of each substance; they point to sources and are not rules themselves.
 - [ ] s1 (core) Ecosystem scan `docs/ecosystem/m05-daily-log-measurement-planning.md`: open-source planners, adherence and wellness logs; FHIR and OMOP targets for the new records; give-back ideas. Every fact fetched. Regenerate the page data. Done when: the ecosystem tests pass and Q2637 names what was found.
 - [ ] s2 (core) Contract `openspec/contracts/m05/api.json` and `docs/contracts/m05.md` for the new routes of design 5 (this is x05 d05). After s1. Done when: `tools/contracts/check.py` passes and every new schema states its mapping or `none`.
 - [ ] r1 (core) Reference data proposal `docs/research/m05-reference-data.md`: safety rules, Safety Core and preparation requirements for the substances and markers of the demo personas, starting from the labels x05 b3c fetched. Each row with source, date, quotation, origin (a person, or AI with the model or tool name) and the verdict of a second, separate AI run that sees only the row and the source text, or "not found". One batch inside the normal weekly budget. Done when: each interval is found by code in its quotation, and each `contested` row is listed with its reason for a person to resolve.
