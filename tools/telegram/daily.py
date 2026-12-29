@@ -32,7 +32,7 @@ AREAS = [
     ("🛠️ Platform", r"M00\w?|S\d+|I18N|TOOLS"),
 ]
 TAGS = re.compile(r"^((?:\[[^\]]+\])+)\s*(.+)$")
-PLAN_CODE = re.compile(r"^(?:(?:TG-|[a-z])\w*[^:]{0,60}|\w+ \w+): ")
+PLAN_CODE = re.compile(r"^(?:TG-|[a-z]\d)[^:]{0,60}: ")
 # Never posted (FORMAT.md): addresses, e-mails, tokens, usage figures, internal decisions.
 FORBIDDEN = re.compile(
     r"\d+\.\d+\.\d+\.\d+|\S+@\S+\.\w+|\d{8,}:\S{20,}|gh[opsu]_\w+|sk-\w+"
@@ -68,10 +68,8 @@ def item(sha: str, message: str) -> tuple[str, str] | None:
         title = PLAN_CODE.sub(
             "", re.sub(r"\s*\([^)]*#\d+[^)]*\)|\[skip ci\]", "", match[2])
         )
-        title, detail = (
-            shorten(re.split(r"(?<=[a-z)])\. |, on the existing ", title)[0]),
-            "",
-        )
+        title = shorten(re.split(r"(?<=[a-z)])\. |, on the existing ", title)[0])
+        title, detail = title[:1].upper() + title[1:], ""
     if FORBIDDEN.search(f"{title} {detail}"):
         return None
     issues = list(dict.fromkeys(re.findall(r"#(\d+)", subject + "\n" + message)))[:2]

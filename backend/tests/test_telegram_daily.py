@@ -30,7 +30,7 @@ def test_news_line_is_used_and_escaped():
 def test_subject_is_the_fallback_without_plan_codes():
     message = "[M02] TG-o part 5: a user finds their own lab reports. A new GET route"
     text = daily.compose([("abc1234", message)], DAY)
-    assert "<b>a user finds their own lab reports</b>" in text
+    assert "<b>A user finds their own lab reports</b>" in text
 
 
 @pytest.mark.parametrize(
