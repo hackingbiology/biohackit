@@ -94,6 +94,18 @@ test("an entry shows source, levels in words, markers, studies and the way back"
   await noViolations(container);
 });
 
+// scenario: evidence-catalog::a-plant-has-no-compound-code
+test("'No single compound' is said only when the API says so", async () => {
+  open("/catalog/placeholder-a");
+  const first = render(<CatalogEntry />);
+  expect(await screen.findByText("No single compound")).toBeInTheDocument();
+  first.unmount();
+  changed[ENTRY] = { status: 200, body: { ...entry, no_single_compound: false } };
+  render(<CatalogEntry />);
+  expect(await screen.findByRole("region", { name: "Conclusion" })).toBeInTheDocument();
+  expect(screen.queryByText("No single compound")).toBeNull();
+});
+
 test("a withdrawn entry and an unknown shape say so", async () => {
   changed[ENTRY] = { status: 200, body: { ...entry, state: "withdrawn", structure_ok: false, findings: [] } };
   open("/catalog/placeholder-a");

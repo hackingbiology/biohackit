@@ -155,7 +155,7 @@
         },
         {
           "anchor": "api-catalog-get-api-catalog-entries-slug",
-          "body": "One entry, whole: names, conclusion, findings, marker rows, sections, citations. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.",
+          "body": "One entry, whole: names, conclusion, findings, marker rows, sections, citations. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.\n\n`substance` is the id in the substance registry, or `null`. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.",
           "endpoints": [
             {
               "method": "GET",
@@ -223,6 +223,18 @@
             }
           ],
           "heading": "`GET /api/catalog/studies/<id>/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-code-review",
+          "body": "Staff only (`401` or `403` for others). Entries a person should look at after `link_substances`: `outcome` says why no PubChem code was written (`only_main_name`, `main_name_not_found`, `main_name_several`, `names_disagree`, `stored_code_differs`: staff typed a code that the names do not lead to, also when no name leads to any), and `found` holds what each name gave. `agreed` appears only with `same_compound`: another substance holds the same code; the two were not merged. An entry with no compound and no code is complete and is not listed. Pages of 50.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/code-review/"
+            }
+          ],
+          "heading": "`GET /api/catalog/code-review/`",
           "level": 2
         }
       ],
@@ -997,14 +1009,14 @@
         },
         {
           "anchor": "api-substances-synonyms-and-name-resolution-tg-b",
-          "body": "A synonym is `{id, substance, name, language, source, reviewer, reviewed_at}`. `language` is a BCP 47 tag kept as typed and `source` is required. Nothing is seeded and nothing is fetched from Wikidata or Evipedia (Q108). A name resolves only by exact match, after case-folding and whitespace collapsing, on a **reviewed** synonym of exactly one substance. Every other outcome is `ambiguous` and queued. Text fields refuse NUL characters and over-long values with `400`.",
+          "body": "A synonym is `{id, substance, name, language, source, reviewer, reviewed_at, accepted_by, accepted_on, accepted_sources}`. `language` is a BCP 47 tag kept as typed and `source` is required. The names of the evidence catalog are added by `manage.py link_substances`; nothing is fetched from Wikidata yet (Q108). A name resolves only by exact match, after case-folding and whitespace collapsing, on a synonym of exactly one substance that is **reviewed** or **accepted by rule** (`accepted_by` is `rule`, with its date and sources: the main name of one catalog entry, held by no other entry and not marked ambiguous; Q2652). Every other outcome is `ambiguous` and queued. Text fields refuse NUL characters and over-long values with `400`.",
           "endpoints": [],
           "heading": "Synonyms and name resolution (TG-b)",
           "level": 2
         },
         {
           "anchor": "api-substances-get-post-api-substances-synonyms",
-          "body": "Staff only (`403` for others). `POST` takes `substance` (id), `name` (max 200), `language` (max 35) and `source` (max 300). `reviewer`, `reviewed_at` and `normalised_name` are set by the server: a request that sends one is `400`. The same name, language and substance twice is `400`. The new synonym is unreviewed.",
+          "body": "Staff only (`403` for others). `POST` takes `substance` (id), `name` (max 200), `language` (max 35) and `source` (max 300). `reviewer`, `reviewed_at`, `normalised_name` and the three `accepted_` fields are set by the server: a request that sends one is `400`. The same name, language and substance twice is `400`. The new synonym is unreviewed.",
           "endpoints": [
             {
               "method": "GET",
@@ -1032,7 +1044,7 @@
         },
         {
           "anchor": "api-substances-get-api-substances-review-queue",
-          "body": "Staff only. Lists items with `status` `open` (default), `resolved` or `rejected` (`?status=`). An item has `submitted_name`, `language`, `reason` (`no_match`, `unreviewed_synonym`, `near_match`, `several_substances`, `no_code`: a reviewed synonym whose substance has no stored code), `candidate_substance_ids`, `status`, `resolved_by` and `resolved_substance`.",
+          "body": "Staff only. Lists items with `status` `open` (default), `resolved` or `rejected` (`?status=`). An item has `submitted_name`, `language`, `reason` (`no_match`, `unreviewed_synonym`, `near_match`, `several_substances`, `no_code`: a resolvable synonym whose substance has no stored code), `candidate_substance_ids`, `status`, `resolved_by` and `resolved_substance`.",
           "endpoints": [
             {
               "method": "GET",
@@ -1060,7 +1072,7 @@
         },
         {
           "anchor": "api-substances-post-api-substances-resolve",
-          "body": "Any signed-in user, throttled per user (scope `substance_resolve`, default 60/min, `SUBSTANCE_RESOLVE_THROTTLE_RATE`; `429` beyond it; Q125). A synonym counts as reviewed only while its reviewer account still exists (Q123). Body `{name, language?}`. Returns `{status, reason, substance, codes, review_item_id, candidates}`. `status` is `resolved` (with `substance` and its stored `codes`) or `ambiguous` (`substance` is `null`, `codes` empty, and the open queue item id is returned). Repeating a request reuses the open item. Near-match candidates use stdlib `difflib` with cutoff 0.8 over reviewed names and are only listed, never attached (Q117). `candidates` is filled only for staff users; for everyone else it is `[]` and only `review_item_id` is returned, so an unreviewed link never reaches end users. `language` is stored on the queue item and does not filter the match (Q118).",
+          "body": "Any signed-in user, throttled per user (scope `substance_resolve`, default 60/min, `SUBSTANCE_RESOLVE_THROTTLE_RATE`; `429` beyond it; Q125). A synonym counts as reviewed only while its reviewer account still exists (Q123). Body `{name, language?}`. Returns `{status, reason, substance, codes, review_item_id, candidates}`. `status` is `resolved` (with `substance` and its stored `codes`) or `ambiguous` (`substance` is `null`, `codes` empty, and the open queue item id is returned). Repeating a request reuses the open item. Near-match candidates use stdlib `difflib` with cutoff 0.8 over resolvable names and are only listed, never attached (Q117). `candidates` is filled only for staff users; for everyone else it is `[]` and only `review_item_id` is returned, so an unreviewed link never reaches end users. `language` is stored on the queue item and does not filter the match (Q118).",
           "endpoints": [
             {
               "method": "POST",
@@ -1201,6 +1213,11 @@
       "anchor": "api-catalog-get-api-catalog",
       "method": "GET",
       "path": "/api/catalog/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-code-review",
+      "method": "GET",
+      "path": "/api/catalog/code-review/"
     },
     {
       "anchor": "api-catalog-get-api-catalog-entries",

@@ -64,6 +64,9 @@ const synonym = (id: number, extra: Record<string, unknown> = {}) => ({
   source: `Source ${id}`,
   reviewer: null,
   reviewed_at: null,
+  accepted_by: "",
+  accepted_on: null,
+  accepted_sources: [],
   ...extra,
 });
 
@@ -146,6 +149,21 @@ test("only unreviewed synonyms are listed with language, source and substance na
   expect(posts()).toEqual([{ method: "POST", path: "/api/substances/synonyms/4/approve/", body: null }]);
   expect(within(row).queryByRole("button", { name: t.approveButton })).toBeNull();
   expect(screen.getByText("Synonym 4")).toBeInTheDocument();
+});
+
+test("a synonym accepted by rule does not wait, and a long list is shown in parts", async () => {
+  const user = userEvent.setup();
+  const rows = Array.from({ length: 51 }, (_, i) => synonym(100 + i));
+  showPage([], [synonym(5, { accepted_by: "rule", accepted_on: "2026-12-29", accepted_sources: ["x"] }), ...rows]);
+  expect(await screen.findByText("Synonym 100")).toBeInTheDocument();
+  expect(screen.queryByText("Synonym 5")).toBeNull();
+  expect(screen.queryByText("Synonym 150")).toBeNull();
+  expect(screen.getByText(`${t.synonymShown} 50 / 51`)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: t.synonymMore }));
+  expect(screen.getByText("Synonym 150")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: t.synonymMore })).toBeNull();
+  // the button is gone: the focus is on the first new row, not lost
+  expect(document.activeElement).toBe(screen.getByText("Synonym 150").closest("li"));
 });
 
 // scenario: interventions-and-catalog::the-review-pages-refuse-and-fail-in-plain-language

@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it E01 API: evidence catalog",
     "version": "1",
-    "description": "Contract of the routes of backend/catalog/urls.py. Public and read only: no session or token is read. No FHIR or OMOP mapping is stated for these resources. Texts are those of the source, under its licence, and are not trusted input. Format: docs/CONTRACTS.md."
+    "description": "Contract of the routes of backend/catalog/urls.py. Read only. Public, no session or token is read, except /api/catalog/code-review/, which is for staff. No FHIR or OMOP mapping is stated for these resources. Texts are those of the source, under its licence, and are not trusted input. Format: docs/CONTRACTS.md."
   },
   "paths": {
     "/api/catalog/": {
@@ -16,6 +16,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/code-review/": {
+      "get": {
+        "summary": "Staff only: entries whose names did not agree on one compound, and entries whose compound another substance holds too.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "From 1; 50 rows each."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeReviewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A wrong page number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The signed-in user is not staff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
                 }
               }
             }
@@ -841,6 +909,10 @@
             ],
             "description": "Id in the substance registry."
           },
+          "no_single_compound": {
+            "type": "boolean",
+            "description": "True only when every name of the entry was looked up on PubChem and none leads to a compound, and the substance holds no PubChem code. False also when the lookup is not complete or the names did not agree."
+          },
           "other_names": {
             "type": "array",
             "items": {
@@ -891,6 +963,7 @@
           "is_current",
           "structure_ok",
           "substance",
+          "no_single_compound",
           "other_names",
           "findings",
           "markers",
@@ -1301,6 +1374,134 @@
           "url",
           "pmid",
           "entries"
+        ],
+        "additionalProperties": false
+      },
+      "NameFound": {
+        "type": "object",
+        "description": "What PubChem answered for one name.",
+        "x-mapping": "none",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "cids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Compound identifiers (CIDs) of PubChem; empty when it knows no such name."
+          }
+        },
+        "required": [
+          "name",
+          "cids"
+        ],
+        "additionalProperties": false
+      },
+      "SubstanceRef": {
+        "type": "object",
+        "description": "A substance of the registry.",
+        "x-mapping": "none",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "CodeReviewLine": {
+        "type": "object",
+        "description": "An entry a person should look at. Nothing was merged or chosen.",
+        "x-mapping": "none",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/EntryRef"
+          },
+          "substance": {
+            "type": "integer",
+            "description": "Id in the substance registry."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "agreed",
+              "only_main_name",
+              "main_name_not_found",
+              "main_name_several",
+              "names_disagree",
+              "stored_code_differs"
+            ],
+            "description": "`agreed` is listed only with `same_compound`: the code was written to each substance. In every other case none was written."
+          },
+          "cid": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The PubChem compound the names agree on."
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NameFound"
+            }
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "same_compound": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubstanceRef"
+            }
+          }
+        },
+        "required": [
+          "entry",
+          "substance",
+          "outcome",
+          "cid",
+          "found",
+          "checked_on",
+          "same_compound"
+        ],
+        "additionalProperties": false
+      },
+      "CodeReviewPage": {
+        "type": "object",
+        "description": "A page of the review list.",
+        "x-mapping": "none",
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeReviewLine"
+            }
+          }
+        },
+        "required": [
+          "count",
+          "page",
+          "pages",
+          "results"
         ],
         "additionalProperties": false
       },

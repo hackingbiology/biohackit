@@ -2249,7 +2249,7 @@ const substanceEn: SubstanceStrings = {
   codeFetched: "Fetched on",
   provisional: "Provisional: not yet confirmed by a reviewer.",
   lookupHeading: "Look up a name",
-  lookupIntro: "Type a substance name. It is matched exactly against names reviewed by people; a name that is not matched is not guessed.",
+  lookupIntro: "Type a substance name. It is matched exactly against names checked by a reviewer or accepted by a fixed rule from the evidence catalog; a name that is not matched is not guessed.",
   lookupLabel: "Substance name",
   lookupButton: "Look up",
   working: "Working…",
@@ -2320,6 +2320,8 @@ export interface ReviewStrings {
   synonymEmpty: string;
   synonymFor: string;
   synonymSource: string;
+  synonymShown: string;
+  synonymMore: string;
   sourceNone: string;
   approveButton: string;
   approved: string;
@@ -2371,10 +2373,12 @@ const reviewEn: ReviewStrings = {
   rejected: "Rejected. It is no longer in the queue.",
   substanceNumber: "Substance number",
   synonymHeading: "Synonyms not yet reviewed",
-  synonymIntro: "A synonym only resolves a name after a reviewer approves it. Check the language and the source before you approve.",
+  synonymIntro: "Clear main names from the evidence catalog are accepted by a fixed rule and are not listed here. The names below find a substance only after a reviewer approves them. Check the language and the source before you approve.",
   synonymEmpty: "No synonym is waiting for approval.",
   synonymFor: "For substance:",
   synonymSource: "Source:",
+  synonymShown: "Synonyms shown:",
+  synonymMore: "Show more synonyms",
   sourceNone: "not given",
   approveButton: "Approve this synonym",
   approved: "Approved. This synonym is now marked as reviewed.",

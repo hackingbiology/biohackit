@@ -37,6 +37,7 @@ export interface CatalogStrings {
   original: string;
   otherNames: string;
   ambiguous: string;
+  noCompound: string;
   conclusion: string;
   measure: string;
   measureNote: string;
@@ -105,6 +106,7 @@ const en: CatalogStrings = {
   original: "Open the original",
   otherNames: "Also called",
   ambiguous: "can also mean something else",
+  noCompound: "No single compound",
   conclusion: "Conclusion",
   measure: "What to measure",
   measureNote: "This is what the review suggests to measure. It is not a safety rule of this site.",
@@ -173,6 +175,7 @@ const it: CatalogStrings = {
   original: "Apri l'originale",
   otherNames: "Altri nomi",
   ambiguous: "può indicare anche altro",
+  noCompound: "Nessun composto singolo",
   conclusion: "Conclusione",
   measure: "Che cosa misurare",
   measureNote: "È quello che la revisione suggerisce di misurare. Non è una regola di sicurezza di questo sito.",
@@ -241,6 +244,7 @@ const zh: CatalogStrings = {
   original: "打开原文",
   otherNames: "其他名称",
   ambiguous: "也可能指其他事物",
+  noCompound: "没有单一化合物",
   conclusion: "结论",
   measure: "应测量的项目",
   measureNote: "这是综述建议测量的内容，不是本站的安全规则。",

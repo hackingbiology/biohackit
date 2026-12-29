@@ -5,10 +5,13 @@
 """The evidence catalog contract (E01 t5): openspec/contracts/e01/api.json."""
 
 import re
+from datetime import date
 
 import pytest
 from django.test import Client
 
+from accounts.models import User
+from catalog import linking
 from catalog import urls as catalog_urls
 from catalog.models import Study
 from tests.contracts import assert_matches_contract, check, load_contract
@@ -61,6 +64,32 @@ def test_refusals_match_the_contract(client):
         "studies/0/",
     ):
         get(client, path, 404)
+
+
+def test_the_staff_list_matches_the_contract(client):
+    load(review("alpha"), review("beta"), review("gamma"))
+    linking.link_entries()
+    linking.apply_name_rule()
+    for name, cids in (
+        ("Alpha", [11]),
+        ("alpha other", [11]),
+        ("Beta", [11]),
+        ("beta other", [11]),
+        ("Gamma", [22]),
+        ("gamma other", []),
+    ):
+        linking.store_answer(name, cids, date(2026, 1, 5))
+    linking.apply_code_rule()
+    get(client, "code-review/", 401)
+    user = User.objects.create_user(email="u@example.com", password=None)
+    client.force_login(user)
+    get(client, "code-review/", 403)
+    user.is_staff = True
+    user.save()
+    get(client, "code-review/")
+    get(client, "code-review/?page=0", 400)
+    assert client.get("/api/catalog/code-review/").json()["count"] == 3
+    get(client, "entries/alpha/")
 
 
 def test_every_route_is_in_the_contract():

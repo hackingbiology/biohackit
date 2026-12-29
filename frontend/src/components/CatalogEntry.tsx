@@ -96,6 +96,7 @@ function EntryBody({ entry, s }: { entry: Entry; s: CatalogStrings }) {
           {entry.other_names.map((n) => (n.ambiguous ? `${n.name} (${s.ambiguous})` : n.name)).join(", ")}
         </p>
       )}
+      {entry.no_single_compound && <p>{s.noCompound}</p>}
       <section aria-labelledby="catalog-conclusion" className="space-y-2">
         <h2 id="catalog-conclusion" className="text-xl font-semibold">
           {s.conclusion}

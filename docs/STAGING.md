@@ -145,3 +145,17 @@ the source did not change:
     docker exec biohackit-staging-frontend-1 python manage.py import_evipedia
 
 It downloads about 62 MB from evipedia.ai and stores about 93 MB in the data volume.
+
+After an import, a second command links the substances and looks up their names on PubChem:
+
+    docker exec biohackit-staging-frontend-1 python manage.py link_substances
+
+It asks at most 2 names per second (PubChem allows 5), so the first run over some thousands of
+names can take an hour or more. NCBI asks to run series of more than 100 requests at weekends or
+between 9 pm and 5 am US Eastern time on weekdays
+(https://www.ncbi.nlm.nih.gov/home/about/policies/, read on 2026-12-29). Every answer is stored:
+stop it at any time and run it again to go on. A name that PubChem refuses is listed under
+"no answer" and is asked again at the end of the next run. `--limit 90` asks only that many names. `--dir PATH`
+works without the network, from a file `answers.jsonl` with one line for each name:
+`{"name": "...", "cids": [1], "fetched_on": "2026-12-29"}` (an empty list means "not found").
+What did not agree is listed for staff at `/api/catalog/code-review/`.

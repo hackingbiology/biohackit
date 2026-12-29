@@ -48,11 +48,11 @@ Adds one declared ingredient (`201`). The same substance twice on one product is
 
 ## Synonyms and name resolution (TG-b)
 
-A synonym is `{id, substance, name, language, source, reviewer, reviewed_at}`. `language` is a BCP 47 tag kept as typed and `source` is required. Nothing is seeded and nothing is fetched from Wikidata or Evipedia (Q108). A name resolves only by exact match, after case-folding and whitespace collapsing, on a **reviewed** synonym of exactly one substance. Every other outcome is `ambiguous` and queued. Text fields refuse NUL characters and over-long values with `400`.
+A synonym is `{id, substance, name, language, source, reviewer, reviewed_at, accepted_by, accepted_on, accepted_sources}`. `language` is a BCP 47 tag kept as typed and `source` is required. The names of the evidence catalog are added by `manage.py link_substances`; nothing is fetched from Wikidata yet (Q108). A name resolves only by exact match, after case-folding and whitespace collapsing, on a synonym of exactly one substance that is **reviewed** or **accepted by rule** (`accepted_by` is `rule`, with its date and sources: the main name of one catalog entry, held by no other entry and not marked ambiguous; Q2652). Every other outcome is `ambiguous` and queued. Text fields refuse NUL characters and over-long values with `400`.
 
 ## `GET|POST /api/substances/synonyms/`
 
-Staff only (`403` for others). `POST` takes `substance` (id), `name` (max 200), `language` (max 35) and `source` (max 300). `reviewer`, `reviewed_at` and `normalised_name` are set by the server: a request that sends one is `400`. The same name, language and substance twice is `400`. The new synonym is unreviewed.
+Staff only (`403` for others). `POST` takes `substance` (id), `name` (max 200), `language` (max 35) and `source` (max 300). `reviewer`, `reviewed_at`, `normalised_name` and the three `accepted_` fields are set by the server: a request that sends one is `400`. The same name, language and substance twice is `400`. The new synonym is unreviewed.
 
 ## `POST /api/substances/synonyms/<id>/approve/`
 
@@ -60,7 +60,7 @@ Staff only. Sets `reviewer` to the requesting user and `reviewed_at` to now; a b
 
 ## `GET /api/substances/review-queue/`
 
-Staff only. Lists items with `status` `open` (default), `resolved` or `rejected` (`?status=`). An item has `submitted_name`, `language`, `reason` (`no_match`, `unreviewed_synonym`, `near_match`, `several_substances`, `no_code`: a reviewed synonym whose substance has no stored code), `candidate_substance_ids`, `status`, `resolved_by` and `resolved_substance`.
+Staff only. Lists items with `status` `open` (default), `resolved` or `rejected` (`?status=`). An item has `submitted_name`, `language`, `reason` (`no_match`, `unreviewed_synonym`, `near_match`, `several_substances`, `no_code`: a resolvable synonym whose substance has no stored code), `candidate_substance_ids`, `status`, `resolved_by` and `resolved_substance`.
 
 ## `POST /api/substances/review-queue/<id>/resolve/` and `POST /api/substances/review-queue/<id>/reject/`
 
@@ -68,7 +68,7 @@ Staff only. `resolve` takes `{substance: <id>}` and closes an open item with tha
 
 ## `POST /api/substances/resolve/`
 
-Any signed-in user, throttled per user (scope `substance_resolve`, default 60/min, `SUBSTANCE_RESOLVE_THROTTLE_RATE`; `429` beyond it; Q125). A synonym counts as reviewed only while its reviewer account still exists (Q123). Body `{name, language?}`. Returns `{status, reason, substance, codes, review_item_id, candidates}`. `status` is `resolved` (with `substance` and its stored `codes`) or `ambiguous` (`substance` is `null`, `codes` empty, and the open queue item id is returned). Repeating a request reuses the open item. Near-match candidates use stdlib `difflib` with cutoff 0.8 over reviewed names and are only listed, never attached (Q117). `candidates` is filled only for staff users; for everyone else it is `[]` and only `review_item_id` is returned, so an unreviewed link never reaches end users. `language` is stored on the queue item and does not filter the match (Q118).
+Any signed-in user, throttled per user (scope `substance_resolve`, default 60/min, `SUBSTANCE_RESOLVE_THROTTLE_RATE`; `429` beyond it; Q125). A synonym counts as reviewed only while its reviewer account still exists (Q123). Body `{name, language?}`. Returns `{status, reason, substance, codes, review_item_id, candidates}`. `status` is `resolved` (with `substance` and its stored `codes`) or `ambiguous` (`substance` is `null`, `codes` empty, and the open queue item id is returned). Repeating a request reuses the open item. Near-match candidates use stdlib `difflib` with cutoff 0.8 over resolvable names and are only listed, never attached (Q117). `candidates` is filled only for staff users; for everyone else it is `[]` and only `review_item_id` is returned, so an unreviewed link never reaches end users. `language` is stored on the queue item and does not filter the match (Q118).
 
 ## Batch resolve and staged commit (TG-c)
 

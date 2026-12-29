@@ -317,7 +317,7 @@ def load_registry() -> Registry:
         by_code.setdefault((system, code), set()).add(substance_id)
     return Registry(
         ids_by_code={k: frozenset(v) for k, v in by_code.items()},
-        # Registry names and reviewed synonyms, resolved as the extractor does.
+        # Registry names and resolvable synonyms, resolved as the extractor does.
         ids_by_name={k: frozenset(v) for k, v in _substance_names().items()},
         names=dict(Substance.objects.values_list("id", "name")),
         units=frozenset(Unit.objects.values_list("ucum_code", flat=True)),

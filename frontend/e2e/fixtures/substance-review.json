@@ -37,7 +37,10 @@
           "language": "fr",
           "source": "Placeholder source, not a real citation",
           "reviewer": null,
-          "reviewed_at": null
+          "reviewed_at": null,
+          "accepted_by": "",
+          "accepted_on": null,
+          "accepted_sources": []
         }
       ]
     }

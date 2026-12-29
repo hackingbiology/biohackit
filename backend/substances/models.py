@@ -73,9 +73,14 @@ def normalise_name(name: str) -> str:
     return " ".join(name.casefold().split())
 
 
+class AcceptedBy(models.TextChoices):
+    RULE = "rule"
+
+
 class SubstanceSynonym(models.Model):
     """A name for a substance in one language, with its source. It resolves only once
-    reviewed (reviewer and reviewed_at set by an approval, never by a client)."""
+    reviewed (reviewer and reviewed_at) or accepted by the rule of E01 (accepted_by, with
+    its date and sources). The two are independent; a client can set neither."""
 
     substance = models.ForeignKey(
         Substance, on_delete=models.CASCADE, related_name="synonyms"
@@ -93,6 +98,12 @@ class SubstanceSynonym(models.Model):
         related_name="+",
     )
     reviewed_at = models.DateTimeField(null=True, blank=True)
+    accepted_by = models.CharField(
+        max_length=4, choices=AcceptedBy.choices, blank=True, default=""
+    )
+    accepted_on = models.DateField(null=True, blank=True)
+    # Addresses of the sources the rule relied on.
+    accepted_sources = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -114,6 +125,11 @@ class SubstanceSynonym(models.Model):
                 condition=models.Q(reviewer__isnull=True)
                 | models.Q(reviewed_at__isnull=False),
                 name="substance_synonym_reviewer_needs_date",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(accepted_by="", accepted_on__isnull=True)
+                | models.Q(accepted_by=AcceptedBy.RULE, accepted_on__isnull=False),
+                name="substance_synonym_acceptance_has_date",
             ),
         ]
 

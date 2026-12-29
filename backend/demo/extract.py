@@ -41,7 +41,7 @@ from substances.models import (
     SubstanceSynonym,
     normalise_name,
 )
-from substances.synonyms import REVIEWED
+from substances.synonyms import RESOLVABLE
 from terminology.models import (
     LoincConsumerName,
     LoincLinguisticVariant,
@@ -137,10 +137,23 @@ def _name_rows() -> Iterator[tuple[str, str]]:
 
 
 def _substance_names() -> dict[str, set[int]]:
-    """Substance names and reviewed synonyms, ASCII only, by normalised name."""
+    """Substance names and resolvable synonyms, ASCII only, by normalised name.
+
+    A substance's own name that still waits as a synonym of it (E01: a shared or
+    ambiguous name) is left out.
+    """
     names: dict[str, set[int]] = {}
-    rows = list(Substance.objects.values_list("name", "id"))
-    rows += SubstanceSynonym.objects.filter(**REVIEWED).values_list(
+    waiting = set(
+        SubstanceSynonym.objects.exclude(RESOLVABLE).values_list(
+            "normalised_name", "substance_id"
+        )
+    )
+    rows = [
+        (name, pk)
+        for name, pk in Substance.objects.values_list("name", "id")
+        if (normalise_name(name), pk) not in waiting
+    ]
+    rows += SubstanceSynonym.objects.filter(RESOLVABLE).values_list(
         "name", "substance_id"
     )
     for name, substance_id in rows:

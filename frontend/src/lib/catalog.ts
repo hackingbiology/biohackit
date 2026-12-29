@@ -61,6 +61,7 @@ export interface Entry extends EntryLine {
   version: number;
   is_current: boolean;
   structure_ok: boolean;
+  no_single_compound: boolean;
   other_names: { name: string; ambiguous: boolean }[];
   findings: Finding[];
   sections: Section[];

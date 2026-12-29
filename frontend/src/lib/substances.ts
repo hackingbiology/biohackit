@@ -62,7 +62,7 @@ export interface ReviewItem {
   resolved_substance: number | null;
 }
 
-/** Fields of a synonym that the pages read (`_synonym_data`); `reviewer` null means not yet reviewed. */
+/** Fields of a synonym that the pages read (`_synonym_data`); `reviewer` null and `accepted_by` empty means it waits for a reviewer. */
 export interface Synonym {
   id: number;
   substance: number;
@@ -70,6 +70,8 @@ export interface Synonym {
   language: string;
   source: string;
   reviewer: number | null;
+  /** "rule" when the name resolves without a reviewer (evidence catalog). */
+  accepted_by: "" | "rule";
 }
 
 const QUEUE = "/api/substances/review-queue/";

@@ -5,7 +5,8 @@
 """Synonyms and name resolution (M03 TG-b).
 
 A name resolves only by exact match, after case and whitespace normalisation, on a
-reviewed synonym that points to exactly one substance. Every other outcome is queued as
+resolvable synonym (reviewed, or accepted by the rule of E01) that points to exactly one
+substance. Every other outcome is queued as
 `ambiguous` and never attached to a substance. Near-matches come from stdlib difflib and
 are shown to the reviewer only (Q117, Q118).
 """
@@ -15,9 +16,11 @@ from difflib import get_close_matches
 from typing import Any
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import (
+    AcceptedBy,
     ReviewReason,
     ReviewStatus,
     Substance,
@@ -32,9 +35,19 @@ LANGUAGE_MAX = 35
 NEAR_MATCH_CUTOFF = 0.8
 NEAR_MATCH_LIMIT = 5
 # A synonym counts as reviewed only with a date and a reviewer still on record: an
-# erased reviewer (SET_NULL) means the review can no longer be vouched for (Q123).
-REVIEWED = {"reviewed_at__isnull": False, "reviewer__isnull": False}
-SERVER_FIELDS = ("reviewer", "reviewed_at", "normalised_name")
+# erased reviewer (SET_NULL) means the review can no longer be vouched for (Q123). An
+# acceptance by rule (E01, Q2652) rests on its sources, not on a person.
+RESOLVABLE = Q(reviewed_at__isnull=False, reviewer__isnull=False) | Q(
+    accepted_by=AcceptedBy.RULE
+)
+SERVER_FIELDS = (
+    "reviewer",
+    "reviewed_at",
+    "normalised_name",
+    "accepted_by",
+    "accepted_on",
+    "accepted_sources",
+)
 
 
 @dataclass(frozen=True)
@@ -91,6 +104,24 @@ def approve_synonym(synonym: SubstanceSynonym, reviewer: Any) -> SubstanceSynony
     return synonym
 
 
+def accept_by_rule(synonym: SubstanceSynonym, sources: list[str]) -> None:
+    """Make a name resolve without a reviewer; `sources` are what the rule relied on."""
+    if not sources:
+        raise ValueError("an acceptance by rule needs its sources")
+    synonym.accepted_by = AcceptedBy.RULE
+    synonym.accepted_on = timezone.now().date()
+    synonym.accepted_sources = sources
+    synonym.save()
+
+
+def withdraw_rule(synonym: SubstanceSynonym) -> None:
+    """The rule no longer holds; a review by a person, if any, stays."""
+    synonym.accepted_by = ""
+    synonym.accepted_on = None
+    synonym.accepted_sources = []
+    synonym.save()
+
+
 def _substance_ids(rows: Any) -> list[int]:
     return sorted(set(rows.values_list("substance_id", flat=True)))
 
@@ -98,15 +129,15 @@ def _substance_ids(rows: Any) -> list[int]:
 def _classify(normalised: str) -> tuple[str, list[int]]:
     """Return (reason, candidate substance ids); reason "resolved" has one candidate."""
     exact = SubstanceSynonym.objects.filter(normalised_name=normalised)
-    reviewed = _substance_ids(exact.filter(**REVIEWED))
-    if len(reviewed) == 1:
-        return "resolved", reviewed
-    if len(reviewed) > 1:
-        return ReviewReason.SEVERAL_SUBSTANCES, reviewed
+    resolvable = _substance_ids(exact.filter(RESOLVABLE))
+    if len(resolvable) == 1:
+        return "resolved", resolvable
+    if len(resolvable) > 1:
+        return ReviewReason.SEVERAL_SUBSTANCES, resolvable
     unreviewed = _substance_ids(exact)
     if unreviewed:
         return ReviewReason.UNREVIEWED_SYNONYM, unreviewed
-    known = SubstanceSynonym.objects.filter(**REVIEWED)
+    known = SubstanceSynonym.objects.filter(RESOLVABLE)
     close = get_close_matches(
         normalised,
         sorted(set(known.values_list("normalised_name", flat=True))),

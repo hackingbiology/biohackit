@@ -1073,3 +1073,19 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Answer (Fabio 2026-12-29) — Q86, Q2641, Q2604:** Italian and Chinese are wanted now, for the pages that exist and for every new one ("Va bene 1 e 2"). A new text is written in the three languages in the same task; `frontend/src/__tests__/i18n-complete.test.ts` fails when one is missing. Texts of outside sources and the generated content of the documentation pages stay in their language, marked with `lang`.
 
 **Q2655** · Who reads the translations? Written by an AI model. Italian: Fabio. **Chinese: a native speaker is still to be found; until then no page says that the translation was checked**.
+
+## E01 t4a substances and PubChem codes (2026-12-29)
+
+**Q2670** · Language of the Evipedia names. The file does not state it. Default taken: **`en` for all, also for Latin or brand names; the lookup does not use the language (Q118)**.
+
+**Q2671** · May an entry take a substance that staff typed before? Default taken: **yes, when it is the only free one with the same main name and that name is neither shared nor ambiguous; else a new substance is made**. A substance is never taken from another entry.
+
+**Q2672** · What does an accepted main name do when its substance has no code (most plants)? Default taken: **as for a reviewed name today: it is not resolved, the answer is `no_code` and the name is queued with the substance as candidate**. Consequence: plants cannot be found by name lookup. Should a substance that is complete without a code resolve?
+
+**Q2673** · Two entries lead to the same PubChem compound. Default taken: **each keeps its own substance and both get the code; staff see both in `/api/catalog/code-review/`; nothing is merged**. Consequence: totals and later safety rules see two substances until a person decides. Should they be merged?
+
+**Q2674** · A later release gives a name that disagrees with a code the rule wrote. Default taken: **the next `link_substances` removes that code and lists the entry for staff; a code typed by staff is never changed**.
+
+**Q2675** · The demo extraction also knows a substance by its own name, without a synonym. Default taken: **not when that name waits as a synonym of the same substance, so a shared or ambiguous name is not read there either**.
+
+**Q2676** · Does a stored PubChem answer expire? Default taken: **no; a name is asked once, and its date is shown with the code**. Should old answers be asked again, and after how long?

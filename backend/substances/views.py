@@ -130,6 +130,9 @@ def _synonym_data(synonym: SubstanceSynonym) -> dict[str, Any]:
         "source": synonym.source,
         "reviewer": synonym.reviewer_id,
         "reviewed_at": synonym.reviewed_at.isoformat() if synonym.reviewed_at else None,
+        "accepted_by": synonym.accepted_by,
+        "accepted_on": synonym.accepted_on.isoformat() if synonym.accepted_on else None,
+        "accepted_sources": synonym.accepted_sources,
     }
 
 

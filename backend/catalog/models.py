@@ -164,6 +164,65 @@ class EntryName(models.Model):
         ]
 
 
+class CompoundAnswer(models.Model):
+    """What PubChem answered for one name; no identifier means "not found". A failed
+    request is never stored. Not on EntryName, whose rows each import writes again."""
+
+    normalised_name = models.CharField(max_length=300, unique=True)
+    asked_as = models.CharField(max_length=300)
+    cids = models.JSONField(default=list, blank=True)
+    url = models.CharField(max_length=300)
+    fetched_on = models.DateField()
+
+
+class FailedLookup(models.Model):
+    """A name PubChem gave no usable answer for. It says nothing about the compound: it
+    only puts the name after those not asked yet, the longest-waiting first."""
+
+    normalised_name = models.CharField(max_length=300, unique=True)
+    reason = models.CharField(max_length=200)
+    tried_at = models.DateTimeField()
+
+
+class CompoundOutcome(models.TextChoices):
+    AGREED = "agreed"
+    NO_COMPOUND = "no_compound"  # no name leads to a compound: a plant, a mixture
+    ONLY_MAIN_NAME = "only_main_name"
+    MAIN_NAME_NOT_FOUND = "main_name_not_found"
+    MAIN_NAME_SEVERAL = "main_name_several"
+    NAMES_DISAGREE = "names_disagree"
+    STORED_CODE_DIFFERS = "stored_code_differs"
+
+
+class CompoundResult(models.Model):
+    """Outcome of the agreement rule for an entry, once all its names were answered."""
+
+    entry = models.OneToOneField(
+        Entry, on_delete=models.CASCADE, related_name="compound_result"
+    )
+    outcome = models.CharField(max_length=20, choices=CompoundOutcome.choices)
+    # The code this rule stands for; null when the names did not agree.
+    cid = models.PositiveBigIntegerField(null=True, blank=True)
+    # The code this rule wrote and still owns, whatever the outcome is now.
+    written_cid = models.PositiveBigIntegerField(null=True, blank=True)
+    # [{"name": ..., "cids": [...]}], the main name first.
+    found = models.JSONField(default=list)
+    checked_on = models.DateField()
+
+    class Meta:
+        ordering = ["entry__name", "id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(outcome=CompoundOutcome.AGREED, cid__isnull=False)
+                | (
+                    ~models.Q(outcome=CompoundOutcome.AGREED)
+                    & models.Q(cid__isnull=True)
+                ),
+                name="catalog_compound_cid_only_if_agreed",
+            ),
+        ]
+
+
 class Section(models.Model):
     version = models.ForeignKey(
         EntryVersion, on_delete=models.CASCADE, related_name="sections"

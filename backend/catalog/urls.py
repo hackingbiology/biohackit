@@ -8,6 +8,7 @@ from . import views
 
 urlpatterns = [
     path("", views.OverviewView.as_view()),
+    path("code-review/", views.CodeReviewView.as_view()),
     path("entries/", views.EntryListView.as_view()),
     path("entries/<str:slug>/", views.EntryView.as_view()),
     path("entries/<str:slug>/versions/", views.VersionListView.as_view()),

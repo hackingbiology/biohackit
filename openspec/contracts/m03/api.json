@@ -170,12 +170,12 @@
           "name": "code_id",
           "in": "path",
           "required": true,
-          "description": "The id of a code of that substance; a code of another substance gets 404 (backend/substances/views.py:316).",
+          "description": "The id of a code of that substance; a code of another substance gets 404 (backend/substances/views.py:319).",
           "schema": { "type": "integer" }
         }
       ],
       "patch": {
-        "summary": "Correct a code (backend/substances/views.py:315, backend/substances/services.py:165). Staff only. Changing `code`, `system` or `source` needs a new `fetched_on` in the same request.",
+        "summary": "Correct a code (backend/substances/views.py:318, backend/substances/services.py:165). Staff only. Changing `code`, `system` or `source` needs a new `fetched_on` in the same request.",
         "requestBody": {
           "required": true,
           "content": {
@@ -209,7 +209,7 @@
     },
     "/api/substances/resolve/": {
       "post": {
-        "summary": "Resolve a name to one substance, or queue it for review (backend/substances/views.py:202, backend/substances/synonyms.py:145). Any signed-in user. Limited per user by the throttle scope substance_resolve (backend/substances/views.py:200).",
+        "summary": "Resolve a name to one substance, or queue it for review (backend/substances/views.py:205, backend/substances/synonyms.py:176). Any signed-in user. Limited per user by the throttle scope substance_resolve (backend/substances/views.py:203).",
         "requestBody": {
           "required": true,
           "content": {
@@ -257,7 +257,7 @@
     },
     "/api/substances/synonyms/": {
       "get": {
-        "summary": "Every synonym, reviewed or not, in id order, as one list without pages (backend/substances/views.py:158). Staff only.",
+        "summary": "Every synonym, reviewed or not, in id order, as one list without pages (backend/substances/views.py:161). Staff only.",
         "responses": {
           "200": {
             "description": "The list; empty when no synonym is recorded.",
@@ -275,7 +275,7 @@
         }
       },
       "post": {
-        "summary": "Create a synonym that is not reviewed yet (backend/substances/views.py:161, backend/substances/synonyms.py:57). Staff only.",
+        "summary": "Create a synonym that is not reviewed yet (backend/substances/views.py:164, backend/substances/synonyms.py:70). Staff only.",
         "requestBody": {
           "required": true,
           "content": {
@@ -317,7 +317,7 @@
         }
       ],
       "post": {
-        "summary": "Mark a synonym as reviewed by the requesting user, now (backend/substances/views.py:167, backend/substances/synonyms.py:85). Staff only. The request body is not read.",
+        "summary": "Mark a synonym as reviewed by the requesting user, now (backend/substances/views.py:170, backend/substances/synonyms.py:98). Staff only. The request body is not read.",
         "responses": {
           "200": {
             "description": "The synonym with `reviewer` and `reviewed_at` set.",
@@ -328,7 +328,7 @@
             }
           },
           "400": {
-            "description": "The synonym is already reviewed (backend/substances/synonyms.py:87).",
+            "description": "The synonym is already reviewed (backend/substances/synonyms.py:100).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -343,7 +343,7 @@
     },
     "/api/substances/review-queue/": {
       "get": {
-        "summary": "The names that did not resolve, in id order, as one list without pages (backend/substances/views.py:174). Staff only.",
+        "summary": "The names that did not resolve, in id order, as one list without pages (backend/substances/views.py:177). Staff only.",
         "parameters": [
           {
             "name": "status",
@@ -369,7 +369,7 @@
             }
           },
           "400": {
-            "description": "`status` is not one of the three values (backend/substances/views.py:177).",
+            "description": "`status` is not one of the three values (backend/substances/views.py:180).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/QueueStatusRefusal" }
@@ -392,7 +392,7 @@
         }
       ],
       "post": {
-        "summary": "Close an open item by naming its substance (backend/substances/views.py:183, backend/substances/synonyms.py:163). Staff only. No synonym is created.",
+        "summary": "Close an open item by naming its substance (backend/substances/views.py:186, backend/substances/synonyms.py:194). Staff only. No synonym is created.",
         "requestBody": {
           "required": true,
           "content": {
@@ -435,7 +435,7 @@
         }
       ],
       "post": {
-        "summary": "Close an open item without a substance (backend/substances/views.py:191, backend/substances/synonyms.py:178). Staff only. The request body is not read.",
+        "summary": "Close an open item without a substance (backend/substances/views.py:194, backend/substances/synonyms.py:209). Staff only. The request body is not read.",
         "responses": {
           "200": {
             "description": "The item, now `rejected`, with who rejected it.",
@@ -446,7 +446,7 @@
             }
           },
           "400": {
-            "description": "The item is already closed (backend/substances/synonyms.py:186).",
+            "description": "The item is already closed (backend/substances/synonyms.py:217).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -673,7 +673,7 @@
     },
     "/api/substances/extractions/": {
       "post": {
-        "summary": "Resolve a batch of names and stage the result without saving anything else (backend/substances/views.py:280, backend/substances/extraction.py:91). Any signed-in user. Limited per user by the throttle scope substance_extraction, which charges one slot per entry (backend/substances/throttles.py:18).",
+        "summary": "Resolve a batch of names and stage the result without saving anything else (backend/substances/views.py:283, backend/substances/extraction.py:91). Any signed-in user. Limited per user by the throttle scope substance_extraction, which charges one slot per entry (backend/substances/throttles.py:18).",
         "requestBody": {
           "required": true,
           "content": {
@@ -718,12 +718,12 @@
           "name": "extraction_id",
           "in": "path",
           "required": true,
-          "description": "The id of an extraction of the signed-in user; another user's extraction gets 404 (backend/substances/views.py:272).",
+          "description": "The id of an extraction of the signed-in user; another user's extraction gets 404 (backend/substances/views.py:275).",
           "schema": { "type": "integer" }
         }
       ],
       "get": {
-        "summary": "One extraction of the signed-in user with its items (backend/substances/views.py:291).",
+        "summary": "One extraction of the signed-in user with its items (backend/substances/views.py:294).",
         "responses": {
           "200": {
             "description": "The extraction.",
@@ -751,12 +751,12 @@
           "name": "item_id",
           "in": "path",
           "required": true,
-          "description": "The id of an item of that extraction; an item of another extraction gets 404 (backend/substances/views.py:299).",
+          "description": "The id of an item of that extraction; an item of another extraction gets 404 (backend/substances/views.py:302).",
           "schema": { "type": "integer" }
         }
       ],
       "post": {
-        "summary": "Correct a name that was not understood with a substance, or confirm it as left out (backend/substances/views.py:297, backend/substances/extraction.py:117). Every not-understood item of the extraction with the same normalised name gets the same decision. No synonym is created.",
+        "summary": "Correct a name that was not understood with a substance, or confirm it as left out (backend/substances/views.py:300, backend/substances/extraction.py:117). Every not-understood item of the extraction with the same normalised name gets the same decision. No synonym is created.",
         "requestBody": {
           "required": true,
           "content": {
@@ -799,7 +799,7 @@
         }
       ],
       "post": {
-        "summary": "Close an extraction once every not-understood name has a decision (backend/substances/views.py:308, backend/substances/extraction.py:152). The request body is not read.",
+        "summary": "Close an extraction once every not-understood name has a decision (backend/substances/views.py:311, backend/substances/extraction.py:152). The request body is not read.",
         "responses": {
           "200": {
             "description": "The extraction with `committed_at` set.",
@@ -1543,7 +1543,7 @@
       "Synonym": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A name of a substance in one language, with its source (_synonym_data, backend/substances/views.py:124; model backend/substances/models.py:76). It resolves a name only once reviewed. No FHIR or OMOP mapping of a synonym is stated in the repository (Q1720).",
+        "description": "A name of a substance in one language, with its source (_synonym_data, backend/substances/views.py:124; model backend/substances/models.py:80). It resolves a name only once reviewed, or accepted by the rule of the evidence catalog (openspec/changes/e01-evidence-catalog/design.md, 4). No FHIR or OMOP mapping of a synonym is stated in the repository (Q1720).",
         "required": [
           "id",
           "substance",
@@ -1551,7 +1551,10 @@
           "language",
           "source",
           "reviewer",
-          "reviewed_at"
+          "reviewed_at",
+          "accepted_by",
+          "accepted_on",
+          "accepted_sources"
         ],
         "properties": {
           "id": { "type": "integer" },
@@ -1565,7 +1568,7 @@
           },
           "language": {
             "type": "string",
-            "description": "A BCP 47 tag kept as typed and not checked (backend/substances/models.py:85); at most 35 characters (backend/substances/synonyms.py:30). Not marked x-coded (Q1721)."
+            "description": "A BCP 47 tag kept as typed and not checked (backend/substances/models.py:90); at most 35 characters (backend/substances/synonyms.py:33). Not marked x-coded (Q1721)."
           },
           "source": {
             "type": "string",
@@ -1579,13 +1582,28 @@
             "type": ["string", "null"],
             "format": "date-time",
             "description": "When the synonym was approved; null before the approval."
+          },
+          "accepted_by": {
+            "type": "string",
+            "enum": ["", "rule"],
+            "description": "`rule` when the name resolves without a reviewer: it is the main name of one entry of the evidence catalog, no other entry holds it and the source does not mark it ambiguous. Empty otherwise."
+          },
+          "accepted_on": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "When the rule accepted the name; null without an acceptance."
+          },
+          "accepted_sources": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "The addresses the rule relied on; empty without an acceptance."
           }
         }
       },
       "SynonymCreate": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Request body of a new synonym (create_synonym, backend/substances/synonyms.py:57). `reviewer`, `reviewed_at` and `normalised_name` must not be sent (backend/substances/synonyms.py:37). Other keys are ignored. Not checked by the contract tests.",
+        "description": "Request body of a new synonym (create_synonym, backend/substances/synonyms.py:70). `reviewer`, `reviewed_at`, `normalised_name`, `accepted_by`, `accepted_on` and `accepted_sources` must not be sent (backend/substances/synonyms.py:43). Other keys are ignored. Not checked by the contract tests.",
         "required": ["substance", "name", "language", "source"],
         "additionalProperties": true,
         "properties": {
@@ -1607,13 +1625,16 @@
           "source": { "type": "string" },
           "reviewer": { "type": "string" },
           "reviewed_at": { "type": "string" },
-          "normalised_name": { "type": "string" }
+          "normalised_name": { "type": "string" },
+          "accepted_by": { "type": "string" },
+          "accepted_on": { "type": "string" },
+          "accepted_sources": { "type": "string" }
         }
       },
       "ReviewItem": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A submitted name that did not resolve (_item_data, backend/substances/views.py:136; model backend/substances/models.py:135). No FHIR or OMOP mapping is stated in the repository (Q1720).",
+        "description": "A submitted name that did not resolve (_item_data, backend/substances/views.py:139; model backend/substances/models.py:151). No FHIR or OMOP mapping is stated in the repository (Q1720).",
         "required": [
           "id",
           "submitted_name",
@@ -1641,7 +1662,7 @@
               "several_substances",
               "no_code"
             ],
-            "description": "Why the name did not resolve (ReviewReason, backend/substances/models.py:121)."
+            "description": "Why the name did not resolve (ReviewReason, backend/substances/models.py:137)."
           },
           "candidate_substance_ids": {
             "type": "array",
@@ -1651,7 +1672,7 @@
           "status": {
             "type": "string",
             "enum": ["open", "resolved", "rejected"],
-            "description": "ReviewStatus (backend/substances/models.py:129)."
+            "description": "ReviewStatus (backend/substances/models.py:145)."
           },
           "created_at": { "type": "string", "format": "date-time" },
           "resolved_by": {
@@ -1667,7 +1688,7 @@
       "QueueStatusRefusal": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why `?status=` was refused: one message under `status`, as text (backend/substances/views.py:177).",
+        "description": "Why `?status=` was refused: one message under `status`, as text (backend/substances/views.py:180).",
         "required": ["status"],
         "properties": {
           "status": { "type": "string" }
@@ -1676,7 +1697,7 @@
       "ReviewItemResolve": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Request body that names the substance of a review item (backend/substances/views.py:186). Other keys are ignored. Not checked by the contract tests.",
+        "description": "Request body that names the substance of a review item (backend/substances/views.py:189). Other keys are ignored. Not checked by the contract tests.",
         "required": ["substance"],
         "additionalProperties": true,
         "properties": {
@@ -1686,7 +1707,7 @@
       "ReviewItemRefusal": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why a review item was not resolved: one message, as text, under `substance`, or under `detail` when the item is already closed (backend/substances/synonyms.py:186), the body is not a JSON object or is not parseable JSON.",
+        "description": "Why a review item was not resolved: one message, as text, under `substance`, or under `detail` when the item is already closed (backend/substances/synonyms.py:217), the body is not a JSON object or is not parseable JSON.",
         "properties": {
           "detail": { "type": "string" },
           "substance": { "type": "string" }
@@ -1695,7 +1716,7 @@
       "NameToResolve": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Request body of a name to resolve (backend/substances/views.py:203). `name`: not empty, at most 200 characters. `language`: optional, text or null, at most 35 characters; it is stored on a queued item and does not filter the match. Other keys are ignored. Not checked by the contract tests.",
+        "description": "Request body of a name to resolve (backend/substances/views.py:206). `name`: not empty, at most 200 characters. `language`: optional, text or null, at most 35 characters; it is stored on a queued item and does not filter the match. Other keys are ignored. Not checked by the contract tests.",
         "required": ["name"],
         "additionalProperties": true,
         "properties": {
@@ -1716,7 +1737,7 @@
       "SubstanceCandidate": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A substance the name may mean, shown to staff only (backend/substances/views.py:223).",
+        "description": "A substance the name may mean, shown to staff only (backend/substances/views.py:226).",
         "required": ["id", "name"],
         "properties": {
           "id": { "type": "integer" },
@@ -1726,7 +1747,7 @@
       "NameResolution": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of ResolveNameView.post (backend/substances/views.py:213). A name resolves only by exact match, after case folding and whitespace collapsing, on a reviewed synonym of exactly one substance that has a stored code (backend/substances/synonyms.py:145). No FHIR or OMOP mapping is stated in the repository (Q1720).",
+        "description": "The body of ResolveNameView.post (backend/substances/views.py:216). A name resolves only by exact match, after case folding and whitespace collapsing, on a synonym of exactly one substance that has a stored code; the synonym is reviewed or accepted by rule (backend/substances/synonyms.py:176). No FHIR or OMOP mapping is stated in the repository (Q1720).",
         "required": [
           "status",
           "reason",
@@ -1778,7 +1799,7 @@
       "ProductIngredient": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One ingredient a label declares (ingredient_data, backend/substances/product_views.py:23; model backend/substances/models.py:286). A null amount means the label gives none: it is never estimated. No mapping is stated in the repository: docs/omop/drug-exposure-mapping.md:21 says the product link goes to no OMOP column, and no document maps a product ingredient to FHIR (Q1770).",
+        "description": "One ingredient a label declares (ingredient_data, backend/substances/product_views.py:23; model backend/substances/models.py:302). A null amount means the label gives none: it is never estimated. No mapping is stated in the repository: docs/omop/drug-exposure-mapping.md:21 says the product link goes to no OMOP column, and no document maps a product ingredient to FHIR (Q1770).",
         "required": ["id", "substance", "amount_per_unit", "unit", "label_source"],
         "properties": {
           "id": { "type": "integer" },
@@ -1803,7 +1824,7 @@
       "Product": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A product as its label declares it, owned by one user (product_data, backend/substances/product_views.py:34; model backend/substances/models.py:264). No FHIR or OMOP mapping of a product is stated in the repository (Q1770).",
+        "description": "A product as its label declares it, owned by one user (product_data, backend/substances/product_views.py:34; model backend/substances/models.py:280). No FHIR or OMOP mapping of a product is stated in the repository (Q1770).",
         "required": ["id", "name", "label_source", "label_fetched_on", "ingredients"],
         "properties": {
           "id": { "type": "integer" },
@@ -1908,14 +1929,14 @@
           "reason": {
             "type": "string",
             "enum": ["not_in_enum", "too_long", "not_text", "unknown_field"],
-            "description": "AmbiguityReason (backend/substances/models.py:181)."
+            "description": "AmbiguityReason (backend/substances/models.py:197)."
           }
         }
       },
       "ExtractionItem": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One submitted name of an extraction (_extraction_item_data, backend/substances/views.py:231; model backend/substances/models.py:202). No FHIR or OMOP mapping is stated in the repository (Q1770).",
+        "description": "One submitted name of an extraction (_extraction_item_data, backend/substances/views.py:234; model backend/substances/models.py:218). No FHIR or OMOP mapping is stated in the repository (Q1770).",
         "required": [
           "id",
           "submitted_name",
@@ -1941,7 +1962,7 @@
           "status": {
             "type": "string",
             "enum": ["resolved", "not_understood"],
-            "description": "ExtractionItemStatus (backend/substances/models.py:171)."
+            "description": "ExtractionItemStatus (backend/substances/models.py:187)."
           },
           "substance": {
             "type": ["integer", "null"],
@@ -1959,7 +1980,7 @@
           "decision": {
             "type": "string",
             "enum": ["", "corrected", "left_out"],
-            "description": "Empty until decided (ExtractionDecision, backend/substances/models.py:176)."
+            "description": "Empty until decided (ExtractionDecision, backend/substances/models.py:192)."
           },
           "decided_substance": {
             "type": ["integer", "null"],
@@ -1989,7 +2010,7 @@
       "Extraction": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A staged batch of names (_extraction_data, backend/substances/views.py:256; model backend/substances/models.py:188). `submitted` = `recognised` + `not_understood`, computed from the items. No FHIR or OMOP mapping is stated in the repository (Q1770).",
+        "description": "A staged batch of names (_extraction_data, backend/substances/views.py:259; model backend/substances/models.py:204). `submitted` = `recognised` + `not_understood`, computed from the items. No FHIR or OMOP mapping is stated in the repository (Q1770).",
         "required": [
           "id",
           "created_at",

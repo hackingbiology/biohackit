@@ -22,6 +22,7 @@ from django.db import transaction
 
 from substances.models import normalise_name
 
+from .linking import apply_name_rule
 from .models import (
     CatalogSource,
     Category,
@@ -400,6 +401,7 @@ def import_release(
             counts[state] += 1
         source.entries.filter(slug__in=missing).update(state=EntryState.WITHDRAWN)
         counts["withdrawn"] = len(missing)
+        apply_name_rule()  # a name that is now shared or ambiguous stops resolving
         release.counts = dict(counts)
         release.save()
         return Report(release, dict(counts))

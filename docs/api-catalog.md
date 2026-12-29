@@ -1,6 +1,6 @@
 # Evidence catalog API (E01)
 
-Public and read only: no sign-in, no session or token is read. Limited per client (`CATALOG_THROTTLE_RATE`, default 120 per minute; over it the answer is `429`). Contract: `openspec/contracts/e01/api.json`.
+Read only. Public, except `code-review`: no sign-in, no session or token is read. Limited per client (`CATALOG_THROTTLE_RATE`, default 120 per minute; over it the answer is `429`). Contract: `openspec/contracts/e01/api.json`.
 
 Texts, levels and names are those of the source (Evipedia, Forever Healthy Foundation, CC BY 4.0). Each answer names the source and its licence: keep that credit, and the link to the original, wherever you show the text. The texts are Markdown from outside: treat them as untrusted. Nothing here is a dose, a safety rule or medical advice.
 
@@ -17,6 +17,8 @@ Entries by name. Filters: `q` (main and other names), `category` (key of a categ
 ## `GET /api/catalog/entries/<slug>/`
 
 One entry, whole: names, conclusion, findings, marker rows, sections, citations. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.
+
+`substance` is the id in the substance registry, or `null`. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.
 
 ## `GET /api/catalog/entries/<slug>/versions/`
 
@@ -37,3 +39,7 @@ Which entries name a marker, the reason and the range the source writes. Filter:
 ## `GET /api/catalog/studies/<id>/`
 
 One cited study and the entries that cite it. `404` if unknown.
+
+## `GET /api/catalog/code-review/`
+
+Staff only (`401` or `403` for others). Entries a person should look at after `link_substances`: `outcome` says why no PubChem code was written (`only_main_name`, `main_name_not_found`, `main_name_several`, `names_disagree`, `stored_code_differs`: staff typed a code that the names do not lead to, also when no name leads to any), and `found` holds what each name gave. `agreed` appears only with `same_compound`: another substance holds the same code; the two were not merged. An entry with no compound and no code is complete and is not listed. Pages of 50.

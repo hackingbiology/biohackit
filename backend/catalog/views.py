@@ -4,7 +4,7 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Public, read-only API of the evidence catalog (E01, design 5).
 
-No session or token is read. Each answer that holds text of a source names the source,
+No session or token is read, except for the staff list `code-review/`. Each answer that holds text of a source names the source,
 its licence and the address of the original.
 """
 
@@ -13,18 +13,26 @@ from typing import Any
 from django.db.models import Case, Count, IntegerField, Q, QuerySet, Value, When
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
-from rest_framework.permissions import AllowAny  # type: ignore[import-untyped]
+from rest_framework.permissions import (  # type: ignore[import-untyped]
+    AllowAny,
+    IsAdminUser,
+    IsAuthenticated,
+)
 from rest_framework.request import Request  # type: ignore[import-untyped]
 from rest_framework.response import Response  # type: ignore[import-untyped]
+from rest_framework.settings import api_settings  # type: ignore[import-untyped]
 from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-untyped]
 from rest_framework.views import APIView  # type: ignore[import-untyped]
 
-from substances.models import normalise_name
+from substances.models import CodeSystem, SubstanceCode, normalise_name
 
+from .linking import no_single_compound
 from .models import (
     CatalogSource,
     Category,
     Citation,
+    CompoundOutcome,
+    CompoundResult,
     Entry,
     EntryState,
     EntryVersion,
@@ -208,6 +216,7 @@ class EntryView(CatalogView):
                 "is_current": version.pk == entry.current_version_id,
                 "structure_ok": version.structure_ok,
                 "substance": entry.substance_id,
+                "no_single_compound": no_single_compound(entry),
                 "other_names": [
                     {"name": n.name, "ambiguous": n.ambiguous}
                     for n in entry.names.all()
@@ -361,6 +370,61 @@ class StudyView(CatalogView):
                 "entries": [
                     {"entry": entry_ref(c.version.entry), "label": c.label}
                     for c in cited.filter(study=study)
+                ],
+            }
+        )
+
+
+class CodeReviewView(CatalogView):
+    """Staff only: entries whose names did not agree on one compound, and entries whose
+    compound another substance holds too. Nothing is merged or chosen here."""
+
+    authentication_classes = api_settings.DEFAULT_AUTHENTICATION_CLASSES
+    permission_classes = [IsAuthenticated, IsAdminUser]
+
+    def get(self, request: Request) -> Response:
+        held = SubstanceCode.objects.filter(system=CodeSystem.PUBCHEM_CID)
+        repeated = (
+            held.order_by()
+            .values("code")
+            .annotate(holders=Count("substance"))
+            .filter(holders__gt=1)
+            .values("code")
+        )
+        shared = held.filter(code__in=repeated).values("substance")
+        rows = (
+            CompoundResult.objects.filter(entry__substance__isnull=False)
+            .filter(
+                Q(outcome=CompoundOutcome.AGREED, entry__substance__in=shared)
+                | ~Q(outcome__in=[CompoundOutcome.AGREED, CompoundOutcome.NO_COMPOUND])
+            )
+            .select_related("entry")
+        )
+        found, meta = self.page(rows)
+        holders: dict[str, list[dict[str, Any]]] = {}
+        codes = held.filter(code__in=[str(r.cid) for r in found if r.cid is not None])
+        for code in codes.select_related("substance"):
+            holders.setdefault(code.code, []).append(
+                {"id": code.substance_id, "name": code.substance.name}
+            )
+        return Response(
+            {
+                **meta,
+                "results": [
+                    {
+                        "entry": entry_ref(r.entry),
+                        "substance": r.entry.substance_id,
+                        "outcome": r.outcome,
+                        "cid": r.cid,
+                        "found": r.found,
+                        "checked_on": r.checked_on,
+                        "same_compound": [
+                            h
+                            for h in holders.get(str(r.cid), [])
+                            if h["id"] != r.entry.substance_id
+                        ],
+                    }
+                    for r in found
                 ],
             }
         )
