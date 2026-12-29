@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The committed demo dataset (x05 b3a): data/demo/personas.json, when present.
 
 The file is written only by extract_demo and build_personas (docs/DEMO-DATA.md).

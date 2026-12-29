@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Smoke of the staging container without Docker (x04 e2, docs/STAGING.md).
 
 It runs, on this machine, the steps of the root Dockerfile and of

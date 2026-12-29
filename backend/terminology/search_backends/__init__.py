@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """LOINC search through one adapter, chosen by the connection's database vendor.
 
 Every backend honours the same contract: terms matching the query, each once, ordered

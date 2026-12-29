@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Read-only daily intake schedule for one owner and day (M04 TG-e part 1).
 
 Nothing here writes: a state is only ever set by `protocols.intake.set_intake_state`. The

@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Write a wide decimal the way the active engine allows (Q843).
 
 PostgreSQL NUMERIC keeps every digit. SQLite stores a DecimalField as REAL (15

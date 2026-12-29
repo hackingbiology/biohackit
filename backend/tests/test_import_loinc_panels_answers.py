@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Optional AnswerList / LoincAnswerListLink import (M01 TG-LOINC D2).
 
 All data comes from the synthetic fixture tree (invented SYN-000n and LL99999-n codes).

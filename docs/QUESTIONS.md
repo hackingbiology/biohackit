@@ -938,6 +938,10 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 - **Focus:** M05, M09 and M11 are specified and built first; the other modules without a change wait. The code of each starts only after Fabio approves its page in `docs/review/` (approval is recorded in this file).
 - **Q1395, Q1396, Q841 (demo personas):** the three personas are INVENTED, realistic and clearly marked as synthetic. This replaces the 2026-12-04 to 2026-12-11 rule that demo values come only from public posts, for the persona dataset only. The roles stay: self-tracker, person on a clinician-guided protocol, researcher running an n-of-1 study. No real person, forum pseudonym, post URL or invented citation is used. Synthetic values are never a source for ranges, distributions, evidence, statistics about people or open-data exports. The rule "never invent data" is unchanged everywhere else.
 
+**Answers (Fabio 2026-12-29) — M09 approved, copyright (#12, #673):**
+- **M09 overview approved ("ok M09"):** the defaults of Q2595 to Q2604 are decisions. Code of M09 may start: the (core) tasks by autodev, the others by the outside contributor.
+- **Copyright:** the holder is named "Associazione Hacking Biology" (legal name) in every copyright notice, for the existing code and for contributions, which are assigned to it (`CONTRIBUTING.md`). The licence stays AGPL-3.0-or-later. Q16 (documents, brand, dataset) stays open.
+
 ## M09 — Dashboards and doctor view (2026-12-28, page for Fabio: docs/review/m09-overview.md)
 
 **Q2595** · Source of the dashboard groups (follow-up of Q84). Default taken: **one set of groups, stored with a published source that the core team proposes (m09 r1); until then every marker is under "Not in a group"**.

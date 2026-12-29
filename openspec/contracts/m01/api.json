@@ -3,18 +3,18 @@
   "info": {
     "title": "biohack.it M01 terminology and reference data API",
     "version": "1",
-    "description": "Contract of the two routes of backend/terminology/urls.py, mounted under /api/terminology/. Written by hand from backend/terminology/views.py, backend/terminology/serializers.py and the responses the tests in backend/tests/test_contract_m01.py receive. Format and keys: docs/CONTRACTS.md. Both routes are read-only and need a signed-in user (backend/biohackit/settings.py:241). Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:19) and http://unitsofmeasure.org (backend/core/fhir.py:20). The only mapping written is the OMOP one the repository states for a LOINC term (backend/terminology/models.py:201); every other schema states x-mapping: none (Q1620, Q1621)."
+    "description": "Contract of the two routes of backend/terminology/urls.py, mounted under /api/terminology/. Written by hand from backend/terminology/views.py, backend/terminology/serializers.py and the responses the tests in backend/tests/test_contract_m01.py receive. Format and keys: docs/CONTRACTS.md. Both routes are read-only and need a signed-in user (backend/biohackit/settings.py:241). Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:22) and http://unitsofmeasure.org (backend/core/fhir.py:23). The only mapping written is the OMOP one the repository states for a LOINC term (backend/terminology/models.py:204); every other schema states x-mapping: none (Q1620, Q1621)."
   },
   "paths": {
     "/api/terminology/loinc/": {
       "get": {
-        "summary": "Search the imported LOINC terms by name words or by LOINC code (backend/terminology/views.py:49). Order: exact code first, then relevance, then loinc_num. Limited per user by the throttle scope loinc_search (backend/biohackit/settings.py:247).",
+        "summary": "Search the imported LOINC terms by name words or by LOINC code (backend/terminology/views.py:52). Order: exact code first, then relevance, then loinc_num. Limited per user by the throttle scope loinc_search (backend/biohackit/settings.py:247).",
         "parameters": [
           {
             "name": "q",
             "in": "query",
             "required": true,
-            "description": "The search text: at least 1 and at most 200 characters after surrounding spaces are removed (backend/terminology/views.py:28).",
+            "description": "The search text: at least 1 and at most 200 characters after surrounding spaces are removed (backend/terminology/views.py:31).",
             "schema": { "type": "string" }
           },
           {
@@ -28,7 +28,7 @@
             "name": "page_size",
             "in": "query",
             "required": false,
-            "description": "Terms per page: 20 when absent, at most 100 (backend/terminology/views.py:43). A larger number gives 100; a value that is not a positive whole number gives 20.",
+            "description": "Terms per page: 20 when absent, at most 100 (backend/terminology/views.py:46). A larger number gives 100; a value that is not a positive whole number gives 20.",
             "schema": { "type": "string" }
           }
         ],
@@ -42,7 +42,7 @@
             }
           },
           "400": {
-            "description": "`q` is missing, empty or longer than 200 characters (backend/terminology/views.py:59).",
+            "description": "`q` is missing, empty or longer than 200 characters (backend/terminology/views.py:62).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/QueryError" }
@@ -71,13 +71,13 @@
     },
     "/api/terminology/biomarkers/{loinc_code}/ranges/": {
       "get": {
-        "summary": "The reference, optimal and safety ranges of one analyte, kept as three separate keys, each range with its source (backend/terminology/views.py:70).",
+        "summary": "The reference, optimal and safety ranges of one analyte, kept as three separate keys, each range with its source (backend/terminology/views.py:73).",
         "parameters": [
           {
             "name": "loinc_code",
             "in": "path",
             "required": true,
-            "description": "The LOINC code of the analyte, compared exactly with Biomarker.loinc_code (Django str converter, backend/terminology/urls.py:8).",
+            "description": "The LOINC code of the analyte, compared exactly with Biomarker.loinc_code (Django str converter, backend/terminology/urls.py:11).",
             "schema": {
               "type": "string",
               "x-coded": true,
@@ -88,7 +88,7 @@
             "name": "value",
             "in": "query",
             "required": false,
-            "description": "A finite decimal number, taken to be in the analyte's unit (no unit conversion is done). When given, every range carries its `status` (backend/terminology/views.py:31).",
+            "description": "A finite decimal number, taken to be in the analyte's unit (no unit conversion is done). When given, every range carries its `status` (backend/terminology/views.py:34).",
             "schema": { "type": "string" }
           }
         ],
@@ -102,7 +102,7 @@
             }
           },
           "400": {
-            "description": "`value` is not a finite decimal number (backend/terminology/views.py:37). An unknown `loinc_code` is answered first, with 404.",
+            "description": "`value` is not a finite decimal number (backend/terminology/views.py:40). An unknown `loinc_code` is answered first, with 404.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ValueError" }
@@ -111,7 +111,7 @@
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "404": {
-            "description": "No analyte has this `loinc_code` (backend/terminology/views.py:82).",
+            "description": "No analyte has this `loinc_code` (backend/terminology/views.py:85).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -168,7 +168,7 @@
       "QueryError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why the search text was refused: one message under `q`, as text, not as a list (backend/terminology/views.py:60).",
+        "description": "Why the search text was refused: one message under `q`, as text, not as a list (backend/terminology/views.py:63).",
         "required": ["q"],
         "properties": {
           "q": { "type": "string" }
@@ -177,7 +177,7 @@
       "ValueError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why `?value=` was refused: one message under `value`, as text, not as a list (backend/terminology/views.py:37).",
+        "description": "Why `?value=` was refused: one message under `value`, as text, not as a list (backend/terminology/views.py:40).",
         "required": ["value"],
         "properties": {
           "value": { "type": "string" }
@@ -186,13 +186,13 @@
       "Source": {
         "type": "object",
         "x-mapping": "none",
-        "description": "SourceSerializer (backend/terminology/serializers.py:23): where a row comes from. The repository states no FHIR or OMOP mapping for it (Q1621).",
+        "description": "SourceSerializer (backend/terminology/serializers.py:26): where a row comes from. The repository states no FHIR or OMOP mapping for it (Q1621).",
         "required": ["name", "version", "licence", "url", "retrieved_at"],
         "properties": {
           "name": { "type": "string" },
           "version": {
             "type": "string",
-            "description": "Empty when the source has no version (backend/terminology/models.py:17)."
+            "description": "Empty when the source has no version (backend/terminology/models.py:20)."
           },
           "licence": { "type": "string" },
           "url": { "type": "string", "format": "uri" },
@@ -202,7 +202,7 @@
       "LoincTerm": {
         "type": "object",
         "x-omop": "CONCEPT",
-        "description": "LoincTermSerializer (backend/terminology/serializers.py:29): one row of the LOINC core table. OMOP mapping as stated in backend/terminology/models.py:201: CONCEPT, concept_code = loinc_num, concept_name = long_common_name, vocabulary = source. The repository states no FHIR mapping for a LOINC term, so none is written (Q1620).",
+        "description": "LoincTermSerializer (backend/terminology/serializers.py:32): one row of the LOINC core table. OMOP mapping as stated in backend/terminology/models.py:204: CONCEPT, concept_code = loinc_num, concept_name = long_common_name, vocabulary = source. The repository states no FHIR mapping for a LOINC term, so none is written (Q1620).",
         "required": [
           "loinc_num",
           "long_common_name",
@@ -219,7 +219,7 @@
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://loinc.org",
-            "description": "The LOINC code (system URI: backend/core/fhir.py:19)."
+            "description": "The LOINC code (system URI: backend/core/fhir.py:22)."
           },
           "long_common_name": { "type": "string" },
           "short_name": { "type": "string" },
@@ -238,7 +238,7 @@
           },
           "status": {
             "type": "string",
-            "description": "The STATUS column as text, as given by the imported file; no list of values is fixed in the code (backend/terminology/models.py:216)."
+            "description": "The STATUS column as text, as given by the imported file; no list of values is fixed in the code (backend/terminology/models.py:219)."
           },
           "source": { "$ref": "#/components/schemas/Source" }
         }
@@ -246,7 +246,7 @@
       "LoincPage": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The page wrapper of Django REST framework PageNumberPagination (LoincSearchPagination, backend/terminology/views.py:43).",
+        "description": "The page wrapper of Django REST framework PageNumberPagination (LoincSearchPagination, backend/terminology/views.py:46).",
         "required": ["count", "next", "previous", "results"],
         "properties": {
           "count": {
@@ -272,28 +272,28 @@
       "Biomarker": {
         "type": "object",
         "x-mapping": "none",
-        "description": "BiomarkerSerializer (backend/terminology/serializers.py:47): the analyte, with its LOINC code and its UCUM unit (backend/core/models.py:55). The repository maps a stored lab result to FHIR and OMOP, not the analyte itself, so no mapping is written here (Q1621).",
+        "description": "BiomarkerSerializer (backend/terminology/serializers.py:50): the analyte, with its LOINC code and its UCUM unit (backend/core/models.py:58). The repository maps a stored lab result to FHIR and OMOP, not the analyte itself, so no mapping is written here (Q1621).",
         "required": ["loinc_code", "name", "unit"],
         "properties": {
           "loinc_code": {
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://loinc.org",
-            "description": "System URI: backend/core/fhir.py:19."
+            "description": "System URI: backend/core/fhir.py:22."
           },
           "name": { "type": "string" },
           "unit": {
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "The UCUM code of the analyte's unit (Unit.ucum_code; system URI: backend/core/fhir.py:20)."
+            "description": "The UCUM code of the analyte's unit (Unit.ucum_code; system URI: backend/core/fhir.py:23)."
           }
         }
       },
       "ReferenceRange": {
         "type": "object",
         "x-mapping": "none",
-        "description": "ReferenceRangeSerializer (backend/terminology/serializers.py:67). The FHIR export of a lab result does not emit Observation.referenceRange (docs/fhir/lab-report-mapping.md:52) and no other mapping of a range is stated (Q1621). Bounds are inclusive and in the analyte's unit; at least one bound is set (backend/terminology/models.py:96).",
+        "description": "ReferenceRangeSerializer (backend/terminology/serializers.py:70). The FHIR export of a lab result does not emit Observation.referenceRange (docs/fhir/lab-report-mapping.md:52) and no other mapping of a range is stated (Q1621). Bounds are inclusive and in the analyte's unit; at least one bound is set (backend/terminology/models.py:99).",
         "required": [
           "low",
           "high",
@@ -317,13 +317,13 @@
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "UCUM code (system URI: backend/core/fhir.py:20)."
+            "description": "UCUM code (system URI: backend/core/fhir.py:23)."
           },
           "source": { "$ref": "#/components/schemas/Source" },
           "status": {
             "type": ["string", "null"],
             "enum": ["below", "within", "above", null],
-            "description": "Where `?value=` falls against this range (range_status, backend/terminology/services.py:51); null when no value was given."
+            "description": "Where `?value=` falls against this range (range_status, backend/terminology/services.py:54); null when no value was given."
           },
           "lab": { "type": "string", "description": "Empty when not stated." },
           "method": { "type": "string", "description": "Empty when not stated." },
@@ -336,7 +336,7 @@
       "OptimalRange": {
         "type": "object",
         "x-mapping": "none",
-        "description": "OptimalRangeSerializer (backend/terminology/serializers.py:82). Only a range with complete provenance is returned (displayable_optimal_range, backend/terminology/selectors.py:82), so `population`, `endpoint`, `evidence_grade` and `last_reviewed` are never null or empty here, although the columns allow null (Q1624). No FHIR or OMOP mapping is stated (Q1621).",
+        "description": "OptimalRangeSerializer (backend/terminology/serializers.py:85). Only a range with complete provenance is returned (displayable_optimal_range, backend/terminology/selectors.py:85), so `population`, `endpoint`, `evidence_grade` and `last_reviewed` are never null or empty here, although the columns allow null (Q1624). No FHIR or OMOP mapping is stated (Q1621).",
         "required": [
           "low",
           "high",
@@ -361,7 +361,7 @@
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "UCUM code (system URI: backend/core/fhir.py:20)."
+            "description": "UCUM code (system URI: backend/core/fhir.py:23)."
           },
           "source": { "$ref": "#/components/schemas/Source" },
           "status": {
@@ -373,7 +373,7 @@
           "endpoint": { "type": "string" },
           "evidence_grade": {
             "type": "string",
-            "description": "Free text naming the grading system of the cited source (backend/terminology/models.py:185). Not marked x-coded (Q1622)."
+            "description": "Free text naming the grading system of the cited source (backend/terminology/models.py:188). Not marked x-coded (Q1622)."
           },
           "last_reviewed": { "type": "string", "format": "date" }
         }
@@ -381,7 +381,7 @@
       "SafetyThreshold": {
         "type": "object",
         "x-mapping": "none",
-        "description": "SafetyThresholdSerializer (backend/terminology/serializers.py:98). No FHIR or OMOP mapping is stated (Q1621).",
+        "description": "SafetyThresholdSerializer (backend/terminology/serializers.py:101). No FHIR or OMOP mapping is stated (Q1621).",
         "required": ["low", "high", "unit", "source", "status"],
         "properties": {
           "low": {
@@ -396,7 +396,7 @@
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "UCUM code (system URI: backend/core/fhir.py:20)."
+            "description": "UCUM code (system URI: backend/core/fhir.py:23)."
           },
           "source": { "$ref": "#/components/schemas/Source" },
           "status": {
@@ -409,7 +409,7 @@
       "BiomarkerRanges": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of BiomarkerRangesView.get (backend/terminology/views.py:90). The three kinds of range are never merged.",
+        "description": "The body of BiomarkerRangesView.get (backend/terminology/views.py:93). The three kinds of range are never merged.",
         "required": ["biomarker", "reference", "optimal", "safety", "value"],
         "properties": {
           "biomarker": { "$ref": "#/components/schemas/Biomarker" },

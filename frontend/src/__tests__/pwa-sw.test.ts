@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// biohack.it — open-source biohacking platform
+// Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+// Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 /**
  * x03-mobile-experience d2: the hand-written service worker never stores an /api/
  * response, a non-GET request or a cross-origin request, and falls back to /offline.

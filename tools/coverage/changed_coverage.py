@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fail when a changed backend source file has less than 90% line coverage.
 
 Changed files come from `git diff` against BASE (added, modified, renamed; deletions are skipped).

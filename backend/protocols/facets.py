@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Validated shape of the protocol facets. Names and units are kept as entered (no catalog or
 UCUM lookup until M03 TG-a/TG-b); amounts are exact decimal strings, never floats."""
 

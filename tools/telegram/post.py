@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Post a project update (English, plain text or Telegram HTML) to the project Telegram chat.
 
 Usage: post.py --project biohack.it|hackingbiology.com|biohack-funding --kind daily|weekly [--html] < message

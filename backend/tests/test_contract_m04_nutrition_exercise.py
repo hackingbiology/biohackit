@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M04 contract, nutrition and exercise routes (x05 d03 part 5).
 
-The seven routes of backend/protocols/urls.py:15-27 (nutrition plan, adherence list,
+The seven routes of backend/protocols/urls.py:18-30 (nutrition plan, adherence list,
 adherence day, TDEE; exercise profile, session list, one session) are called through the
 Django test client for every status the contract lists, and the real response is checked
 against openspec/contracts/m04/api.json. All rows are hand-written synthetic fixtures

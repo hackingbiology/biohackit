@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M04 API: therapies, the daily log, nutrition and exercise",
     "version": "1",
-    "description": "Contract of sixteen routes (twenty-five methods): the five therapy routes of backend/protocols/urls.py:7-14, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the four daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:15-27 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
+    "description": "Contract of sixteen routes (twenty-five methods): the five therapy routes of backend/protocols/urls.py:10-17, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the four daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:18-30 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
   },
   "paths": {
     "/api/protocols/therapy-types/": {
@@ -120,7 +120,7 @@
           "name": "pk",
           "in": "path",
           "required": true,
-          "description": "The id of the therapy (Django int converter, backend/protocols/urls.py:9).",
+          "description": "The id of the therapy (Django int converter, backend/protocols/urls.py:12).",
           "schema": {
             "type": "integer"
           }
@@ -154,7 +154,7 @@
           "name": "pk",
           "in": "path",
           "required": true,
-          "description": "The id of the therapy (Django int converter, backend/protocols/urls.py:10).",
+          "description": "The id of the therapy (Django int converter, backend/protocols/urls.py:13).",
           "schema": {
             "type": "integer"
           }
@@ -255,7 +255,7 @@
           "name": "pk",
           "in": "path",
           "required": true,
-          "description": "The id of the therapy session (Django int converter, backend/protocols/urls.py:11-14).",
+          "description": "The id of the therapy session (Django int converter, backend/protocols/urls.py:14-17).",
           "schema": {
             "type": "integer"
           }
@@ -389,7 +389,7 @@
           "name": "pk",
           "in": "path",
           "required": true,
-          "description": "The id of the intake event (Django int converter, backend/protocols/daily_log_urls.py:8).",
+          "description": "The id of the intake event (Django int converter, backend/protocols/daily_log_urls.py:11).",
           "schema": {
             "type": "integer"
           }

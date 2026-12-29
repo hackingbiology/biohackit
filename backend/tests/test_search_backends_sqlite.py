@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """SQLite FTS5 search adapter. All rows are SYNTHETIC (99999-x codes).
 
 The adapter runs against its own in-memory SQLite connection, so these tests exercise it

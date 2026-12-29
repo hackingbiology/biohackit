@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Generate the BIOHACK.IT social + print kit from the locked identity.
 Vector wordmark via fontTools (Jost outlines) + ring/bar mark. Light-only."""
 import re, base64, io, pathlib

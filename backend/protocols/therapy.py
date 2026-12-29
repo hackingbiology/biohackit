@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Therapy catalog, configured therapies and session events (M04 TG-g).
 
 A therapy type is a row with named parameters (name + unit); adding one changes no model.

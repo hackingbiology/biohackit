@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """`manage.py run_jobs [--once] [--recover]` (x04 d2).
 
 For instances that do not use `biohackit serve` (which runs the jobs itself): the

@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """CSV lab import in two steps (M02 TG-c part 1). Preview stores nothing; confirm stores one
 `LabReport(origin=import)` with its results in one transaction. Rows go through the same
 `_create_result` / `LabResult.save` rules as manual entry: nothing is validated twice or

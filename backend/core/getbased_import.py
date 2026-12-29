@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """get-based archive preview (X01 part 2a). A pure classifier: it reads the uploaded bytes
 and the stored mapping table, stores nothing and logs nothing. Format facts:
 docs/ecosystem/getbased-archive-format.md. Markers are matched only through a stored,

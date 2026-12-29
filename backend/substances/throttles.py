@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """A scoped throttle that charges one request slot per submitted name (M03 TG-c).
 
 An extraction resolves, and may queue for review, every entry it carries; counting only

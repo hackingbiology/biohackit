@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Deterministic, opt-in redaction (M02 TG-d part 1). Only exact, case-insensitive matches of
 terms the user typed are replaced. There are no built-in PII patterns and no NER: any such
 rule would be unverified (Q72). The removed text is never returned: the user knows what they

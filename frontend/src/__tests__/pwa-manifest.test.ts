@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// biohack.it — open-source biohacking platform
+// Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+// Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 /**
  * x03-mobile-experience d1: every icon the web manifest names exists,
  * is a PNG of the declared size, and a separate maskable 512 px icon is listed.

@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M04 contract (x05 d03 part 4): openspec/contracts/m04/api.json.
 
-The five therapy routes of backend/protocols/urls.py:7-14 and the four routes of
+The five therapy routes of backend/protocols/urls.py:10-17 and the four routes of
 backend/protocols/daily_log_urls.py are called through the Django test client and the
 real response is checked against the contract, for each status the contract lists.
 PENDING (shared with test_contract_m03_protocols.py) is empty: the seven nutrition and

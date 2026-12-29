@@ -2,6 +2,8 @@
   "name": "biohackit-frontend",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
+  "author": "Associazione Hacking Biology",
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",

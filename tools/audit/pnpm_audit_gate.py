@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fail when a production frontend dependency has a fixable high or critical vulnerability.
 
 Runs `pnpm --dir frontend audit --prod --json` and reads the `advisories` object. There is no

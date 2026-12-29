@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Offline tests of the mypy gate: every subprocess call is faked."""
 
 import importlib.util
@@ -15,7 +19,7 @@ spec.loader.exec_module(gate)
 
 OK = "Success: no issues found in 6 source files\n"
 BAD = (
-    "backend/terminology/models.py:47:16: error: Incompatible return value type "
+    "backend/terminology/models.py:50:16: error: Incompatible return value type "
     '(got "int", expected "str")  [return-value]\n'
     "Found 1 error in 1 file (checked 6 source files)\n"
 )
@@ -51,7 +55,7 @@ def test_type_error_in_strict_app_rejected(monkeypatch, uv_present, capsys):
     # scenario: dev-process::type-error-in-strict-app-rejected
     assert run_main(monkeypatch, FakeRun(1, BAD)) == 1
     out = capsys.readouterr().out
-    assert "backend/terminology/models.py:47:16: Incompatible return value" in out
+    assert "backend/terminology/models.py:50:16: Incompatible return value" in out
 
 
 def test_strict_apps_type_clean(monkeypatch, uv_present, capsys):

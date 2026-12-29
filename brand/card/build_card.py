@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """BIOHACK.IT business card — layout P1 (chosen design), parameterised.
 Front EN / back 中文, 85x54mm, rounded corners, WeChat QR on the Chinese side.
 Emits per-card front/back SVGs and a print-ready PDF (3mm bleed + crop marks).

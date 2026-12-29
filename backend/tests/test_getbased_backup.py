@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """get-based full browser backup `labcharts-backup` v1 (X01 part 2d). Fictitious fixtures
 built here only: synthetic Biomarker/LOINC codes and units, no real person or key."""
 

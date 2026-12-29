@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 # Deterministic quality gates. APPEND-ONLY: removing or weakening a line is rejected by the orchestrator.
 # Usage: tools/autodev2/gates.sh [base-ref]   (env BASE_COVERED = covered scenarios on base)
 set -uo pipefail

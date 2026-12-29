@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Deterministic daily allocation of intakes into day slots (M04 TG-c).
 
 Plain backtracking written here: no solver, no randomness, no database. Inputs are sorted

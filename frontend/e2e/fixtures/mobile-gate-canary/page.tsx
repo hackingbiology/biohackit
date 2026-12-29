@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // biohack.it — open-source biohacking platform
-// Copyright (C) HackingBiology 2026 — https://biohack.it
+// Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
 // Canary of the mobile gate. It is never part of the app: tools/mobile/mobile_gate.py

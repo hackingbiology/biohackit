@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Declared exercise profile, session log and the declared activity level (M04 TG-j part 1).
 
 Every activity, cadence, date and note below is fictitious test data, not a recommendation.

@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Publish a protocol (M03 TG-k, Q112): a draft is private; a published protocol is public
 except the items the owner withholds. The publication pins one version, so later versions stay
 private until the owner publishes again. Genomic items are never public (fail closed: no

@@ -1,8 +1,8 @@
-# HackingBiology / biohack.it
+# Hacking Biology Foundation / biohack.it
 
-**HackingBiology** è l'**organizzazione** (non-profit). **biohack.it** è il **software** e l'**iniziativa**.
+**Hacking Biology Foundation** è l'**organizzazione** (non-profit; denominazione legale nelle note di copyright: **Associazione Hacking Biology**). **biohack.it** è il **software** e l'**iniziativa**.
 
-Piattaforma open source (AGPL-3.0) e gratuita dove i biohacker documentano il proprio protocollo
+Piattaforma open source (AGPL-3.0-or-later) e gratuita dove i biohacker documentano il proprio protocollo
 in modo strutturato (cosa prendono/fanno, dosi, timing, cicli) e ne misurano efficacia e sicurezza
 tramite biomarcatori, condividendo pubblicamente protocollo e risultati — con una dinamica sociale
 tipo "copy-trading" applicata alla salute. Motore etico: riduzione del danno per i principianti.
@@ -40,3 +40,7 @@ Deck in inglese per il **Biohacker track** del TimePie Longevity Forum: [docs/pr
 - Rapamycin News thread: https://www.rapamycin.news/t/hacking-biology-new-member-developing-a-longevity-biohacking-plan-platform/15776
 - Slides (Google): `docs.google.com/presentation/d/1_g1nXjKmncs1HnObXAovE6_PRGuHx5psdbx8wN3Pui8`
 - Codice da riusare: https://github.com/elkimek/get-based (AGPL-3.0)
+
+## Licenza e copyright
+
+Copyright (C) 2026 Associazione Hacking Biology. Il software è libero, con licenza GNU Affero General Public License versione 3 o successiva (`AGPL-3.0-or-later`): vedi [LICENSE](LICENSE). Chi contribuisce cede il copyright del proprio contributo all'Associazione: vedi [CONTRIBUTING.md](CONTRIBUTING.md).

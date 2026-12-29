@@ -3,9 +3,9 @@
 Status: written 2026-12-29. **Code starts only after Fabio approves `docs/review/m05-overview.md`.** Ticket: #669.
 
 ## Why
-- **Nothing is ever due.** `generate_intake_events` (`backend/protocols/intake.py:26`) is called only by tests, and an intervention has no typed schedule (`backend/protocols/facets.py:164`). A person who activates a protocol sees an empty daily log.
+- **Nothing is ever due.** `generate_intake_events` (`backend/protocols/intake.py:29`) is called only by tests, and an intervention has no typed schedule (`backend/protocols/facets.py:167`). A person who activates a protocol sees an empty daily log.
 - **No adherence figure, no wellness check, no planner.** None of them has a model, a route or a page.
-- **Today leaves measurements out** "until M05 exists" (`backend/protocols/today.py:6`).
+- **Today leaves measurements out** "until M05 exists" (`backend/protocols/today.py:9`).
 
 ## What changes
 1. An intervention gets a typed schedule, a catalog link and a phase. What is due is computed from the protocol versions; only marks are stored.
@@ -34,7 +34,7 @@ Draft: `docs/drafts/2026-12-27/m05-daily-log-measurement-planning/`. It keeps th
 **Corrected**
 | Draft | Problem | Now |
 |---|---|---|
-| New keys on an intervention restart its run | `_start_date` compares whole items (`backend/protocols/omop.py:56`), so adding a schedule or a phase would move the exported start date of the exposure, and the M09 chart spans that use the same rule | the comparison ignores the planning keys |
+| New keys on an intervention restart its run | `_start_date` compares whole items (`backend/protocols/omop.py:59`), so adding a schedule or a phase would move the exported start date of the exposure, and the M09 chart spans that use the same rule | the comparison ignores the planning keys |
 | The first day of an interval is optional and falls back to the start of the run | a dose change restarts the run, so "every second day" could jump to the other days | the first day is required for an interval |
 | After a change during the day, every intake is again "not marked" | the person is asked to take, or mark, the same pill twice, and the export would hold two intakes | the mark is carried over and shown once |
 | The demo is blocked by the missing dataset, and marks need a rule for generated records | overtaken by Fabio's decision of 2026-12-28: invented, marked personas (x05 b3c) | demo task g1 follows b3c |

@@ -14,13 +14,14 @@ The separation is not cosmetic. A tool can be forked, sold, or captured; a **ste
 ## 2. Incorporation & ownership
 
 - The Foundation is to be **incorporated in Roatán (Honduras), within the Próspera ZEDE** — a special economic zone with regulatory autonomy — deliberately, **to preserve a progressive spirit of experimentation** in longevity and biohacking, alongside an aligned community.
-- **Ownership.** The Foundation **owns the BIOHACK.IT software and its brand, trademark and copyright**. It cannot relicense the software away from **AGPL-3.0** or from the mission.
+- **Ownership.** The Foundation **owns the BIOHACK.IT software and its brand, trademark and copyright**. It cannot relicense the software away from **AGPL-3.0-or-later** or from the mission.
+- **Legal name in copyright notices (Fabio 2026-12-29).** Every copyright notice, licence note and source header names the holder as **Associazione Hacking Biology**.
 - *Note — incorporation ≠ data hosting.* Where the entity is incorporated is separate from where user data lives. For users in regulated jurisdictions (e.g. the EU), data-protection duties are met at the **hosting/technical layer**, independently of the Próspera seat.
 
 ## 3. What the Foundation guarantees (the mission lock)
 
 1. **Never commercial.** The project is never sold, taken proprietary, or turned into a walled garden. This is the reason a Foundation, not a company, holds it.
-2. **Open by code and by data.** Software under **AGPL-3.0**; the public dataset released as a clonable snapshot; content under open licenses. Anyone can run their own instance.
+2. **Open by code and by data.** Software under **AGPL-3.0-or-later**; the public dataset released as a clonable snapshot; content under open licenses. Anyone can run their own instance.
 3. **Harm reduction first.** Safety guardrails are non-optional; the platform *describes, never prescribes*.
 4. **Transparency of method.** Where AI is and is not used is published (the AI surfaces map); every reused upstream is attributed and notified — the project is a *connector of others' data effort*, not a silent consumer.
 5. **Data belongs to the person.** Full export always; the individual, not the platform, owns the record.

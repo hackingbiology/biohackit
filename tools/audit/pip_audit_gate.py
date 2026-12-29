@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fail when a runtime dependency locked in backend/uv.lock has a fixable known vulnerability.
 
 pip-audit runs in uv's isolated tool environment (`uvx`), never in backend/.venv, because the

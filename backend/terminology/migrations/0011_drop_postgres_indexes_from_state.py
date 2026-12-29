@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The models no longer declare the PostgreSQL GIN indexes; the search adapter owns them.
 
 State only: databases that already have the indexes keep them. On PostgreSQL the adapter

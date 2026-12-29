@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M02 labs contract (x05 d02, parts 3a and 3b): openspec/contracts/m02/api.json.
 
 The fourteen routes of backend/core/urls.py (seven report routes, three result routes,

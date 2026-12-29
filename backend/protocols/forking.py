@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fork a published protocol (M03 TG-f part 2a). The copy is the caller's own Draft; it records
 the source protocol and the exact published version, and copies only what the public view of that
 version shows (no withheld item, no genomic item). The source is never changed."""

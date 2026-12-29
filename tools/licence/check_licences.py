@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fail when a production dependency has an AGPL-3.0-incompatible or unknown licence.
 
 Backend: installed pip metadata of backend/.venv. Frontend: `pnpm licenses list --prod --json`.

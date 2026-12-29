@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Products and the ingredients their label declares (M03 TG-e). Amounts come only from a
 cited label: a missing amount stays null and is never estimated, a value that does not fit
 the column is refused and never rounded or truncated."""

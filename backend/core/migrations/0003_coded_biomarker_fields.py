@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """M01 TG3 step 1/3: add the nullable coding fields to Biomarker.
 
 Split from the data step (0004) and the constraint step (0005) so each runs in its

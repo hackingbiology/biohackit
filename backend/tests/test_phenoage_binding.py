@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """PhenoAge from stored results (M02 TG-i part 2). Synthetic rows only: the codes
 "T-n" and the conversion row are test fixtures, not seeded data, and are patched into
 the code map because no real LOINC code could be verified (Q79)."""

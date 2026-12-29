@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 # One autonomous build iteration (authorized by Fabio 2026-11-09). State lives in git + docs/STATE.md.
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 0

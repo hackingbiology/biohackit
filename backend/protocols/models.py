@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Protocol (mutable only while Draft) and its immutable versions (M03 TG-f, Q109 plain model)."""
 
 from typing import Any, NoReturn

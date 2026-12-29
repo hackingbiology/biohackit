@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """A stored lab result placed against its three ranges (M02 TG-m part 1).
 
 The laboratory reference range, the longevity-optimal range and the safety threshold are

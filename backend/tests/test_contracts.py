@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Tests of tools/contracts/check.py and of the contract-test helper (x05 d0).
 
 Fixture contracts only (backend/tests/fixtures/contracts/): no module contract exists

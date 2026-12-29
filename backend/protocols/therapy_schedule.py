@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Read-only list of due therapy sessions for one owner (M04 TG-e part 2).
 
 Built from stored `TherapySessionEvent` rows only: nothing is generated on read and a state

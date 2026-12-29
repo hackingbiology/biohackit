@@ -5,6 +5,7 @@ description = "biohack.it — open-source biohacking platform"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "Associazione Hacking Biology" }]
 
 dependencies = [
     "Django>=5.0,<6.0",

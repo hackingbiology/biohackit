@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fail when a frontend route is not usable on a phone (x03, spec `mobile-experience`).
 
 Every route of frontend/e2e/routes.json is rendered in Chromium at 320, 375 and 768 CSS px

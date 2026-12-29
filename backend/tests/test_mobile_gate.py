@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Tests of the mobile gate's decisions: no browser, no pnpm, no network.
 
 The browser run is replaced by a fake that writes the result files the Playwright spec

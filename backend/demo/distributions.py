@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Per-analyte and per-therapy distributions of accepted demo records (x05 a3c2).
 
 Pure and deterministic: no database, no network, no AI, no floats. Values are

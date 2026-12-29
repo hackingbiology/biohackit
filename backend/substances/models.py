@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Substance catalog metadata (M03 TG-a): names, class and cited external code strings.
 
 Only code strings are stored, each with its source and fetch date (Q105, Q106). No

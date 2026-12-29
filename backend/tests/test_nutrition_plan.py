@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Declared nutrition plan, day-by-day adherence and the TDEE read (M04 TG-h part 1).
 
 Every pattern, window, share and note below is fictitious test data, not a recommendation.

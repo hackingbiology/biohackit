@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Import of the LOINC core table (Loinc.csv) and the optional ConsumerName, LinguisticVariants,
 Part, LoincPartLink_Primary, AnswerList and LoincAnswerListLink accessory
 files from user-supplied files (M01 TG-LOINC A, C1, D1, D2).

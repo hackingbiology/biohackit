@@ -8,7 +8,7 @@
   "paths": {
     "/api/auth/register/": {
       "post": {
-        "summary": "Create an account with e-mail and password (backend/accounts/views.py:19).",
+        "summary": "Create an account with e-mail and password (backend/accounts/views.py:22).",
         "requestBody": {
           "required": true,
           "content": {
@@ -28,7 +28,7 @@
           },
           "400": { "$ref": "#/components/responses/FieldErrors" },
           "403": {
-            "description": "Demo mode is on: sign-up is closed (backend/accounts/views.py:24).",
+            "description": "Demo mode is on: sign-up is closed (backend/accounts/views.py:27).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -40,7 +40,7 @@
     },
     "/api/auth/token/": {
       "post": {
-        "summary": "Exchange e-mail and password for a JWT pair (rest_framework_simplejwt TokenObtainPairView, backend/accounts/urls.py:9).",
+        "summary": "Exchange e-mail and password for a JWT pair (rest_framework_simplejwt TokenObtainPairView, backend/accounts/urls.py:12).",
         "requestBody": {
           "required": true,
           "content": {
@@ -72,7 +72,7 @@
     },
     "/api/auth/token/refresh/": {
       "post": {
-        "summary": "Exchange a refresh token for a new access token (rest_framework_simplejwt TokenRefreshView, backend/accounts/urls.py:10). The refresh token is not rotated (backend/biohackit/settings.py:267). Known defect, not listed below: a refresh token of an erased account gets a 500 (docs/QUESTIONS.md Q1603).",
+        "summary": "Exchange a refresh token for a new access token (rest_framework_simplejwt TokenRefreshView, backend/accounts/urls.py:13). The refresh token is not rotated (backend/biohackit/settings.py:267). Known defect, not listed below: a refresh token of an erased account gets a 500 (docs/QUESTIONS.md Q1603).",
         "requestBody": {
           "required": true,
           "content": {
@@ -97,7 +97,7 @@
     },
     "/api/auth/me/": {
       "get": {
-        "summary": "The signed-in account (backend/accounts/views.py:86).",
+        "summary": "The signed-in account (backend/accounts/views.py:89).",
         "responses": {
           "200": {
             "description": "The account and its profile.",
@@ -113,7 +113,7 @@
     },
     "/api/auth/me/erase/": {
       "get": {
-        "summary": "What erasing the account deletes, and the choices (backend/accounts/views.py:171).",
+        "summary": "What erasing the account deletes, and the choices (backend/accounts/views.py:174).",
         "responses": {
           "200": {
             "description": "The notice, the list of what is deleted and the choices.",
@@ -127,7 +127,7 @@
         }
       },
       "post": {
-        "summary": "Erase the signed-in account (backend/accounts/views.py:185).",
+        "summary": "Erase the signed-in account (backend/accounts/views.py:188).",
         "requestBody": {
           "required": true,
           "content": {
@@ -168,7 +168,7 @@
     },
     "/api/me/username": {
       "get": {
-        "summary": "The signed-in user's username, with a suggestion while it is unset (backend/accounts/views.py:103).",
+        "summary": "The signed-in user's username, with a suggestion while it is unset (backend/accounts/views.py:106).",
         "responses": {
           "200": {
             "description": "The username and the suggestion.",
@@ -182,7 +182,7 @@
         }
       },
       "patch": {
-        "summary": "Choose or change the username (backend/accounts/views.py:112).",
+        "summary": "Choose or change the username (backend/accounts/views.py:115).",
         "requestBody": {
           "required": true,
           "content": {
@@ -220,7 +220,7 @@
     },
     "/api/demo/personas": {
       "get": {
-        "summary": "The demo users of the /demo page (backend/accounts/views.py:41). No e-mail address is returned.",
+        "summary": "The demo users of the /demo page (backend/accounts/views.py:44). No e-mail address is returned.",
         "responses": {
           "200": {
             "description": "Demo mode is on: the demo users that have a profile and a username, oldest first.",
@@ -239,7 +239,7 @@
     },
     "/api/demo/login": {
       "post": {
-        "summary": "Sign in as a demo user by username and password; starts a browser session (backend/accounts/views.py:66).",
+        "summary": "Sign in as a demo user by username and password; starts a browser session (backend/accounts/views.py:69).",
         "requestBody": {
           "required": true,
           "content": {
@@ -271,13 +271,13 @@
     },
     "/api/profiles/{display_name}/": {
       "get": {
-        "summary": "A public profile by its slug, readable without signing in (backend/accounts/views.py:135).",
+        "summary": "A public profile by its slug, readable without signing in (backend/accounts/views.py:138).",
         "parameters": [
           {
             "name": "display_name",
             "in": "path",
             "required": true,
-            "description": "The profile's public slug (Django slug converter, backend/accounts/urls.py:16).",
+            "description": "The profile's public slug (Django slug converter, backend/accounts/urls.py:19).",
             "schema": { "type": "string" }
           }
         ],
@@ -379,7 +379,7 @@
       "RegisterRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "RegisterSerializer (backend/accounts/serializers.py:33). `display_name` is a slug of at most 50 characters and must be free; without it the profile is named `user-<id>`. The password must pass Django's password validators.",
+        "description": "RegisterSerializer (backend/accounts/serializers.py:36). `display_name` is a slug of at most 50 characters and must be free; without it the profile is named `user-<id>`. The password must pass Django's password validators.",
         "required": ["email", "password"],
         "properties": {
           "email": { "type": "string", "format": "email" },
@@ -390,7 +390,7 @@
       "TokenRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The sign-in field is the e-mail address (User.USERNAME_FIELD, backend/accounts/models.py:41).",
+        "description": "The sign-in field is the e-mail address (User.USERNAME_FIELD, backend/accounts/models.py:44).",
         "required": ["email", "password"],
         "properties": {
           "email": { "type": "string" },
@@ -426,14 +426,14 @@
       "Me": {
         "type": "object",
         "x-mapping": "none",
-        "description": "MeSerializer (backend/accounts/serializers.py:60). No FHIR or OMOP mapping is stated in the repository for an account (Q1595).",
+        "description": "MeSerializer (backend/accounts/serializers.py:63). No FHIR or OMOP mapping is stated in the repository for an account (Q1595).",
         "required": ["id", "email", "username", "is_public", "profile"],
         "properties": {
           "id": { "type": "integer" },
           "email": { "type": "string", "format": "email" },
           "username": {
             "type": ["string", "null"],
-            "description": "Null until the user chooses one (backend/accounts/models.py:34)."
+            "description": "Null until the user chooses one (backend/accounts/models.py:37)."
           },
           "is_public": { "type": "boolean" },
           "profile": {
@@ -448,7 +448,7 @@
       "Profile": {
         "type": "object",
         "x-mapping": "none",
-        "description": "ProfileSerializer (backend/accounts/serializers.py:15). No FHIR or OMOP mapping is stated in the repository for a profile: the OMOP exports leave person_id empty (docs/QUESTIONS.md, Q69). Default x-mapping: none until Fabio answers Q1595.",
+        "description": "ProfileSerializer (backend/accounts/serializers.py:18). No FHIR or OMOP mapping is stated in the repository for a profile: the OMOP exports leave person_id empty (docs/QUESTIONS.md, Q69). Default x-mapping: none until Fabio answers Q1595.",
         "required": [
           "username",
           "display_name",
@@ -463,21 +463,21 @@
           "username": { "type": ["string", "null"] },
           "display_name": {
             "type": "string",
-            "description": "The public slug (backend/accounts/models.py:68)."
+            "description": "The public slug (backend/accounts/models.py:71)."
           },
           "date_of_birth": { "type": ["string", "null"], "format": "date" },
           "sex": {
             "type": "string",
             "enum": ["", "M", "F", "I", "X", "N"],
-            "description": "Local values of accounts.models.Sex (backend/accounts/models.py:56): M male, F female, I intersex, X other, N prefer not to say; empty when not set. Not marked x-coded: the repository names no code system for it (Q1596)."
+            "description": "Local values of accounts.models.Sex (backend/accounts/models.py:59): M male, F female, I intersex, X other, N prefer not to say; empty when not set. Not marked x-coded: the repository names no code system for it (Q1596)."
           },
           "ethnicity": {
             "type": ["string", "null"],
-            "description": "Free text (backend/accounts/models.py:71)."
+            "description": "Free text (backend/accounts/models.py:74)."
           },
           "height_cm": {
             "type": ["string", "null"],
-            "description": "Height in centimetres as a decimal written as text with one decimal place, for example \"180.5\" (backend/accounts/models.py:72)."
+            "description": "Height in centimetres as a decimal written as text with one decimal place, for example \"180.5\" (backend/accounts/models.py:75)."
           },
           "is_public": { "type": "boolean" },
           "social_handles": {
@@ -489,13 +489,13 @@
       "SocialHandle": {
         "type": "object",
         "x-mapping": "none",
-        "description": "SocialHandleSerializer (backend/accounts/serializers.py:9).",
+        "description": "SocialHandleSerializer (backend/accounts/serializers.py:12).",
         "required": ["platform", "handle", "url"],
         "properties": {
           "platform": {
             "type": "string",
             "enum": ["telegram", "wechat", "xiaohongshu", "rapamycin_news", "other"],
-            "description": "SocialHandle.Platform (backend/accounts/models.py:84)."
+            "description": "SocialHandle.Platform (backend/accounts/models.py:87)."
           },
           "handle": { "type": "string" },
           "url": {
@@ -507,7 +507,7 @@
       "EraseNotice": {
         "type": "object",
         "x-mapping": "none",
-        "description": "EraseAccountView.get (backend/accounts/views.py:171).",
+        "description": "EraseAccountView.get (backend/accounts/views.py:174).",
         "required": ["notice", "deletes", "choices"],
         "properties": {
           "notice": { "type": "string" },
@@ -525,7 +525,7 @@
       "EraseChoice": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One entry of ERASE_CHOICES (backend/accounts/views.py:142). `reason` and `consent` are present only on a choice that is not available.",
+        "description": "One entry of ERASE_CHOICES (backend/accounts/views.py:145). `reason` and `consent` are present only on a choice that is not available.",
         "required": ["available", "label", "description"],
         "properties": {
           "available": { "type": "boolean" },
@@ -538,7 +538,7 @@
       "EraseRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Both are needed to delete: a known choice and `confirm` exactly true (backend/accounts/views.py:186).",
+        "description": "Both are needed to delete: a known choice and `confirm` exactly true (backend/accounts/views.py:189).",
         "required": ["choice", "confirm"],
         "properties": {
           "choice": {
@@ -560,7 +560,7 @@
       "UsernameState": {
         "type": "object",
         "x-mapping": "none",
-        "description": "UsernameView.get (backend/accounts/views.py:103). `suggestion` is a free username made from the social sign-in handle, only while `username` is null.",
+        "description": "UsernameView.get (backend/accounts/views.py:106). `suggestion` is a free username made from the social sign-in handle, only while `username` is null.",
         "required": ["username", "suggestion"],
         "properties": {
           "username": { "type": ["string", "null"] },
@@ -570,7 +570,7 @@
       "UsernameRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Rules in backend/accounts/usernames.py:2: 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case.",
+        "description": "Rules in backend/accounts/usernames.py:5: 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case.",
         "required": ["username"],
         "properties": {
           "username": { "type": "string" }
@@ -587,7 +587,7 @@
       "UsernameError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The first rule the username breaks. `code` is stable so the web app can translate it; `detail` is the English text (MESSAGES, backend/accounts/usernames.py:16).",
+        "description": "The first rule the username breaks. `code` is stable so the web app can translate it; `detail` is the English text (MESSAGES, backend/accounts/usernames.py:19).",
         "required": ["code", "detail"],
         "properties": {
           "code": {
@@ -600,7 +600,7 @@
       "DemoPersona": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One demo user (backend/accounts/views.py:47). `password` is the shared demo password of the instance (BIOHACKIT_DEMO_PASSWORD).",
+        "description": "One demo user (backend/accounts/views.py:50). `password` is the shared demo password of the instance (BIOHACKIT_DEMO_PASSWORD).",
         "required": ["display_name", "username", "password"],
         "properties": {
           "display_name": { "type": "string" },
@@ -611,7 +611,7 @@
       "DemoLoginRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The username is compared ignoring case (backend/accounts/views.py:72).",
+        "description": "The username is compared ignoring case (backend/accounts/views.py:75).",
         "required": ["username", "password"],
         "properties": {
           "username": { "type": "string" },

@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Due therapy sessions in the daily log, with in-app reminders (M04 TG-e part 2).
 
 Every therapy name, value, unit pairing and cadence below is fictitious test data, not a

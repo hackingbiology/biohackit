@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Loading GetbasedMarkerMapping rows through seed_reference (X01 part 2c). Every code, key
 and commit here is a synthetic test fixture, never seed data (Q91, Q79)."""
 

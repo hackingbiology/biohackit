@@ -1,10 +1,10 @@
 # biohack.it — Project Context (OpenSpec)
 
-> **Naming.** **HackingBiology** is the organization (a non-profit). **biohack.it** is the software and the initiative.
+> **Naming.** The **Hacking Biology Foundation** is the organization (a non-profit; legal name in copyright notices: **Associazione Hacking Biology**). **biohack.it** is the software and the initiative.
 
 ## What this is
 
-biohack.it is an open-source (AGPL-3.0), free, server-hosted platform where biohackers **document their protocol** in a structured way (what they take and do — dose, timing, cycles), **measure its efficacy and safety through biomarkers**, and **share the protocol and its outcomes publicly**. The social mechanic is "copy-trading for health": follow and copy the people who get results, seeing their public biomarkers. The ethical core is harm reduction for beginners.
+biohack.it is an open-source (AGPL-3.0-or-later), free, server-hosted platform where biohackers **document their protocol** in a structured way (what they take and do — dose, timing, cycles), **measure its efficacy and safety through biomarkers**, and **share the protocol and its outcomes publicly**. The social mechanic is "copy-trading for health": follow and copy the people who get results, seeing their public biomarkers. The ethical core is harm reduction for beginners.
 
 The source of truth for scope and rationale is [`docs/hackingbiology-project-spec.md`](../docs/hackingbiology-project-spec.md) (v0.3) and the companion analyses in `docs/`. This `openspec/` tree translates that vision into a reviewable **functional specification**: capabilities → requirements → scenarios.
 

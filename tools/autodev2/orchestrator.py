@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """biohack.it autodev v2 — continuous multi-agent graph (OpenSpec change m00c-autodev-v2).
 
 Graph per task: planner -> implementer -> gates (deterministic) -> parallel adversarial

@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fail when an OpenSpec specification or change under openspec/ is structurally invalid.
 
 The pinned OpenSpec CLI runs through `pnpm dlx` from the repo root, so frontend/package.json,

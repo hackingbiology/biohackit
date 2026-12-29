@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M01 terminology contract (x05 d02 part 2): openspec/contracts/m01/api.json.
 
 Both routes of backend/terminology/urls.py are called through the Django test client

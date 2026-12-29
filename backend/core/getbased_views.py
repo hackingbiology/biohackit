@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Owner-only preview and confirm of a get-based archive (X01 parts 2a and 2b). The
 preview stores nothing. The confirm parses the same upload again and stores one report
 with its results and their provenance in one transaction; the original file is never
