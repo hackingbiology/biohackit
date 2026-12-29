@@ -52,6 +52,7 @@ from core.models import (
 )
 from core.omop import MEASUREMENT_COLUMNS, OMOP_CDM_VERSION
 from core.views import OWNER_SETTABLE_STATES
+from demo.models import DemoProvenance
 from terminology.models import (
     OptimalRange,
     ReferenceRange,
@@ -1069,6 +1070,20 @@ def test_omop_export_without_rows_follows_the_contract(client, report, num):
     add(report, num, "9", "u1", validation_state=LabResultValidation.RETRACTED)
     path = url(OMOP, report.pk)
     assert matches("GET", path, client.get(path), 200)["rows"] == []
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+# scenario: product-walkthrough::synthetic-lab-report-export-marked
+def test_exports_of_an_invented_value_follow_the_contract(client, report, num):
+    note = "synthetic demo data, invented: not a measurement of any person"
+    result = add(report, num, "6.5", "u1")
+    DemoProvenance.objects.create(result=result, kind="synthetic", note=note)
+    path = url(FHIR, report.pk)
+    (observation,) = _resources(fhir_matches(path, client.get(path)), "Observation")
+    assert observation["note"] == [{"text": note}]
+    path = url(OMOP, report.pk)
+    body = matches("GET", path, client.get(path), 200)
+    assert (body["synthetic"], body["note"]) == (True, note)
 
 
 # --- GET /api/labs/reports/{pk}/calculated/ -------------------------------------------

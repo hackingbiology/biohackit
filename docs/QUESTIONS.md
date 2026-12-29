@@ -1056,3 +1056,12 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2652** · Must a person approve each name? Default taken: **no: the main name, and a name that two independent sources give for the same compound, are accepted by rule and marked so; shared, ambiguous or unconfirmed names wait for a person**. This relaxes the M03 rule of a reviewer for every name.
 
 **Q2653** · How often is the catalog refreshed? Default taken: **by hand with one command; a schedule is off by default**.
+## X05 — Synthetic demo personas, part 1 (2026-12-29, x05 b3c1, #670)
+
+**Q2645** · Who creates the `Unit` and `Biomarker` rows of the invented dataset? Q1398 said never `load_demo`. Default taken: **`load_demo` creates the missing ones, only for a file marked synthetic and only in a database without real users, under one source "Synthetic demo data"; it never changes an existing row. For files from posts the Q1398 default stays**. The unit rows hold only the UCUM codes the file uses; Q354 (UCUM licence) stays open.
+
+**Q2646** · `Biomarker.role` is required (efficacy, safety or baseline), and nothing gives a source for it. Default taken: **"baseline" for every row created from the synthetic file, as a neutral filler and not a clinical statement**. Should the role become optional?
+
+**Q2647** · Names of the analytes in the demo. Default taken: **short English names in our own words, stored in the file; not translated, because `Biomarker.name` holds one language**.
+
+**Q2648** · What happens to the pipeline from public posts? Default taken: **it is kept and tested, but its output goes to `data/vendor/demo/` so that it cannot overwrite the invented file; b3a2 stays on hold**. Should it be removed?

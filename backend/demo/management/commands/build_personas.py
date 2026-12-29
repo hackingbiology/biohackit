@@ -34,7 +34,7 @@ class Command(BaseCommand):
         parser.add_argument("--therapies", required=True, help="therapy records file")
         parser.add_argument("--distributions", required=True, help="distributions file")
         parser.add_argument("--seed", type=int, default=0, help="sampling seed")
-        parser.add_argument("--out", default="data/demo/personas.json")
+        parser.add_argument("--out", default="data/vendor/demo/personas.json")
 
     def handle(self, *args: Any, **options: Any) -> None:
         records = _read(Path(options["records"]))
@@ -44,9 +44,12 @@ class Command(BaseCommand):
             raise CommandError("records and therapies files must be JSON arrays")
         if not isinstance(distributions, dict):
             raise CommandError("the distributions file must be a JSON object")
-        data = build_personas(
-            records, therapies, distributions, load_removals(), options["seed"]
-        )
+        try:
+            data = build_personas(
+                records, therapies, distributions, load_removals(), options["seed"]
+            )
+        except ValueError as exc:
+            raise CommandError(f"build_personas: {exc}") from exc
         out = Path(options["out"])
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(dumps(data), encoding="utf-8")

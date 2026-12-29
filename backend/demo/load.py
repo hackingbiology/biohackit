@@ -7,7 +7,9 @@ therapies (a4b2).
 
 Values are written exactly as the file holds them (decimal strings, no floats). A
 series whose LOINC code has no `Biomarker`, or whose unit has no terminology `Unit`,
-is skipped and counted; nothing is created to fill the gap. A persona's therapies
+is skipped and counted; nothing is created to fill the gap. Only for a file marked
+synthetic (x05 b3c) are the missing `Unit` and `Biomarker` rows of its codes created,
+without ranges, categories or conversions. A persona's therapies
 become one draft `Protocol`, built through `protocols.services`; a therapy whose
 substance, unit or timing is not known is skipped and counted the same way.
 """
@@ -32,11 +34,11 @@ from rest_framework.exceptions import (  # type: ignore[import-untyped]  # DRF s
 )
 
 from accounts.models import Profile, User
-from core.models import Biomarker, LabReport, LabReportOrigin, LabResult
+from core.models import Biomarker, BiomarkerRole, LabReport, LabReportOrigin, LabResult
 from protocols import services as protocol_services
 from protocols.models import Protocol
 from substances.models import Substance, SubstanceCode, normalise_name
-from terminology.models import Unit
+from terminology.models import Source, Unit
 
 from .extract import FREQUENCIES, _substance_names
 from .models import DemoProvenance, intervention_hash
@@ -48,6 +50,11 @@ SKIP_NEEDS_LAB = "needs-laboratory-and-method"
 SKIP_NO_SUBSTANCE = "no-substance"
 SKIP_AMBIGUOUS_SUBSTANCE = "ambiguous-substance"
 SKIP_NO_TIMING = "no-timing"
+SYNTHETIC_SOURCE = "Synthetic demo data"
+SYNTHETIC_SOURCE_URL = (
+    "https://github.com/hackingbiology/biohackit/blob/main/docs/DEMO-DATA.md"
+)
+SYNTHETIC_KEYS = {"kind", "note"}
 TIMING_KEYS = {"frequency", "period", "periodUnit"}
 # FHIR Timing (frequency, period, periodUnit) -> the one wording that stands for it.
 TIMING_WORDING = {timing: wording for wording, timing in FREQUENCIES.items()}
@@ -60,6 +67,15 @@ class LoadError(Exception):
     """The file or the database cannot be loaded; the message names the problem."""
 
 
+@dataclass(frozen=True)
+class Dataset:
+    """The personas, and the analyte names by LOINC code of a synthetic file (None for
+    a file of post or sampled values)."""
+
+    personas: list[Persona]
+    synthetic_analytes: Mapping[str, str] | None
+
+
 @dataclass
 class LoadSummary:
     users: int = 0
@@ -69,6 +85,8 @@ class LoadSummary:
     protocols: int = 0
     therapies: int = 0
     therapies_skipped: Counter[str] = field(default_factory=Counter)
+    units_created: int = 0
+    biomarkers_created: int = 0
 
 
 @dataclass(frozen=True)
@@ -93,7 +111,7 @@ def dataset_problems(path: Path) -> list[str]:
     return list(dict.fromkeys(module.check_file(path, removals)))
 
 
-def read_personas(path: Path) -> list[Persona]:
+def read_dataset(path: Path) -> Dataset:
     if not path.is_file():
         raise LoadError(f"file not found: {path}")
     if path.name != "personas.json":
@@ -115,7 +133,7 @@ def read_personas(path: Path) -> list[Persona]:
     repeated = sorted({i for i in ids if ids.count(i) > 1})
     if repeated:
         raise LoadError("persona ids must be unique; repeated: " + ", ".join(repeated))
-    return personas
+    return Dataset(personas, top["analytes"] if "synthetic" in top else None)
 
 
 def _no_number(text: str) -> Decimal:
@@ -170,6 +188,10 @@ def _validate_provenance(block: Mapping[str, Any], what: str) -> None:
     kind = block.get("kind")
     if kind == "sampled":
         _need(block, ["note"], f"{what} provenance")
+    elif kind == "synthetic":
+        _need(block, ["note"], f"{what} provenance")
+        if set(block) != SYNTHETIC_KEYS:
+            raise LoadError(f"{what}: a synthetic value names no post or source")
     elif kind == "post":
         _need(
             block,
@@ -185,7 +207,9 @@ def _validate_provenance(block: Mapping[str, Any], what: str) -> None:
         except ValueError as exc:
             raise LoadError(f"{what}: bad post_date {block['post_date']}") from exc
     else:
-        raise LoadError(f"{what} provenance kind must be post or sampled, not {kind!r}")
+        raise LoadError(
+            f"{what} provenance kind must be post, sampled or synthetic, not {kind!r}"
+        )
 
 
 def refuse_real_database() -> None:
@@ -218,8 +242,8 @@ def _persona_user(persona: Persona, password: str) -> User:
 def _provenance(block: Mapping[str, Any], **target: Any) -> DemoProvenance:
     """The row of one target: `result=`, or `protocol=` with `intervention_index=`
     and `intervention_hash=`."""
-    if block["kind"] == "sampled":
-        return DemoProvenance(kind="sampled", note=block["note"], **target)
+    if block["kind"] != "post":
+        return DemoProvenance(kind=block["kind"], note=block["note"], **target)
     return DemoProvenance(
         kind="post",
         pseudonym=str(block["pseudonym"]),
@@ -398,18 +422,58 @@ def _load_therapies(
         summary.therapies += 1
 
 
+def _create_synthetic_catalogue(
+    personas: Sequence[Persona], names: Mapping[str, str], summary: LoadSummary
+) -> None:
+    """The missing Unit and Biomarker rows of the codes a synthetic file uses. Existing
+    rows are left as they are."""
+    source, _ = Source.objects.get_or_create(
+        name=SYNTHETIC_SOURCE,
+        version="",
+        defaults={
+            "licence": "AGPL-3.0-or-later",
+            "url": SYNTHETIC_SOURCE_URL,
+            "retrieved_at": datetime.now(tz=UTC).date(),
+        },
+    )
+    unit_by_analyte = {
+        lab["loinc_code"]: lab["ucum"] for p in personas for lab in p.get("labs", [])
+    }
+    therapy_units = {t["ucum"] for p in personas for t in p.get("therapies", [])}
+    for code in sorted({*unit_by_analyte.values(), *therapy_units}):
+        _, created = Unit.objects.get_or_create(
+            ucum_code=code, defaults={"display": code, "source": source}
+        )
+        summary.units_created += created
+    for loinc_code, ucum in sorted(unit_by_analyte.items()):
+        _, created = Biomarker.objects.get_or_create(
+            loinc_code=loinc_code,
+            defaults={
+                "name": names[loinc_code],
+                "role": BiomarkerRole.BASELINE,
+                "unit": Unit.objects.get(ucum_code=ucum),
+                "source": source,
+            },
+        )
+        summary.biomarkers_created += created
+
+
 @transaction.atomic
 def load_personas(path: Path) -> LoadSummary:
     """Create or update the demo users and replace their lab reports and protocols,
     all or nothing."""
-    personas = read_personas(path)
+    dataset = read_dataset(path)
     refuse_real_database()
     summary = LoadSummary()
     password = settings.BIOHACKIT_DEMO_PASSWORD
     if not password:
         return summary
+    if dataset.synthetic_analytes is not None:
+        _create_synthetic_catalogue(
+            dataset.personas, dataset.synthetic_analytes, summary
+        )
     registry = load_registry()
-    for persona in personas:
+    for persona in dataset.personas:
         user = _persona_user(persona, password)
         summary.users += 1
         LabReport.objects.filter(owner=user).delete()

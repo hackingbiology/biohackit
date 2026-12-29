@@ -2,22 +2,25 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""The committed demo dataset (x05 b3a): data/demo/personas.json, when present.
+"""The committed demo dataset (x05 b3c1): data/demo/personas.json, invented by hand and
+marked synthetic (docs/DEMO-DATA.md).
 
-The file is written only by extract_demo and build_personas (docs/DEMO-DATA.md).
-The same checks run on a file built here from hand-written fixture records, so
-they are exercised while no dataset is committed (Q1395, Q1396).
+The pipeline (extract_demo, build_personas) writes the same shape with post or sampled
+values; the checks on it run on a file built here from fixture records.
 """
 
 import json
-from datetime import date
+from datetime import date, timedelta
+from decimal import Decimal
+from io import StringIO
 from pathlib import Path
 
 import pytest
 from django.conf import settings as django_settings
+from django.core.management import call_command
 
 from accounts.models import User
-from core.models import Biomarker, BiomarkerRole, LabResult
+from core.models import Biomarker, BiomarkerRole, LabReport, LabResult
 from demo.distributions import build_distributions
 from demo.extract import dumps
 from demo.load import (
@@ -25,7 +28,7 @@ from demo.load import (
     Persona,
     dataset_problems,
     load_personas,
-    read_personas,
+    read_dataset,
 )
 from demo.models import DemoProvenance
 from demo.personas import PERSONAS, build_personas
@@ -35,6 +38,20 @@ DEMO_DIR = Path(django_settings.BASE_DIR).parent / "data" / "demo"
 DATASET = DEMO_DIR / "personas.json"
 CORPUS = {"first_post_date": "2024-01-01", "last_post_date": "2024-03-01"}
 NO_REMOVALS: frozenset[str] = frozenset()
+TOTAL, HDL, LDL, TRIGLYCERIDES = "2093-3", "2085-9", "13457-7", "2571-8"
+# The LOINC code and UCUM pairs the dataset may use (task x05 b3c1, LOINC 2.83).
+ALLOWED_UNITS = {
+    **dict.fromkeys(
+        (TOTAL, HDL, LDL, TRIGLYCERIDES, "1884-6", "1558-6", "2160-0"), "mg/dL"
+    ),
+    "4548-4": "%",
+    "30522-7": "mg/L",
+    "1742-6": "U/L",
+    "2276-4": "ng/mL",
+    "1989-3": "ng/mL",
+    "718-7": "g/dL",
+    "3016-3": "m[IU]/L",
+}
 
 
 @pytest.fixture(autouse=True)
@@ -104,7 +121,7 @@ def matching_catalogue(personas: list[Persona]) -> None:
 
 def assert_passes_check_and_loads(path: Path) -> None:
     assert dataset_problems(path) == []
-    personas = read_personas(path)
+    personas = read_dataset(path).personas
     assert [p["id"] for p in personas] == [role for role, _, _ in PERSONAS]
     points = sum(len(lab["points"]) for p in personas for lab in p["labs"])
     assert points > 0, "a dataset without a lab series must not be committed"
@@ -119,16 +136,80 @@ def assert_passes_check_and_loads(path: Path) -> None:
     assert DemoProvenance.objects.count() == points
 
 
+def load_committed() -> str:
+    out = StringIO()
+    call_command("load_demo", personas=str(DATASET), stdout=out)
+    return out.getvalue()
+
+
 # scenario: product-walkthrough::committed-demo-dataset-passes-check-and-loads
-def test_committed_dataset_passes_check_and_loads(db):
-    if not DATASET.is_file():
-        pytest.skip("no demo dataset is committed: the pipeline gave no lab series")
-    assert_passes_check_and_loads(DATASET)
+# scenario: product-walkthrough::synthetic-personas-loaded-and-marked
+def test_committed_dataset_loads_on_a_migrated_database(db):
+    """No hand-made catalogue: load_demo creates the rows the file needs."""
+    assert dataset_problems(DATASET) == []
+    personas = read_dataset(DATASET).personas
+    assert [(p["id"], p["title"]) for p in personas] == [
+        (role, title) for role, title, _ in PERSONAS
+    ]
+    assert "skipped" not in load_committed()
+    assert User.objects.filter(is_demo=True).count() == User.objects.count() == 3
+    points = sum(len(lab["points"]) for p in personas for lab in p["labs"])
+    assert LabResult.objects.count() == points > 0
+    kinds = DemoProvenance.objects.filter(result__isnull=False).values_list("kind")
+    assert list(kinds) == [("synthetic",)] * points
+
+
+# scenario: product-walkthrough::load-demo-reload-idempotent
+def test_committed_dataset_reload_leaves_the_same_counts(db):
+    models = (User, Source, Unit, Biomarker, LabReport, LabResult, DemoProvenance)
+    load_committed()
+    first = [m.objects.count() for m in models]
+    assert "created" not in load_committed()
+    assert [m.objects.count() for m in models] == first
+
+
+def test_committed_dataset_uses_only_the_listed_codes_and_units():
+    labs = [lab for p in read_dataset(DATASET).personas for lab in p["labs"]]
+    for lab in labs:
+        assert ALLOWED_UNITS.get(lab["loinc_code"]) == lab["ucum"]
+    names = read_dataset(DATASET).synthetic_analytes
+    assert names is not None
+    assert set(names) == {lab["loinc_code"] for lab in labs}
+
+
+def test_committed_timelines_span_about_twelve_months():
+    for persona in read_dataset(DATASET).personas:
+        days = {
+            date.fromisoformat(point["date"])
+            for lab in persona["labs"]
+            for point in lab["points"]
+        }
+        assert 4 <= len(days) <= 6
+        assert max(days) <= date(2026, 12, 28)
+        assert timedelta(days=300) <= max(days) - min(days) <= timedelta(days=366)
+
+
+def test_committed_calculated_ldl_matches_the_other_lipids():
+    """13457-7 = total - HDL - triglycerides / 5 (formula field of that LOINC row)."""
+    checked = 0
+    for persona in read_dataset(DATASET).personas:
+        by_day: dict[str, dict[str, Decimal]] = {}
+        for lab in persona["labs"]:
+            for point in lab["points"]:
+                values = by_day.setdefault(point["date"], {})
+                values[lab["loinc_code"]] = Decimal(point["value"])
+        for values in by_day.values():
+            if not {TOTAL, HDL, LDL, TRIGLYCERIDES} <= set(values):
+                continue
+            expected = values[TOTAL] - values[HDL] - values[TRIGLYCERIDES] / 5
+            assert abs(values[LDL] - expected) <= Decimal("0.5")
+            checked += 1
+    assert checked > 0
 
 
 def test_demo_directory_holds_only_the_dataset():
     found = sorted(p.name for p in DEMO_DIR.rglob("*") if p.is_file())
-    assert found in ([], ["personas.json"])
+    assert found == ["personas.json"]
 
 
 def test_the_same_checks_pass_on_a_file_built_from_fixture_records(db, tmp_path):

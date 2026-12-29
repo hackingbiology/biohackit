@@ -47,6 +47,7 @@ Observations (contained resources could not be nested). The urn:uuid values are
 | Observation.method (`text`) | `LabResult.method`, only when non-empty |
 | Observation.performer | reference to an Organization, only when `LabResult.laboratory` is non-empty (Q73) |
 | Organization.resourceType, Organization.name | fixed; `LabResult.laboratory` (which `LabResult.save` fills from `LabReport.laboratory` when the result has none) |
+| Observation.note (`text`) | `DemoProvenance.note`, only for an invented demo value (kind `synthetic`), so that a downloaded file still says it is not a real measurement |
 
 Not emitted, no source field: DiagnosticReport.subject, issued, performer, category, effective[x],
 Observation.subject, specimen, device, interpretation, referenceRange, comparator. The stored
@@ -54,3 +55,7 @@ Observation.subject, specimen, device, interpretation, referenceRange, comparato
 
 `Quantity.value` is a decimal; the endpoint writes it as a JSON number with the stored digits
 (`render_fhir_json`), never as a string or a float.
+
+`Observation.note` (0..*, Annotation, whose `text` is 1..1) was read on 2026-12-29 in
+https://hl7.org/fhir/R4/observation.profile.json and
+https://hl7.org/fhir/R4/annotation.profile.json (both 4.0.1).

@@ -24,6 +24,17 @@ Record = Mapping[str, object]
 TimingKey = tuple[int, int, str]
 
 
+def refuse_synthetic(records: Sequence[Record]) -> None:
+    """Invented demo values (x05 b3c) are never a source for a distribution."""
+    for record in records:
+        block = record.get("provenance")
+        marks = [record.get("kind"), record.get("synthetic") and "synthetic"]
+        if isinstance(block, Mapping):
+            marks.append(block.get("kind"))
+        if "synthetic" in marks:
+            raise ValueError("a synthetic record cannot enter a distribution")
+
+
 def _text(value: Decimal) -> str:
     """Decimal string, never exponent notation."""
     return format(value, "f")
@@ -67,6 +78,7 @@ def _substance_key(record: Record) -> tuple[str, ...]:
 
 
 def lab_distributions(records: Sequence[Record]) -> list[dict[str, object]]:
+    refuse_synthetic(records)
     groups: dict[tuple[str, str], list[Record]] = {}
     for record in records:
         key = (str(record["loinc_code"]), str(record["ucum"]))
@@ -78,6 +90,7 @@ def lab_distributions(records: Sequence[Record]) -> list[dict[str, object]]:
 
 
 def therapy_distributions(records: Sequence[Record]) -> list[dict[str, object]]:
+    refuse_synthetic(records)
     groups: dict[tuple[tuple[str, ...], str, TimingKey], list[Record]] = {}
     for record in records:
         key = (_substance_key(record), str(record["ucum"]), _timing_key(record))

@@ -71,7 +71,7 @@ laboratory. Each Observation has the LOINC code and the value as reported (a JSO
 rounded). `valueQuantity` has `system` `http://unitsofmeasure.org` and `code` only when the
 reported unit exactly equals a stored `Unit.ucum_code`; otherwise only `unit` text. `method`,
 `performer` (laboratory), `effectiveDateTime` (collected) and `issued` (reported) appear only
-when stored. `status` is `unknown` and no patient is referenced (Q73). `404` for another user's
+when stored. An invented demo value has a `note` that says so. `status` is `unknown` and no patient is referenced (Q73). `404` for another user's
 report; `401`/`403` when not signed in. Element sources: docs/fhir/lab-report-mapping.md.
 
 ## `GET /api/labs/reports/<id>/omop/`
@@ -82,7 +82,8 @@ The report's results as OMOP CDM v5.4 MEASUREMENT-shaped rows (JSON only, no CSV
 only by `lab_result_to_omop_measurement` with every column present. Retracted results are not
 exported; disputed and entered ones are (the export is the owner's own data, Q80). Every
 `*_concept_id`, `person_id` and other column without a stored, cited source is `null`: no
-vocabulary content is stored, so none is invented (Q69). `404` for another user's report;
+vocabulary content is stored, so none is invented (Q69). For a report with invented demo
+values the object also holds `"synthetic": true` and `note`. `404` for another user's report;
 `401`/`403` when not signed in. Column sources: docs/omop/measurement-mapping.md.
 
 ## `GET /api/labs/results/<id>/convert/?unit=<ucum>`

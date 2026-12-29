@@ -14,6 +14,9 @@ word), or a file that is not .json/.jsonl. A ``*.distributions.json`` file is an
 object with a corpus block and entries with an integer n >= 1 (the e-mail, avatar and
 removal checks still apply). A ``personas.json`` file is an object whose values each carry a post
 provenance (post_url and snapshot_hash) or a sampled-from-distribution note.
+The invented dataset (x05 b3c, Fabio 2026-12-28) is a ``personas.json`` file with
+``"synthetic": true``: every value carries only kind ``synthetic`` and the fixed note
+(no pseudonym, site, post, hash or citation), never next to a post or sampled value.
 A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
 only.
@@ -61,11 +64,27 @@ def distribution_errors(text: str) -> list[str]:
 
 
 PERSONAS = "personas.json"
+SYNTHETIC = "synthetic"
+# Fixed text: a free note could smuggle in a citation or a name.
+SYNTHETIC_NOTE = "synthetic demo data, invented: not a measurement of any person"
+SYNTHETIC_KEYS = {"kind", "note"}
+SYNTHETIC_TOP_KEYS = {"synthetic", "analytes", "personas"}
+
+
+def _synthetic_error(block: dict[str, object]) -> str | None:
+    extra = sorted(set(block) - SYNTHETIC_KEYS)
+    if extra:
+        return "a synthetic persona value carries " + ", ".join(extra)
+    if block.get("note") != SYNTHETIC_NOTE:
+        return f"a synthetic persona value lacks the note '{SYNTHETIC_NOTE}'"
+    return None
 
 
 def _provenance_error(block: object) -> str | None:
     if not isinstance(block, dict):
         return "a persona value has no provenance block"
+    if block.get("kind") == SYNTHETIC:
+        return _synthetic_error(block)
     if block.get("kind") == "sampled":
         note = block.get("note")
         if not isinstance(note, str) or not note.startswith(
@@ -132,14 +151,67 @@ def _one_persona_errors(persona: object) -> list[str]:
     return errors
 
 
+def _kinds(node: object) -> set[str]:
+    """The kind of every provenance block under a node."""
+    if isinstance(node, list):
+        return {kind for item in node for kind in _kinds(item)}
+    if not isinstance(node, dict):
+        return set()
+    block = node.get("provenance")
+    own = {str(block.get("kind"))} if isinstance(block, dict) else set()
+    return own | _kinds(list(node.values()))
+
+
+def _objects(node: object, key: str) -> list[dict[str, object]]:
+    """The objects in the list ``node[key]``; malformed parts are reported elsewhere."""
+    items = node.get(key) if isinstance(node, dict) else None
+    return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
+
+
+def _analyte_errors(top: dict[str, object]) -> list[str]:
+    """A synthetic file names each LOINC code it uses, in one unit."""
+    names = top.get("analytes")
+    if not isinstance(names, dict):
+        return ["a synthetic personas file lacks an analytes object (code: name)"]
+    units: dict[str, set[str]] = {}
+    for persona in _objects(top, "personas"):
+        for lab in _objects(persona, "labs"):
+            code = str(lab.get("loinc_code"))
+            units.setdefault(code, set()).add(str(lab.get("ucum")))
+    errors: list[str] = []
+    for code, used in sorted(units.items()):
+        name = names.get(code)
+        if not isinstance(name, str) or not name.strip():
+            errors.append(f"analytes has no name for {code}")
+        if len(used) > 1:
+            errors.append(f"{code} is used with several units")
+    return errors
+
+
+def _origin_errors(top: dict[str, object]) -> list[str]:
+    """Synthetic and extracted values never share a file, and the file says which."""
+    kinds = _kinds(top["personas"])
+    if "synthetic" not in top:
+        if SYNTHETIC in kinds:
+            return ["a synthetic value is in a file not marked synthetic"]
+        return []
+    if top["synthetic"] is not True:
+        return ["the synthetic marker must be true"]
+    errors = _unknown(top, SYNTHETIC_TOP_KEYS, "a synthetic personas file")
+    if kinds - {SYNTHETIC}:
+        errors.append("a file marked synthetic holds a value of another origin")
+    return [*errors, *_analyte_errors(top)]
+
+
 def persona_errors(text: str) -> list[str]:
-    """A personas file (x05 a4a): strict shape, provenance on every value."""
+    """A personas file (x05 a4a, b3c): strict shape, provenance on every value."""
     top = json.loads(text)
     if not isinstance(top, dict) or not isinstance(top.get("personas"), list):
         return ["a personas file must be an object with a personas list"]
     if not top["personas"]:
         return ["a personas file holds no value with provenance"]
-    return [e for p in top["personas"] for e in _one_persona_errors(p)]
+    errors = [e for p in top["personas"] for e in _one_persona_errors(p)]
+    return [*errors, *_origin_errors(top)]
 
 
 def parse(path: Path, text: str) -> list[object]:

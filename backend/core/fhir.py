@@ -4,10 +4,9 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """LabReport -> FHIR R4 collection Bundle (hand-written, pure apart from reading rows).
 
-Element names and the source field of each are listed in
-docs/fhir/lab-report-mapping.md. An element with no stored source is not emitted;
-no placeholder and no default is ever invented. Values stay `Decimal` here so that
-nothing is rounded; `render_fhir_json` writes them as exact JSON numbers.
+Element names and their source fields are listed in docs/fhir/lab-report-mapping.md.
+An element with no stored source is not emitted; nothing is ever invented. Values stay
+`Decimal` here so nothing is rounded; `render_fhir_json` writes exact JSON numbers.
 """
 
 import json
@@ -18,6 +17,7 @@ from decimal import Decimal
 from typing import Any
 
 from core.models import LabReport, LabResult
+from demo.models import synthetic_note
 
 LOINC_SYSTEM = "http://loinc.org"
 UCUM_SYSTEM = "http://unitsofmeasure.org"
@@ -64,6 +64,9 @@ def _observation(
         observation["method"] = {"text": result.method}
     if result.laboratory:
         observation["performer"] = [{"reference": organization_urns[result.laboratory]}]
+    note = synthetic_note(result)
+    if note is not None:
+        observation["note"] = [{"text": note}]
     return observation
 
 
@@ -72,7 +75,7 @@ def lab_report_to_fhir_bundle(report: LabReport) -> dict[str, Any]:
     plus an Organization (name only) per distinct laboratory, in a collection Bundle."""
     results = list(
         LabResult.objects.filter(report=report)
-        .select_related("biomarker", "reported_unit_ref")
+        .select_related("biomarker", "reported_unit_ref", "demo_provenance")
         .order_by("pk")
     )
     organization_urns: dict[str, str] = {}

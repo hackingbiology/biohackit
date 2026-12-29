@@ -1,0 +1,1220 @@
+{
+  "synthetic": true,
+  "analytes": {
+    "2093-3": "Total cholesterol",
+    "2085-9": "HDL cholesterol",
+    "13457-7": "LDL cholesterol (calculated)",
+    "2571-8": "Triglycerides",
+    "1884-6": "ApoB",
+    "1558-6": "Fasting blood sugar",
+    "4548-4": "HbA1c (long-term blood sugar)",
+    "2160-0": "Blood creatinine",
+    "30522-7": "hs-CRP (sign of inflammation)",
+    "1742-6": "ALT (liver enzyme)",
+    "2276-4": "Ferritin (iron stores)",
+    "1989-3": "Vitamin D3 (25-OH)",
+    "718-7": "Haemoglobin (blood count)",
+    "3016-3": "TSH (thyroid)"
+  },
+  "personas": [
+    {
+      "id": "self-tracker",
+      "title": "Self-tracker",
+      "labs": [
+        {
+          "loinc_code": "2093-3",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "214",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "206",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "198",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "192",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "188",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "2085-9",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "48",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "49",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "51",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "52",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "53",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "13457-7",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "136",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "130",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "123",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "118",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "114",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "2571-8",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "150",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "135",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "120",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "110",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "105",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1558-6",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "97",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "95",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "93",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "92",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "90",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "4548-4",
+          "ucum": "%",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "5.6",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "5.5",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "5.5",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "5.4",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "5.4",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "30522-7",
+          "ucum": "mg/L",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "1.8",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "1.5",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "1.2",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "1.1",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "0.9",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1989-3",
+          "ucum": "ng/mL",
+          "points": [
+            {
+              "date": "2026-01-12",
+              "value": "21",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-04-13",
+              "value": "26",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-06",
+              "value": "35",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "34",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "29",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        }
+      ],
+      "therapies": []
+    },
+    {
+      "id": "clinician-guided-protocol",
+      "title": "Person on a clinician-guided protocol",
+      "labs": [
+        {
+          "loinc_code": "2093-3",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "246",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "238",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "229",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "221",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "214",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "208",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "2085-9",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "42",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "43",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "43",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "44",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "45",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "46",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "13457-7",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "166",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "160",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "153",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "146",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "140",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "134",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "2571-8",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "190",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "175",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "165",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "155",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "145",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "140",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1884-6",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "128",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "123",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "118",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "113",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "108",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "104",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1558-6",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "108",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "106",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "103",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "101",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "99",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "98",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "4548-4",
+          "ucum": "%",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "6.0",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "5.9",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "5.8",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "5.8",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "5.7",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "5.7",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "2160-0",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "0.96",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "0.98",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "0.95",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "0.97",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "0.96",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "0.98",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1742-6",
+          "ucum": "U/L",
+          "points": [
+            {
+              "date": "2026-01-08",
+              "value": "38",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-05",
+              "value": "36",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-07",
+              "value": "34",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-09",
+              "value": "31",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-09-17",
+              "value": "30",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-03",
+              "value": "28",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        }
+      ],
+      "therapies": []
+    },
+    {
+      "id": "n-of-1-researcher",
+      "title": "Researcher running an n-of-1 study",
+      "labs": [
+        {
+          "loinc_code": "2276-4",
+          "ucum": "ng/mL",
+          "points": [
+            {
+              "date": "2026-01-05",
+              "value": "24",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-09",
+              "value": "29",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-18",
+              "value": "35",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-27",
+              "value": "41",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "46",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "49",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "718-7",
+          "ucum": "g/dL",
+          "points": [
+            {
+              "date": "2026-01-05",
+              "value": "12.9",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-09",
+              "value": "13.0",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-18",
+              "value": "13.2",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-27",
+              "value": "13.4",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "13.5",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "13.5",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "3016-3",
+          "ucum": "m[IU]/L",
+          "points": [
+            {
+              "date": "2026-01-05",
+              "value": "2.1",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-09",
+              "value": "2.3",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-18",
+              "value": "1.9",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-27",
+              "value": "2.2",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "2.0",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "2.1",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1989-3",
+          "ucum": "ng/mL",
+          "points": [
+            {
+              "date": "2026-01-05",
+              "value": "27",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-09",
+              "value": "26",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-18",
+              "value": "31",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-27",
+              "value": "38",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "37",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "31",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "30522-7",
+          "ucum": "mg/L",
+          "points": [
+            {
+              "date": "2026-01-05",
+              "value": "0.7",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-09",
+              "value": "0.6",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-18",
+              "value": "0.8",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-27",
+              "value": "0.6",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "0.7",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "0.6",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        },
+        {
+          "loinc_code": "1558-6",
+          "ucum": "mg/dL",
+          "points": [
+            {
+              "date": "2026-01-05",
+              "value": "88",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-03-09",
+              "value": "90",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-05-18",
+              "value": "87",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-07-27",
+              "value": "89",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-10-05",
+              "value": "88",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "date": "2026-12-14",
+              "value": "86",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        }
+      ],
+      "therapies": []
+    }
+  ]
+}

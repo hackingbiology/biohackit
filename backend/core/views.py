@@ -42,7 +42,7 @@ from .models import (
     LabResultValidation,
     OrganSystemPanel,
 )
-from .omop import MEASUREMENT_COLUMNS, OMOP_CDM_VERSION, lab_result_to_omop_measurement
+from .omop import omop_export
 from .phenoage import PhenoAgeRefusal, PhenoAgeResult, evaluate_phenoage
 from .phenoage_binding import inputs_from_report
 from .plausibility import RangeCandidate, check_plausibility
@@ -393,16 +393,10 @@ class LabReportOmopView(APIView):  # type: ignore[misc]  # base is Any: DRF unty
         results = (
             LabResult.objects.filter(report=report)
             .exclude(validation_state=LabResultValidation.RETRACTED)
-            .select_related("biomarker")
+            .select_related("biomarker", "demo_provenance")
             .order_by("pk")
         )
-        return Response(
-            {
-                "omop_cdm_version": OMOP_CDM_VERSION,
-                "columns": list(MEASUREMENT_COLUMNS),
-                "rows": [lab_result_to_omop_measurement(r) for r in results],
-            }
-        )
+        return Response(omop_export(results))
 
 
 class LabReportCalculatedView(APIView):  # type: ignore[misc]  # base is Any: DRF untyped

@@ -1,6 +1,6 @@
 # LabResult → OMOP CDM MEASUREMENT mapping
 
-Implemented by `lab_result_to_omop_measurement` in `backend/core/omop.py` (pure function, no DB writes).
+Implemented by `lab_result_to_omop_measurement` in `backend/core/omop.py` (pure function, no DB writes); `omop_export` wraps the rows.
 
 ## DDL source
 
@@ -49,4 +49,4 @@ Implemented by `lab_result_to_omop_measurement` in `backend/core/omop.py` (pure 
 
 ## Export endpoint
 
-`GET /api/labs/reports/<id>/omop/` (owner only) returns the mapper output of every non-retracted result of a report, in result id order, with `omop_cdm_version` `5.4` and the column list above. It adds nothing to the mapper: the NOT NULL columns `person_id`, `measurement_concept_id` and `measurement_type_concept_id` stay `null`, so the rows are not loadable into an OMOP database until a cited source for them exists (Q69, Q80). See docs/api-labs.md.
+`GET /api/labs/reports/<id>/omop/` (owner only) returns the mapper output of every non-retracted result of a report, in result id order, with `omop_cdm_version` `5.4` and the column list above. It adds nothing to the mapper: the NOT NULL columns `person_id`, `measurement_concept_id` and `measurement_type_concept_id` stay `null`, so the rows are not loadable into an OMOP database until a cited source for them exists (Q69, Q80). When a row is an invented demo value (`DemoProvenance` of kind `synthetic`), the wrapper also holds `"synthetic": true` and the stored `note`, because MEASUREMENT has no column for a remark; the rows do not change. See docs/api-labs.md.

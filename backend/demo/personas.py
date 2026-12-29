@@ -19,7 +19,11 @@ from collections.abc import Mapping, Sequence
 from datetime import date, timedelta
 from decimal import Context, Decimal, Inexact
 
-from demo.distributions import lab_distributions, therapy_distributions
+from demo.distributions import (
+    lab_distributions,
+    refuse_synthetic,
+    therapy_distributions,
+)
 
 # Exact arithmetic: an inexact result raises instead of rounding.
 _EXACT = Context(prec=1000, traps=[Inexact])
@@ -186,6 +190,7 @@ def build_personas(
     seed: int,
 ) -> dict[str, object]:
     """The persona dataset: three personas, byte-reproducible for one seed."""
+    refuse_synthetic([*records, *therapies])
     labs, doses = _kept(records, removals), _kept(therapies, removals)
     raw_corpus = distributions.get("corpus")
     corpus: Mapping[str, object] = raw_corpus if isinstance(raw_corpus, Mapping) else {}

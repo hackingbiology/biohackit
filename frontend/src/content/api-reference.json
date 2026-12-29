@@ -235,7 +235,7 @@
         },
         {
           "anchor": "api-labs-get-api-labs-reports-id-fhir",
-          "body": "The report as a FHIR R4 `collection` Bundle (`application/fhir+json`): one DiagnosticReport whose\n`result` references one Observation per result, plus an Organization (name only) per distinct\nlaboratory. Each Observation has the LOINC code and the value as reported (a JSON number, not\nrounded). `valueQuantity` has `system` `http://unitsofmeasure.org` and `code` only when the\nreported unit exactly equals a stored `Unit.ucum_code`; otherwise only `unit` text. `method`,\n`performer` (laboratory), `effectiveDateTime` (collected) and `issued` (reported) appear only\nwhen stored. `status` is `unknown` and no patient is referenced (Q73). `404` for another user's\nreport; `401`/`403` when not signed in. Element sources: docs/fhir/lab-report-mapping.md.",
+          "body": "The report as a FHIR R4 `collection` Bundle (`application/fhir+json`): one DiagnosticReport whose\n`result` references one Observation per result, plus an Organization (name only) per distinct\nlaboratory. Each Observation has the LOINC code and the value as reported (a JSON number, not\nrounded). `valueQuantity` has `system` `http://unitsofmeasure.org` and `code` only when the\nreported unit exactly equals a stored `Unit.ucum_code`; otherwise only `unit` text. `method`,\n`performer` (laboratory), `effectiveDateTime` (collected) and `issued` (reported) appear only\nwhen stored. An invented demo value has a `note` that says so. `status` is `unknown` and no patient is referenced (Q73). `404` for another user's\nreport; `401`/`403` when not signed in. Element sources: docs/fhir/lab-report-mapping.md.",
           "endpoints": [
             {
               "method": "GET",
@@ -247,7 +247,7 @@
         },
         {
           "anchor": "api-labs-get-api-labs-reports-id-omop",
-          "body": "The report's results as OMOP CDM v5.4 MEASUREMENT-shaped rows (JSON only, no CSV yet):\n`{\"omop_cdm_version\": \"5.4\", \"columns\": [...], \"rows\": [...]}`. `columns` is the DDL order\n(`core.omop.MEASUREMENT_COLUMNS`); there is one row per result, ordered by result id, each built\nonly by `lab_result_to_omop_measurement` with every column present. Retracted results are not\nexported; disputed and entered ones are (the export is the owner's own data, Q80). Every\n`*_concept_id`, `person_id` and other column without a stored, cited source is `null`: no\nvocabulary content is stored, so none is invented (Q69). `404` for another user's report;\n`401`/`403` when not signed in. Column sources: docs/omop/measurement-mapping.md.",
+          "body": "The report's results as OMOP CDM v5.4 MEASUREMENT-shaped rows (JSON only, no CSV yet):\n`{\"omop_cdm_version\": \"5.4\", \"columns\": [...], \"rows\": [...]}`. `columns` is the DDL order\n(`core.omop.MEASUREMENT_COLUMNS`); there is one row per result, ordered by result id, each built\nonly by `lab_result_to_omop_measurement` with every column present. Retracted results are not\nexported; disputed and entered ones are (the export is the owner's own data, Q80). Every\n`*_concept_id`, `person_id` and other column without a stored, cited source is `null`: no\nvocabulary content is stored, so none is invented (Q69). For a report with invented demo\nvalues the object also holds `\"synthetic\": true` and `note`. `404` for another user's report;\n`401`/`403` when not signed in. Column sources: docs/omop/measurement-mapping.md.",
           "endpoints": [
             {
               "method": "GET",

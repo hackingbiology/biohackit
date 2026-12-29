@@ -293,7 +293,7 @@
       "ReferenceRange": {
         "type": "object",
         "x-mapping": "none",
-        "description": "ReferenceRangeSerializer (backend/terminology/serializers.py:70). The FHIR export of a lab result does not emit Observation.referenceRange (docs/fhir/lab-report-mapping.md:52) and no other mapping of a range is stated (Q1621). Bounds are inclusive and in the analyte's unit; at least one bound is set (backend/terminology/models.py:99).",
+        "description": "ReferenceRangeSerializer (backend/terminology/serializers.py:70). The FHIR export of a lab result does not emit Observation.referenceRange (docs/fhir/lab-report-mapping.md:53) and no other mapping of a range is stated (Q1621). Bounds are inclusive and in the analyte's unit; at least one bound is set (backend/terminology/models.py:99).",
         "required": [
           "low",
           "high",

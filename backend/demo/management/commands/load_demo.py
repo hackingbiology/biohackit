@@ -18,7 +18,8 @@ class Command(BaseCommand):
         "Load data/demo/personas.json into the current database as demo users "
         "(password from BIOHACKIT_DEMO_PASSWORD) with their lab series, their "
         "therapies as one draft protocol each, and provenance. Refuses a database "
-        "that holds a non-demo user. Idempotent."
+        "that holds a non-demo user. For a file marked synthetic it creates the "
+        "missing Unit and Biomarker rows. Idempotent."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -36,6 +37,11 @@ class Command(BaseCommand):
             f"load_demo: {summary.users} users, {summary.reports} reports, "
             f"{summary.results} results"
         )
+        if summary.units_created or summary.biomarkers_created:
+            self.stdout.write(
+                f"load_demo: created {summary.units_created} units, "
+                f"{summary.biomarkers_created} biomarkers (synthetic demo data)"
+            )
         for reason, count in sorted(summary.skipped.items()):
             self.stdout.write(f"load_demo: skipped {count} series ({reason})")
         self.stdout.write(

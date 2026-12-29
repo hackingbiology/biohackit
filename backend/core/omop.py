@@ -2,17 +2,19 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""LabResult -> OMOP CDM v5.4 MEASUREMENT row (pure, no DB access).
+"""LabResult -> OMOP CDM v5.4 MEASUREMENT row, and the export of several.
 
 Columns and order are those of the official v5.4.0 DDL; see
 docs/omop/measurement-mapping.md for the source of every column. A column with
 no stored, cited source is None: no concept id and no default is ever guessed.
 """
 
+from collections.abc import Iterable
 from datetime import UTC
 from typing import Any
 
 from core.models import LabResult
+from demo.models import synthetic_note
 
 OMOP_CDM_VERSION = "5.4"  # docs/omop/measurement-mapping.md, tag v5.4.0
 
@@ -65,3 +67,18 @@ def lab_result_to_omop_measurement(result: LabResult) -> dict[str, Any]:
     )
     row["value_source_value"] = format(result.reported_value, "f")
     return row
+
+
+def omop_export(results: Iterable[LabResult]) -> dict[str, Any]:
+    """The export of a report. MEASUREMENT has no column for a remark, so invented demo
+    values are marked on the wrapper: `synthetic` and the stored `note`."""
+    rows = list(results)
+    export: dict[str, Any] = {
+        "omop_cdm_version": OMOP_CDM_VERSION,
+        "columns": list(MEASUREMENT_COLUMNS),
+        "rows": [lab_result_to_omop_measurement(r) for r in rows],
+    }
+    note = next((n for r in rows if (n := synthetic_note(r)) is not None), None)
+    if note is not None:
+        export |= {"synthetic": True, "note": note}
+    return export

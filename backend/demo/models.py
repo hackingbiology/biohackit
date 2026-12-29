@@ -23,13 +23,15 @@ def intervention_hash(intervention: Mapping[str, Any]) -> str:
 class DemoProvenanceKind(models.TextChoices):
     POST = "post", "Forum post"
     SAMPLED = "sampled", "Sampled from distribution"
+    SYNTHETIC = "synthetic", "Synthetic demo data"
 
 
 class DemoProvenance(models.Model):
     """Provenance of one demo `LabResult`, or of one intervention of a demo `Protocol`
     (its position in `Protocol.interventions`): a pseudonymous post (pseudonym, site,
-    post URL, post date, snapshot hash) or a note that the value was sampled from a
-    distribution of the corpus. Nothing else about the poster is kept.
+    post URL, post date, snapshot hash), a note that the value was sampled from a
+    distribution of the corpus, or a note that it is synthetic (invented, x05 b3c), which
+    never names a poster or a post. Nothing else about a poster is kept.
 
     A protocol is editable, so an intervention row also keeps `intervention_hash`, the
     hash of the intervention it was loaded for. A row vouches only for that exact
@@ -51,7 +53,7 @@ class DemoProvenance(models.Model):
     )
     intervention_index = models.PositiveIntegerField(null=True, blank=True)
     intervention_hash = models.CharField(max_length=64, blank=True, default="")
-    kind = models.CharField(max_length=8, choices=DemoProvenanceKind.choices)
+    kind = models.CharField(max_length=9, choices=DemoProvenanceKind.choices)
     pseudonym = models.CharField(max_length=200, blank=True, default="")
     site = models.CharField(max_length=200, blank=True, default="")
     post_url = models.URLField(max_length=500, blank=True, default="")
@@ -63,8 +65,17 @@ class DemoProvenance(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(kind="sampled", note__gt="")
-                | models.Q(kind="post", post_url__gt="", snapshot_hash__gt=""),
-                name="demoprovenance_post_or_sampled",
+                | models.Q(kind="post", post_url__gt="", snapshot_hash__gt="")
+                | models.Q(
+                    kind="synthetic",
+                    note__gt="",
+                    pseudonym="",
+                    site="",
+                    post_url="",
+                    post_date__isnull=True,
+                    snapshot_hash="",
+                ),
+                name="demoprovenance_known_origin",
             ),
             models.CheckConstraint(
                 condition=models.Q(
@@ -110,12 +121,21 @@ def current_provenance(protocol: Any) -> dict[int, DemoProvenance]:
     }
 
 
+def synthetic_note(result: Any) -> str | None:
+    """The stored note of an invented demo `LabResult`; None for any other result.
+    An export carries it, because the demo banner stays on the site."""
+    row = getattr(result, "demo_provenance", None)
+    if row is None or row.kind != DemoProvenanceKind.SYNTHETIC:
+        return None
+    return str(row.note)
+
+
 @receiver(post_save, sender="protocols.Protocol")
 def drop_stale_provenance(
     sender: Any, instance: Any, created: bool, **kwargs: Any
 ) -> None:
-    """An edited, moved or removed intervention loses its demo provenance: the post or
-    the distribution vouched for the loaded value, not for what the user typed."""
+    """An edited, moved or removed intervention loses its demo provenance: the
+    row vouched for the loaded value, not for what the user typed."""
     if created:
         return
     rows = DemoProvenance.objects.filter(protocol=instance)
