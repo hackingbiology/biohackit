@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 # Every check a pull request must pass, in one command. Goes on after a failure and lists
 # what failed. `--fast` leaves out the full backend tests and the browser checks.
 set -uo pipefail
