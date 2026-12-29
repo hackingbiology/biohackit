@@ -29,7 +29,7 @@ Fabio 2026-12-01: specify (almost) everything, then build every web interface an
 - [ ] b3b (code) Staging compose (Fabio 2026-12-04: do not wait for x04 e2; after x04 e2 the single container takes over): demo mode on, `load_demo` at start, non-empty `BIOHACKIT_DEMO_PASSWORD`, the dataset and `tools/demo/` reachable in the container (the backend image context is `./backend`), a demo-only database, and the `Biomarker`/`Unit` rows the series need (Q1398). After b3c.
 
 ## TG-c Specifications (one task per module, roadmap order; ecosystem scan first if missing)
-- [ ] c05 (spec) M05 daily log, adherence, measurement planning
+- [x] c05 (spec) M05 daily log, adherence, measurement planning (`openspec/changes/m05-daily-log-measurement-planning/`, 2026-12-29; code waits for Fabio's approval of `docs/review/m05-overview.md`)
 - [ ] c06 (spec) M06 n-of-1 studies, statistics, scientific method
 - [ ] c07 (spec) M07 evidence layer and AI narration
 - [ ] c08 (spec) M08 safety guardrails
