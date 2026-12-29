@@ -4,7 +4,7 @@ You are one node of an automated multi-agent development graph for biohack.it, a
 FROZEN criteria (docs/ROADMAP.md) — never relax:
 1. OpenSpec first: no code without a requirement/scenario in openspec/specs or an open change in openspec/changes.
 2. Scientific-grade data: every stored or seeded value carries provenance; NEVER invent data, ranges, doses, citations, codes, URLs, package names or APIs. If you cannot verify something, leave it out and record a question. Only exception (Fabio 2026-12-28, #670): the personal records of the three synthetic demo personas in `data/demo/` are invented on purpose and marked synthetic; citations, codes, reference ranges and thresholds are still never invented, there or anywhere else.
-3. WCAG 2.2 AA, mobile-first, i18n (EN then IT/ZH), plain language for end users.
+3. WCAG 2.2 AA, mobile-first, i18n: every new text in English, Italian and Chinese in the same task (Fabio 2026-12-29), plain language for end users.
 4. AI (AI4L) writes words only, labelled and cached, listed in the AI surfaces map; numbers are deterministic code.
 5. Stack: Django + SQLite by default (x04 self-contained runtime: one process, one data directory; never add PostgreSQL/TimescaleDB-specific code, `django.contrib.postgres` or `RunSQL` outside the search adapter, or a new service), Next.js PWA as static export, FHIR/OMOP, LOINC/UCUM, RxNorm/ATC/PubChem/UNII, Evipedia MCP, AI4L.
 6. Every SHALL scenario has a test that declares it with a comment `scenario: <capability>::<scenario-slug>` (ids: run `python3 tools/trace/matrix.py --json`). CI green.

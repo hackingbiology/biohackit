@@ -1,0 +1,141 @@
+{
+  "id": 1,
+  "created_at": "2026-12-15T09:00:00Z",
+  "path": "/u/example-person/sheets/1",
+  "body": {
+    "schema_version": 1,
+    "made_on": "2026-12-15",
+    "time_zone": "UTC",
+    "person": "example-person",
+    "patient_label": "Example Person",
+    "note": "An invented note.",
+    "profile": {
+      "age": 50,
+      "sex": null
+    },
+    "taking": [
+      {
+        "key": "taking:1:2:0",
+        "name": "Substance A",
+        "amount": "2",
+        "unit": "unit",
+        "basis": "absolute",
+        "schedule": "every day",
+        "route": "oral",
+        "formulation": "",
+        "since": "2026-09-12",
+        "since_declared": false,
+        "protocol": {
+          "id": 1,
+          "title": "Protocol R"
+        },
+        "goals": [
+          "An invented goal"
+        ]
+      }
+    ],
+    "therapies": [],
+    "markers": [
+      {
+        "loinc_code": "0000-A",
+        "name": "Marker A",
+        "unit": "unit",
+        "status": "ok",
+        "reason": null,
+        "latest": {
+          "id": 4,
+          "report": 4,
+          "loinc_code": "0000-A",
+          "date": "2026-12-03",
+          "date_basis": "collected",
+          "value": "41",
+          "unit": "unit",
+          "reported_value": "41",
+          "reported_unit": "unit",
+          "laboratory": "Laboratory X",
+          "method": null,
+          "state": "user_confirmed",
+          "not_used": null
+        },
+        "previous": {
+          "id": 3,
+          "report": 3,
+          "loinc_code": "0000-A",
+          "date": "2026-09-01",
+          "date_basis": "collected",
+          "value": "38",
+          "unit": "unit",
+          "reported_value": "38",
+          "reported_unit": "unit",
+          "laboratory": "Laboratory X",
+          "method": null,
+          "state": "user_confirmed",
+          "not_used": null
+        },
+        "change": {
+          "laboratory": false,
+          "method": false
+        },
+        "ranges": {
+          "laboratory": {
+            "status": "above",
+            "low": "10",
+            "high": "40",
+            "unit": "unit",
+            "source": {
+              "name": "Invented source",
+              "version": "1",
+              "url": "https://example.org/invented",
+              "retrieved_at": "2026-01-01"
+            }
+          },
+          "optimal": {
+            "status": "none",
+            "reason": "no_range"
+          },
+          "safety": {
+            "status": "none",
+            "reason": "ambiguous_several_thresholds"
+          }
+        },
+        "reasons": [
+          {
+            "purpose": "safety",
+            "protocol": {
+              "id": 1,
+              "title": "Protocol R"
+            }
+          }
+        ],
+        "safety": {
+          "measured": true,
+          "days_since": 12,
+          "protocol": {
+            "id": 1,
+            "title": "Protocol R"
+          },
+          "active_since": "2026-09-12"
+        },
+        "signals": []
+      }
+    ],
+    "nutrition": null,
+    "exercise": null,
+    "alerts": "module_not_available",
+    "sources": [
+      {
+        "name": "Invented source",
+        "version": "1",
+        "url": "https://example.org/invented",
+        "retrieved_at": "2026-01-01"
+      }
+    ]
+  },
+  "withdrawn": [
+    {
+      "loinc_code": "0000-A",
+      "result": 3,
+      "state": "retracted"
+    }
+  ]
+}

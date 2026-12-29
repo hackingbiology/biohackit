@@ -31,4 +31,4 @@ The backend tests fail when a file lacks it.
 
 ## Before you write code
 
-Each piece of work has a GitHub issue and a requirement in [openspec/](openspec/). The rules that never change are in [docs/ROADMAP.md](docs/ROADMAP.md). Scientific data are never invented: every value has a source.
+Each piece of work has a GitHub issue and a requirement in [openspec/](openspec/). The rules that never change are in [docs/ROADMAP.md](docs/ROADMAP.md). Scientific data are never invented: every value has a source. The rules for people and AI agents are in [AGENTS.md](AGENTS.md).

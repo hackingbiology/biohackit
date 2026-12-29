@@ -8,7 +8,7 @@
 
 ## A. Before the code (core)
 - [ ] s1 (core) Ecosystem scan `docs/ecosystem/m09-dashboards-doctor-view.md`: charts, print to PDF, trend detection. Regenerate the ecosystem page data. Done when: the ecosystem tests pass.
-- [ ] s2 (core) Contract `openspec/contracts/m09/api.json` and `docs/contracts/m09.md` for the routes of design 5. Scenario: `series-result-is-mapped-view-models-are-not`. Done when: `tools/contracts/check.py` passes.
+- [x] s2 (core) (Done 2026-12-29.) Contract `openspec/contracts/m09/api.json` and `docs/contracts/m09.md` for the routes of design 5. Scenario: `series-result-is-mapped-view-models-are-not`. Done when: `tools/contracts/check.py` passes.
 - [ ] r1 (core) Reference data proposal `docs/research/m09-reference-data.md`: cited sources for groups, ranges, safety thresholds, a trend rule and the PhenoAge uncertainty of the markers in the demo. Each number quoted with its source, or "not found". Fabio approves before any row is stored.
 
 ## B. Backend: markers over time
@@ -36,7 +36,7 @@
 
 ## E. Pages
 Each page: axe test, entry in `frontend/e2e/routes.json` with a fixture, every state of design 6.
-- [ ] f1 Fetchers `lib/dashboard.ts`, `lib/doctor.ts` and strings. Scenario: `every-code-has-a-sentence`. After s2.
+- [ ] f1 Fetchers `lib/dashboard.ts`, `lib/doctor.ts` and strings in English, Italian and Chinese. Scenario: `every-code-has-a-sentence`. After s2.
 - [ ] f2 `/dashboard` (design 6.1) and its navigation (Q2603). Scenarios: `status-is-readable-without-colour`, `no-ai-on-the-dashboard`.
 - [ ] f2b The block "What to do first" and the adherence line (design 6.7). After b5 and f2. Done when: each row of the table in 6.7 has a test, with the empty and the more-than-five case.
 - [ ] f3 Chart and table components. Scenarios: `the-table-says-what-the-chart-says`, `the-three-ranges-stay-three-bands`, `accessible-alternative`.
@@ -53,4 +53,4 @@ Each page: axe test, entry in `frontend/e2e/routes.json` with a fixture, every s
 - [ ] g3 Demo check: every reference exists, every date is inside the persona's timeline, and each scenario without a demo record is listed by name.
 
 ## Later (not tasks)
-Wellness series on a chart;  assigned manager (M11b); alerts and safety rules (M08); literature vs observed (M07); cohort and percentile (M12); PDF file made by the server; uploaded clocks; link to a whole profile; Chinese text.
+Wellness series on a chart;  assigned manager (M11b); alerts and safety rules (M08); literature vs observed (M07); cohort and percentile (M12); PDF file made by the server; uploaded clocks; link to a whole profile.

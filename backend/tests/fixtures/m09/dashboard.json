@@ -1,0 +1,323 @@
+{
+  "person": "example-person",
+  "as_of": "2026-12-15",
+  "attention": {
+    "items": [
+      {
+        "kind": "overdue",
+        "loinc_code": "0000-A",
+        "name": "Marker A",
+        "protocol": {
+          "id": 1,
+          "title": "Protocol R"
+        },
+        "substance": "Substance A",
+        "origin": "safety_rule",
+        "active_days": 94,
+        "overdue_days": 34,
+        "value": null,
+        "unit": null,
+        "direction": null,
+        "percent": null,
+        "trend": null,
+        "source": {
+          "name": "Invented source",
+          "version": "1",
+          "url": "https://example.org/invented",
+          "retrieved_at": "2026-01-01"
+        }
+      },
+      {
+        "kind": "to_do_now",
+        "loinc_code": "0000-C",
+        "name": "Marker C",
+        "protocol": {
+          "id": 1,
+          "title": "Protocol R"
+        },
+        "substance": "Substance A",
+        "origin": "safety_rule",
+        "active_days": 94,
+        "overdue_days": null,
+        "value": null,
+        "unit": null,
+        "direction": null,
+        "percent": null,
+        "trend": null,
+        "source": {
+          "name": "Invented source",
+          "version": "1",
+          "url": "https://example.org/invented",
+          "retrieved_at": "2026-01-01"
+        }
+      }
+    ],
+    "plan_status": "ok",
+    "plan_gaps": 1
+  },
+  "headline": {
+    "kind": "coverage",
+    "age_delta": null,
+    "coverage": {
+      "groups_with_results": 2,
+      "groups": 5,
+      "newest": "2026-12-03",
+      "newest_days": 12
+    },
+    "reason": "no_clock_reading",
+    "missing": [
+      "role one",
+      "role two"
+    ]
+  },
+  "actions": [
+    {
+      "code": "add_lab_report",
+      "count": null
+    },
+    {
+      "code": "mark_today",
+      "count": null
+    },
+    {
+      "code": "confirm_results",
+      "count": 2
+    },
+    {
+      "code": "prepare_for_doctor",
+      "count": null
+    }
+  ],
+  "protocols": [
+    {
+      "id": 1,
+      "title": "Protocol R",
+      "level": "research",
+      "state": "active",
+      "active_since": "2026-09-12",
+      "paused_since": null,
+      "adherence": {
+        "status": "ok",
+        "reason": null,
+        "first": "2026-11-16",
+        "last": "2026-12-15",
+        "due": 60,
+        "marked": 56,
+        "not_marked": 4,
+        "percent": 72,
+        "band": "orange"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Protocol S",
+      "level": "medical",
+      "state": "paused",
+      "active_since": null,
+      "paused_since": "2026-10-01",
+      "adherence": null
+    }
+  ],
+  "groups_status": "ok",
+  "groups_reason": null,
+  "groups": [
+    {
+      "kind": "stored",
+      "name": "Kidney",
+      "source": {
+        "name": "Invented source",
+        "version": "1",
+        "url": "https://example.org/invented",
+        "retrieved_at": "2026-01-01"
+      },
+      "expected": 3,
+      "present": 1,
+      "newest": "2026-12-03",
+      "newest_days": 12,
+      "tiles": [
+        {
+          "loinc_code": "0000-A",
+          "name": "Marker A",
+          "unit": "unit",
+          "status": "ok",
+          "reason": null,
+          "latest": {
+            "id": 4,
+            "report": 4,
+            "loinc_code": "0000-A",
+            "date": "2026-12-03",
+            "date_basis": "collected",
+            "value": "41",
+            "unit": "unit",
+            "reported_value": "41",
+            "reported_unit": "unit",
+            "laboratory": "Laboratory X",
+            "method": null,
+            "state": "user_confirmed",
+            "not_used": null
+          },
+          "previous": {
+            "id": 3,
+            "report": 3,
+            "loinc_code": "0000-A",
+            "date": "2026-09-01",
+            "date_basis": "collected",
+            "value": "38",
+            "unit": "unit",
+            "reported_value": "38",
+            "reported_unit": "unit",
+            "laboratory": "Laboratory X",
+            "method": null,
+            "state": "user_confirmed",
+            "not_used": null
+          },
+          "change": {
+            "laboratory": false,
+            "method": false
+          },
+          "ranges": {
+            "laboratory": {
+              "status": "above",
+              "low": "10",
+              "high": "40",
+              "unit": "unit",
+              "source": {
+                "name": "Invented source",
+                "version": "1",
+                "url": "https://example.org/invented",
+                "retrieved_at": "2026-01-01"
+              }
+            },
+            "optimal": {
+              "status": "none",
+              "reason": "no_range"
+            },
+            "safety": {
+              "status": "none",
+              "reason": "ambiguous_several_thresholds"
+            }
+          },
+          "reasons": [
+            {
+              "purpose": "safety",
+              "protocol": {
+                "id": 1,
+                "title": "Protocol R"
+              }
+            }
+          ],
+          "safety": {
+            "measured": true,
+            "days_since": 12,
+            "protocol": {
+              "id": 1,
+              "title": "Protocol R"
+            },
+            "active_since": "2026-09-12"
+          },
+          "signals": []
+        },
+        {
+          "loinc_code": "0000-C",
+          "name": "Marker C",
+          "unit": "unit",
+          "status": "not_determinable",
+          "reason": "no_results",
+          "latest": null,
+          "previous": null,
+          "change": null,
+          "ranges": null,
+          "reasons": [
+            {
+              "purpose": "safety",
+              "protocol": {
+                "id": 1,
+                "title": "Protocol R"
+              }
+            }
+          ],
+          "safety": {
+            "measured": false,
+            "days_since": null,
+            "protocol": {
+              "id": 1,
+              "title": "Protocol R"
+            },
+            "active_since": "2026-09-12"
+          },
+          "signals": []
+        }
+      ]
+    },
+    {
+      "kind": "ungrouped",
+      "name": null,
+      "source": null,
+      "expected": null,
+      "present": 1,
+      "newest": "2026-12-03",
+      "newest_days": 12,
+      "tiles": [
+        {
+          "loinc_code": "0000-B",
+          "name": "Marker B",
+          "unit": "unit",
+          "status": "ok",
+          "reason": null,
+          "latest": {
+            "id": 5,
+            "report": 5,
+            "loinc_code": "0000-B",
+            "date": "2026-12-03",
+            "date_basis": "collected",
+            "value": "7",
+            "unit": "unit",
+            "reported_value": "7",
+            "reported_unit": "unit",
+            "laboratory": "Laboratory X",
+            "method": null,
+            "state": "user_confirmed",
+            "not_used": null
+          },
+          "previous": null,
+          "change": null,
+          "ranges": {
+            "laboratory": {
+              "status": "none",
+              "reason": "no_range"
+            },
+            "optimal": {
+              "status": "none",
+              "reason": "no_range"
+            },
+            "safety": {
+              "status": "none",
+              "reason": "no_range"
+            }
+          },
+          "reasons": [],
+          "safety": null,
+          "signals": []
+        }
+      ]
+    }
+  ],
+  "clocks": [],
+  "later": [
+    {
+      "code": "cohort",
+      "status": "unavailable",
+      "reason": "module_not_available"
+    },
+    {
+      "code": "percentile",
+      "status": "unavailable",
+      "reason": "module_not_available"
+    },
+    {
+      "code": "evidence",
+      "status": "unavailable",
+      "reason": "module_not_available"
+    }
+  ]
+}

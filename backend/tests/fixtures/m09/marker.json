@@ -1,0 +1,262 @@
+{
+  "person": "example-person",
+  "as_of": "2026-12-15",
+  "loinc_code": "0000-A",
+  "name": "Marker A",
+  "unit": "unit",
+  "status": "ok",
+  "reason": null,
+  "points": [
+    {
+      "result": {
+        "id": 1,
+        "report": 1,
+        "loinc_code": "0000-A",
+        "date": "2026-02-01",
+        "date_basis": "collected",
+        "value": "30",
+        "unit": "unit",
+        "reported_value": "30",
+        "reported_unit": "unit",
+        "laboratory": "Laboratory W",
+        "method": null,
+        "state": "user_confirmed",
+        "not_used": null
+      },
+      "age": 50,
+      "ranges": {
+        "laboratory": {
+          "status": "inside",
+          "low": "10",
+          "high": "40",
+          "unit": "unit",
+          "source": {
+            "name": "Invented source",
+            "version": "1",
+            "url": "https://example.org/invented",
+            "retrieved_at": "2026-01-01"
+          }
+        },
+        "optimal": {
+          "status": "none",
+          "reason": "no_range"
+        },
+        "safety": {
+          "status": "none",
+          "reason": "ambiguous_several_thresholds"
+        }
+      },
+      "change": null,
+      "active": []
+    },
+    {
+      "result": {
+        "id": 2,
+        "report": 2,
+        "loinc_code": "0000-A",
+        "date": "2026-06-01",
+        "date_basis": "collected",
+        "value": "35",
+        "unit": "unit",
+        "reported_value": "35",
+        "reported_unit": "unit",
+        "laboratory": "Laboratory X",
+        "method": null,
+        "state": "user_confirmed",
+        "not_used": null
+      },
+      "age": 50,
+      "ranges": {
+        "laboratory": {
+          "status": "inside",
+          "low": "10",
+          "high": "40",
+          "unit": "unit",
+          "source": {
+            "name": "Invented source",
+            "version": "1",
+            "url": "https://example.org/invented",
+            "retrieved_at": "2026-01-01"
+          }
+        },
+        "optimal": {
+          "status": "none",
+          "reason": "no_range"
+        },
+        "safety": {
+          "status": "none",
+          "reason": "ambiguous_several_thresholds"
+        }
+      },
+      "change": {
+        "laboratory": true,
+        "method": false
+      },
+      "active": []
+    },
+    {
+      "result": {
+        "id": 3,
+        "report": 3,
+        "loinc_code": "0000-A",
+        "date": "2026-09-20",
+        "date_basis": "collected",
+        "value": "38",
+        "unit": "unit",
+        "reported_value": "38",
+        "reported_unit": "unit",
+        "laboratory": "Laboratory X",
+        "method": null,
+        "state": "user_confirmed",
+        "not_used": null
+      },
+      "age": 50,
+      "ranges": {
+        "laboratory": {
+          "status": "inside",
+          "low": "10",
+          "high": "40",
+          "unit": "unit",
+          "source": {
+            "name": "Invented source",
+            "version": "1",
+            "url": "https://example.org/invented",
+            "retrieved_at": "2026-01-01"
+          }
+        },
+        "optimal": {
+          "status": "none",
+          "reason": "no_range"
+        },
+        "safety": {
+          "status": "none",
+          "reason": "ambiguous_several_thresholds"
+        }
+      },
+      "change": {
+        "laboratory": false,
+        "method": false
+      },
+      "active": [
+        "s1"
+      ]
+    },
+    {
+      "result": {
+        "id": 4,
+        "report": 4,
+        "loinc_code": "0000-A",
+        "date": "2026-12-03",
+        "date_basis": "collected",
+        "value": "41",
+        "unit": "unit",
+        "reported_value": "41",
+        "reported_unit": "unit",
+        "laboratory": "Laboratory X",
+        "method": null,
+        "state": "user_confirmed",
+        "not_used": null
+      },
+      "age": 50,
+      "ranges": {
+        "laboratory": {
+          "status": "above",
+          "low": "10",
+          "high": "40",
+          "unit": "unit",
+          "source": {
+            "name": "Invented source",
+            "version": "1",
+            "url": "https://example.org/invented",
+            "retrieved_at": "2026-01-01"
+          }
+        },
+        "optimal": {
+          "status": "none",
+          "reason": "no_range"
+        },
+        "safety": {
+          "status": "none",
+          "reason": "ambiguous_several_thresholds"
+        }
+      },
+      "change": {
+        "laboratory": false,
+        "method": false
+      },
+      "active": [
+        "s2"
+      ]
+    }
+  ],
+  "not_used": [
+    {
+      "id": 9,
+      "report": 9,
+      "loinc_code": "0000-A",
+      "date": "2026-07-01",
+      "date_basis": "collected",
+      "value": "99",
+      "unit": "unit",
+      "reported_value": "99",
+      "reported_unit": "unit",
+      "laboratory": "Laboratory X",
+      "method": null,
+      "state": "retracted",
+      "not_used": "retracted"
+    }
+  ],
+  "spans": [
+    {
+      "id": "s1",
+      "kind": "intervention",
+      "name": "Substance A",
+      "amount": "1",
+      "unit": "unit",
+      "basis": "absolute",
+      "protocol": {
+        "id": 1,
+        "title": "Protocol R"
+      },
+      "version": 1,
+      "start": "2026-09-12",
+      "start_declared": false,
+      "end": "2026-10-10"
+    },
+    {
+      "id": "s2",
+      "kind": "intervention",
+      "name": "Substance A",
+      "amount": "2",
+      "unit": "unit",
+      "basis": "absolute",
+      "protocol": {
+        "id": 1,
+        "title": "Protocol R"
+      },
+      "version": 2,
+      "start": "2026-10-10",
+      "start_declared": false,
+      "end": null
+    }
+  ],
+  "trend": {
+    "status": "not_determinable",
+    "reason": "no_rule",
+    "points": 3,
+    "points_needed": 3,
+    "days": 185,
+    "days_needed": null,
+    "result": null
+  },
+  "signals": [],
+  "reasons": [
+    {
+      "purpose": "safety",
+      "protocol": {
+        "id": 1,
+        "title": "Protocol R"
+      }
+    }
+  ]
+}

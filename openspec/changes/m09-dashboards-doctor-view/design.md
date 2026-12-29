@@ -171,7 +171,7 @@ Kidney: 2 of 3 markers, newest 12 days ago
 ```
 
 ## 7. Accessibility and language
-WCAG 2.2 AA. The chart is a `figure` with the summary sentence as its name; nothing exists only in the chart or only as colour; targets use `min-h-11`. Every route passes the mobile gate at 320, 375 and 768 px. English is complete. Italian is complete for the sheet (Q2604). Other text falls back to English with `lang="en"`.
+WCAG 2.2 AA. The chart is a `figure` with the summary sentence as its name; nothing exists only in the chart or only as colour; targets use `min-h-11`. Every route passes the mobile gate at 320, 375 and 768 px. Every text is complete in English, Italian and Chinese (Fabio 2026-12-29); the words of section 6 are the English ones.
 
 ## 8. Demo data
 Uses the three synthetic personas of x05 b3c. Task g1 adds only what this module needs.

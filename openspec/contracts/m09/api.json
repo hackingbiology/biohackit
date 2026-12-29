@@ -1,0 +1,2904 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it M09 API: dashboards and doctor view",
+    "version": "1",
+    "description": "Written before the code (task s2): the code follows this file, and a change goes here first. Rules: openspec/changes/m09-dashboards-doctor-view/design.md, sections 1 to 5. The API sends codes, never sentences; the pages hold the words. Every decimal is text. Notes: docs/contracts/m09.md. Format: docs/CONTRACTS.md."
+  },
+  "paths": {
+    "/api/dashboard/": {
+      "get": {
+        "summary": "The dashboard of the signed-in person.",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/dashboard/biomarkers/{loinc_code}/": {
+      "get": {
+        "summary": "One marker over time. 404 only for a code that is not in the registry; without results the answer is 200 with `no_results`.",
+        "parameters": [
+          {
+            "name": "loinc_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "LOINC code of the analyte.",
+              "x-coded": true,
+              "x-code-system": "http://loinc.org"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Marker"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/dashboard/clocks/": {
+      "get": {
+        "summary": "Readings of the biological clocks.",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clocks"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/public/people/{display_name}/dashboard/": {
+      "get": {
+        "summary": "The dashboard of a person; `actions` is empty and drafts are left out. Public: no session is read, no cookie is set.",
+        "parameters": [
+          {
+            "name": "display_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NoSuchPage"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/public/people/{display_name}/biomarkers/{loinc_code}/": {
+      "get": {
+        "summary": "One marker of a person. Public: no session is read, no cookie is set.",
+        "parameters": [
+          {
+            "name": "display_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "loinc_code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "LOINC code of the analyte.",
+              "x-coded": true,
+              "x-code-system": "http://loinc.org"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Marker"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NoSuchPage"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/public/people/{display_name}/clocks/": {
+      "get": {
+        "summary": "The clocks of a person. Public: no session is read, no cookie is set.",
+        "parameters": [
+          {
+            "name": "display_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Clocks"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NoSuchPage"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/public/people/{display_name}/sheets/": {
+      "get": {
+        "summary": "The saved sheets of a person. Public: no session is read, no cookie is set.",
+        "parameters": [
+          {
+            "name": "display_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetList"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NoSuchPage"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/public/people/{display_name}/sheets/{id}/": {
+      "get": {
+        "summary": "One saved sheet, the same body the owner reads. Public: no session is read, no cookie is set.",
+        "parameters": [
+          {
+            "name": "display_name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NoSuchPage"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/doctor-sheets/options/": {
+      "get": {
+        "summary": "What can be put on a sheet.",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetOptions"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/doctor-sheets/preview/": {
+      "post": {
+        "summary": "The sheet as it would be saved. Nothing is stored.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetBody"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetRefused"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/doctor-sheets/": {
+      "get": {
+        "summary": "The person's saved sheets.",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "post": {
+        "summary": "Save a sheet.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheetRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetRefused"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "409": {
+            "description": "The limit is reached.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetLimit"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/doctor-sheets/{id}/": {
+      "get": {
+        "summary": "One saved sheet.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sheet"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a sheet; its public address answers 404 from then on.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "No valid sign-in.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthError"
+            }
+          }
+        }
+      },
+      "CsrfRefused": {
+        "description": "Signed in by browser session without a CSRF token.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such row for this person; another person's row gets the same answer.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NoSuchPage": {
+        "description": "Unknown name, a person who has not accepted that their data are public, or a missing row: one body for all.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Throttled": {
+        "description": "Over the rate limit of the route.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "One message.",
+        "x-mapping": "none",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthError": {
+        "type": "object",
+        "description": "No valid sign-in. Other keys may be present.",
+        "x-mapping": "none",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "SheetRefused": {
+        "type": "object",
+        "description": "The first problem found. `code`: `not_an_object`, `unknown_key` (a key the body does not know), `unknown_selection` (`key` names it), `empty_selection`, `too_long` (`key` names the field), `wrong_type`.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "key",
+          "detail"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "not_an_object",
+              "unknown_key",
+              "unknown_selection",
+              "empty_selection",
+              "too_long",
+              "wrong_type"
+            ]
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The refused key or field; null when there is none."
+          },
+          "detail": {
+            "type": "string",
+            "description": "For developers; the page shows its own sentence for `code`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetLimit": {
+        "type": "object",
+        "description": "The person already has the maximum number of sheets.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "maximum"
+        ],
+        "properties": {
+          "code": {
+            "const": "too_many_sheets"
+          },
+          "maximum": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Source": {
+        "type": "object",
+        "description": "Where a stored reference comes from.",
+        "x-mapping": "none",
+        "required": [
+          "name",
+          "version",
+          "url",
+          "retrieved_at"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProtocolRef": {
+        "type": "object",
+        "description": "A protocol, by id and title.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RangeFound": {
+        "type": "object",
+        "description": "A stored range with its source, and where the value stands. `not_comparable`: the value is not in the analyte's unit.",
+        "x-mapping": "none",
+        "required": [
+          "status",
+          "low",
+          "high",
+          "unit",
+          "source"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "inside",
+              "above",
+              "below",
+              "not_comparable"
+            ]
+          },
+          "low": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: no lower limit."
+          },
+          "high": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: no upper limit."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RangeAbsent": {
+        "type": "object",
+        "description": "No range can be shown.",
+        "x-mapping": "none",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "const": "none"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_range",
+              "ambiguous_several_thresholds",
+              "no_birth_date",
+              "no_sex"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Ranges": {
+        "type": "object",
+        "description": "The three ranges, always separate and never merged into one verdict.",
+        "x-mapping": "none",
+        "required": [
+          "laboratory",
+          "optimal",
+          "safety"
+        ],
+        "properties": {
+          "laboratory": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RangeFound"
+              },
+              {
+                "$ref": "#/components/schemas/RangeAbsent"
+              }
+            ]
+          },
+          "optimal": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RangeFound"
+              },
+              {
+                "$ref": "#/components/schemas/RangeAbsent"
+              }
+            ]
+          },
+          "safety": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RangeFound"
+              },
+              {
+                "$ref": "#/components/schemas/RangeAbsent"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Result": {
+        "type": "object",
+        "description": "One stored lab result. FHIR and OMOP mapping as stated for LabResult in the M02 contract (docs/fhir/lab-report-mapping.md, docs/omop/measurement-mapping.md).",
+        "x-fhir": "Observation",
+        "x-omop": "MEASUREMENT",
+        "required": [
+          "id",
+          "report",
+          "loinc_code",
+          "date",
+          "date_basis",
+          "value",
+          "unit",
+          "reported_value",
+          "reported_unit",
+          "laboratory",
+          "method",
+          "state",
+          "not_used"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "report": {
+            "type": "integer",
+            "description": "Id of the lab report."
+          },
+          "loinc_code": {
+            "type": "string",
+            "description": "LOINC code of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`collected_at`, else `reported_at`; null when the result has neither (design D8).",
+            "format": "date"
+          },
+          "date_basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "collected",
+              "reported",
+              null
+            ],
+            "description": "Which of the two `date` is."
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "In the analyte's unit; null when it cannot be given in it."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          },
+          "reported_value": {
+            "type": "string",
+            "description": "As the laboratory wrote it, `<` and `>` included."
+          },
+          "reported_unit": {
+            "type": "string",
+            "description": "As the laboratory wrote it; not a checked code."
+          },
+          "laboratory": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: not stated."
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: not stated."
+          },
+          "state": {
+            "type": "string",
+            "description": "Validation state of the result.",
+            "enum": [
+              "entered",
+              "user_confirmed",
+              "source_verified",
+              "disputed",
+              "retracted"
+            ]
+          },
+          "not_used": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "retracted",
+              "disputed",
+              "no_dated_result",
+              "no_value_in_analyte_unit",
+              null
+            ],
+            "description": "Why the result is listed but not used; null when it is used."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Change": {
+        "type": "object",
+        "description": "What differs from the point before. \"Not stated\" counts as a value.",
+        "x-mapping": "none",
+        "required": [
+          "laboratory",
+          "method"
+        ],
+        "properties": {
+          "laboratory": {
+            "type": "boolean"
+          },
+          "method": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Point": {
+        "type": "object",
+        "description": "A result that is used, with the ranges that applied at its date.",
+        "x-mapping": "none",
+        "required": [
+          "result",
+          "age",
+          "ranges",
+          "change",
+          "active"
+        ],
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          },
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Completed years at that date; null without a birth date."
+          },
+          "ranges": {
+            "$ref": "#/components/schemas/Ranges"
+          },
+          "change": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Change"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "`id` of a span that covers this date."
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Span": {
+        "type": "object",
+        "description": "A time in which an intervention or a therapy was active. OMOP mapping as stated in docs/omop/drug-exposure-mapping.md, without the end, which that document does not map.",
+        "x-omop": "DRUG_EXPOSURE",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "amount",
+          "unit",
+          "basis",
+          "protocol",
+          "version",
+          "start",
+          "start_declared",
+          "end"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique inside this answer only."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "intervention",
+              "therapy"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "description": "Empty: none."
+          },
+          "unit": {
+            "type": "string",
+            "description": "As the owner typed it; not a checked code."
+          },
+          "basis": {
+            "type": "string",
+            "description": "A dose per body weight stays per body weight.",
+            "enum": [
+              "absolute",
+              "per_body_weight"
+            ]
+          },
+          "protocol": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProtocolRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Version of the protocol; null for a therapy."
+          },
+          "start": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "start_declared": {
+            "type": "boolean",
+            "description": "True: the start is before tracking began and is declared by the owner."
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: still active.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TrendResult": {
+        "type": "object",
+        "description": "Least squares over the points used. `raised`: the rule's threshold is passed. Slope and jump are null when the rule does not ask for them.",
+        "x-mapping": "none",
+        "required": [
+          "raised",
+          "slope",
+          "slope_unit",
+          "r_squared",
+          "standard_error",
+          "jump",
+          "jump_basis",
+          "source"
+        ],
+        "properties": {
+          "raised": {
+            "type": "boolean"
+          },
+          "slope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per 365 days, in `slope_unit`."
+          },
+          "slope_unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "analyte_unit_per_365_days",
+              "fraction_of_mean_per_365_days",
+              null
+            ],
+            "description": "The basis of the rule."
+          },
+          "r_squared": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact decimal, as text."
+          },
+          "standard_error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact decimal, as text."
+          },
+          "jump": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Latest value minus the one before, on the basis of the rule."
+          },
+          "jump_basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "analyte_unit",
+              "fraction_of_previous_value",
+              null
+            ],
+            "description": "The basis of the rule."
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Trend": {
+        "type": "object",
+        "description": "`reason`: `no_rule`, `insufficient_points` or `insufficient_span`. Only the latest run of results with one laboratory and one method is used.",
+        "x-mapping": "none",
+        "required": [
+          "status",
+          "reason",
+          "points",
+          "points_needed",
+          "days",
+          "days_needed",
+          "result"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "not_determinable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_rule",
+              "insufficient_points",
+              "insufficient_span",
+              null
+            ],
+            "description": "Null when `status` is `ok`."
+          },
+          "points": {
+            "type": "integer",
+            "description": "Results in the latest run."
+          },
+          "points_needed": {
+            "type": "integer",
+            "description": "Never under 3."
+          },
+          "days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Days the run covers."
+          },
+          "days_needed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Null: the rule asks for none."
+          },
+          "result": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrendResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Signal": {
+        "type": "object",
+        "description": "A fact calculated from stored results and a stored, cited reference. It has no life cycle.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "direction",
+          "source"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "critical_value",
+              "sustained_trend",
+              "sudden_jump"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "above",
+              "below"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Reason": {
+        "type": "object",
+        "description": "Why a marker is followed: a measure of an active or paused protocol. Never typed, never AI.",
+        "x-mapping": "none",
+        "required": [
+          "purpose",
+          "protocol"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "efficacy",
+              "safety",
+              "baseline"
+            ]
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/ProtocolRef"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SafetyMarker": {
+        "type": "object",
+        "description": "Facts on a marker followed for safety. \"Overdue\" is never derived from them.",
+        "x-mapping": "none",
+        "required": [
+          "measured",
+          "days_since",
+          "protocol",
+          "active_since"
+        ],
+        "properties": {
+          "measured": {
+            "type": "boolean"
+          },
+          "days_since": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Days since the last result; null when never measured."
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/ProtocolRef"
+          },
+          "active_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Since when that protocol is active; null when it is paused.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Tile": {
+        "type": "object",
+        "description": "One marker on the dashboard. `latest` and `previous` are two facts: no arrow, no percentage.",
+        "x-mapping": "none",
+        "required": [
+          "loinc_code",
+          "name",
+          "unit",
+          "status",
+          "reason",
+          "latest",
+          "previous",
+          "change",
+          "ranges",
+          "reasons",
+          "safety",
+          "signals"
+        ],
+        "properties": {
+          "loinc_code": {
+            "type": "string",
+            "description": "LOINC code of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          },
+          "status": {
+            "type": "string",
+            "description": "`not_determinable`: data or a cited reference is missing. `unavailable`: the module is not built. Design D5.",
+            "enum": [
+              "ok",
+              "not_determinable",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A code of design section 4 when `status` is not `ok`; null otherwise. Never a sentence."
+          },
+          "latest": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Result"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "change": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Change"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ranges": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Ranges"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            }
+          },
+          "safety": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SafetyMarker"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Group": {
+        "type": "object",
+        "description": "A stored group, or the markers that are in none (`kind` `ungrouped`; `name`, `source` and `expected` are null). In the order to show them, tiles included.",
+        "x-mapping": "none",
+        "required": [
+          "kind",
+          "name",
+          "source",
+          "expected",
+          "present",
+          "newest",
+          "newest_days",
+          "tiles"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "ungrouped"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Markers the group expects."
+          },
+          "present": {
+            "type": "integer",
+            "description": "Markers with at least one result."
+          },
+          "newest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Date of the newest result.",
+            "format": "date"
+          },
+          "newest_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Days since then."
+          },
+          "tiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tile"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Coverage": {
+        "type": "object",
+        "description": "How much is there.",
+        "x-mapping": "none",
+        "required": [
+          "groups_with_results",
+          "groups",
+          "newest",
+          "newest_days"
+        ],
+        "properties": {
+          "groups_with_results": {
+            "type": "integer"
+          },
+          "groups": {
+            "type": "integer"
+          },
+          "newest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "newest_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgeDelta": {
+        "type": "object",
+        "description": "A biological clock compared with the age. Only with a cited uncertainty.",
+        "x-mapping": "none",
+        "required": [
+          "delta_years",
+          "half_width_years",
+          "meaning",
+          "clock",
+          "laboratory",
+          "date",
+          "source"
+        ],
+        "properties": {
+          "delta_years": {
+            "type": "string",
+            "description": "Exact decimal, as text; negative when younger."
+          },
+          "half_width_years": {
+            "type": "string",
+            "description": "Exact decimal, as text."
+          },
+          "meaning": {
+            "type": "string",
+            "description": "What the source says the interval is."
+          },
+          "clock": {
+            "type": "string"
+          },
+          "laboratory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Headline": {
+        "type": "object",
+        "description": "`age_delta` when it can be given, else `coverage` is the headline and `reason` says why. `coverage` is always there.",
+        "x-mapping": "none",
+        "required": [
+          "kind",
+          "age_delta",
+          "coverage",
+          "reason",
+          "missing"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "age_delta",
+              "coverage"
+            ]
+          },
+          "age_delta": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgeDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A code of design section 4 when `status` is not `ok`; null otherwise. Never a sentence."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Role of an input the clock lacks."
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Action": {
+        "type": "object",
+        "description": "A quick action. An empty list in every public answer.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "count"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "add_lab_report",
+              "import_csv",
+              "describe_protocol",
+              "mark_today",
+              "confirm_results",
+              "prepare_for_doctor"
+            ]
+          },
+          "count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Results to confirm, for `confirm_results`; null otherwise."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Adherence": {
+        "type": "object",
+        "description": "From M05, over the last 30 days. `unavailable` with `module_not_available` until M05 is there: then every other field is null.",
+        "x-mapping": "none",
+        "required": [
+          "status",
+          "reason",
+          "first",
+          "last",
+          "due",
+          "marked",
+          "not_marked",
+          "percent",
+          "band"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "module_not_available",
+              null
+            ]
+          },
+          "first": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "last": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "due": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "marked": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "not_marked": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole number; null when nothing is marked."
+          },
+          "band": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "green",
+              "orange",
+              "red",
+              "too_few_marks",
+              null
+            ],
+            "description": "Shown as On track, Slipping, Off track; null when nothing is marked."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProtocolLine": {
+        "type": "object",
+        "description": "A protocol of the person. A draft is in the owner's answer only.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "title",
+          "level",
+          "state",
+          "active_since",
+          "paused_since",
+          "adherence"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "description": "Empty until the owner chooses.",
+            "enum": [
+              "",
+              "medical",
+              "research"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "active",
+              "paused"
+            ]
+          },
+          "active_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "paused_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "adherence": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Adherence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "AttentionItem": {
+        "type": "object",
+        "description": "One card of \"What to do first\". Fields that do not belong to the `kind` are null.",
+        "x-mapping": "none",
+        "required": [
+          "kind",
+          "loinc_code",
+          "name",
+          "protocol",
+          "substance",
+          "origin",
+          "active_days",
+          "overdue_days",
+          "value",
+          "unit",
+          "direction",
+          "percent",
+          "trend",
+          "source"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "critical_value",
+              "overdue",
+              "to_do_now",
+              "off_track",
+              "sustained_trend",
+              "sudden_jump"
+            ]
+          },
+          "loinc_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "LOINC code of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Name of the marker."
+          },
+          "protocol": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProtocolRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "substance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "For `overdue` and `to_do_now`: the substance that asks for the test; null for the Safety Core or a declared test."
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "safety_rule",
+              "safety_core",
+              "declared",
+              "own_marks",
+              "stored_reference",
+              null
+            ],
+            "description": "Where the card comes from."
+          },
+          "active_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Days the substance has been active."
+          },
+          "overdue_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact decimal, as text."
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          },
+          "direction": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "above",
+              "below",
+              null
+            ]
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "trend": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrendResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Attention": {
+        "type": "object",
+        "description": "The first block, already in the order to show. An empty list never means that everything is fine: read `plan_status` and `plan_gaps`.",
+        "x-mapping": "none",
+        "required": [
+          "items",
+          "plan_status",
+          "plan_gaps"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionItem"
+            }
+          },
+          "plan_status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ]
+          },
+          "plan_gaps": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Things the plan could not check; null when the plan is unavailable."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClockInput": {
+        "type": "object",
+        "description": "A stored result a clock used.",
+        "x-mapping": "none",
+        "required": [
+          "role",
+          "loinc_code",
+          "result",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "loinc_code": {
+            "type": "string",
+            "description": "LOINC code of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "result": {
+            "type": "integer",
+            "description": "Id of the result."
+          },
+          "value": {
+            "type": "string",
+            "description": "Exact decimal, as text."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ClockReading": {
+        "type": "object",
+        "description": "One reading of one clock. `age_delta` is null without a birth date or a cited uncertainty; `reason` says which.",
+        "x-mapping": "none",
+        "required": [
+          "clock",
+          "constants_version",
+          "laboratory",
+          "date",
+          "years",
+          "age",
+          "age_delta",
+          "reason",
+          "inputs"
+        ],
+        "properties": {
+          "clock": {
+            "type": "string"
+          },
+          "constants_version": {
+            "type": "string"
+          },
+          "laboratory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "years": {
+            "type": "string",
+            "description": "Exact decimal, as text."
+          },
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Completed years at that date."
+          },
+          "age_delta": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AgeDelta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A code of design section 4 when `status` is not `ok`; null otherwise. Never a sentence."
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClockInput"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Clocks": {
+        "type": "object",
+        "description": "The page of the clocks, newest reading first.",
+        "x-mapping": "none",
+        "required": [
+          "person",
+          "status",
+          "reason",
+          "missing",
+          "readings"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Public name of the person the data belong to. No user id is ever sent."
+          },
+          "status": {
+            "type": "string",
+            "description": "`not_determinable`: data or a cited reference is missing. `unavailable`: the module is not built. Design D5.",
+            "enum": [
+              "ok",
+              "not_determinable",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A code of design section 4 when `status` is not `ok`; null otherwise. Never a sentence."
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Role of an input that is missing."
+            }
+          },
+          "readings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClockReading"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "LaterPart": {
+        "type": "object",
+        "description": "A part whose module is not built.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "cohort",
+              "percentile",
+              "evidence"
+            ]
+          },
+          "status": {
+            "const": "unavailable"
+          },
+          "reason": {
+            "const": "module_not_available"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Dashboard": {
+        "type": "object",
+        "description": "The whole first page.",
+        "x-mapping": "none",
+        "required": [
+          "person",
+          "as_of",
+          "attention",
+          "headline",
+          "actions",
+          "protocols",
+          "groups_status",
+          "groups_reason",
+          "groups",
+          "clocks",
+          "later"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Public name of the person the data belong to. No user id is ever sent."
+          },
+          "as_of": {
+            "type": "string",
+            "description": "Day of the server, UTC, every \"days\" in the answer counts to.",
+            "format": "date"
+          },
+          "attention": {
+            "$ref": "#/components/schemas/Attention"
+          },
+          "headline": {
+            "$ref": "#/components/schemas/Headline"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            }
+          },
+          "protocols": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProtocolLine"
+            }
+          },
+          "groups_status": {
+            "type": "string",
+            "description": "`not_determinable`: data or a cited reference is missing. `unavailable`: the module is not built. Design D5.",
+            "enum": [
+              "ok",
+              "not_determinable",
+              "unavailable"
+            ]
+          },
+          "groups_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "no_groups_defined",
+              null
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            }
+          },
+          "clocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClockReading"
+            }
+          },
+          "later": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LaterPart"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Marker": {
+        "type": "object",
+        "description": "The page of one marker. `points`: results that are used, oldest first. `not_used`: the others, newest first.",
+        "x-mapping": "none",
+        "required": [
+          "person",
+          "as_of",
+          "loinc_code",
+          "name",
+          "unit",
+          "status",
+          "reason",
+          "points",
+          "not_used",
+          "spans",
+          "trend",
+          "signals",
+          "reasons"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Public name of the person the data belong to. No user id is ever sent."
+          },
+          "as_of": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "loinc_code": {
+            "type": "string",
+            "description": "LOINC code of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          },
+          "status": {
+            "type": "string",
+            "description": "`not_determinable`: data or a cited reference is missing. `unavailable`: the module is not built. Design D5.",
+            "enum": [
+              "ok",
+              "not_determinable",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A code of design section 4 when `status` is not `ok`; null otherwise. Never a sentence."
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "not_used": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Result"
+            }
+          },
+          "spans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Span"
+            }
+          },
+          "trend": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Option": {
+        "type": "object",
+        "description": "Something that can be put on a sheet.",
+        "x-mapping": "none",
+        "required": [
+          "key",
+          "name",
+          "detail",
+          "default"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Selection key, design section 5."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null for a fixed key; the page has its own word for it."
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Dose, or protocol title; null when none."
+          },
+          "default": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetOptions": {
+        "type": "object",
+        "description": "Everything that can be chosen, with the default choice.",
+        "x-mapping": "none",
+        "required": [
+          "taking",
+          "therapies",
+          "markers",
+          "profile",
+          "sections",
+          "sheets",
+          "maximum",
+          "patient_label_max",
+          "note_max"
+        ],
+        "properties": {
+          "taking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "therapies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "profile": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            }
+          },
+          "sheets": {
+            "type": "integer",
+            "description": "Sheets already saved."
+          },
+          "maximum": {
+            "type": "integer",
+            "description": "Sheets a person can have."
+          },
+          "patient_label_max": {
+            "type": "integer"
+          },
+          "note_max": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetRequest": {
+        "type": "object",
+        "description": "What the client may send: the choice, a name and a note. Never a value.",
+        "x-mapping": "none",
+        "required": [
+          "selection",
+          "patient_label",
+          "note"
+        ],
+        "properties": {
+          "selection": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "patient_label": {
+            "type": "string",
+            "description": "Empty: none."
+          },
+          "note": {
+            "type": "string",
+            "description": "Empty: none."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetIntervention": {
+        "type": "object",
+        "description": "Something the person takes, as in the protocol version in effect.",
+        "x-mapping": "none",
+        "required": [
+          "key",
+          "name",
+          "amount",
+          "unit",
+          "basis",
+          "schedule",
+          "route",
+          "formulation",
+          "since",
+          "since_declared",
+          "protocol",
+          "goals"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "absolute",
+              "per_body_weight"
+            ]
+          },
+          "schedule": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          },
+          "formulation": {
+            "type": "string"
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "since_declared": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "$ref": "#/components/schemas/ProtocolRef"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetTherapyValue": {
+        "type": "object",
+        "description": "A parameter as stored.",
+        "x-mapping": "none",
+        "required": [
+          "name",
+          "value",
+          "unit"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetTherapy": {
+        "type": "object",
+        "description": "A therapy the person has set up.",
+        "x-mapping": "none",
+        "required": [
+          "key",
+          "name",
+          "since",
+          "values"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetTherapyValue"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetProfile": {
+        "type": "object",
+        "description": "Age and sex on the day of the sheet. Never the date of birth.",
+        "x-mapping": "none",
+        "required": [
+          "age",
+          "sex"
+        ],
+        "properties": {
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "As in the profile (M00 contract)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetNutrition": {
+        "type": "object",
+        "description": "The plan as declared (values of the M04 contract); all null when nothing is recorded.",
+        "x-mapping": "none",
+        "required": [
+          "pattern",
+          "window_start",
+          "window_end",
+          "carbohydrate",
+          "protein",
+          "fat"
+        ],
+        "properties": {
+          "pattern": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "window_start": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "window_end": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "carbohydrate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact decimal, as text."
+          },
+          "protein": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact decimal, as text."
+          },
+          "fat": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Exact decimal, as text."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetExercise": {
+        "type": "object",
+        "description": "The kinds of exercise declared (values of the M04 contract).",
+        "x-mapping": "none",
+        "required": [
+          "activities"
+        ],
+        "properties": {
+          "activities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetBody": {
+        "type": "object",
+        "description": "The content, fixed when the sheet is saved. A section that was not chosen is null; one chosen without data is an empty list.",
+        "x-mapping": "none",
+        "required": [
+          "schema_version",
+          "made_on",
+          "time_zone",
+          "person",
+          "patient_label",
+          "note",
+          "profile",
+          "taking",
+          "therapies",
+          "markers",
+          "nutrition",
+          "exercise",
+          "alerts",
+          "sources"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer"
+          },
+          "made_on": {
+            "type": "string",
+            "description": "YYYY-MM-DD.",
+            "format": "date"
+          },
+          "time_zone": {
+            "const": "UTC"
+          },
+          "person": {
+            "type": "string",
+            "description": "Public name of the person the data belong to. No user id is ever sent."
+          },
+          "patient_label": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taking": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SheetIntervention"
+            }
+          },
+          "therapies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SheetTherapy"
+            }
+          },
+          "markers": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Tile"
+            }
+          },
+          "nutrition": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetNutrition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exercise": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SheetExercise"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alerts": {
+            "const": "module_not_available"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Withdrawn": {
+        "type": "object",
+        "description": "A result of the sheet that the owner withdrew or marked as wrong later. The sheet itself does not change.",
+        "x-mapping": "none",
+        "required": [
+          "loinc_code",
+          "result",
+          "state"
+        ],
+        "properties": {
+          "loinc_code": {
+            "type": "string",
+            "description": "LOINC code of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "result": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "disputed",
+              "retracted"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Sheet": {
+        "type": "object",
+        "description": "A saved sheet. The owner and everybody else read the same body.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "created_at",
+          "path",
+          "body",
+          "withdrawn"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "path": {
+            "type": "string",
+            "description": "Public address on the site: `/u/<name>/sheets/<id>`."
+          },
+          "body": {
+            "$ref": "#/components/schemas/SheetBody"
+          },
+          "withdrawn": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Withdrawn"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetLine": {
+        "type": "object",
+        "description": "A saved sheet in a list.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "created_at",
+          "patient_label",
+          "path"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "patient_label": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SheetList": {
+        "type": "object",
+        "description": "Newest first.",
+        "x-mapping": "none",
+        "required": [
+          "sheets",
+          "maximum"
+        ],
+        "properties": {
+          "sheets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SheetLine"
+            }
+          },
+          "maximum": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}
