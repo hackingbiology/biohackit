@@ -73,7 +73,7 @@ Registers part D1c: docs/spec-discovery/specs-html.md (sections 15–27)
 - [ ] Implement "Quick actions on the dashboard"
 - [ ] Implement "Trend alerts"
 - [ ] Implement "Intervention timeline overlaid on biomarker chart"
-- [ ] Implement "Time-limited password-protected sharing link"
+- [ ] Implement "Sharing link that needs no account"
 
 ## genomics
 - [ ] Implement "Import of consumer DNA test files"

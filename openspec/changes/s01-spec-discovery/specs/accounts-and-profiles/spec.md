@@ -29,16 +29,16 @@ The system SHALL let a user delete their account and personal data, and SHALL st
 - **AND** the system links the choice to the consent model in analytics-and-open-data
 
 ### Requirement: Consent to public-by-default is explicit and revocable
-The system SHALL record one explicit consent to the public-by-default posture at onboarding, SHALL keep per-item withholding available, and SHALL let the user revoke that consent or withhold or unpublish any item at any time. This refines, and does not replace, the public-by-default requirement. (Source: docs/hackingbiology-project-spec.md § 7 Dati, privacy; the default-private part of that source is superseded, see QUESTIONS.md Q21.)
+The system SHALL record one explicit consent to the public posture at onboarding, before any personal datum is stored, SHALL offer no option to hide a single item (Fabio 2026-12-29, Q2608), and SHALL let the user revoke that consent, which closes the public pages at once and offers export and erasure of the data (Q2611). This refines, and does not replace, the public-by-default requirement. (Source: docs/hackingbiology-project-spec.md § 7 Dati, privacy; the default-private part of that source is superseded, see QUESTIONS.md Q21.)
 
 #### Scenario: Onboarding consent is recorded
 - **WHEN** a user completes onboarding
 - **THEN** the system stores the user's consent to public-by-default sharing with the time it was given
-- **AND** the system explains in plain language that items can be withheld individually
+- **AND** the system explains in plain language that everything recorded is public and that a single item cannot be hidden
 
 #### Scenario: Revocation withdraws the item
-- **WHEN** a user revokes consent or withholds an item
-- **THEN** the item is removed from the instance's public pages and from later public snapshots
+- **WHEN** a user revokes consent or deletes an item
+- **THEN** the person's pages, or the item, are removed from the instance's public pages and from later public snapshots
 - **AND** the system states that copies already cloned by others are outside its control (see Q21)
 
 ### Requirement: Lifestyle context cards

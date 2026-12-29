@@ -34,27 +34,10 @@ The system SHALL draw the person's interventions (supplements, drugs, therapies)
 - **WHEN** a user cannot see the chart
 - **THEN** a table lists each measurement with the interventions active on that date
 
-### Requirement: Time-limited password-protected sharing link
-The system SHALL let a user create a sharing link for their profile or doctor sheet that expires and is protected by a password, usable without an account for the recipient, and revocable at any time. (Source: docs/getbased-reuse-analysis.md § B8. The source gives no lifetime; see QUESTIONS.md Q27.)
+### Requirement: Sharing link that needs no account
+The system SHALL give every saved doctor sheet and every public profile a plain address that anyone can open without an account, a password or an expiry. (Source: docs/getbased-reuse-analysis.md § B8, whose temporary password is not taken over: Fabio 2026-12-29, everything is public, QUESTIONS.md Q2609, which closes Q27 and Q31.)
 
 #### Scenario: Recipient opens the link
-- **WHEN** a recipient opens a valid link and enters the password
-- **THEN** they see the shared view without registering
+- **WHEN** a recipient opens the address
+- **THEN** they see the shared view without registering and without a password
 
-#### Scenario: Link expired or revoked
-- **WHEN** a link has expired or was revoked
-- **THEN** it shows nothing of the shared data
-
-#### Scenario: Wrong password
-- **WHEN** a wrong password is entered
-- **THEN** no shared data is shown
-
-#### Scenario: Repeated wrong passwords are throttled
-- **WHEN** wrong passwords are entered repeatedly for one link
-- **THEN** further attempts are delayed or the link is locked, and the owner can see that attempts failed
-- **AND** the number of attempts allowed is not fixed by this requirement; see QUESTIONS.md Q31
-
-#### Scenario: Link shows only selected items
-- **WHEN** a recipient opens a valid link
-- **THEN** only the items the owner selected for sharing are shown
-- **AND** no withheld item is shown or can be reached from the link

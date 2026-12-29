@@ -43,7 +43,7 @@ The Requirement column reads `<capability>/<Requirement title>`. `backend/tests/
 | docs/getbased-reuse-analysis.md § 3 Tier B B6 | Read-only revocable token for the user's own agent | covered | agent-access/Revocable read-only token | |
 | docs/getbased-reuse-analysis.md § 3 Tier B B6 | Agent interface over MCP | covered | agent-access/MCP gateway over encrypted context | |
 | docs/getbased-reuse-analysis.md § 3 Tier B B7 | First-class manual entry with out-of-range sanity check | covered | biomarkers-and-labs/Manual entry of equal standing | |
-| docs/getbased-reuse-analysis.md § 3 Tier B B8 | Temporary password-protected profile link, no account for the recipient | added | dashboards-and-doctor-view/Time-limited password-protected sharing link | Lifetime open, Q27 |
+| docs/getbased-reuse-analysis.md § 3 Tier B B8 | Temporary password-protected profile link, no account for the recipient | added | dashboards-and-doctor-view/Sharing link that needs no account | Lifetime open, Q27 |
 | docs/getbased-reuse-analysis.md § 3 Tier B B9 | Multi-provider AI with a local option | added | ai-uses-and-attribution/Choice of AI provider including a local model | Q28 |
 | docs/getbased-reuse-analysis.md § 3 Tier B B9 | Optional Bitcoin and Cashu payment | out-of-scope | — | The source says to keep it optional; no payment feature is decided |
 | docs/getbased-reuse-analysis.md § 3 Tier C | Local-first as the only storage option | out-of-scope | — | Declared not to be taken; self-hosting is specified in accounts-and-profiles |

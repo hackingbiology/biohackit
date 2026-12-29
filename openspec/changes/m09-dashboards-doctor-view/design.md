@@ -4,7 +4,7 @@
 | # | Decision |
 |---|---|
 | D1 | One new app `backend/dashboards/`. It imports from `core`, `protocols`, `terminology`, `accounts`, `demo`; none of them imports it. |
-| D2 | Views are computed at request time and never stored. A constant number of queries per request, asserted by a test. Only doctor sheets, links, trend rules and clock uncertainties are stored. |
+| D2 | Views are computed at request time and never stored. A constant number of queries per request, asserted by a test. Only doctor sheets, trend rules and clock uncertainties are stored. |
 | D3 | A group is a stored `core.OrganSystemPanel` row with its source. Code adds "Biological clocks" and "Not in a group". One set of groups serves "family" and "organ system" (Q2595). |
 | D4 | The reason a marker is monitored comes from the `measures` of the owner's active or paused protocols (`efficacy`, `safety`, `baseline`). Never typed, never AI. |
 | D5 | A derived element has `status`: `ok`, `not_determinable` (data or cited reference missing) or `unavailable` (module not built), with a `reason` code from section 4. |
@@ -14,7 +14,7 @@
 | D9 | Trend only with a stored, cited `TrendRule`; never with fewer than three results (Q2598). Signals have no life cycle. |
 | D10 | A doctor sheet is a fixed snapshot. The server composes it; the client sends only the selection, a name and a note (Q2601). |
 | D11 | PDF = print layout and the browser's "Save as PDF" (Q2601). |
-| D12 | Link = `/share#<token>`. The token is in the fragment and in a POST body, never in a requested address. Token and password are generated, shown once, stored as hashes. |
+| D12 | A saved sheet is public at `/u/<name>/sheets/<id>`. No password, token, expiry or counter (Q2609). |
 | D13 | Charts are one inline SVG component without a library. The table is always available. |
 | D15 | Overdue, to do now and adherence come only from M05 (`planning`, `dailylog`), through `ports.py`. Until those apps exist the port answers `unavailable`, so M09 can be built and tested before M05. Nothing is computed twice. |
 | D16 | One service builds the answer for an owner; the public route calls it with the person and removes the actions. No second serializer with its own rules. |
@@ -27,9 +27,7 @@
 
 **`DoctorSheet`**: `owner` (CASCADE), `created_at`, `schema_version`, `patient_label` (blank), `note` (blank), `selection` (JSON list), `payload` (JSON, decimals as text), `payload_sha256`. `save()` refuses an update.
 
-**`ShareLink`**: `sheet` (CASCADE), `token_hash` (SHA-256, unique), `password_hash` (Django hasher), `created_at`, `expires_at` (not null, after creation), `revoked_at`, `failed_attempts`, `last_failed_at`, `locked_until`, `open_count`, `last_opened_at`. Counters change with `F()`. No address or browser is stored.
-
-Decimals go through `require_exact`, like the ranges in `terminology`. Sheets and links are not registered in the admin.
+Decimals go through `require_exact`, like the ranges in `terminology`. Sheets are not registered in the admin.
 
 ## 3. Services
 | File | Does |
@@ -43,7 +41,7 @@ Decimals go through `require_exact`, like the ranges in `terminology`. Sheets an
 | `actions.py` | quick actions |
 | `attention.py` | the block "What to do first": pure function over signals, plan and adherence |
 | `ports.py` | plan and adherence from M05; cohort, percentile and evidence later. A missing module returns `unavailable / module_not_available` |
-| `sheet.py`, `sharing.py` | sheet composition and hash; links |
+| `sheet.py` | sheet composition and hash |
 
 **Change point.** Between two consecutive results that count, when laboratory or method differ (trimmed, case-folded; "not stated" is a value).
 
@@ -75,9 +73,7 @@ Decimals go through `require_exact`, like the ranges in `terminology`. Sheets an
 | `/api/doctor-sheets/preview/` | POST | 400 on an unknown selection key; nothing stored |
 | `/api/doctor-sheets/` | GET, POST | 409 at the maximum number of sheets (setting) |
 | `/api/doctor-sheets/{id}/` | GET, DELETE | 404 for another user's sheet; GET marks withdrawn values |
-| `/api/doctor-sheets/{id}/links/` | GET, POST | POST returns token and password once; 400 on a lifetime not allowed |
-| `/api/doctor-sheets/links/{id}/revoke/` | POST | |
-| `/api/public/share/open/` | POST `{token, password}` | 404 with one body for unknown, expired, revoked, deleted; 403 wrong password; 429 locked, with `Retry-After` |
+| `/api/public/people/{display_name}/sheets/`, `…/sheets/{id}/` | GET | list and one sheet; same body as the owner reads; 404 for an unknown or deleted one |
 
 Owner routes use the default authentication and hold no user id. The public route reads no session, sets no cookie, is throttled, and answers with `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`. A body that is not an object is a 400. Every decimal is text. Mappings: a series point is FHIR Observation and OMOP MEASUREMENT; a span is OMOP DRUG_EXPOSURE without its end; everything else is `x-mapping: none`.
 
@@ -120,16 +116,15 @@ One card per reading: clock, constants version, laboratory, date, value, age use
 
 ### 6.4 `/doctor`
 1. **Choose.** Checkboxes by section, defaults ticked; "Name to print (optional)"; "Note for the doctor (optional)".
-2. **Preview.** Exactly the sheet. "Back", "Save this sheet".
-3. **Your sheets.** Date, name, number of active links. Empty: "You have no saved sheet."
+2. **Preview.** Exactly the sheet. "Everybody can read a saved sheet, with the name and the note." "Back", "Save this sheet".
+3. **Your sheets.** Date, name, "Open", "Copy the address". Empty: "You have no saved sheet."
 
-### 6.5 The sheet (`/doctor/sheets/[id]` and `/share`)
+### 6.5 The sheet (`/u/[name]/sheets/[id]`, one page for the owner and for the doctor)
 Title "Protocol sheet", name, date and time zone. Sections: Taking now (name, dose, schedule, route, since when, why); Therapies; Markers (latest, before, ranges, reason, signals); Food and exercise when selected; Note; Limits; Sources. A selected section without data says "Nothing recorded".
 - Alerts: "Automatic alerts are not available yet. Signals calculated from the stored results are listed with each marker."
 - Limits: "These data were recorded by the person. This sheet describes; it does not advise treatment."
 - A later withdrawal: "Withdrawn by the owner after this sheet was made."
-- Owner only: "Print or save as PDF"; "Create a link" with a choice of lifetime; the list of links (state, expiry, openings, failed attempts, "Revoke"); "Delete this sheet" after a confirmation.
-- New link: link and password shown once, each with "Copy", and "You will not see these again. Send the link and the password in two different ways."
+- Owner only: "Print or save as PDF"; "Copy the address"; "Delete this sheet" after a confirmation. Everybody: "Print or save as PDF". A visitor sees no navigation, sign-in or install prompt. 404: "There is no sheet at this address."
 
 ### 6.7 The block "What to do first"
 Cards, one under the other; heading of the block "What to do first". Each card: icon, kind in words, sentence, origin in small text, one button.
@@ -175,21 +170,15 @@ Kidney: 2 of 3 markers, newest 12 days ago
              Monitored for: safety (Protocol R)
 ```
 
-### 6.6 `/share`
-No navigation, sign-in or install prompt. "A protocol sheet was shared with you." Password field (paste allowed, show/hide), "Open the sheet".
-- 403: "This password is not correct."
-- 404: "This link is not valid, or no longer valid. Ask the person who sent it for a new one."
-- 429: "Too many wrong passwords. Try again after ‹time›."
-
 ## 7. Accessibility and language
-WCAG 2.2 AA. The chart is a `figure` with the summary sentence as its name; nothing exists only in the chart or only as colour; targets use `min-h-11`; focus moves to the new link block after creation. Every route passes the mobile gate at 320, 375 and 768 px. English is complete. Italian is complete for the sheet and `/share` (Q2604). Other text falls back to English with `lang="en"`.
+WCAG 2.2 AA. The chart is a `figure` with the summary sentence as its name; nothing exists only in the chart or only as colour; targets use `min-h-11`. Every route passes the mobile gate at 320, 375 and 768 px. English is complete. Italian is complete for the sheet (Q2604). Other text falls back to English with `lang="en"`.
 
 ## 8. Demo data
 Uses the three synthetic personas of x05 b3c. Task g1 adds only what this module needs.
 | Persona | Shows |
 |---|---|
 | Self-tracker | adherence in the orange band; coverage headline; markers not in a group; two results shown as two facts; missing sex |
-| Clinician-guided | active protocol with a dose change inside the timeline, markers for efficacy and safety, a safety marker to do now, an overdue one, one sheet with an active, an expired and a revoked link |
+| Clinician-guided | active protocol with a dose change inside the timeline, markers for efficacy and safety, a safety marker to do now, an overdue one, one saved sheet |
 | Researcher | the longest series, a change of laboratory, a paused protocol, the PhenoAge inputs |
 
 Version dates inside the past are set only by the demo loader. A band, threshold, trend, group or headline delta appears in the demo only when r1 has stored its cited row; otherwise the page shows its reason sentence and g3 lists the scenario as not shown.

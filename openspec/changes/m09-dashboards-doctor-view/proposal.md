@@ -12,7 +12,7 @@ Lab results, ranges, completeness, PhenoAge, protocols and therapies are stored 
 4. `/doctor`: choose, preview and store a protocol sheet; print or save as PDF.
 5. "What to do first" at the top of the dashboard, and adherence in three colours.
 6. `/u/<name>`: the public dashboard of a person.
-7. `/share`: the doctor opens the sheet with a link and a password, without an account.
+7. Each saved sheet has a plain public address: the doctor opens it without password or account.
 
 ## Relation to the existing specifications
 | Specification | What it asks | Here |

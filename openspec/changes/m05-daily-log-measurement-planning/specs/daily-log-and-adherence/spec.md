@@ -153,7 +153,7 @@ The Today list SHALL show, beside the intakes and sessions, a measurement that i
 - **AND** the item has no "done" action and no message leaves the app
 
 ### Requirement: The daily log is public
-The system SHALL publish, read-only and without sign-in, the marks, adherence, wellness checks (notes included) and history of every person who has accepted the public-by-default posture (`accounts-and-profiles`), under that person's public profile (Fabio 2026-12-29, Q2608). It SHALL NOT offer a private option for a single entry, and each page where such data are entered SHALL say, before saving, that everybody can read them. Before that acceptance is recorded nothing of the person SHALL be public. Only the owner SHALL write. A published protocol SHALL hold the whole typed schedule with its first day, the catalog link, the phase, and the interval and the optional mark of a measure; a copy of it SHALL NOT receive the first day and the phase, because they describe the other person's use. An intervention that its owner withheld with the existing option of M03 SHALL stay out of every public view, with its marks. No e-mail address, credential or session datum SHALL ever be in a public answer. Erasing the account SHALL remove the daily log and its public view.
+The system SHALL publish, read-only and without sign-in, the marks, adherence, wellness checks (notes included) and history of every person who has accepted the public-by-default posture (`accounts-and-profiles`), under that person's public profile (Fabio 2026-12-29, Q2608). It SHALL NOT offer a private option for a single entry, and each page where such data are entered SHALL say, before saving, that everybody can read them. Before that acceptance is recorded nothing of the person SHALL be public. Only the owner SHALL write. A published protocol SHALL hold the whole typed schedule with its first day, the catalog link, the phase, and the interval and the optional mark of a measure; a copy of it SHALL NOT receive the first day and the phase, because they describe the other person's use. No e-mail address, credential or session datum SHALL ever be in a public answer. Erasing the account SHALL remove the daily log and its public view.
 
 #### Scenario: Anyone reads the daily log of a person
 - **WHEN** a visitor without an account opens the log of a person who accepted the public posture
@@ -176,6 +176,35 @@ The system SHALL publish, read-only and without sign-in, the marks, adherence, w
 - **WHEN** the owner erases the account with the choice "delete everything"
 - **THEN** the marks and the wellness checks of that person are removed
 - **AND** the public address answers "not found"
+
+### Requirement: What is taken outside the schedule can be recorded
+The system SHALL let the owner record something taken that was not due: a substance of the protocol whose schedule is "only when needed", an extra dose, or something outside the protocol. A record SHALL hold the day, an optional time, the name, optionally the catalog substance, and an amount with its unit or neither. It SHALL NOT count in adherence, which concerns only what was due, and SHALL be shown beside it, in the history, on the public log and, as something taken, in the exports. An intervention "only when needed" SHALL never be due and SHALL NOT be listed as lacking a schedule.
+
+#### Scenario: A substance taken when needed
+- **WHEN** the owner records an intake of an intervention whose schedule is "only when needed"
+- **THEN** the day shows it with its amount and time, and adherence does not change
+
+#### Scenario: Something outside the protocol
+- **WHEN** the owner records a product that is in none of their protocols
+- **THEN** it is stored under the name given, without guessing a catalog substance
+
+### Requirement: Several intakes are marked with one action
+The system SHALL let the owner mark every intake of a time of day that is not marked yet as taken as planned with one action, and undo it. The action SHALL name how many intakes it marks. It SHALL store one mark for each intake, as if each had been marked, and SHALL NOT touch an intake already marked.
+
+#### Scenario: The morning in one tap
+- **WHEN** five intakes are due in the morning, one is marked as skipped, and the owner chooses "Mark the other 4 as taken"
+- **THEN** four marks are stored and the skipped one stays
+
+#### Scenario: One undo for the group
+- **WHEN** the owner chooses "Undo" after marking a group
+- **THEN** the marks of that action are cleared and no other
+
+### Requirement: The daily log and the planner are in the personal export
+The full personal data export SHALL hold the marks, the records outside the schedule, the wellness checks, the appointments and the planner setting, in the same units and words as stored.
+
+#### Scenario: The export holds the daily log
+- **WHEN** the owner exports their data
+- **THEN** every stored row of the daily log and of the planner is in the export
 
 ### Requirement: Adherence has three colour bands
 The system SHALL give each adherence percentage one of three bands from two stored settings: green at or above the upper limit, orange from the lower limit up to it, red below the lower limit (Q2606). The band SHALL always be shown with its word and the percentage, never by colour alone. When fewer than the set share of the due events is marked, the system SHALL give no band and SHALL say that too little was marked. The limits SHALL be described as display limits of this site and not as clinical limits.

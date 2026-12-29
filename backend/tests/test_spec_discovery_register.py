@@ -195,15 +195,16 @@ def test_part_c_registers_exist_and_resolve() -> None:
 
 
 # scenario: dev-process::unspecified-feature-captured
-def test_linked_data_scenario_excludes_withheld_entities() -> None:
+def test_linked_data_scenario_excludes_account_data_and_drafts() -> None:
     path = (
         ROOT
         / "openspec/changes/s01-spec-discovery/specs/analytics-and-open-data/spec.md"
     )
     text = path.read_text(encoding="utf-8")
     assert "each public entity carries its standard codes" in text
-    assert "no identifier or link for a withheld entity" in text
-    assert "- **AND** the dataset contains no reference to a withheld item" in text
+    # No item can be withheld since 2026-12-29 (change s02-radical-openness).
+    assert "- **AND** the dataset contains no account data" in text
+    assert "withheld" not in text
 
 
 # scenario: dev-process::register-rows-resolve

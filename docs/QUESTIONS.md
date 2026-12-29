@@ -958,9 +958,17 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 
 **Q2608** · What does "everything" cover? Default taken: **all data of M05 and M09, notes included, for whoever accepted the public posture at onboarding (s01); no private option per entry in these modules; not public: e-mail, credentials, date of birth (the age is shown), saved doctor sheets**. Open: does the existing option of M03 to withhold a single intervention go away too? Until answered it stays.
 
-**Q2609** · Doctor link: with all data public, does the sheet still need a password, an expiry and a lock? Default taken: **unchanged (approved the same day, Q2599 and Q2600) until Fabio answers; m09 e3, e4 and f8 wait**. Proposal: a plain link without a password, which removes about two tasks and the most delicate security code.
+**Q2609** (closed: plain link) · Doctor link: with all data public, does the sheet still need a password, an expiry and a lock? Default taken: **unchanged (approved the same day, Q2599 and Q2600) until Fabio answers; m09 e3, e4 and f8 wait**. Proposal: a plain link without a password, which removes about two tasks and the most delicate security code.
 
 **Q2610** · Place of an appointment. Default taken: **not collected, so that nobody can read where a person will be on a given day**.
+
+**Answers (Fabio 2026-12-29, third round):** the doctor link has no password and no expiry (closes Q2609, replaces Q2599 and Q2600, closes Q27 and Q31); no single item of a published protocol can be hidden (closes the open part of Q2608; change `s02-radical-openness`); M05 must be complete (added: intakes outside the schedule, marking a whole time of day, export); M09 must be ready to delegate (`docs/contributing/m09.md`).
+
+**Q2611** · A person who does not accept that everything is public. Default taken: **can read the site and cannot record anything; revoking closes the public pages and offers export and erasure**.
+
+**Q2612** · When does a protocol become public? Default taken: **when it leaves Draft, with every later version; the separate publish and unpublish actions go away; to withdraw it, delete it; a draft stays with its owner because it is unfinished**.
+
+**Q2613** · First content of the substance catalog. It is empty (0 rows on staging, 2026-12-29). The method is decided (Q108: identifiers and Wikidata; Q15: Evipedia content under MIT since 2026-12-09), only the list is missing (Q111). Proposal, waiting for Fabio: **the interventions that Evipedia reviews are the first list, each with codes and names from PubChem and Wikidata, before the code of M05**.
 
 **Q2595** · Source of the dashboard groups (follow-up of Q84). Default taken: **one set of groups, stored with a published source that the core team proposes (m09 r1); until then every marker is under "Not in a group"**.
 
@@ -970,9 +978,9 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 
 **Q2598** · Trend rules (follow-up of Q25). Default taken: **stored rows with a cited source, never constants in code; never fewer than three results**.
 
-**Q2599** · Lifetime of a sharing link (Q27). Default taken: **the owner picks 7, 30 or 90 days, 30 preselected; a setting**.
+**Q2599** (replaced: no expiry) · Lifetime of a sharing link (Q27). Default taken: **the owner picks 7, 30 or 90 days, 30 preselected; a setting**.
 
-**Q2600** · Wrong passwords (Q31). Default taken: **5 consecutive failures lock the link for 15 minutes; settings**.
+**Q2600** (replaced: no password) · Wrong passwords (Q31). Default taken: **5 consecutive failures lock the link for 15 minutes; settings**.
 
 **Q2601** · Doctor sheet: snapshot and PDF. Default taken: **a fixed snapshot kept until the owner deletes it; PDF through the browser's print**.
 

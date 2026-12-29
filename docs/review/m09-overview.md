@@ -5,7 +5,7 @@ Approvato da Fabio il 2026-12-29, poi ampliato lo stesso giorno (parti segnate *
 ## Che cosa fa l'utente
 1. **Guarda come sta andando.** Apre la dashboard e vede i suoi marcatori raggruppati, con l'ultimo valore, quello precedente e il motivo per cui li controlla.
 2. **Segue un marcatore nel tempo.** Vede tutti i risultati di tutti i referti, insieme a che cosa stava prendendo in quel periodo.
-3. **Prepara la scheda per il medico.** Sceglie che cosa metterci, la controlla, la stampa o la condivide con un link protetto.
+3. **Prepara la scheda per il medico.** Sceglie che cosa metterci, la controlla, la stampa o manda il suo indirizzo.
 
 ## Le schermate
 | Schermata | Che cosa mostra |
@@ -16,7 +16,6 @@ Approvato da Fabio il 2026-12-29, poi ampliato lo stesso giorno (parti segnate *
 | Orologi biologici | ogni lettura per conto suo, senza confronti fra orologi diversi |
 | Prepara per il medico | scelta, anteprima, schede salvate |
 | Scheda | che cosa prende, da quando, perché, marcatori, segnali, fonti. Si stampa o si salva in PDF |
-| Link per il medico | chiede solo la password: nessun account |
 
 ## Come si comporta
 - *Nuovo:* per ogni protocollo mostra la costanza degli ultimi 30 giorni in verde, arancione o rosso, la stessa del diario.
@@ -39,10 +38,8 @@ Se vanno bene tutte, basta "ok M09".
 | Q2596 | Nella demo, intervalli e soglie possono essere inventati? | No, solo valori veri con la fonte. Inventate sono le persone, non la scienza |
 | Q2597 | Mostriamo l'età biologica senza margine d'errore? | No. Finché non troviamo una fonte, in alto c'è il riassunto dei dati |
 | Q2598 | Quando si può parlare di "tendenza"? | Solo con una regola presa da una fonte e almeno tre risultati |
-| Q2599 | Quanto dura il link per il medico? | A scelta 7, 30 o 90 giorni; 30 già selezionato |
-| Q2600 | Dopo quante password sbagliate si blocca? | 5, per 15 minuti |
 | Q2601 | La scheda si aggiorna da sola? Il PDF? | No: è una fotografia con la data, e per dati nuovi se ne fa un'altra. Il PDF si salva dal browser |
 | Q2608 | Dashboard visibile a tutti? | **Deciso:** sì, tutto pubblico per chi ha accettato all'iscrizione |
-| Q2609 | Se tutto è pubblico, il link per il medico ha ancora bisogno di password e scadenza? | **Da decidere.** Propongo di no: un link semplice |
+| Q2609 | Il link per il medico ha password e scadenza? | **Deciso:** no. Ogni scheda salvata ha un indirizzo semplice e pubblico |
 | Q2603 | Dove sta nel menu? | Barra in basso con Oggi, Dashboard, Altro. Nutrizione ed Esercizio passano sotto Altro |
 | Q2604 | In che lingua sono la scheda e la pagina del medico? | Italiano e inglese da subito; cinese più avanti |

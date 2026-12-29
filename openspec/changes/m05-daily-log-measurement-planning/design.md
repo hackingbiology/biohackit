@@ -19,6 +19,7 @@
 |---|---|
 | `cadence` | the typed cadence of `backend/core/cadence.py`, in the form of `Cadence.to_dict()` |
 | `cadence_start` | a date; only with `cadence`; required for mode `interval` when the protocol is not a Draft |
+| `as_needed` | `true`; not together with `cadence` |
 | `substance_id` | an existing catalog substance |
 | `phase` | `initiation`, `titration`, `maintenance` |
 
@@ -28,12 +29,14 @@
 
 These keys are the *planning keys*. A Draft may lack the first day; any version may not.
 - **Diff** (`diffing.py`): lists them. **Start date** (`omop.py` `_start_date`): compares items without them.
-- **Public view** (`publication.py`): new keys become public unless they are named in `PRIVATE_INTERVENTION_KEYS`. Add none: all planning keys are public (Q2608), and the form says so (6.1). An intervention withheld with the existing option takes its keys and its marks with it.
+- **Public view** (`publication.py`): new keys become public unless they are named in `PRIVATE_INTERVENTION_KEYS`. Add none: all planning keys are public (Q2608), and the form says so (6.1).
 - **Fork** (`forking.py`): copies the snapshot, not the public view, so it must drop `cadence_start` and `phase` itself. The interval and the optional mark of a measure are copied.
 
 **`IntakeEvent`**: no new column; an index on `(owner, due_date)`. `generate_intake_events` is removed; its tests declare a schedule instead.
 
 **`dailylog.WellnessCheck`**: `owner` (CASCADE), `day` (unique with owner), `mood`, `energy`, `sleep_quality` (null or 1–5), `sleep_minutes` (null or 0–1440), `note` (at most 500 characters), `created_at`, `updated_at`. CHECK: at least one part.
+
+**`dailylog.ExtraIntake`**: `owner` (CASCADE), `day`, `time` (null), `protocol` and `version` and `item` (null, all or none: an intervention `as_needed` or an extra dose), `name` (not blank, at most 200 characters), `substance` (null), `amount` and `unit` (both or none), `created_at`. Same day bounds as a mark. Exported like a `done` intake (`backend/protocols/intake.py`).
 
 **`planning.SafetyRule`** (extends `terminology.SourcedModel`): `substance` (FK, null = Safety Core item), `biomarker` (FK), `reason` (not blank), `interval_days_start` (null; initiation and titration), `interval_days` (null; maintenance and Safety Core), `quote` (not blank), `origin` (`person` or `ai`: who proposed the row; no default), `origin_tool` (the model or tool name; only and always for `ai`), `review_tool`, `reviewed_on`, `review_verdict` (`confirmed`, `contested`), `review_text` (all not blank), `resolved_by` and `resolved_on` (both or none; only for `contested`), `active_since` (null = not used; set when confirmed or resolved). Unique (active rows) per substance and biomarker, and per biomarker when the substance is null. CHECK: `interval_days_start` ≤ `interval_days` when both are set; null for a Safety Core item.
 
@@ -103,6 +106,8 @@ First projected date = the later of the due date and the stated day, + interval;
 | `/api/daily-log/intakes/?date=` | GET | changed: computed list; `id` null until marked; `mark_url`; `marked_before_change`; `no_schedule` list |
 | `/api/daily-log/intakes/{protocol}/{version}/{key}/{day}/{occurrence}/` | PUT, DELETE | `{state, amount?, unit?}`; 404 when neither due nor marked; 400 outside the bounds; 409 as in 3.2 |
 | `/api/daily-log/intakes/{id}/state/` | POST | unchanged, for a stored mark |
+| `/api/daily-log/intakes/bulk/` | POST | `{date, items:[{protocol, version, key, occurrence}]}`; marks as `done` those due and unmarked, in one transaction; returns the marked ones; `DELETE` with the same body clears only marks set by that call |
+| `/api/daily-log/extra/?date=`, `/api/daily-log/extra/{id}/` | GET, POST, PATCH, DELETE | records outside the schedule |
 | `/api/daily-log/wellness/{day}/` | GET, PUT, DELETE | PUT replaces the day |
 | `/api/daily-log/adherence/?from=&to=&protocol=` | GET | totals, at most 366 days |
 | `/api/daily-log/history/?from=&to=` | GET | one entry per day with counts and wellness check, at most 31 days |
@@ -124,7 +129,7 @@ Words below are the English text. `‹…›` is a value from the API. On every 
 
 ### 6.1 Protocol form (`/protocols/new`, `/protocols/[id]`)
 Per intervention, under the free text:
-- "When do you take it?": "No schedule to tick off" (default), "Every day", "On some days of the week", "Every few days". Then "Times a day", the days, or "Every ‹n› days" with "First day".
+- "When do you take it?": "No schedule to tick off" (default), "Every day", "On some days of the week", "Every few days", "Only when I need it". Then "Times a day", the days, or "Every ‹n› days" with "First day".
 - "Which substance is it?": a list from the catalog, first entry "Not linked". Help: "Linking lets the planner look for safety rules. We never guess from the name."
 - "Phase": "Not declared", "Starting", "Adjusting the dose", "Stable dose". Help: "Your safety tests can be closer together while you start or change a dose."
 - Below the three fields: "Everybody can see a published protocol: what you take, when, since when and in which phase."
@@ -137,10 +142,13 @@ Per measure: "Repeat every ‹n› days (optional)"; "Optional test". Help: "You
 As today, with "Measurements" after the sessions, then two links: "How are you today?" (`/log/wellness`) and "Your planner" (`/planner`).
 - Measurement (status `overdue`, `to_do_now`, `late`, `due` or `coming_up`): "‹marker›" and its status sentence (6.6). Appointment: "Appointment today: ‹markers›", with the time when given. Both link to the planner page that holds them.
 - Notice when it applies: "‹n› of your interventions have no schedule to tick off." with "Add a schedule".
+- Per time of day with two or more unmarked intakes: button "Mark the other ‹n› as taken" (all unmarked: "Mark all ‹n› as taken"), then "‹n› marked." with "Undo" until the page is left.
+- Button "I took something else" (6.3).
 - Empty: "Nothing is due today." If the measurements cannot be read, the other groups are still shown with "We could not load your measurements."
 
 ### 6.3 `/intakes`
 As today, plus: button "Clear" on a marked intake (then "Cleared"); section "Marked before the plan changed"; section "No schedule to tick off" with "‹name› — ‹free text›" and "Add a schedule".
+- "I took something else": "What did you take?" (the "only when needed" interventions first, then any intervention, then "Something not in my protocols" with a name), "Amount and unit (optional)", "Time (optional)", "Save". Section "Also taken": "‹name› ‹amount› ‹unit›, ‹time›", "Change", "Remove". Errors: "Say what you took." / "Give both the amount and the unit, or neither."
 - Empty: "No intakes are due on this day." With an active protocol but no schedule at all: "Your protocol has no schedule to tick off. Add one to see your intakes here."
 - 409: "This intake was already marked on this day. We reloaded the list."
 - Day outside the bounds: "You can mark a day up to 366 days back." / "This day has not come yet."
@@ -156,6 +164,7 @@ As today, plus: button "Clear" on a marked intake (then "Cleared"); section "Mar
 ### 6.5 `/log/history`
 Month picker with "Previous month" and "Next month"; choice of protocol, "All protocols" first.
 1. **This month** and **Since ‹first tracked day, at most 366 days back›**, per kind: "‹done› of ‹marked› marked intakes were taken as planned (‹percent›%). ‹band›. ‹partial› partly, ‹skipped› skipped, ‹missed› missed. ‹not marked› due intakes were not marked and are not counted." Then "These numbers rest on your own marks."
+   - "Also taken, not counted here: ‹n›." when there is any.
    - Therapy: "Only the sessions you created are counted." Exercise: "Counted against your present exercise plan." Nutrition: "‹n› days followed, ‹n› days not followed."
    - Band, with a coloured mark and its word: green "On track", orange "Slipping", red "Off track", grey "Too little was marked to judge". Help: "Green from ‹80›%, orange from ‹50›%. These are limits of this site, not medical ones."
    - Nothing marked: "Nothing was marked, so there is no percentage."

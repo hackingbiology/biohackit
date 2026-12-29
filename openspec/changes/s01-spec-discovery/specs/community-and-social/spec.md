@@ -55,10 +55,6 @@ The system SHALL serve a public profile page and a public protocol page that sea
 - **WHEN** a search engine requests a public protocol page
 - **THEN** the page is served with its public content
 
-#### Scenario: Withheld items stay out
-- **WHEN** an item is withheld by its owner
-- **THEN** it is absent from the page and from anything an indexer can read
-
 ### Requirement: Moderation policy for community-contributed protocols
 The system SHALL publish a policy that states what cannot be published and SHALL moderate community-contributed protocols against it. (Source: docs/hackingbiology-project-spec.md § 7. The source does not state the content of the policy; see QUESTIONS.md Q23.)
 

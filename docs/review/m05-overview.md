@@ -4,6 +4,7 @@ Da approvare: Fabio. Ticket: #669. Dettagli: `openspec/changes/m05-daily-log-mea
 
 ## Che cosa fa l'utente
 1. **Spunta quello che ha preso.** Per ogni sostanza del protocollo indica quando la prende. Da quel momento la trova ogni giorno in "Oggi", con la dose già scritta.
+   Può segnare tutta la mattina con un tocco, e anche quello che prende **al bisogno** o fuori programma (non entra nella costanza).
 2. **Dice come sta.** Umore, energia e sonno in mezzo minuto.
 3. **Guarda quanto è stato costante.** Giorno per giorno e nel tempo.
 4. **Sa che cosa misurare, quando e perché.** Il piano nasce dal protocollo: l'utente non deve costruirlo.
