@@ -134,7 +134,6 @@ const en: CatalogStrings = {
 };
 
 const it: CatalogStrings = {
-  ...en,
   lang: "it",
   title: "Catalogo delle evidenze",
   intro: "Che cosa si sa di ogni intervento: benefici, rischi, che cosa misurare e gli studi che lo sostengono.",
@@ -202,8 +201,75 @@ const it: CatalogStrings = {
   linksLabel: "Esplora il catalogo",
 };
 
-// ZH falls back to EN until translated (Q86).
-export const catalogStrings: Record<Locale, CatalogStrings> = { en, it, zh: en };
+const zh: CatalogStrings = {
+  lang: "zh",
+  title: "证据目录",
+  intro: "关于每项干预措施的已知信息：益处、风险、应测量的项目以及背后的研究。",
+  search: "按名称搜索",
+  searchHint: "例如物质、品牌名称或某种做法。",
+  searchButton: "搜索",
+  all: "所有条目",
+  categories: "类别",
+  latest: "最近更改",
+  found: "找到 {n} 项",
+  noMatch: "没有条目使用此名称。",
+  empty: "目录尚未加载。",
+  loading: "正在加载…",
+  notFound: "目录中没有此页面。",
+  throttled: "请求过多。请等待一分钟后重试。",
+  error: "无法读取目录。请重试。",
+  back: "返回目录",
+  kinds: {
+    substance: "物质",
+    combination: "组合",
+    practice: "做法",
+    procedure: "医疗操作",
+    avoidance: "应避免的事物",
+    comparison: "比较",
+    unknown: "未注明类型",
+  },
+  levels: { high: "高", medium: "中", low: "低", speculative: "推测性" },
+  benefits: "益处",
+  risks: "风险",
+  none: "无",
+  noneAtLevel: "此级别没有内容。",
+  conflicted: "研究结果不一致",
+  notCentral: "并非以下目标的核心：{goal}",
+  levelNote: "级别表示证据的强度，由 {source} 给出。",
+  sourceLine: "证据综述来自 {source}（{publisher}），{licence}，审阅于 {date}。",
+  aiNote: "由来源方借助 AI 撰写。不构成医疗建议。",
+  original: "打开原文",
+  otherNames: "其他名称",
+  ambiguous: "也可能指其他事物",
+  conclusion: "结论",
+  measure: "应测量的项目",
+  measureNote: "这是综述建议测量的内容，不是本站的安全规则。",
+  sections: "完整综述",
+  studies: "引用的研究",
+  whoCites: "还有谁引用了它",
+  withdrawn: "{source} 已不再发布此综述。这是我们保存的最后一个版本。",
+  unknownShape: "此综述的结构不同，因此完整显示。",
+  effectsTitle: "益处和风险",
+  effectsIntro: "搜索一种效果，查看哪些干预措施提到它，以及证据有多强。文本为英文。",
+  markersTitle: "应测量的项目",
+  markersIntro: "搜索一项检查，查看哪些干预措施提到它以及原因。这些不是安全规则。文本为英文。",
+  studyTitle: "研究",
+  studyIntro: "目录中引用此研究的条目。",
+  openStudy: "打开研究",
+  reviewed: "审阅于 {date}",
+  sourceText: "文本使用来源的语言（英文）。",
+  side: "显示",
+  level: "证据强度",
+  any: "全部",
+  previous: "上一页",
+  next: "下一页",
+  pageOf: "第 {page} 页，共 {pages} 页",
+  why: "原因",
+  range: "来源写明的范围",
+  linksLabel: "浏览目录",
+};
+
+export const catalogStrings: Record<Locale, CatalogStrings> = { en, it, zh };
 
 export function fill(text: string, values: Record<string, string | number>): string {
   return text.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));

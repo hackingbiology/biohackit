@@ -23,14 +23,11 @@ const btnClass =
  */
 export function UsernameForm({
   saveLabel,
-  saveLang,
   onLoaded,
   onFailed,
   onSaved,
 }: {
   saveLabel: string;
-  /** Language of saveLabel when it differs from the page language (WCAG 3.1.2). */
-  saveLang?: string;
   onLoaded?: (username: string | null) => void;
   /** Called when the current username could not be read (a refusal, a bad answer or no network). */
   onFailed?: () => void;
@@ -112,7 +109,6 @@ export function UsernameForm({
       <button
         type="submit"
         disabled={saving}
-        lang={saving ? undefined : saveLang}
         className={btnClass}
       >
         {saving ? t.saving : saveLabel}

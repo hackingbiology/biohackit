@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { moreStrings } from "@/lib/i18n";
 
-// More: every section the bottom bar has no room for. IT/ZH fall back to EN, so the content carries lang="en".
+// More: every section the bottom bar has no room for.
 export default function MorePage() {
   const t = moreStrings[useBrowserLocale()];
   useDocumentTitle(t.title);

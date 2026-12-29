@@ -79,7 +79,7 @@ export function LabReportList() {
   }
 
   return (
-    <main lang="en" className="mx-auto max-w-3xl space-y-4 p-4 pb-20 sm:p-8">
+    <main className="mx-auto max-w-3xl space-y-4 p-4 pb-20 sm:p-8">
       <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
         {t.listTitle}
       </h1>

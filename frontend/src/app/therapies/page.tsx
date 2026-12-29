@@ -16,7 +16,7 @@ import { TypeForm } from "./TypeForm";
 type Loaded = { state: "loading" } | { state: "error" } | { state: "ready"; types: TherapyType[]; therapies: Therapy[] };
 
 // Therapies (M04 TG-g part 2a): the user's own therapy types, their set-up therapies and stored sessions.
-// No default value, range or dose exists here. IT/ZH fall back to EN, so the content carries lang="en" (WCAG 3.1.2).
+// No default value, range or dose exists here.
 export default function TherapiesPage() {
   const t = therapiesStrings[useBrowserLocale()];
   useDocumentTitle(t.title);

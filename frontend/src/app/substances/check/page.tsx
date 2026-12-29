@@ -37,7 +37,7 @@ function problemText(t: CheckStrings, res: Acted<unknown>): { text: string; sign
 }
 
 // Substance list check (M03 TG-l part 5): submit names, see the API's own counts, decide each name that was
-// not understood, then save. Nothing is matched, counted or invented here. IT/ZH fall back to EN (WCAG 3.1.2).
+// not understood, then save. Nothing is matched, counted or invented here.
 export default function SubstanceCheckPage() {
   const t = checkStrings[useBrowserLocale()];
   useDocumentTitle(t.title);

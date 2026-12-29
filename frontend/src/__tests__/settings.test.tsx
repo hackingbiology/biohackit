@@ -87,7 +87,7 @@ describe("settings page", () => {
     expect(screen.getByTestId("current-username")).toHaveTextContent("bob");
   });
 
-  test("marks the English fallback text as English on an Italian page", async () => {
+  test("speaks Italian on an Italian browser", async () => {
     Object.defineProperty(window.navigator, "languages", {
       value: ["it-IT"],
       configurable: true,
@@ -95,13 +95,10 @@ describe("settings page", () => {
     backend({ status: 200, body: { username: "robert" } });
     const Page = (await import("@/app/settings/page")).default;
     render(<Page />);
-    const heading = await screen.findByRole("heading", { level: 1 });
-    expect(heading.parentElement).toHaveAttribute("lang", "en");
-    expect(screen.getByTestId("current-username").closest("p")).toHaveAttribute("lang", "en");
-    expect(screen.getByRole("button", { name: settingsStrings.en.save })).toHaveAttribute(
-      "lang",
-      "en",
-    );
+    expect(await screen.findByRole("heading", { level: 1, name: "Impostazioni" })).toBeVisible();
+    expect(screen.getByRole("button", { name: settingsStrings.it.save })).toBeVisible();
+    expect(document.documentElement.lang).toBe("it");
+    Object.defineProperty(window.navigator, "languages", { value: ["en"], configurable: true });
   });
 
   test("shows a loading text, then 'could not load' (not 'not set yet') when the read fails", async () => {

@@ -12,7 +12,7 @@ import { PlanForm } from "./PlanForm";
 import { TdeePanel } from "./TdeePanel";
 
 // Nutrition (M04 TG-h part 2): the declared plan, the daily followed/deviated log and the TDEE read.
-// IT/ZH fall back to EN strings, so the page content carries lang="en" (WCAG 3.1.2).
+//
 export default function NutritionPage() {
   const t = nutritionStrings[useBrowserLocale()];
   useDocumentTitle(t.title);

@@ -61,7 +61,7 @@ function Body({ body }: { body: string }) {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody lang="en">
                 {b.rows.map((r, j) => (
                   <tr key={j}>
                     {r.map((c, k) => (
@@ -122,7 +122,7 @@ export default function ApiReferencePage() {
                 <th scope="col" className={cell}>{t.path}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody lang="en">
               {data.endpoints.map((e) => (
                 <tr key={`${e.method} ${e.path}`}>
                   <th scope="row" className={cell}>{e.method}</th>
@@ -145,7 +145,7 @@ export default function ApiReferencePage() {
           {doc.sections.map((s) => {
             const Heading = s.level === 2 ? "h3" : "h4";
             return (
-              <article key={s.anchor} aria-labelledby={s.anchor} className="space-y-3">
+              <article lang="en" key={s.anchor} aria-labelledby={s.anchor} className="space-y-3">
                 <Heading
                   id={s.anchor}
                   className={`break-words font-semibold ${s.level === 2 ? "text-xl" : "text-lg"}`}

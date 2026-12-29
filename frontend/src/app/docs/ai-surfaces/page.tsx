@@ -28,7 +28,7 @@ function SurfaceTable({
 }: {
   caption: string;
   rows: Row[];
-  t: AiSurfacesStrings;
+  t: AiSurfacesStrings & { lang: string };
 }) {
   return (
     <div
@@ -47,13 +47,13 @@ function SurfaceTable({
             <th scope="col" className={cell}>{t.status}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody lang="en">
           {rows.map((r) => (
             <tr key={r.surface}>
               <th scope="row" className={cell}>{r.surface}</th>
-              <td className={cell}>{t.kindLabels[r.kind] ?? r.kind}</td>
+              <td lang={t.lang} className={cell}>{t.kindLabels[r.kind] ?? r.kind}</td>
               <td className={cell}>{r.where}</td>
-              <td className={cell}>{t.statusLabels[r.status] ?? r.status}</td>
+              <td lang={t.lang} className={cell}>{t.statusLabels[r.status] ?? r.status}</td>
             </tr>
           ))}
         </tbody>
@@ -63,7 +63,8 @@ function SurfaceTable({
 }
 
 export default function AiSurfacesPage() {
-  const t = aiSurfacesStrings[useBrowserLocale()];
+  const locale = useBrowserLocale();
+  const t = aiSurfacesStrings[locale];
   useDocumentTitle(`${t.title} — biohack.it`);
   return (
     <main className="mx-auto max-w-5xl space-y-10 p-4 sm:p-8">
@@ -74,8 +75,8 @@ export default function AiSurfacesPage() {
         <h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>
         <p className="max-w-2xl">{t.intro}</p>
       </header>
-      <SurfaceTable caption={t.aiCaption} rows={data.ai} t={t} />
-      <SurfaceTable caption={t.deterministicCaption} rows={data.deterministic} t={t} />
+      <SurfaceTable caption={t.aiCaption} rows={data.ai} t={{ ...t, lang: locale }} />
+      <SurfaceTable caption={t.deterministicCaption} rows={data.deterministic} t={{ ...t, lang: locale }} />
     </main>
   );
 }

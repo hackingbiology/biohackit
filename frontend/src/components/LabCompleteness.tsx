@@ -17,7 +17,7 @@ import {
   type PanelCompleteness,
   type PanelMarker,
 } from "@/lib/labs";
-import { labStrings, type LabStrings } from "@/lib/i18n";
+import { labStrings, type LabStrings, type Locale } from "@/lib/i18n";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 
 type Load = { kind: "loading" } | CompletenessOutcome;
@@ -26,15 +26,15 @@ const DAYS_PER_MONTH = 30;
 const MAX_DAYS = 30;
 
 /** Up to 30 days in days, otherwise whole months = floor(age_days / 30). */
-export function relativeAge(ageDays: number): string {
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+export function relativeAge(ageDays: number, locale: Locale): string {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   if (ageDays <= MAX_DAYS) return rtf.format(-ageDays, "day");
   return rtf.format(-Math.floor(ageDays / DAYS_PER_MONTH), "month");
 }
 
-function heading(p: PanelCompleteness, t: LabStrings): string {
+function heading(p: PanelCompleteness, t: LabStrings, locale: Locale): string {
   const when =
-    p.age_days === null ? t.complNoDate : p.age_days < 0 ? t.complFuture : relativeAge(p.age_days);
+    p.age_days === null ? t.complNoDate : p.age_days < 0 ? t.complFuture : relativeAge(p.age_days, locale);
   return t.complHeading
     .replace("{name}", p.name)
     .replace("{present}", String(p.present_count))
@@ -61,12 +61,12 @@ function Codes({ label, markers, none }: { label: string; markers: PanelMarker[]
   );
 }
 
-function Panel({ p, t, id }: { p: PanelCompleteness; t: LabStrings; id: string }) {
+function Panel({ p, t, id, locale }: { p: PanelCompleteness; t: LabStrings; id: string; locale: Locale }) {
   const { name, version, url } = p.source;
   return (
     <section className="space-y-3 rounded border p-4" aria-labelledby={id}>
       <h2 id={id} className="text-lg font-bold">
-        {heading(p, t)}
+        {heading(p, t, locale)}
       </h2>
       {p.sparse && <p>{t.complSparse}</p>}
       <Codes label={t.complPresent} markers={p.present} none={t.complNone} />
@@ -82,7 +82,8 @@ function Panel({ p, t, id }: { p: PanelCompleteness; t: LabStrings; id: string }
 }
 
 export function LabCompleteness() {
-  const t = labStrings[useBrowserLocale()];
+  const locale = useBrowserLocale();
+  const t = labStrings[locale];
   useDocumentTitle(t.complTitle);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -113,7 +114,7 @@ export function LabCompleteness() {
   }
 
   return (
-    <main lang="en" className="mx-auto max-w-3xl space-y-4 p-4 pb-20 sm:p-8">
+    <main className="mx-auto max-w-3xl space-y-4 p-4 pb-20 sm:p-8">
       <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">{t.complTitle}</h1>
       <p>{t.complIntro}</p>
       {load.kind === "loading" && <p role="status">{t.complLoading}</p>}
@@ -138,7 +139,7 @@ export function LabCompleteness() {
         </div>
       )}
       {load.kind === "ok" && load.panels.length === 0 && <p>{t.complEmpty}</p>}
-      {load.kind === "ok" && load.panels.map((p, i) => <Panel key={p.name} p={p} t={t} id={`panel-${i}`} />)}
+      {load.kind === "ok" && load.panels.map((p, i) => <Panel key={p.name} p={p} t={t} id={`panel-${i}`} locale={locale} />)}
     </main>
   );
 }

@@ -12,7 +12,7 @@ import { ProfileForm } from "./ProfileForm";
 import { SessionsPanel } from "./SessionsPanel";
 
 // Exercise (M04 TG-j part 2): the declared activity profile and the day's sessions, marked by the user.
-// No sets, load, duration, intensity or MET exist here. IT/ZH fall back to EN, so the content carries lang="en" (WCAG 3.1.2).
+// No sets, load, duration, intensity or MET exist here.
 export default function ExercisePage() {
   const t = exerciseStrings[useBrowserLocale()];
   useDocumentTitle(t.title);

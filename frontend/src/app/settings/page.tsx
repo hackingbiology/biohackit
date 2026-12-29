@@ -15,8 +15,6 @@ import { loadServicesStatus, type ServicesStatus } from "@/lib/services";
 export default function SettingsPage() {
   const locale = useBrowserLocale();
   const t = settingsStrings[locale];
-  // IT/ZH fall back to EN strings: mark them so the language is exposed (WCAG 3.1.2).
-  const textLang = locale === "en" ? undefined : "en";
   useDocumentTitle(t.title);
   // "not set yet" only when the API answered username null; until then or after a failed read, say so.
   const [current, setCurrent] = useState<string | null>(null);
@@ -38,20 +36,19 @@ export default function SettingsPage() {
 
   return (
     <main className="mx-auto max-w-sm space-y-6 p-6 pb-20 sm:p-8">
-      <div className="space-y-1" lang={textLang}>
+      <div className="space-y-1">
         <h1 className="text-2xl font-bold">{t.title}</h1>
         <p className="text-sm text-slate-600 dark:text-slate-300">{t.intro}</p>
       </div>
-      <p lang={textLang}>
+      <p>
         <span className="text-sm font-medium">{t.current}</span>{" "}
         <strong data-testid="current-username">{shown}</strong>
       </p>
-      <p role="status" aria-live="polite" lang={textLang} className="text-sm">
+      <p role="status" aria-live="polite" className="text-sm">
         {announcement}
       </p>
       <UsernameForm
         saveLabel={t.save}
-        saveLang={textLang}
         onLoaded={(name) => {
           setCurrent(name);
           setRead("loaded");
@@ -63,7 +60,7 @@ export default function SettingsPage() {
           setAnnouncement(`${t.saved} ${name}`);
         }}
       />
-      <section aria-labelledby="services-heading" className="space-y-2" lang={textLang}>
+      <section aria-labelledby="services-heading" className="space-y-2">
         <h2 id="services-heading" className="text-lg font-semibold">
           {t.servicesHeading}
         </h2>

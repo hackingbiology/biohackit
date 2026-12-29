@@ -15,6 +15,7 @@ import {
   type GetbasedPreviewOutcome,
   type GetbasedRow,
 } from "@/lib/labs";
+import { useBrowserLocale } from "@/lib/browser-locale";
 import { labGetbasedStrings, type LabGetbasedStrings } from "@/lib/i18n";
 
 const button =
@@ -103,7 +104,7 @@ function RowsTable({ rows, t }: { rows: GetbasedRow[]; t: LabGetbasedStrings }) 
 }
 
 export default function LabGetbasedImportPage() {
-  const t = labGetbasedStrings.en;
+  const t = labGetbasedStrings[useBrowserLocale()];
   const [file, setFile] = useState<File | null>(null);
   const [profileIds, setProfileIds] = useState<string[] | null>(null);
   const [profileId, setProfileId] = useState("");
@@ -208,7 +209,7 @@ export default function LabGetbasedImportPage() {
   const needsProfile = profileIds !== null && preview === null;
 
   return (
-    <main lang="en" className="mx-auto max-w-3xl space-y-6 p-4 pb-20 sm:p-8">
+    <main className="mx-auto max-w-3xl space-y-6 p-4 pb-20 sm:p-8">
       <h1 className="text-2xl font-bold">{t.title}</h1>
       <p>{t.intro}</p>
       <p>

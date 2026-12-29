@@ -73,11 +73,11 @@ test("a panel with no dated result says so and shows no age", async () => {
 });
 
 test("relative time is days up to 30, whole months after", () => {
-  expect(relativeAge(0)).toBe("today");
-  expect(relativeAge(30)).toBe("30 days ago");
-  expect(relativeAge(31)).toBe("last month");
-  expect(relativeAge(59)).toBe("last month");
-  expect(relativeAge(60)).toBe("2 months ago");
+  expect(relativeAge(0, "en")).toBe("today");
+  expect(relativeAge(30, "en")).toBe("30 days ago");
+  expect(relativeAge(31, "en")).toBe("last month");
+  expect(relativeAge(59, "en")).toBe("last month");
+  expect(relativeAge(60, "en")).toBe("2 months ago");
 });
 
 test("a two-word panel name gives the section an accessible name", async () => {

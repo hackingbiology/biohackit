@@ -3,6 +3,57 @@
 // Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+import {
+  aiSurfacesIt,
+  architectureIt,
+  userGuideIt,
+  changelogIt,
+  apiReferenceIt,
+  labImportIt,
+  labGetbasedIt,
+  labIt,
+  todayIt,
+  intakesIt,
+  settingsIt,
+  navIt,
+  nutritionIt,
+  exerciseIt,
+  installIt,
+  protocolIt,
+  libraryIt,
+  substanceIt,
+  reviewIt,
+  moreIt,
+  therapiesIt,
+  productsIt,
+  checkIt,
+} from "@/lib/i18n-it";
+import {
+  aiSurfacesZh,
+  architectureZh,
+  userGuideZh,
+  changelogZh,
+  apiReferenceZh,
+  labImportZh,
+  labGetbasedZh,
+  labZh,
+  todayZh,
+  intakesZh,
+  settingsZh,
+  navZh,
+  nutritionZh,
+  exerciseZh,
+  installZh,
+  protocolZh,
+  libraryZh,
+  substanceZh,
+  reviewZh,
+  moreZh,
+  therapiesZh,
+  productsZh,
+  checkZh,
+} from "@/lib/i18n-zh";
+
 export type Locale = "en" | "it" | "zh";
 
 export interface SignInStrings {
@@ -327,11 +378,10 @@ const aiSurfacesEn: AiSurfacesStrings = {
   statusLabels: { implemented: "Built", specified: "Planned, not built yet" },
 };
 
-// IT and ZH fall back to EN until translated, as for other pages.
 export const aiSurfacesStrings: Record<Locale, AiSurfacesStrings> = {
   en: aiSurfacesEn,
-  it: aiSurfacesEn,
-  zh: aiSurfacesEn,
+  it: aiSurfacesIt,
+  zh: aiSurfacesZh,
 };
 
 export interface ArchitectureStrings {
@@ -370,11 +420,10 @@ const architectureEn: ArchitectureStrings = {
   },
 };
 
-// IT and ZH fall back to EN until translated, as for other pages.
 export const architectureStrings: Record<Locale, ArchitectureStrings> = {
   en: architectureEn,
-  it: architectureEn,
-  zh: architectureEn,
+  it: architectureIt,
+  zh: architectureZh,
 };
 
 export interface UserGuideStrings {
@@ -416,11 +465,10 @@ const userGuideEn: UserGuideStrings = {
   back: "Back to documentation",
 };
 
-// IT and ZH fall back to EN until translated, as for other pages.
 export const userGuideStrings: Record<Locale, UserGuideStrings> = {
   en: userGuideEn,
-  it: userGuideEn,
-  zh: userGuideEn,
+  it: userGuideIt,
+  zh: userGuideZh,
 };
 
 export interface ChangelogStrings {
@@ -446,11 +494,10 @@ const changelogEn: ChangelogStrings = {
   back: "Back to documentation",
 };
 
-// IT and ZH fall back to EN until translated, as for the user guide.
 export const changelogStrings: Record<Locale, ChangelogStrings> = {
   en: changelogEn,
-  it: changelogEn,
-  zh: changelogEn,
+  it: changelogIt,
+  zh: changelogZh,
 };
 
 export interface ApiReferenceStrings {
@@ -474,11 +521,10 @@ const apiReferenceEn: ApiReferenceStrings = {
   back: "Back to documentation",
 };
 
-// IT and ZH fall back to EN until translated, as for the changelog.
 export const apiReferenceStrings: Record<Locale, ApiReferenceStrings> = {
   en: apiReferenceEn,
-  it: apiReferenceEn,
-  zh: apiReferenceEn,
+  it: apiReferenceIt,
+  zh: apiReferenceZh,
 };
 
 export interface LabImportStrings {
@@ -576,11 +622,10 @@ const labImportEn: LabImportStrings = {
     "The import was not undone. The report is still saved. Try again.",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const labImportStrings: Record<Locale, LabImportStrings> = {
   en: labImportEn,
-  it: labImportEn,
-  zh: labImportEn,
+  it: labImportIt,
+  zh: labImportZh,
 };
 
 export interface LabGetbasedStrings {
@@ -681,11 +726,10 @@ const labGetbasedEn: LabGetbasedStrings = {
   csvLink: "Import a CSV file instead",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const labGetbasedStrings: Record<Locale, LabGetbasedStrings> = {
   en: labGetbasedEn,
-  it: labGetbasedEn,
-  zh: labGetbasedEn,
+  it: labGetbasedIt,
+  zh: labGetbasedZh,
 };
 
 export interface LabStrings {
@@ -1055,11 +1099,10 @@ const labEn: LabStrings = {
   listActions: "Add or check results",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const labStrings: Record<Locale, LabStrings> = {
   en: labEn,
-  it: labEn,
-  zh: labEn,
+  it: labIt,
+  zh: labZh,
 };
 
 /** Downloads and PhenoAge on /labs/reports/<id> (M02 TG-i part 3, TG-j part 3). */
@@ -1270,11 +1313,10 @@ const todayEn: TodayStrings = {
   },
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const todayStrings: Record<Locale, TodayStrings> = {
   en: todayEn,
-  it: todayEn,
-  zh: todayEn,
+  it: todayIt,
+  zh: todayZh,
 };
 
 export interface IntakesStrings {
@@ -1344,11 +1386,10 @@ const intakesEn: IntakesStrings = {
   saveError: "We could not save that. Please try again.",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const intakesStrings: Record<Locale, IntakesStrings> = {
   en: intakesEn,
-  it: intakesEn,
-  zh: intakesEn,
+  it: intakesIt,
+  zh: intakesZh,
 };
 
 export interface NavStrings {
@@ -1417,17 +1458,16 @@ const settingsEn: SettingsStrings = {
   },
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const settingsStrings: Record<Locale, SettingsStrings> = {
   en: settingsEn,
-  it: settingsEn,
-  zh: settingsEn,
+  it: settingsIt,
+  zh: settingsZh,
 };
 
 export const navStrings: Record<Locale, NavStrings> = {
   en: navEn,
-  it: navEn,
-  zh: navEn,
+  it: navIt,
+  zh: navZh,
 };
 
 export interface NutritionStrings {
@@ -1527,11 +1567,10 @@ const nutritionEn: NutritionStrings = {
   },
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const nutritionStrings: Record<Locale, NutritionStrings> = {
   en: nutritionEn,
-  it: nutritionEn,
-  zh: nutritionEn,
+  it: nutritionIt,
+  zh: nutritionZh,
 };
 
 export interface ExerciseStrings {
@@ -1617,11 +1656,10 @@ const exerciseEn: ExerciseStrings = {
   notDue: "This session is no longer planned.",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const exerciseStrings: Record<Locale, ExerciseStrings> = {
   en: exerciseEn,
-  it: exerciseEn,
-  zh: exerciseEn,
+  it: exerciseIt,
+  zh: exerciseZh,
 };
 
 export interface OfflineStrings {
@@ -1665,11 +1703,10 @@ const installEn: InstallStrings = {
   dismiss: "Do not show again",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const installStrings: Record<Locale, InstallStrings> = {
   en: installEn,
-  it: installEn,
-  zh: installEn,
+  it: installIt,
+  zh: installZh,
 };
 
 export interface ProtocolStrings {
@@ -2044,11 +2081,10 @@ const protocolEn: ProtocolStrings = {
   routeOther: "other",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const protocolStrings: Record<Locale, ProtocolStrings> = {
   en: protocolEn,
-  it: protocolEn,
-  zh: protocolEn,
+  it: protocolIt,
+  zh: protocolZh,
 };
 
 export interface LibraryStrings {
@@ -2138,11 +2174,10 @@ const libraryEn: LibraryStrings = {
   checkingSession: "Checking whether you are signed in…",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const libraryStrings: Record<Locale, LibraryStrings> = {
   en: libraryEn,
-  it: libraryEn,
-  zh: libraryEn,
+  it: libraryIt,
+  zh: libraryZh,
 };
 
 export interface SubstanceStrings {
@@ -2231,8 +2266,8 @@ const substanceEn: SubstanceStrings = {
 
 export const substanceStrings: Record<Locale, SubstanceStrings> = {
   en: substanceEn,
-  it: substanceEn,
-  zh: substanceEn,
+  it: substanceIt,
+  zh: substanceZh,
 };
 
 export function pickLocale(lang: string | undefined): Locale {
@@ -2347,8 +2382,8 @@ const reviewEn: ReviewStrings = {
 
 export const reviewStrings: Record<Locale, ReviewStrings> = {
   en: reviewEn,
-  it: reviewEn,
-  zh: reviewEn,
+  it: reviewIt,
+  zh: reviewZh,
 };
 
 export interface MoreStrings {
@@ -2377,8 +2412,7 @@ const moreEn: MoreStrings = {
   ],
 };
 
-// IT and ZH fall back to EN until translated (Q86).
-export const moreStrings: Record<Locale, MoreStrings> = { en: moreEn, it: moreEn, zh: moreEn };
+export const moreStrings: Record<Locale, MoreStrings> = { en: moreEn, it: moreIt, zh: moreZh };
 
 export interface TherapiesStrings {
   lang: string;
@@ -2517,8 +2551,8 @@ const therapiesEn: TherapiesStrings = {
 
 export const therapiesStrings: Record<Locale, TherapiesStrings> = {
   en: therapiesEn,
-  it: therapiesEn,
-  zh: therapiesEn,
+  it: therapiesIt,
+  zh: therapiesZh,
 };
 
 export interface ProductsStrings {
@@ -2640,15 +2674,14 @@ const productsEn: ProductsStrings = {
   },
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const productsStrings: Record<Locale, ProductsStrings> = {
   en: productsEn,
-  it: productsEn,
-  zh: productsEn,
+  it: productsIt,
+  zh: productsZh,
 };
 
 export interface CheckStrings {
-  lang: "en";
+  lang: string;
   title: string;
   heading: string;
   intro: string;
@@ -2742,9 +2775,8 @@ const checkEn: CheckStrings = {
   backLink: "Back to the substance catalog",
 };
 
-// IT and ZH fall back to EN until translated (Q86).
 export const checkStrings: Record<Locale, CheckStrings> = {
   en: checkEn,
-  it: checkEn,
-  zh: checkEn,
+  it: checkIt,
+  zh: checkZh,
 };

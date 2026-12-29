@@ -8,7 +8,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { intakesStrings, todayStrings, pickLocale, type TodayStrings } from "@/lib/i18n";
+import { useBrowserLocale } from "@/lib/browser-locale";
+import { intakesStrings, todayStrings, type TodayStrings } from "@/lib/i18n";
 import {
   fetchToday,
   localDate,
@@ -73,7 +74,8 @@ function TodayRow({
 }
 
 export default function TodayPage() {
-  const t = todayStrings[pickLocale("en")];
+  const locale = useBrowserLocale();
+  const t = todayStrings[locale];
   const [load, setLoad] = useState<Load>("loading");
   const [items, setItems] = useState<TodayItem[]>([]);
   const [failedUrl, setFailedUrl] = useState("");
@@ -119,7 +121,7 @@ export default function TodayPage() {
       <h1 className="mb-4 text-2xl font-bold">{t.title}</h1>
       <p className="mb-4">
         <Link href="/intakes" className="inline-flex min-h-11 items-center underline underline-offset-4">
-          {intakesStrings[pickLocale("en")].todayLink}
+          {intakesStrings[locale].todayLink}
         </Link>
       </p>
       {load === "loading" && <p>{t.loading}</p>}

@@ -22,7 +22,7 @@ type Loaded =
 
 // Products (M03 TG-l part 4): the user's own products and the ingredients their labels declare.
 // Amounts are shown as the API returned them; nothing is computed, summed or seeded here.
-// IT/ZH fall back to EN, so the content carries lang="en" (WCAG 3.1.2).
+//
 export default function ProductsPage() {
   const t = productsStrings[useBrowserLocale()];
   useDocumentTitle(t.title);

@@ -46,7 +46,7 @@ export default function ChangelogPage() {
                   <th scope="col" className={cell}>{t.commit}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody lang="en">
                 {day.entries.map((e) => (
                   <tr key={e.commit}>
                     <th scope="row" className={cell}>{e.summary}</th>

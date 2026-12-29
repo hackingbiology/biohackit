@@ -1067,3 +1067,9 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2648** · What happens to the pipeline from public posts? Default taken: **it is kept and tested, but its output goes to `data/vendor/demo/` so that it cannot overwrite the invented file; b3a2 stays on hold**. Should it be removed?
 
 **Q2654** · Kinds of the entries. Default taken: **a table proposed by an AI model from the list of entries (`backend/catalog/data/kinds.json`), used now, to be read by a person; a wrong line is corrected in that file and takes effect at the next import**.
+
+## Languages (2026-12-29)
+
+**Answer (Fabio 2026-12-29) — Q86, Q2641, Q2604:** Italian and Chinese are wanted now, for the pages that exist and for every new one ("Va bene 1 e 2"). A new text is written in the three languages in the same task; `frontend/src/__tests__/i18n-complete.test.ts` fails when one is missing. Texts of outside sources and the generated content of the documentation pages stay in their language, marked with `lang`.
+
+**Q2655** · Who reads the translations? Written by an AI model. Italian: Fabio. **Chinese: a native speaker is still to be found; until then no page says that the translation was checked**.

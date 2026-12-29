@@ -68,7 +68,7 @@ export default function UserGuidePage() {
             <th scope="col" className={cell}>{t.route}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody lang="en">
           {data.steps.map((r) => (
             <tr key={r.step}>
               <th scope="row" className={cell}>{r.step}</th>
@@ -86,7 +86,7 @@ export default function UserGuidePage() {
             <th scope="col" className={cell}>{t.source}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody lang="en">
           {data.signin.map((r) => (
             <tr key={r.method}>
               <th scope="row" className={cell}>{r.method}</th>
@@ -103,7 +103,7 @@ export default function UserGuidePage() {
             <th scope="col" className={cell}>{t.requirement}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody lang="en">
           {data.later.map((r) => (
             <tr key={r.feature}>
               <th scope="row" className={cell}>{r.feature}</th>

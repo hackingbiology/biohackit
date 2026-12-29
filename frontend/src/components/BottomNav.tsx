@@ -7,7 +7,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navStrings, pickLocale } from "@/lib/i18n";
+import { useBrowserLocale } from "@/lib/browser-locale";
+import { navStrings } from "@/lib/i18n";
 
 export function BottomNav() {
   return <NavLinks pathname={usePathname()} />;
@@ -22,9 +23,11 @@ const LINKS = [
 
 // Four links in one row: 4 x 4rem fits 320 px, so the bar keeps the 3rem height the layout reserves (WCAG 2.4.11).
 export function NavLinks({ pathname }: { pathname: string | null }) {
-  const t = navStrings[pickLocale("en")];
+  const locale = useBrowserLocale();
+  const t = navStrings[locale];
   return (
     <nav
+      lang={locale}
       aria-label={t.label}
       className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-background dark:border-slate-700"
     >

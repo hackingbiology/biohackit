@@ -39,7 +39,8 @@ function Region({
 }
 
 export default function ArchitecturePage() {
-  const t = architectureStrings[useBrowserLocale()];
+  const locale = useBrowserLocale();
+  const t = architectureStrings[locale];
   useDocumentTitle(`${t.title} — biohack.it`);
   return (
     <main className="mx-auto max-w-5xl space-y-10 p-4 sm:p-8">
@@ -59,11 +60,11 @@ export default function ArchitecturePage() {
             <th scope="col" className={cell}>{t.purpose}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody lang="en">
           {data.built.map((r) => (
             <tr key={r.component}>
               <th scope="row" className={cell}>{r.component}</th>
-              <td className={cell}>{t.layerLabels[r.layer] ?? r.layer}</td>
+              <td lang={locale} className={cell}>{t.layerLabels[r.layer] ?? r.layer}</td>
               <td className={cell}>{r.path}</td>
               <td className={cell}>{r.purpose}</td>
             </tr>
@@ -77,7 +78,7 @@ export default function ArchitecturePage() {
             <th scope="col" className={cell}>{t.requirement}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody lang="en">
           {data.specified.map((r) => (
             <tr key={r.component}>
               <th scope="row" className={cell}>{r.component}</th>
