@@ -30,6 +30,16 @@ escape &, < and > in text).
 - Optional last line before the footer: 💬 one open design question inviting feedback.
 - Data: `tools/telegram/collect.py --hours 24` (task, issue, commit) plus the digest.
 
+### How it is sent
+`tools/telegram/daily.py` runs every day at 09:11 from the crontab of the project user, with no
+AI call (#707). It covers every commit since the last successful post. Each commit that a reader
+would notice carries one line in its message, in plain English:
+
+    News: Short title — one sentence on what a person can do now and why it matters.
+
+Without that line the subject of the commit is used. A text with an address, an e-mail, a token
+or usage figures is left out. `daily.py --dry-run` shows the next message.
+
 ## Weekly (Mondays)
 ```
 🗓️ <b>biohack.it week — 24–30 November 2026</b>
