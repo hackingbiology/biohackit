@@ -184,6 +184,56 @@ class FailedLookup(models.Model):
     tried_at = models.DateTimeField()
 
 
+class WikidataAnswer(models.Model):
+    """What Wikidata answered for one PubChem CID; no item means that none holds it. A
+    failed request is never stored. The shape of an item is `catalog.wikidata.Item`."""
+
+    cid = models.PositiveBigIntegerField(unique=True)
+    items = models.JSONField(default=list, blank=True)
+    fetched_on = models.DateField()
+
+
+class FailedCompoundLookup(models.Model):
+    """A CID Wikidata gave no usable answer for. As FailedLookup, it is only an order."""
+
+    cid = models.PositiveBigIntegerField(unique=True)
+    reason = models.CharField(max_length=200)
+    tried_at = models.DateTimeField()
+
+
+class WikidataRow(models.Model):
+    """A code or a synonym that the rule wrote from Wikidata, as it was written. The rule
+    removes a row only while it is the same: one that staff changed is theirs."""
+
+    code = models.OneToOneField(
+        "substances.SubstanceCode",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    synonym = models.OneToOneField(
+        "substances.SubstanceSynonym",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    # The system of the code, or the language of the name.
+    kind = models.CharField(max_length=35)
+    text = models.CharField(max_length=200)
+    source = models.CharField(max_length=300)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(code__isnull=False, synonym__isnull=True)
+                | models.Q(code__isnull=True, synonym__isnull=False),
+                name="catalog_wikidata_code_or_synonym",
+            ),
+        ]
+
+
 class CompoundOutcome(models.TextChoices):
     AGREED = "agreed"
     NO_COMPOUND = "no_compound"  # no name leads to a compound: a plant, a mixture

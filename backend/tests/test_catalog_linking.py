@@ -48,6 +48,17 @@ def _no_network(monkeypatch):
     monkeypatch.setattr(pubchem, "build_opener", refuse)
 
 
+@pytest.fixture(autouse=True)
+def _no_wikidata_item(monkeypatch):
+    """Wikidata holds none of the compounds here: see test_catalog_wikidata.py."""
+
+    class Empty:
+        def ask(self, url):
+            return []
+
+    monkeypatch.setattr(link_substances, "Wikidata", Empty)
+
+
 @pytest.fixture
 def run(tmp_path, capsys):
     """Run the command on saved answers: {name: [cids]}."""

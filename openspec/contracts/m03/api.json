@@ -1586,7 +1586,7 @@
           "accepted_by": {
             "type": "string",
             "enum": ["", "rule"],
-            "description": "`rule` when the name resolves without a reviewer: it is the main name of one entry of the evidence catalog, no other entry holds it and the source does not mark it ambiguous. Empty otherwise."
+            "description": "`rule` when the name resolves without a reviewer: it is the main name of one entry of the evidence catalog, or a name of it that Wikidata gives for the same compound; no other entry holds it and the source does not mark it ambiguous. Empty otherwise."
           },
           "accepted_on": {
             "type": ["string", "null"],
@@ -1596,7 +1596,7 @@
           "accepted_sources": {
             "type": "array",
             "items": { "type": "string" },
-            "description": "The addresses the rule relied on; empty without an acceptance."
+            "description": "The addresses the rule relied on: the review, then the Wikidata item if it gives the name too. Empty without an acceptance."
           }
         }
       },

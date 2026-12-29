@@ -5,9 +5,9 @@
 """Substances, compound codes and names of the catalog entries (E01, design 4).
 
 Three steps, each repeatable: `link_entries` gives each substance entry its Substance and
-its names, `apply_name_rule` decides which main names resolve without a reviewer, and
-`apply_code_rule` writes a PubChem CID only where the names of an entry agree. Nothing
-here uses the network.
+its names, `apply_name_rule` decides which names resolve without a reviewer, and
+`apply_code_rule` writes a PubChem CID only where the names of an entry agree. What
+Wikidata gives for a CID is in compounds.py. Nothing here uses the network.
 """
 
 from collections.abc import Iterable
@@ -30,6 +30,7 @@ from substances.models import (
 from substances.services import NAME_MAX, SOURCE_MAX, add_code
 from substances.synonyms import accept_by_rule, withdraw_rule
 
+from .compounds import confirmed_names
 from .models import (
     CompoundAnswer,
     CompoundOutcome,
@@ -134,24 +135,42 @@ def link_entries() -> LinkReport:
     return report
 
 
+def _name_sources() -> dict[tuple[int, str], list[str]]:
+    """The names the rule accepts, by substance, with the addresses it relies on: the
+    main name of an entry (the review), and any name of it that Wikidata gives for the
+    same compound (the review and the item). Never a shared or ambiguous name."""
+    shared = _shared_names()
+    confirmed = confirmed_names()
+    rows = EntryName.objects.filter(
+        ambiguous=False, entry__substance__isnull=False
+    ).values_list(
+        "entry__substance_id",
+        "normalised_name",
+        "is_main",
+        "entry__current_version__url",
+    )
+    allowed: dict[tuple[int, str], list[str]] = {}
+    for pk, name, is_main, url in rows:
+        item = confirmed.get((pk, name))
+        if name not in shared and (is_main or item):
+            allowed[pk, name] = [url, item] if item else [url]
+    return allowed
+
+
 @transaction.atomic
 def apply_name_rule() -> tuple[int, int]:
-    """Accept the main name of each linked entry when no other entry holds it and the
-    source does not mark it ambiguous; take the acceptance back where that ended."""
-    shared = _shared_names()
-    rows = EntryName.objects.filter(
-        is_main=True, ambiguous=False, entry__substance__isnull=False
-    ).values_list(
-        "entry__substance_id", "normalised_name", "entry__current_version__url"
-    )
-    allowed = {(pk, name): url for pk, name, url in rows if name not in shared}
+    """Accept the names of `_name_sources`; take the acceptance back where that ended. A
+    synonym in another language than the review needs both sources."""
+    allowed = _name_sources()
     accepted = withdrawn = 0
-    for synonym in SubstanceSynonym.objects.filter(language=LANGUAGE):
-        url = allowed.get((synonym.substance_id, synonym.normalised_name))
-        if url and not synonym.accepted_by:
-            accept_by_rule(synonym, [url])
-            accepted += 1
-        elif not url and synonym.accepted_by == AcceptedBy.RULE:
+    for synonym in SubstanceSynonym.objects.all():
+        sources = allowed.get((synonym.substance_id, synonym.normalised_name), [])
+        if synonym.language != LANGUAGE and len(sources) < 2:
+            sources = []
+        if sources and synonym.accepted_sources != sources:
+            accepted += not synonym.accepted_by
+            accept_by_rule(synonym, sources)
+        elif not sources and synonym.accepted_by == AcceptedBy.RULE:
             withdraw_rule(synonym)
             withdrawn += 1
     return accepted, withdrawn

@@ -9,11 +9,14 @@ requests per second" and 30 seconds per request (programmatic-access), the codes
 PUGREST.NotFound and 503 PUGREST.ServerBusy (pug-rest), and the header
 X-Throttling-Control (dynamic-request-throttling). Only the identifiers are read; no
 synonym or description is requested.
+
+`Client`, with the pauses and the repeated tries, is used by wikidata.py too.
 """
 
 import json
 import re
 import time
+from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
 from http.client import HTTPException
@@ -30,17 +33,22 @@ MAX_BYTES = 1_000_000
 MIN_INTERVAL = 0.5  # seconds before each request: at most 2 per second
 RETRY_PAUSES = (5, 30, 60)  # seconds
 BUSY_PAUSE = 60  # seconds, when the server says that we are near its limit
+MAX_WAIT = 120  # seconds; a service that asks for a longer pause ends the run
 RETRY_STATUS = {429, 500, 502, 503, 504}
 # Replies about the service or about us, not about the name that was asked.
 UNAVAILABLE_STATUS = RETRY_STATUS | {301, 302, 303, 307, 308, 401, 403}
 
 
 class LookupFailedError(Exception):
-    """PubChem gave no usable answer. This is not "not found"."""
+    """The service gave no usable answer. This is not "not found"."""
 
 
 class ServiceUnavailableError(LookupFailedError):
     """No connection, or a reply that any other name would get too."""
+
+
+class AskedToWaitError(ServiceUnavailableError):
+    """The service asks for a pause we do not make: ask nothing more in this run."""
 
 
 @dataclass(frozen=True)
@@ -48,6 +56,7 @@ class Reply:
     status: int
     body: bytes
     throttling: str = ""
+    retry_after: str = ""
 
 
 def address(name: str) -> str:
@@ -70,7 +79,8 @@ def fetch(url: str) -> Reply:
         if len(body) > MAX_BYTES:
             raise LookupFailedError(f"an answer is larger than {MAX_BYTES} bytes")
         throttling = response.headers.get("X-Throttling-Control", "")
-        return Reply(response.status, body, throttling)
+        retry_after = response.headers.get("Retry-After", "")
+        return Reply(response.status, body, throttling, retry_after)
 
 
 def valid_cids(value: Any) -> bool:
@@ -94,7 +104,21 @@ def read_cids(reply: Reply) -> list[int]:
     raise LookupFailedError(f"status {reply.status}, unexpected answer")
 
 
-class PubChem:
+def _asked_pause(reply: Reply | None) -> int:
+    """Seconds the service asks us to wait (Retry-After); 0 when it does not say."""
+    if reply is None or not reply.retry_after:
+        return 0
+    text = reply.retry_after.strip()
+    if text.isascii() and text.isdigit() and int(text[:9]) <= MAX_WAIT:
+        return int(text)
+    raise AskedToWaitError(f"status {reply.status}, asks to wait: {text[:40]}")
+
+
+class Client[Answer](ABC):
+    """One request at a time, a pause before each, and a bounded number of tries."""
+
+    min_interval = MIN_INTERVAL
+
     def __init__(
         self,
         fetch: Callable[[str], Reply] = fetch,
@@ -103,20 +127,25 @@ class PubChem:
         self._fetch = fetch
         self._sleep = sleep
 
-    def ask(self, url: str) -> list[int]:
-        """One lookup, with a pause before each request and a bounded number of tries."""
+    @abstractmethod
+    def read(self, reply: Reply) -> Answer:
+        """The answer in a reply, or LookupFailedError."""
+
+    def ask(self, url: str) -> Answer:
         for pause in RETRY_PAUSES:
             reply = self._request(url)
             if reply is not None and reply.status not in RETRY_STATUS:
-                return read_cids(reply)
-            self._sleep(pause)
+                return self.read(reply)
+            self._sleep(max(pause, _asked_pause(reply)))
         reply = self._request(url)
         if reply is None:
             raise ServiceUnavailableError("no connection")
-        return read_cids(reply)
+        if reply.status in RETRY_STATUS and reply.retry_after:
+            raise AskedToWaitError(f"status {reply.status}, asks to wait again")
+        return self.read(reply)
 
     def _request(self, url: str) -> Reply | None:
-        self._sleep(MIN_INTERVAL)
+        self._sleep(self.min_interval)
         try:
             reply = self._fetch(url)
         except (OSError, HTTPException):
@@ -124,3 +153,8 @@ class PubChem:
         if re.search(r"\b(Red|Black)\b", reply.throttling):
             self._sleep(BUSY_PAUSE)
         return reply
+
+
+class PubChem(Client[list[int]]):
+    def read(self, reply: Reply) -> list[int]:
+        return read_cids(reply)

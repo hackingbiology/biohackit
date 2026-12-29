@@ -917,10 +917,10 @@
         {
           "fields": {
             "AGPL-compatible": "yes (CC0)",
-            "Decision": "learn-from only",
+            "Decision": "reuse schema or dataset",
             "Last activity": "unknown",
             "Licence": "CC0-1.0",
-            "Licence note": "fetched 2026-11-27 from the URL above: data in the main, Property, Lexeme and EntitySchema namespaces is \"released into the public domain under Creative Commons Zero\". The licence value is taken from that page; no GitHub or PyPI source applies. Assessment: Italian and Chinese names of a substance could be proposed from Wikidata aliases, but each alias would need review and a stored item id as provenance, and wrong-entity matches are possible (an alias shared by two items). Not adopted before the spec's `ambiguous` flow exists; kept as a candidate source for the review queue.",
+            "Licence note": "fetched 2026-11-27 from the URL above: data in the main, Property, Lexeme and EntitySchema namespaces is \"released into the public domain under Creative Commons Zero\". The licence value is taken from that page; no GitHub or PyPI source applies. Assessment: Italian and Chinese names of a substance could be proposed from Wikidata aliases, but each alias would need review and a stored item id as provenance, and wrong-entity matches are possible (an alias shared by two items). Not adopted before the spec's `ambiguous` flow exists; kept as a candidate source for the review queue. Update 2026-12-29 (E01 t4b, licence page read again that day): used by `link_substances`, asked only by PubChem CID, never by name. It gives UNII, ATC and names in Italian and Chinese, each stored with the address of its item; the names wait for a person, except those that Evipedia gives too for the same compound (Q2652). Limits and properties: `openspec/changes/e01-evidence-catalog/design.md`, section 4.",
             "URL": "https://www.wikidata.org/wiki/Wikidata:Licensing",
             "Verified": "unknown"
           },

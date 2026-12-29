@@ -52,9 +52,9 @@ Method, decision categories and licence table: [README.md](README.md). Capabilit
 - **Licence:** CC0-1.0
 - **AGPL-compatible:** yes (CC0)
 - **Last activity:** unknown
-- **Decision:** learn-from only
+- **Decision:** reuse schema or dataset
 - **Verified:** unknown
-- **Licence note:** fetched 2026-11-27 from the URL above: data in the main, Property, Lexeme and EntitySchema namespaces is "released into the public domain under Creative Commons Zero". The licence value is taken from that page; no GitHub or PyPI source applies. Assessment: Italian and Chinese names of a substance could be proposed from Wikidata aliases, but each alias would need review and a stored item id as provenance, and wrong-entity matches are possible (an alias shared by two items). Not adopted before the spec's `ambiguous` flow exists; kept as a candidate source for the review queue.
+- **Licence note:** fetched 2026-11-27 from the URL above: data in the main, Property, Lexeme and EntitySchema namespaces is "released into the public domain under Creative Commons Zero". The licence value is taken from that page; no GitHub or PyPI source applies. Assessment: Italian and Chinese names of a substance could be proposed from Wikidata aliases, but each alias would need review and a stored item id as provenance, and wrong-entity matches are possible (an alias shared by two items). Not adopted before the spec's `ambiguous` flow exists; kept as a candidate source for the review queue. Update 2026-12-29 (E01 t4b, licence page read again that day): used by `link_substances`, asked only by PubChem CID, never by name. It gives UNII, ATC and names in Italian and Chinese, each stored with the address of its item; the names wait for a person, except those that Evipedia gives too for the same compound (Q2652). Limits and properties: `openspec/changes/e01-evidence-catalog/design.md`, section 4.
 
 ### RapidFuzz
 - **URL:** https://github.com/rapidfuzz/RapidFuzz
@@ -190,7 +190,7 @@ Assessment (not fetched): none of the three gives the mandatory reason, the "lat
 No dependency is added in this task. The M03 change cites this scan and takes these decisions as input; each library is re-checked there against the scenarios.
 
 - **(a) Codes:** reuse identifiers only (RxCUI through the RxNav API, PubChem CID through PUG REST), stored as code strings with source and fetch date, Provisional until Q105. ATC and UNII: learn-from only, no WHO or FDA file stored (Q105, Q106). No bulk release is committed.
-- **(b) Multilingual resolution:** exact lookup in our own synonym table, with a source and reviewer per synonym; Wikidata and RapidFuzz are learn-from only candidate sources for the review queue, never for silent resolution.
+- **(b) Multilingual resolution:** exact lookup in our own synonym table, with a source and reviewer per synonym; Wikidata and RapidFuzz are learn-from only candidate sources for the review queue, never for silent resolution. Since 2026-12-29 E01 uses Wikidata by PubChem CID (see its entry above).
 - **(c) Models:** FHIR MedicationStatement / PlanDefinition / CarePlan and OMOP DRUG_EXPOSURE are export mapping targets. FHIR is learn-from only until Q55; OMOP DDL is reuse schema.
 - **(d) Evipedia:** learn-from only; store review IDs and PMIDs, not review text, until Q15. The M03 change must say where synonyms come from if the MCP has no alias tool.
 - **(e) Queue:** no library adopted; Procrastinate (PostgreSQL-based, MIT) is the first candidate to evaluate because it needs no new broker, Celery and django-q2 are learn-from only.

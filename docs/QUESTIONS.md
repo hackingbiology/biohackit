@@ -1089,3 +1089,17 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2675** · The demo extraction also knows a substance by its own name, without a synonym. Default taken: **not when that name waits as a synonym of the same substance, so a shared or ambiguous name is not read there either**.
 
 **Q2676** · Does a stored PubChem answer expire? Default taken: **no; a name is asked once, and its date is shown with the code**. Should old answers be asked again, and after how long?
+
+## E01 t4b Wikidata codes and names (2026-12-29)
+
+**Q2695** · The User-Agent policy of Wikimedia asks for contact information, "or they may be blocked without notice" (read on 2026-12-29). Default taken: **the generic name `catalog-name-lookup/1` without a contact, because the requests may name no project and no person; if Wikidata refuses it (403), the run stops and says so**. May the client give the address of the project, as the policy asks?
+
+**Q2696** · Which CID is asked to Wikidata? Default taken: **the only CID the substance holds, also one typed by staff; with two CIDs nothing is asked, and what came from the first is withdrawn**.
+
+**Q2697** · Wikidata is not clear: the item holds other CIDs too, or it has several UNII. Default taken: **in the first case nothing is written, in the second no UNII; the command lists both cases**. Several ATC codes are normal and all are written.
+
+**Q2698** · Staff typed a UNII or an ATC code. Default taken: **nothing of that system is added to it, and what the rule wrote before stays beside it**. A code of the rule that staff delete comes back at the next run, as for the PubChem code. Should a deletion by staff be remembered?
+
+**Q2699** · Which Chinese names? Default taken: **`zh` and its regional and script variants, each with its own tag; a name that several variants share is stored once, `zh` first; classical Chinese, Min Nan and Cantonese are other languages and are left out**. English names that only Wikidata gives are not stored.
+
+**Q2700** · When does Wikidata not confirm a name of Evipedia? Default taken: **when PubChem was not asked for it or leads it to another compound, and when Wikidata gives it for two compounds of the catalog; the name then waits for a person**.

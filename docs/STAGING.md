@@ -159,3 +159,12 @@ stop it at any time and run it again to go on. A name that PubChem refuses is li
 works without the network, from a file `answers.jsonl` with one line for each name:
 `{"name": "...", "cids": [1], "fetched_on": "2026-12-29"}` (an empty list means "not found").
 What did not agree is listed for staff at `/api/catalog/code-review/`.
+
+The same command then asks Wikidata for each PubChem code found: UNII, ATC and the names in Italian
+and Chinese. It sends one query at a time, with a pause of 1 second, and only the code, never a
+name. These answers are stored too, and `--limit` counts them apart. If Wikidata asks for a pause
+of more than 2 minutes the command ends: run it again later. "compounds without one clear item or
+UNII" lists the codes for which nothing, or no UNII, was written, because Wikidata gives more than
+one. With `--dir`, the optional file `wikidata.jsonl` holds one line for each code:
+`{"cid": 1, "items": [{"item": "Q...", "cids": [1], "unii": ["..."], "atc": ["..."], "names": [{"language": "it", "name": "..."}]}], "fetched_on": "2026-12-29"}`
+(an empty list of items means "no item").

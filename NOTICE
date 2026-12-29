@@ -17,3 +17,7 @@ Code, data and fonts of other projects keep their own copyright and licence.
 Evidence reviews shown in the catalog: Evipedia (https://evipedia.ai/), Forever
 Healthy Foundation, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 They are downloaded by each installation and are not part of this repository.
+
+UNII and ATC codes and names of substances: Wikidata (https://www.wikidata.org/),
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). They are looked up by
+each installation and are not part of this repository.
