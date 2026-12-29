@@ -14,6 +14,10 @@ Status: written 2026-12-29. **Code starts only after Fabio approves `docs/review
 4. `/planner`, with calendar and year: what to measure, when, why, and what could not be checked.
 5. `/planner/draws`, `/planner/request`, `/planner/appointments`: grouped blood draws, a printable list for the laboratory, appointments.
 
+6. `/u/<name>`: anyone reads the log and the plan of a person who accepted the public posture.
+
+**Decided by Fabio on 2026-12-29:** safety rules come from the project's evidence process, are static and are reviewed by AI; adherence has three colour bands; a test never done is "to do now", not overdue; everything in this module is public. See Q2605 to Q2610.
+
 ## Relation to the existing specifications
 | Specification | What it asks | Here |
 |---|---|---|
@@ -43,7 +47,7 @@ Draft: `docs/drafts/2026-12-27/m05-daily-log-measurement-planning/`. It keeps th
 **Cut**
 | Draft | Why |
 |---|---|
-| Proposal, approval and retirement states for reference rows; curator role; rules on the substance page | curation is M08. Only approved rows are stored here, with source, quotation, approver and origin (a person, or AI with the tool name), as s01 `safety-guardrails` "Curator approval and provenance" asks |
+| Proposal, approval and retirement states for reference rows; curator role; rules on the substance page | curation is M08. Only reviewed rows are stored here, with source, quotation, origin (a person, or AI with the tool name) and AI review; it refines s01 `safety-guardrails` "Curator approval and provenance" asks |
 | Separate tables for Safety Core and safety rules | one table: a Safety Core item is a rule without a substance |
 | "Not before" days on a rule; structured fasting hours and wash-out days | no specification asks for them; the text of the source is shown as it is |
 | Plan-source interface and Study overlay | needs M06 |

@@ -144,7 +144,7 @@ The system SHALL show the daily log of a period as a table with one row for each
 - **AND** the row of that day says that nothing was logged
 
 ### Requirement: Measurements appear on Today
-The Today list SHALL show, beside the intakes and sessions, a measurement that is due, not measured yet (a baseline), coming up within the number of days the owner chose, past its planned date, or overdue, and an appointment of that day, worded as `measurement-planning` words them. These items SHALL carry no "done" action: a measurement is done when its result is recorded. No push message and no e-mail SHALL be sent (Q144).
+The Today list SHALL show, beside the intakes and sessions, a measurement that is to do now (never measured), due, coming up within the number of days the owner chose, past its planned date, or overdue, and an appointment of that day, worded as `measurement-planning` words them. These items SHALL carry no "done" action: a measurement is done when its result is recorded. No push message and no e-mail SHALL be sent (Q144).
 
 #### Scenario: Overdue measurement appears on Today
 - **WHEN** a safety measurement is overdue
@@ -152,22 +152,41 @@ The Today list SHALL show, beside the intakes and sessions, a measurement that i
 - **AND** the sentence names the intervention when the reason is the safety rule of a substance, and otherwise the reason
 - **AND** the item has no "done" action and no message leaves the app
 
-### Requirement: Daily log data stay with their owner
-The system SHALL return marks, adherence, wellness checks and history to their owner only, and no route of this change SHALL be public. The published view of a protocol SHALL NOT hold the first day of a schedule, the phase of an intervention, or the interval and the optional mark of a measure, and a copy of it SHALL NOT receive them. The rest of the typed schedule and the catalog link of an intervention SHALL be public with a published protocol, unless its owner withholds that intervention, and the protocol form SHALL say so where they are entered (Q2638). Erasing the account SHALL remove the daily log.
+### Requirement: The daily log is public
+The system SHALL publish, read-only and without sign-in, the marks, adherence, wellness checks (notes included) and history of every person who has accepted the public-by-default posture (`accounts-and-profiles`), under that person's public profile (Fabio 2026-12-29, Q2608). It SHALL NOT offer a private option for a single entry, and each page where such data are entered SHALL say, before saving, that everybody can read them. Before that acceptance is recorded nothing of the person SHALL be public. Only the owner SHALL write. A published protocol SHALL hold the whole typed schedule with its first day, the catalog link, the phase, and the interval and the optional mark of a measure; a copy of it SHALL NOT receive the first day and the phase, because they describe the other person's use. An intervention that its owner withheld with the existing option of M03 SHALL stay out of every public view, with its marks. No e-mail address, credential or session datum SHALL ever be in a public answer. Erasing the account SHALL remove the daily log and its public view.
 
-#### Scenario: The log of another user is not found
-- **WHEN** a signed-in user asks for a mark, a wellness check or an adherence figure of another user's protocol
-- **THEN** the answer is "not found" and nothing about that user is returned
+#### Scenario: Anyone reads the daily log of a person
+- **WHEN** a visitor without an account opens the log of a person who accepted the public posture
+- **THEN** marks, adherence, wellness checks and history are shown as the owner sees them, without any control to change them
+- **AND** the answer holds no e-mail address
 
-#### Scenario: A published protocol hides the phase and the first day
-- **WHEN** a protocol with a typed schedule, a phase, and a measure with an interval and an optional mark is published or copied
-- **THEN** neither the public view nor the copy holds the phase or the first day
-- **AND** neither holds the interval or the optional mark of the measure
-- **AND** the public view holds the rest of the schedule and the catalog link, as the protocol form says
+#### Scenario: Nothing is public before the acceptance
+- **WHEN** a person has not accepted the public posture
+- **THEN** the public address answers "not found", as for a name that does not exist
+
+#### Scenario: Only the owner writes the daily log
+- **WHEN** a signed-in user tries to change a mark or a wellness check of another user
+- **THEN** the change is refused and nothing is stored
+
+#### Scenario: A copied protocol leaves out the first day and the phase
+- **WHEN** a published protocol with a first day and a phase is copied
+- **THEN** the public view holds both and the copy holds neither
 
 #### Scenario: Erasure removes the daily log
 - **WHEN** the owner erases the account with the choice "delete everything"
 - **THEN** the marks and the wellness checks of that person are removed
+- **AND** the public address answers "not found"
+
+### Requirement: Adherence has three colour bands
+The system SHALL give each adherence percentage one of three bands from two stored settings: green at or above the upper limit, orange from the lower limit up to it, red below the lower limit (Q2606). The band SHALL always be shown with its word and the percentage, never by colour alone. When fewer than the set share of the due events is marked, the system SHALL give no band and SHALL say that too little was marked. The limits SHALL be described as display limits of this site and not as clinical limits.
+
+#### Scenario: Each band has its colour and its word
+- **WHEN** adherence is computed at, just below and far below the upper limit
+- **THEN** the band is green, orange and red in turn, each with its word and the percentage
+
+#### Scenario: Too few marks give no band
+- **WHEN** a person marked fewer than the set share of the due intakes, all as done
+- **THEN** no band is given and the page says that too little was marked
 
 ### Requirement: A wellness scale is a labelled choice
 Each wellness scale SHALL be a named group of five choices, each with its word, usable by keyboard and screen reader, and none preselected.

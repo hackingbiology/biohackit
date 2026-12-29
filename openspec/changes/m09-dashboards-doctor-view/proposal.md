@@ -1,6 +1,6 @@
 # M09 — Dashboards and doctor view
 
-Status: written 2026-12-28. **Code starts only after Fabio approves `docs/review/m09-overview.md`.** Tickets: #12, #669.
+Status: written 2026-12-28, approved by Fabio 2026-12-29, extended the same day (first block, adherence, public page). Tickets: #12, #669.
 
 ## Why
 Lab results, ranges, completeness, PhenoAge, protocols and therapies are stored (M02–M04), but they can be read only one report at a time. A person cannot see one marker over time, what they were taking then, or hand a doctor one page.
@@ -10,14 +10,16 @@ Lab results, ranges, completeness, PhenoAge, protocols and therapies are stored 
 2. `/dashboard/biomarkers/<code>`: one marker across all reports, with ranges and the interventions active at the time, as chart and table.
 3. `/dashboard/clocks`: each biological-clock reading, one by one.
 4. `/doctor`: choose, preview and store a protocol sheet; print or save as PDF.
-5. `/share`: the doctor opens the sheet with a link and a password, without an account.
+5. "What to do first" at the top of the dashboard, and adherence in three colours.
+6. `/u/<name>`: the public dashboard of a person.
+7. `/share`: the doctor opens the sheet with a link and a password, without an account.
 
 ## Relation to the existing specifications
 | Specification | What it asks | Here |
 |---|---|---|
 | `dashboards-and-doctor-view` (main) | groups with reasons, efficacy and safety in one tile, headline, clocks, doctor sheet | built; three requirements refined |
 | same | literature vs observed, cohort comparison, percentile | **later**: needs M07 and M12 |
-| same | dashboard visible to the public | **later** (Q2602); the owner's dashboard covers the grouping requirement |
+| same | dashboard visible to the public | built (Q2608 replaces Q2602) |
 | `dashboards-and-doctor-view` (s01) | quick actions, trend alerts, intervention timeline, sharing link | built |
 | `biomarkers-and-labs` | completeness, three separate ranges, clocks in dashboards | reuses the M02 code |
 | `statistical-methodology` | flag laboratory changes, no trend from two results | built |
@@ -25,7 +27,7 @@ Lab results, ranges, completeness, PhenoAge, protocols and therapies are stored 
 | `protocols` | state shown in dashboards | built (new requirement) |
 | `safety-guardrails` | "consult a physician" opens a ready sheet | the sheet is built; the alert with a life cycle is M08 |
 | `management-and-delegation` | assigned manager shown on the dashboard | **later**: M11b |
-| `measurement-planning`, `daily-log-and-adherence` | overdue, adherence, wellness series | **later**: M05; until then the page states days since the last result, never "overdue" |
+| `measurement-planning`, `daily-log-and-adherence` | overdue, adherence, wellness series | overdue, to do now and adherence come from M05 through a port; until M05 is merged the page states days since the last result. Wellness series on a chart: **later** |
 | `product-walkthrough` (x05) | contract first, demo data for each feature | tasks s2 and g1 to g3 |
 
 ## Out of scope

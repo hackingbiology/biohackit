@@ -944,6 +944,24 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 
 ## M09 — Dashboards and doctor view (2026-12-28, page for Fabio: docs/review/m09-overview.md)
 
+**Answers (Fabio 2026-12-29, second round) — M05 and M09 (#8, #12):**
+- **Safety rules (replaces the default of Q2624, Q2632):** the project decides them with its AI evidence process, not Fabio row by row. Rules are static and also get an AI review. The software says when a test is overdue, marked as a static rule from the algorithm plus AI review.
+- **Adherence (Q2620 confirmed):** three indicators, green, orange and red, by threshold.
+- **A test never done (replaces Q2626):** it is not overdue; it is to be done, and said more incisively.
+- **Visibility (replaces Q2602, Q2638 and the "owner only" of Q2623):** the others see everything. The approach is radical: the project does not want to be in the position of having to protect any kind of data.
+
+**Q2605** · How does the AI review of a safety rule work? Default taken: **a proposal enters only if code finds the quotation in the source and the interval in the quotation; a second, separate AI run says `confirmed` or `contested`; a contested rule is not used until a named person of the team resolves it; the AI never changes a number; repeated when source, rule or quotation changes**.
+
+**Q2606** · Adherence limits. Default taken: **green from 80%, orange from 50%, red below; no colour when less than half of the due intakes was marked; settings of the site, stated as not medical**.
+
+**Q2607** · A marker never measured. Default taken: **status "To do now", in a card at the top, never overdue until a first result exists**.
+
+**Q2608** · What does "everything" cover? Default taken: **all data of M05 and M09, notes included, for whoever accepted the public posture at onboarding (s01); no private option per entry in these modules; not public: e-mail, credentials, date of birth (the age is shown), saved doctor sheets**. Open: does the existing option of M03 to withhold a single intervention go away too? Until answered it stays.
+
+**Q2609** · Doctor link: with all data public, does the sheet still need a password, an expiry and a lock? Default taken: **unchanged (approved the same day, Q2599 and Q2600) until Fabio answers; m09 e3, e4 and f8 wait**. Proposal: a plain link without a password, which removes about two tasks and the most delicate security code.
+
+**Q2610** · Place of an appointment. Default taken: **not collected, so that nobody can read where a person will be on a given day**.
+
 **Q2595** · Source of the dashboard groups (follow-up of Q84). Default taken: **one set of groups, stored with a published source that the core team proposes (m09 r1); until then every marker is under "Not in a group"**.
 
 **Q2596** · May the demo hold invented ranges, thresholds or rules? Default taken: **no; only the personas and their records are invented (Fabio 2026-12-28), references need a real source**.
@@ -958,7 +976,7 @@ Fabio, 2026-11-30: "Do we really need TimescaleDB? The running server must be as
 
 **Q2601** · Doctor sheet: snapshot and PDF. Default taken: **a fixed snapshot kept until the owner deletes it; PDF through the browser's print**.
 
-**Q2602** · Public dashboard in this change? Default taken: **no; it comes with an explicit, recorded consent. Until then only the owner sees the dashboard**.
+**Q2602** (replaced by Q2608) · Public dashboard in this change? Default taken: **no; it comes with an explicit, recorded consent. Until then only the owner sees the dashboard**.
 
 **Q2603** · Dashboard in the navigation. Default taken: **bottom bar Today, Dashboard, More; Nutrition and Exercise move under More; sign-in still lands on /today**.
 
@@ -983,11 +1001,11 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 
 **Q2623** · The wellness check. Default taken: **one a day; mood and energy from "Very low" to "Very high", sleep quality from "Very bad" to "Very good", hours and minutes slept, a note; every part optional; visible to the owner only**. No published questionnaire is copied.
 
-**Q2624** · Source of the safety rules, their intervals, the Safety Core and the preparation of a test. Nothing is stored in the repository. Default taken: **the core team proposes rows with source and quotation (m05 r1) and Fabio approves them before any is stored; until then the plan uses only the measures the owner declared and says that it is not a safety check**.
+**Q2624** (replaced by Q2605) · Source of the safety rules, their intervals, the Safety Core and the preparation of a test. Nothing is stored in the repository. Default taken: **the core team proposes rows with source and quotation (m05 r1) and Fabio approves them before any is stored; until then the plan uses only the measures the owner declared and says that it is not a safety check**.
 
 **Q2625** · An intervention with no declared phase. Default taken: **the phase is declared by the owner and never derived; without it the shorter stored interval is used and the plan says so**.
 
-**Q2626** · A marker that was never measured. Default taken: **due from the latest of the day the substance entered the protocol, the first tracked day and the day the rule was approved; overdue days count from there, so a protocol imported after years is not "overdue by years"**.
+**Q2626** (replaced by Q2607) · A marker that was never measured. Default taken: **due from the latest of the day the substance entered the protocol, the first tracked day and the day the rule was approved; overdue days count from there, so a protocol imported after years is not "overdue by years"**.
 
 **Q2627** · Wording of Overdue. Default taken: **the sentence of the main specification, a statement of fact with no advice; "talk to a doctor" comes with M08**.
 
@@ -999,7 +1017,7 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 
 **Q2631** · Patterns the typed schedule cannot express, such as the "days 1–3 of each month" of `openspec/specs/domain-model/spec.md`. Default taken: **not in M05; the intervention is listed as having no schedule to tick off and is not counted**. Should this come right after M05?
 
-**Q2632** · Who approves a reference row? Default taken: **a named person; the name and the day are stored with the row, and also whether a person or an AI tool proposed it, with the name of the tool; only approved rows are stored. Proposals, roles and review pages come with M08**.
+**Q2632** (replaced by Q2605) · Who approves a reference row? Default taken: **a named person; the name and the day are stored with the row, and also whether a person or an AI tool proposed it, with the name of the tool; only approved rows are stored. Proposals, roles and review pages come with M08**.
 
 **Q2633** · Days without a time zone (Q454). Default taken: **the app sends the person's date, accepted within one day of the server's; a protocol version takes effect on its UTC creation date, so a change near midnight can be one day off; a stored time zone comes with push reminders (x03 TG-h)**.
 
@@ -1011,7 +1029,7 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 
 **Q2637** · FHIR and OMOP mapping of wellness checks, adherence, plan, draws and appointments. Default taken: **`x-mapping: none` until the ecosystem scan (m05 s1) has read a target at its source**.
 
-**Q2638** · Which new protocol keys are public with a published protocol? Default taken: **the typed schedule and the catalog link, like the free-text schedule and the name; the phase, the first day, and the interval and the optional mark of a measure stay private and are not copied by a fork; the protocol form says what becomes public, and the owner can withhold a whole intervention, as today**.
+**Q2638** (replaced by Q2608) · Which new protocol keys are public with a published protocol? Default taken: **the typed schedule and the catalog link, like the free-text schedule and the name; the phase, the first day, and the interval and the optional mark of a measure stay private and are not copied by a fork; the protocol form says what becomes public, and the owner can withhold a whole intervention, as today**.
 
 **Q2639** · Which results move the plan? Default taken: **all except `disputed` and `retracted`, also those not yet confirmed; date = collection, else the get-based entry date, else report; a result without a date moves nothing and is named; when the last result is a get-based import not yet confirmed (Q92), the plan says that it rests on it and links to the report**. Consequence: a misread value can still clear an Overdue, but never without that notice.
 

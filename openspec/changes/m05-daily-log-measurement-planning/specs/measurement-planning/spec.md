@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The panel is computed, not chosen
-The system SHALL derive the required panel from the protocol as `Safety Core + Δ safety-rule markers of active substances + Δ efficacy markers of goals + optional deep-dives`. The Safety Core and the safety rules SHALL be stored, cited rows (see "Safety rules are cited and approved"). The efficacy markers and the deep-dives SHALL be the measures the owner declared in the protocol. Protocols whose version in effect is `Active` or `Paused` SHALL count. Each analyte SHALL appear once and SHALL carry every reason it is in the panel, each with its source. No Safety Core item and no safety rule SHALL be seeded (Q2624).
+The system SHALL derive the required panel from the protocol as `Safety Core + Δ safety-rule markers of active substances + Δ efficacy markers of goals + optional deep-dives`. The Safety Core and the safety rules SHALL be stored, cited rows (see "Safety rules are static, cited and reviewed by AI"). The efficacy markers and the deep-dives SHALL be the measures the owner declared in the protocol. Protocols whose version in effect is `Active` or `Paused` SHALL count. Each analyte SHALL appear once and SHALL carry every reason it is in the panel, each with its source. No Safety Core item and no safety rule SHALL be seeded (Q2624).
 
 #### Scenario: Adding a nephrotoxic compound expands the panel
 - **WHEN** a user adds a compound with a renal safety rule
@@ -71,7 +71,7 @@ The system SHALL pool analytes due within a near window into a single blood draw
 - **AND** the page names the past appointment and asks to link its report, change its day or delete it
 
 ### Requirement: Overdue is a safety signal
-The system SHALL compute `Overdue` for due measurements and SHALL express it in safety terms tied to the responsible intervention, not as a generic reminder. The due date for a reason SHALL be the date of the last valid result plus the interval of that reason, and never before the reason began to apply; with no valid result it SHALL be the day the reason began to apply. A reason SHALL begin to apply on the latest of: the day its substance entered the protocol, the first tracked day of the protocol, and the day its rule was approved; a change of dose, schedule or phase SHALL NOT move that day (Q2626). Overdue SHALL count only days after the due date on which the responsible protocol was `Active`. The sentence SHALL be built by code from a fixed template. When the reason is the safety rule of a substance, it SHALL name the intervention, the analyte, the days active and the days overdue; when the reason is a Safety Core item or a safety measure the owner declared, for which no single intervention is responsible, it SHALL name the analyte, that reason and the days overdue. It SHALL say what is not measured and since when, and SHALL NOT tell the person what to take, stop or change (Q2627). A declared `efficacy` or optional measure SHALL be shown as past its planned date and never as Overdue. A declared `baseline` measure without a result SHALL be shown as not measured yet, with the day since which it is planned; for that reason alone it SHALL NOT be shown as due today, late or Overdue, and it SHALL be shown as paused while its protocol is `Paused`.
+The system SHALL compute `Overdue` for due measurements and SHALL express it in safety terms tied to the responsible intervention, not as a generic reminder. The due date for a reason SHALL be the date of the last valid result plus the interval of that reason, and never before the reason began to apply; with no valid result it SHALL be the day the reason began to apply, and the marker SHALL be shown as **to do now**, before every planned test and with its own prominent style, and never as late or Overdue (Fabio 2026-12-29, Q2607). A reason SHALL begin to apply on the latest of: the day its substance entered the protocol, the first tracked day of the protocol, and the day its rule became active; a change of dose, schedule or phase SHALL NOT move that day (Q2626). Overdue SHALL count only days after the due date on which the responsible protocol was `Active`. The sentence SHALL be built by code from a fixed template. When the reason is the safety rule of a substance, it SHALL name the intervention, the analyte, the days active and the days overdue; when the reason is a Safety Core item or a safety measure the owner declared, for which no single intervention is responsible, it SHALL name the analyte, that reason and the days overdue. It SHALL say that the test is overdue by a fixed rule computed by the algorithm and reviewed by AI, with a link to the rule; for a test the owner declared it SHALL say that instead. It SHALL say what is not measured and since when. It may tell the person to do the test and SHALL NOT tell the person what to take, stop or change (Q2627). A declared `efficacy` or optional measure SHALL be shown as past its planned date and never as Overdue. A marker without a result whose protocols are all `Paused` SHALL be shown as paused.
 
 #### Scenario: Overdue framed against the drug
 - **WHEN** a liver panel is overdue while a hepatically-relevant compound is active
@@ -89,8 +89,8 @@ The system SHALL compute `Overdue` for due measurements and SHALL express it in 
 
 #### Scenario: Never measured counts from the start of tracking
 - **WHEN** a protocol imported as already running holds a substance with a safety rule and no result exists
-- **THEN** the marker is due on the first tracked day and is not overdue on that day
-- **AND** the sentence says that no result is recorded
+- **THEN** the marker is shown as to do now, with the intervention and its days active
+- **AND** it is not late or Overdue on that day or on any later day until a first result exists
 
 #### Scenario: A dose change does not reset a marker never measured
 - **WHEN** the dose of an intervention is changed while a safety marker of its substance has no valid result
@@ -108,7 +108,7 @@ The system SHALL compute `Overdue` for due measurements and SHALL express it in 
 
 #### Scenario: A baseline never measured says since when
 - **WHEN** a declared baseline has no result some days after the day it was planned for
-- **THEN** it is shown as not measured yet, with that day, and not as due today or Overdue
+- **THEN** it is shown as to do now, with that day, and not as late or Overdue
 - **AND** while its protocol is paused it is shown as paused
 
 #### Scenario: An optional measure is late, not a safety signal
@@ -141,20 +141,35 @@ The system SHALL let the owner link a protocol intervention to a catalog substan
 - **WHEN** an active intervention is linked to no catalog substance
 - **THEN** the plan lists it by name as not checked against safety rules, with a link to the protocol
 
-### Requirement: Safety rules are cited and approved
-The system SHALL store a safety rule as: a catalog substance (none for a Safety Core item), an analyte of the registry, a stated reason, an optional interval in days for initiation and titration, an optional interval for maintenance, a cited source, the sentence of the source that supports it, its origin (proposed by a person, or by AI with the name of the model or tool), the name of the person who approved it and the day of approval. A row without a source, that sentence, an origin or an approver SHALL be refused, and so SHALL a row of AI origin without the name of the model or tool. The interval for initiation and titration SHALL NOT be longer than the one for maintenance. There SHALL be at most one rule for a substance and an analyte, and one Safety Core item for an analyte. A proposal that is not approved SHALL NOT be stored in this table (Q2632).
+### Requirement: Safety rules are static, cited and reviewed by AI
+The evidence process of the project (Evipedia first, then the project's own reading of labels and literature, `evidence-layer`) SHALL propose the safety rules; no user and no implementer types one. The system SHALL store a safety rule as: a catalog substance (none for a Safety Core item), an analyte of the registry, a stated reason, an optional interval in days for initiation and titration, an optional interval for maintenance, a cited source, the sentence of the source that supports it, its origin (a person, or AI with the name of the model or tool), and its AI review: the tool, the day, the verdict `confirmed` or `contested`, and a sentence that says why (Q2605).
 
-#### Scenario: A reason shows its source and approver
-- **WHEN** the owner opens the reason of a marker that comes from a safety rule
-- **THEN** the source with its retrieval date, the quoted sentence, the origin, the approver and the day of approval are shown
-- **AND** a rule proposed by AI says so and names the model or tool
+A rule SHALL be static: once stored, the plan applies it by deterministic code, the same for everybody, and no AI model is called to compute a plan. A rule SHALL be active only when (1) deterministic code found the quoted sentence in the stored text of the source, and each interval, converted to days by a fixed table, in that sentence; and (2) a review by a second AI run, which does not see the reasoning of the first, gave the verdict `confirmed`. A `contested` rule SHALL NOT be used until a named person of the core team resolves it, and that name and day SHALL be stored. The AI review SHALL NOT write or change an interval. A review SHALL be repeated when the source, the rule or its quotation changes; until the new verdict the rule in use SHALL stay the last confirmed one. The interval for initiation and titration SHALL NOT be longer than the one for maintenance. There SHALL be at most one active rule for a substance and an analyte, and one Safety Core item for an analyte.
 
-#### Scenario: A rule without a source or an approver is refused
-- **WHEN** a rule is loaded without a source, without the quoted sentence, without its origin or without an approver
+#### Scenario: A reason shows its source and its review
+- **WHEN** anyone opens the reason of a marker that comes from a safety rule
+- **THEN** the source with its retrieval date, the quoted sentence, the origin, and the tool, day and verdict of the AI review are shown
+- **AND** the words "Fixed rule, computed by the algorithm" and "Reviewed by AI" are shown beside it
+
+#### Scenario: A rule without a source or a review is refused
+- **WHEN** a rule is loaded without a source, without the quoted sentence, without its origin or without an AI review
 - **THEN** it is refused and nothing is stored
 
+#### Scenario: An interval that is not in the quotation is refused
+- **WHEN** a proposal gives an interval that the quoted sentence does not state
+- **THEN** it is refused before the AI review, whatever model proposed it
+
+#### Scenario: A contested rule is not used
+- **WHEN** the AI review of a rule gives the verdict `contested`
+- **THEN** the plan does not use the rule and lists the substance as not checked, with the reason of the review
+- **AND** the rule is used only after a named person resolves it
+
+#### Scenario: No model is called to compute a plan
+- **WHEN** a plan is computed
+- **THEN** no AI model is called and the same inputs give the same plan
+
 #### Scenario: One rule per substance and analyte
-- **WHEN** a second rule is loaded for a substance and an analyte that already have one
+- **WHEN** a second rule is loaded for a substance and an analyte that already have an active one
 - **THEN** it is refused
 
 ### Requirement: Results move the plan
@@ -177,10 +192,10 @@ The system SHALL take the date of the last valid result of an analyte from the o
 - **WHEN** a safety marker would be overdue without its last result, that result comes from an import that marks it as read by an AI model, and the owner has not confirmed it
 - **THEN** the due date is computed from that result, and the plan says before any status that it rests on a result read by an AI model and not confirmed, with a link to the report
 - **AND** the page does not say that everything is on time
-- **AND** when the owner disputes that result, the marker is overdue
+- **AND** when the owner disputes that result and no other exists, the marker is to do now
 
 ### Requirement: Preparation requirements are cited data
-The system SHALL store a pre-analytic requirement of an analyte as a cited and approved row, with its origin as for a safety rule, of one kind: fasting, not fasting, a time window within the day, a wash-out of a substance, or a plain instruction, with its text as the source states it. Only fasting against not fasting, and time windows that do not overlap, SHALL count as a conflict. Every other requirement SHALL be shown and never evaluated. None SHALL be seeded.
+The system SHALL store a pre-analytic requirement of an analyte as a cited row, with its origin and AI review as for a safety rule, of one kind: fasting, not fasting, a time window within the day, a wash-out of a substance, or a plain instruction, with its text as the source states it. Only fasting against not fasting, and time windows that do not overlap, SHALL count as a conflict. Every other requirement SHALL be shown and never evaluated. None SHALL be seeded.
 
 #### Scenario: A requirement is shown with its source
 - **WHEN** a proposed draw holds an analyte with a stored fasting requirement
@@ -259,7 +274,7 @@ The lab request of a proposed draw or of an appointment SHALL list the name, the
 - **THEN** it says in plain words that it is a personal list and not a prescription or a referral
 
 ### Requirement: An appointment is closed only by a linked report
-An appointment SHALL have a day, an optional time, an optional place and at least one analyte. It SHALL be done when its owner links one of their lab reports to it, and SHALL NOT be closed because a report has the same date (Q2629). When the report is deleted, the appointment SHALL be open again. Due dates SHALL come from results and never from an appointment.
+An appointment SHALL have a day, an optional time and at least one analyte. It SHALL be done when its owner links one of their lab reports to it, and SHALL NOT be closed because a report has the same date (Q2629). When the report is deleted, the appointment SHALL be open again. Due dates SHALL come from results and never from an appointment.
 
 #### Scenario: Linking the report closes the appointment
 - **WHEN** the owner records a lab report starting from an appointment, or links a stored one
@@ -279,12 +294,16 @@ An appointment SHALL have a day, an optional time, an optional place and at leas
 - **THEN** the appointment is saved
 - **AND** the page names the analytes that will be past their date
 
-### Requirement: Planner data stay with their owner
-The system SHALL return the plan, the draws, the appointments and the planner setting to their owner only, and no route of this change SHALL be public. Erasing the account SHALL remove the appointments and the setting and SHALL leave the reference rows.
+### Requirement: The planner is public
+The system SHALL publish the plan, the draws and the appointments of a person, read-only and without sign-in, on the same terms as the daily log (`daily-log-and-adherence`, "The daily log is public"). An appointment SHALL hold no place: the site does not collect where a person will be (Q2610). Only the owner SHALL write. Erasing the account SHALL remove the appointments and the setting and SHALL leave the reference rows.
 
-#### Scenario: An appointment of another user is not found
-- **WHEN** a signed-in user asks to read, change or delete an appointment of another user
-- **THEN** the answer is "not found"
+#### Scenario: Anyone reads the plan of a person
+- **WHEN** a visitor without an account opens the planner of a person who accepted the public posture
+- **THEN** the plan, the draws and the appointments are shown as the owner sees them, without any control to change them
+
+#### Scenario: An appointment of another user cannot be changed
+- **WHEN** a signed-in user tries to change or delete an appointment of another user
+- **THEN** the answer is "not found" and nothing changes
 
 #### Scenario: Erasure removes the appointments
 - **WHEN** the owner erases the account with the choice "delete everything"

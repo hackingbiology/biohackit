@@ -19,12 +19,12 @@ The system SHALL compute every dashboard view (personal dashboard, biomarker ser
 - **AND** the page says in words that this part is not available on this instance
 
 ### Requirement: One analyte is readable across all reports
-The system SHALL return, for the signed-in owner only, every result of one analyte across all their lab reports in date order, each with its result and report identifiers, its date and whether the date is the collection or the report date, the value and unit as reported, the value in the analyte's unit when one is stored, laboratory, method and validation state. Results in state `retracted` or `disputed` SHALL be listed with their state and SHALL be left out of the latest value, the range status, the trend and every signal. A result with no date, or with no value in the analyte's unit, SHALL be listed with the reason and SHALL NOT be plotted or fitted. The system SHALL record a change point between two consecutive results that count whose laboratory or method differ.
+The system SHALL return, for one person, every result of one analyte across all their lab reports in date order, each with its result and report identifiers, its date and whether the date is the collection or the report date, the value and unit as reported, the value in the analyte's unit when one is stored, laboratory, method and validation state. Results in state `retracted` or `disputed` SHALL be listed with their state and SHALL be left out of the latest value, the range status, the trend and every signal. A result with no date, or with no value in the analyte's unit, SHALL be listed with the reason and SHALL NOT be plotted or fitted. The system SHALL record a change point between two consecutive results that count whose laboratory or method differ.
 
 #### Scenario: Series across reports
 - **WHEN** the owner has results of one analyte in three reports
 - **THEN** the series lists the three results in date order, each with its report, laboratory, method and validation state
-- **AND** another signed-in user who reads the same analyte sees only their own results
+- **AND** no result of another person is among them
 
 #### Scenario: Retracted and disputed results are left out of the computations
 - **WHEN** the newest result of an analyte is retracted
@@ -245,6 +245,42 @@ The system SHALL list on the personal dashboard the owner's protocols with title
 #### Scenario: A paused protocol is shown as paused
 - **WHEN** the latest version of a protocol sets it to `Paused`
 - **THEN** the dashboard lists it as paused with the date of that version
+
+### Requirement: What to do first comes before everything else
+The dashboard SHALL open with a block that lists, in this fixed order: critical values, overdue tests, tests to do now (never measured), adherence in the red band, sustained trends and sudden jumps. Each entry SHALL state one fact, its date or number, where it comes from (a stored threshold, a fixed rule reviewed by AI, the person's own marks) and one action. At most five SHALL be shown, with a control that shows the rest and says how many there are. With none, the block SHALL say so and SHALL name what could not be checked; it SHALL NOT say that everything is fine. The block SHALL NOT tell a person what to take, stop or change.
+
+#### Scenario: The order of the first block is fixed
+- **WHEN** a person has an overdue test, a critical value and adherence in the red band
+- **THEN** the critical value comes first, the overdue test second and the adherence third
+- **AND** the same data always give the same order
+
+#### Scenario: Nothing to do is not said to be fine
+- **WHEN** no entry applies and one substance has no stored safety rule
+- **THEN** the block says that nothing is flagged and names what was not checked
+
+#### Scenario: A test never done is not called overdue
+- **WHEN** a safety marker has never been measured
+- **THEN** the entry says that the test is to do now, with the intervention and its days active
+- **AND** the word "overdue" is not used
+
+### Requirement: Adherence is shown on the dashboard with its band
+The dashboard SHALL show, for each active protocol, the intake adherence of the last 30 days as `daily-log-and-adherence` computes it: percentage, colour band with its word, the counts and the number not marked. The sheet for the doctor SHALL hold the same figure for the same period. Neither SHALL compute it again by another rule.
+
+#### Scenario: The dashboard and the log agree
+- **WHEN** adherence for the same protocol and period is read on the dashboard, on the daily log and on the sheet
+- **THEN** the percentage, the band and the counts are the same
+
+### Requirement: The dashboard of a person is public
+The system SHALL publish the dashboard, the marker pages and the clocks of every person who accepted the public-by-default posture, read-only and without sign-in, on the same terms as the daily log (`daily-log-and-adherence`, "The daily log is public"; Fabio 2026-12-29, Q2608). The public view SHALL hold what the owner sees except the controls and the quick actions. It SHALL hold the age in years and SHALL NOT hold the date of birth, the e-mail address or a saved doctor sheet with its links. The page SHALL say that the data describe one person and are not advice.
+
+#### Scenario: Anyone reads the dashboard of a person
+- **WHEN** a visitor without an account opens the dashboard of a person who accepted the public posture
+- **THEN** the same groups, values and signals are shown as to the owner, without quick actions
+- **AND** the answer holds no e-mail address and no date of birth
+
+#### Scenario: No public dashboard before the acceptance
+- **WHEN** a person has not accepted the public posture
+- **THEN** the public address answers as for a name that does not exist
 
 ## MODIFIED Requirements
 

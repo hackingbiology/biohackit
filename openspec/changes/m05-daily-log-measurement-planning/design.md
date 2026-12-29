@@ -22,26 +22,28 @@
 | `substance_id` | an existing catalog substance |
 | `phase` | `initiation`, `titration`, `maintenance` |
 
+**Setting** `ADHERENCE_BANDS` (`backend/biohackit/settings.py`): `green_from` 80, `orange_from` 50, `min_marked_share` 50, whole percentages. Our own display choice, not a clinical limit (Q2606).
+
 **Optional keys of a measure:** `interval_days` (1 to 366, the owner's own choice) and `optional` (`true`).
 
 These keys are the *planning keys*. A Draft may lack the first day; any version may not.
 - **Diff** (`diffing.py`): lists them. **Start date** (`omop.py` `_start_date`): compares items without them.
-- **Public view** (`publication.py`): new keys become public unless they are named in `PRIVATE_INTERVENTION_KEYS`. Add `cadence_start` and `phase` there. `cadence` and `substance_id` are public like the schedule and the name, and the form says so (6.1); an intervention its owner withholds takes both with it. Measures have no filter today (`_public_item` returns them whole): add `PRIVATE_MEASURE_KEYS` with `interval_days` and `optional`, and apply it there (Q2638).
-- **Fork** (`forking.py`): copies the snapshot, not the public view, so it must drop `cadence_start` and `phase` of an intervention and `interval_days` and `optional` of a measure itself.
+- **Public view** (`publication.py`): new keys become public unless they are named in `PRIVATE_INTERVENTION_KEYS`. Add none: all planning keys are public (Q2608), and the form says so (6.1). An intervention withheld with the existing option takes its keys and its marks with it.
+- **Fork** (`forking.py`): copies the snapshot, not the public view, so it must drop `cadence_start` and `phase` itself. The interval and the optional mark of a measure are copied.
 
 **`IntakeEvent`**: no new column; an index on `(owner, due_date)`. `generate_intake_events` is removed; its tests declare a schedule instead.
 
 **`dailylog.WellnessCheck`**: `owner` (CASCADE), `day` (unique with owner), `mood`, `energy`, `sleep_quality` (null or 1–5), `sleep_minutes` (null or 0–1440), `note` (at most 500 characters), `created_at`, `updated_at`. CHECK: at least one part.
 
-**`planning.SafetyRule`** (extends `terminology.SourcedModel`): `substance` (FK, null = Safety Core item), `biomarker` (FK), `reason` (not blank), `interval_days_start` (null; initiation and titration), `interval_days` (null; maintenance and Safety Core), `quote` (not blank), `origin` (`person` or `ai`: who proposed the row; no default), `origin_tool` (the model or tool name; only and always for `ai`), `approved_by` (name, not blank), `approved_on`. Unique per substance and biomarker, and per biomarker when the substance is null. CHECK: `interval_days_start` ≤ `interval_days` when both are set; null for a Safety Core item.
+**`planning.SafetyRule`** (extends `terminology.SourcedModel`): `substance` (FK, null = Safety Core item), `biomarker` (FK), `reason` (not blank), `interval_days_start` (null; initiation and titration), `interval_days` (null; maintenance and Safety Core), `quote` (not blank), `origin` (`person` or `ai`: who proposed the row; no default), `origin_tool` (the model or tool name; only and always for `ai`), `review_tool`, `reviewed_on`, `review_verdict` (`confirmed`, `contested`), `review_text` (all not blank), `resolved_by` and `resolved_on` (both or none; only for `contested`), `active_since` (null = not used; set when confirmed or resolved). Unique (active rows) per substance and biomarker, and per biomarker when the substance is null. CHECK: `interval_days_start` ≤ `interval_days` when both are set; null for a Safety Core item.
 
-**`planning.PreparationRequirement`** (extends `SourcedModel`): `biomarker`, `kind` (`fasting`, `not_fasting`, `time_window`, `washout`, `instruction`), `window_start` and `window_end` (only and always for `time_window`, start before end), `substance` (only and always for `washout`), `text` (not blank, as the source states it), `origin`, `origin_tool`, `approved_by`, `approved_on` as above.
+**`planning.PreparationRequirement`** (extends `SourcedModel`): `biomarker`, `kind` (`fasting`, `not_fasting`, `time_window`, `washout`, `instruction`), `window_start` and `window_end` (only and always for `time_window`, start before end), `substance` (only and always for `washout`), `text` (not blank, as the source states it), origin and review fields as above.
 
-**`planning.Appointment`**: `owner` (CASCADE), `day` (at most 366 days back or ahead when written), `time` (null), `place` (at most 200 characters), `biomarkers` (many-to-many, at least one), `report` (FK `core.LabReport`, SET_NULL), `created_at`. Done when `report` is set, otherwise open. The report must belong to the owner.
+**`planning.Appointment`**: `owner` (CASCADE), `day` (at most 366 days back or ahead when written), `time` (null), `biomarkers` (many-to-many, at least one), `report` (FK `core.LabReport`, SET_NULL), `created_at`. Done when `report` is set, otherwise open. The report must belong to the owner.
 
 **`planning.PlannerSetting`**: `owner` (one-to-one, CASCADE), `window_days` (0 to 366). No row means zero.
 
-`SafetyRule` and `PreparationRequirement` enter through `manage.py seed_reference`; source, `origin` and approver mandatory. There is no form for them.
+`SafetyRule` and `PreparationRequirement` enter through `manage.py seed_reference`; source, `origin` and review mandatory. The command checks by code that the quotation is in the stored source text and that each interval is in the quotation. There is no form for them and no AI call in the application: proposal and review run offline (task r1).
 
 ## 3. Rules
 ### 3.1 Timeline
@@ -59,7 +61,7 @@ On a day with marks made under an earlier version: match by protocol, `normalise
 A mark writes through `set_intake_state`, inside a transaction that locks the owner. If the same intake already has a mark under another version of that day, the answer is 409 with that mark's address. Bounds: those of `nutrition.py` `_check_day` (Q2621).
 
 ### 3.3 Adherence
-`marked` = done + partial + skipped + missed. `not_marked` = due without a mark. `fraction` = done / marked, null when `marked` is 0. `percent` = the fraction as a whole number, half rounded up, for display. Kinds: `intake`, `therapy_session`, `exercise_session`, each with its `basis` code; `nutrition_day` gives `followed` and `deviated` only. A function `intake_adherence(owner, protocol, first, last)` serves later modules.
+`marked` = done + partial + skipped + missed. `not_marked` = due without a mark. `fraction` = done / marked, null when `marked` is 0. `percent` = the fraction as a whole number, half rounded up, for display. `band`: `too_few_marks` when marked / due is under `min_marked_share`; else `green`, `orange` or `red` from `percent` and `ADHERENCE_BANDS`; null when nothing is marked. Kinds: `intake`, `therapy_session`, `exercise_session`, each with its `basis` code; `nutrition_day` gives `followed` and `deviated` only. A function `intake_adherence(owner, protocol, first, last)` serves later modules.
 
 ### 3.4 Panel
 | Reason | From | Interval | Safety |
@@ -73,13 +75,13 @@ A mark writes through `set_intake_state`, inside a transaction that locks the ow
 A measure with `optional: true` is never a safety reason. Interval by phase: `initiation` and `titration` use `interval_days_start`; `maintenance` uses `interval_days`; no phase uses the shorter one that is stored. An interval is never taken from the other declared phase.
 
 ### 3.5 Due date and status
-- **Start of a reason** = the latest of: the entry day of the substance (or of the measure in the protocol), the first day of the protocol, `approved_on` of the rule. For the Safety Core: the earliest first day among the owner's active or paused protocols, and `approved_on`.
+- **Start of a reason** = the latest of: the entry day of the substance (or of the measure in the protocol), the first day of the protocol, `active_since` of the rule. For the Safety Core: the earliest first day among the owner's active or paused protocols, and `active_since`.
 - **Last result**: the newest that is not `disputed` or `retracted` and not dated after the stated day; collection date, else get-based `entry_date`, else report date. Of two on the same day, one the owner confirmed comes first.
 - **Unconfirmed import:** the last result is `entered` and has a get-based provenance row (`LabResultGetbasedProvenance`, `backend/core/models.py`), whatever its `flag`. It counts (Q2639), but the plan adds the gap `unconfirmed_result`, also when the analyte is `done`. The gap goes when the owner confirms the result; when the owner disputes or withdraws it, the plan rests on the result before it. A value typed by the owner or read from a CSV file has no such row and gives no gap.
-- **Due** = the later of the start and last result + interval; without a result, the start. A reason without an interval gives no date. Exception: a baseline is due from its start until a result exists, and is never late or overdue.
+- **Due** = the later of the start and last result + interval; without a result, the start. A reason without an interval gives no date. **Never measured:** a reason without any result is `to_do_now` from its start until a result exists, and is never late or overdue (Q2607). A baseline is asked once, the same way.
 - **Days overdue** = active days of the responsible protocol after the due date, up to the stated day. For the Safety Core: days with at least one active protocol.
 
-Status of an analyte, the first that applies over all its reasons; a reason of a paused protocol (for the Safety Core: when no protocol is active) counts only for `paused`, `no_date` and `done`: `overdue` (a safety reason has days overdue), `late` (an efficacy or optional reason has), `due` (due on the stated day; not for a baseline), `not_measured` (a baseline without a result), `coming_up` (within `window_days`), `planned`, `paused` (every dated reason belongs to a paused protocol; so a baseline of a paused protocol without a result is `paused`, not `not_measured`), `no_date`, `done` (a baseline with a result). `overdue` shows the reason with the most days and lists the others.
+Status of an analyte, the first that applies over all its reasons; a reason of a paused protocol (for the Safety Core: when no protocol is active) counts only for `paused`, `no_date` and `done`: `overdue` (a safety reason has days overdue), `late` (an efficacy or optional reason has), `to_do_now` (no valid result and the start is not after the stated day), `due` (due on the stated day), `coming_up` (within `window_days`), `planned`, `paused` (every dated reason belongs to a paused protocol; so a marker of a paused protocol without a result is `paused`, not `to_do_now`), `no_date`, `done` (a baseline with a result). `overdue` shows the reason with the most days and lists the others.
 
 ### 3.6 Draws
 Take the dated analytes that are not `paused` or `done` and not in an open appointment whose day is on or after the stated day, sorted by due date and LOINC code; a past date counts as the stated day. The first opens a draw on its date. Add each later one of the same collection type (empty category = blood) whose date is within `window_days` and that conflicts with none already in the draw. Record each conflict that kept one out. Repeat with the rest. An open appointment before the stated day keeps nothing out: its analytes are proposed again, and the answer lists it under `past_appointments`. A draw has a `key` made of type, date and order.
@@ -90,7 +92,7 @@ Conflicts: `fasting` with `not_fasting`; two time windows without a common momen
 First projected date = the later of the due date and the stated day, + interval; then repeated up to 366 days after the stated day, using the interval of the reason that gives the due date. So none is on or before the stated day, and they follow the draw that 3.6 dates on the stated day. A projected date has the type and the reason of that reason, and the word "projected" in place of a status. A filter selects analytes, so the projected dates of an analyte are shown or hidden with it, in every view.
 
 ## 4. Codes
-- Gaps: `no_safety_rules` (the table is empty), `no_safety_core` (it holds rules but no Safety Core item), `no_rule_for_substance` (one entry for each linked substance, chosen or ingredient of a product, that has no rule; `no_safety_rules` stands for all of them when the table is empty), `not_linked`, `no_phase`, `no_interval`, `unknown_code`, `undated_result`, `unconfirmed_result` (with the date, the get-based `flag` and the report); in the daily log `no_schedule`.
+- Gaps: `no_safety_rules` (the table is empty), `no_safety_core` (it holds rules but no Safety Core item), `no_rule_for_substance` (one entry for each linked substance, chosen or ingredient of a product, that has no rule; `no_safety_rules` stands for all of them when the table is empty), `not_linked`, `rule_contested`, `no_phase`, `no_interval`, `unknown_code`, `undated_result`, `unconfirmed_result` (with the date, the get-based `flag` and the report); in the daily log `no_schedule`.
 - Reasons, statuses and requirement kinds: sections 2 and 3.
 - Basis: `protocol_versions`, `stored_sessions`, `present_exercise_profile`, `logged_days`.
 
@@ -108,10 +110,12 @@ First projected date = the later of the due date and the stated day, + interval;
 | `/api/planner/draws/?as_of=` | GET | draws, requirements, conflicts, `past_appointments` |
 | `/api/planner/calendar/?from=&to=` | GET | daily schedule, measurements, draws, appointments; at most 31 days |
 | `/api/planner/appointments/` | GET, POST | 409 at the maximum number (setting, Q2636); answers name `late` and `missing_in_report` analytes |
-| `/api/planner/appointments/{id}/` | PATCH, DELETE | PATCH changes day, time, place, analytes or `report` (null opens it again) |
+| `/api/planner/appointments/{id}/` | PATCH, DELETE | PATCH changes day, time, analytes or `report` (null opens it again) |
 | `/api/planner/setting/` | GET, PUT | `window_days` |
 
-Every route needs a signed-in user, returns only that user's rows and holds no user id; a row of another user is a 404. Writes check the CSRF token. Each has a rate limit like the existing scopes. A body that is not an object, an unknown key or a NUL character is a 400. `as_of` must be within one day of the server's date. Dates are `YYYY-MM-DD`.
+The routes above need a signed-in user, return that user's rows and hold no user id; a row of another user is a 404.
+
+**Public, GET only, no session read:** `/api/public/people/{display_name}/` + `today/`, `adherence/`, `history/`, `plan/`, `draws/`, `calendar/`, `appointments/`. Same services and same schemas as the owner routes, without `mark_url` and `mark_method`. 404 with one body for an unknown name and for a person who has not accepted the public posture. Throttled by address; `noindex` is not set. Writes check the CSRF token. Each has a rate limit like the existing scopes. A body that is not an object, an unknown key or a NUL character is a 400. `as_of` must be within one day of the server's date. Dates are `YYYY-MM-DD`.
 
 Contract: the new routes of the two apps go in `openspec/contracts/m05/api.json`; the changed daily-log routes stay in the M04 contract and the protocol keys in the M03 contract. LOINC codes carry their code system. Every new schema is `x-mapping: none` (Q2637).
 
@@ -123,7 +127,7 @@ Per intervention, under the free text:
 - "When do you take it?": "No schedule to tick off" (default), "Every day", "On some days of the week", "Every few days". Then "Times a day", the days, or "Every ‹n› days" with "First day".
 - "Which substance is it?": a list from the catalog, first entry "Not linked". Help: "Linking lets the planner look for safety rules. We never guess from the name."
 - "Phase": "Not declared", "Starting", "Adjusting the dose", "Stable dose". Help: "Your safety tests can be closer together while you start or change a dose."
-- Below the three fields: "If you publish this protocol, other people can see when you take it and the catalog substance. They cannot see the phase or the first day. You can keep a whole intervention private when you publish."
+- Below the three fields: "Everybody can see a published protocol: what you take, when, since when and in which phase."
 
 Per measure: "Repeat every ‹n› days (optional)"; "Optional test". Help: "Your own choice. We do not suggest a number."
 - Errors: "Choose the first day." / "Choose at least one day of the week." / "Give a whole number of days, 1 to 366."
@@ -131,7 +135,7 @@ Per measure: "Repeat every ‹n› days (optional)"; "Optional test". Help: "You
 
 ### 6.2 `/today`
 As today, with "Measurements" after the sessions, then two links: "How are you today?" (`/log/wellness`) and "Your planner" (`/planner`).
-- Measurement (status `overdue`, `late`, `due`, `not_measured` or `coming_up`): "‹marker›" and its status sentence (6.6). Appointment: "Appointment today: ‹markers›", with time and place when given. Both link to the planner page that holds them.
+- Measurement (status `overdue`, `to_do_now`, `late`, `due` or `coming_up`): "‹marker›" and its status sentence (6.6). Appointment: "Appointment today: ‹markers›", with the time when given. Both link to the planner page that holds them.
 - Notice when it applies: "‹n› of your interventions have no schedule to tick off." with "Add a schedule".
 - Empty: "Nothing is due today." If the measurements cannot be read, the other groups are still shown with "We could not load your measurements."
 
@@ -142,7 +146,7 @@ As today, plus: button "Clear" on a marked intake (then "Cleared"); section "Mar
 - Day outside the bounds: "You can mark a day up to 366 days back." / "This day has not come yet."
 
 ### 6.4 `/log/wellness`
-"How are you today?"; day picker; "Every part is optional. Only you can see this."
+"How are you today?"; day picker; "Every part is optional. Everybody can read what you write here, the note too. Do not write names of other people."
 - "Mood" and "Energy": 1 Very low, 2 Low, 3 Medium, 4 High, 5 Very high.
 - "Sleep quality": 1 Very bad, 2 Bad, 3 Fair, 4 Good, 5 Very good.
 - "Time slept last night": "Hours", "Minutes". "Note".
@@ -151,14 +155,16 @@ As today, plus: button "Clear" on a marked intake (then "Cleared"); section "Mar
 
 ### 6.5 `/log/history`
 Month picker with "Previous month" and "Next month"; choice of protocol, "All protocols" first.
-1. **This month** and **Since ‹first tracked day, at most 366 days back›**, per kind: "‹done› of ‹marked› marked intakes were taken as planned (‹percent›%). ‹partial› partly, ‹skipped› skipped, ‹missed› missed. ‹not marked› due intakes were not marked and are not counted." Then "These numbers rest on your own marks."
+1. **This month** and **Since ‹first tracked day, at most 366 days back›**, per kind: "‹done› of ‹marked› marked intakes were taken as planned (‹percent›%). ‹band›. ‹partial› partly, ‹skipped› skipped, ‹missed› missed. ‹not marked› due intakes were not marked and are not counted." Then "These numbers rest on your own marks."
    - Therapy: "Only the sessions you created are counted." Exercise: "Counted against your present exercise plan." Nutrition: "‹n› days followed, ‹n› days not followed."
+   - Band, with a coloured mark and its word: green "On track", orange "Slipping", red "Off track", grey "Too little was marked to judge". Help: "Green from ‹80›%, orange from ‹50›%. These are limits of this site, not medical ones."
    - Nothing marked: "Nothing was marked, so there is no percentage."
 2. **Day by day**: table with date, intakes, sessions, nutrition, mood, energy, sleep, sleep quality. A day without entries: "Nothing logged". Each date links to `/intakes` for that day.
 - Empty: "Nothing is logged in this month."
 
 ### 6.6 `/planner`
-Tabs "Table", "Calendar", "Year"; links "Blood draws" and "Appointments". Filters, kept in the address: "Type" (All, Safety, Efficacy, Baseline, Optional) and "Status" (All, Overdue, Past its date, Due, Not measured yet, Coming up, Planned, Paused, No date, Done).
+Tabs "Table", "Calendar", "Year"; links "Blood draws" and "Appointments". Filters, kept in the address: "Type" (All, Safety, Efficacy, Baseline, Optional) and "Status" (All, Overdue, To do now, Past its date, Due, Coming up, Planned, Paused, No date, Done).
+0. **Do this first** (only when there is something): the `overdue` rows, then the `to_do_now` rows, as cards with a heading, a red or orange edge, an icon and the word "Overdue" or "To do now", and the button "Plan the test" (opens the appointment form filled in). The same rows are also in the table.
 1. **What we could not check** (only when there is something):
    - "No safety rule is stored yet. This plan shows only the tests you declared. It is not a safety check."
    - "No Safety Core test is stored yet, so this plan does not include any."
@@ -169,26 +175,28 @@ Tabs "Table", "Calendar", "Year"; links "Blood draws" and "Appointments". Filter
    - "The code ‹code› is not in our list of markers, so it is not planned."
    - "‹marker› has a result without a date. We cannot use it."
    - `unconfirmed_result`, by `flag`: `ai_read` "The last result of ‹marker› (‹date›) was read by an AI model and you have not confirmed it. The plan rests on it."; `may_be_ai_read` "The last result of ‹marker› (‹date›) may have been read by an AI model and you have not confirmed it. The plan rests on it."; `origin_not_shown` and `origin_unknown` "We do not know how the last result of ‹marker› (‹date›) was read, and you have not confirmed it. The plan rests on it." — "Check it against your report" (`/labs/reports/‹id›`)
-2. **Table**: marker and code, type, status, date, last result (its date, and "not confirmed" when it has the gap above), why. Type: "Safety", "Efficacy", "Baseline", "Optional", all that apply. Under the date, when there are projected dates, a closed list that a button opens: "Later dates (projected)", each "‹date› — projected" with its type and reason, after the sentence "These dates assume that each test is done on its date, or today if that date has passed." "Why" opens the reasons: "Safety Core", "Safety rule for ‹substance›", "You declared it: ‹safety|efficacy|baseline›", "Optional"; the interval; the source with its date and quotation; then "Proposed by AI (‹tool›). Approved by ‹name› on ‹date›." or "Proposed by a person. Approved by ‹name› on ‹date›."
+2. **Table**: marker and code, type, status, date, last result (its date, and "not confirmed" when it has the gap above), why. Type: "Safety", "Efficacy", "Baseline", "Optional", all that apply. Under the date, when there are projected dates, a closed list that a button opens: "Later dates (projected)", each "‹date› — projected" with its type and reason, after the sentence "These dates assume that each test is done on its date, or today if that date has passed." "Why" opens the reasons: "Safety Core", "Safety rule for ‹substance›", "You declared it: ‹safety|efficacy|baseline›", "Optional"; the interval; the source with its date and quotation; then "Fixed rule, computed by the algorithm. Reviewed by AI (‹tool›) on ‹date›: ‹review text›", and for a resolved one "Doubt resolved by ‹name› on ‹date›."
+   - `rule_contested`: "A rule for ‹substance› is under review, so it was not used: ‹review text›"
 3. **Grouping**: "Group tests due within ‹n› days". Help: "A test is only ever brought forward, never put off." Not chosen: "Choose a number of days to have fewer blood draws." Error: "Give a whole number of days, 0 to 366."
 
 Status sentences:
 | Code | Text |
 |---|---|
-| `overdue`, substance | "‹intervention› active for ‹n› days, ‹marker› overdue by ‹m›." |
-| same, never measured | "‹intervention› active for ‹n› days, no result recorded for ‹marker›, overdue by ‹m›." |
+| `overdue`, substance | "‹intervention› active for ‹n› days, ‹marker› overdue by ‹m›." then "Fixed rule, reviewed by AI." linked to the reason |
+| `to_do_now`, substance | "Do this test now: you have never measured ‹marker›. ‹intervention› active for ‹n› days." |
+| `to_do_now`, Safety Core | "Do this test now: you have never measured ‹marker› (Safety Core)." |
+| `to_do_now`, declared or baseline | "Do this test now: you have never measured ‹marker›. In your protocol since ‹date›." |
 | `overdue`, Safety Core | "‹marker› overdue by ‹m› days (Safety Core)." |
 | `overdue`, declared safety test | "‹marker› overdue by ‹m› days (you declared it as a safety test)." |
 | `late` | "‹marker› is ‹m› days past its planned date." |
 | `due` | "Due today." |
-| `not_measured` | "Not measured yet. Planned since ‹date›." |
 | `coming_up`, `planned` | "Due on ‹date›, in ‹n› days." |
 | `paused` | "Paused with ‹protocol›." |
 | `no_date` | "To measure. We do not know when." |
 | `done` | "Measured on ‹date›." |
 
 - No active protocol: "The planner starts from an active protocol. You have none." — "Describe your protocol". Active, but nothing to measure: "Your protocol declares no test." — "Add a test". Filter without results: "No test matches this filter."
-- "Everything is on time." only when there is no gap and no `overdue`, `late`, `due` or `not_measured`.
+- "Everything is on time." only when there is no gap and no `overdue`, `to_do_now`, `late` or `due`.
 
 ### 6.7 `/planner/calendar`
 Choice "Month", "Week", "Year". A table of days; per day "‹n› intakes", sessions, "Eating window ‹start›–‹end›", measurements, "Proposed draw", "Appointment". At 320 px it becomes a list of the days that have content. "Previous", "Next", "Today".
@@ -196,7 +204,7 @@ Choice "Month", "Week", "Year". A table of days; per day "‹n› intakes", sess
 - Empty: "Nothing is planned in this period."
 
 ### 6.8 `/planner/draws` and `/planner/request`
-**Draws.** Per draw: "Blood draw on ‹date›" (or "Test on ‹date›" for another type), markers, "Preparation" with source, origin and approver (words of 6.6), "Print the list", "Record an appointment". Conflict: "‹marker A› and ‹marker B› are in two draws: ‹text A› / ‹text B›." No requirement stored: "No preparation is recorded here. Ask the laboratory."
+**Draws.** Per draw: "Blood draw on ‹date›" (or "Test on ‹date›" for another type), markers, "Preparation" with source, origin and review (words of 6.6), "Print the list", "Record an appointment". Conflict: "‹marker A› and ‹marker B› are in two draws: ‹text A› / ‹text B›." No requirement stored: "No preparation is recorded here. Ask the laboratory."
 - Past open appointment, above the draws: "Your appointment of ‹date› has no report yet, so its tests are planned again when they are due: ‹markers›." — "Go to the appointment"
 - Empty: "No test has a date yet." with the reasons of 6.6. When every dated test is in a coming appointment: "All your tests with a date are in an appointment."
 
@@ -204,7 +212,7 @@ Choice "Month", "Week", "Year". A table of days; per day "‹n› intakes", sess
 - Draw no longer there: "Your plan has changed. Go back to your draws."
 
 ### 6.9 `/planner/appointments`
-"Open" and "Done". Form: "Day", "Time (optional)", "Place (optional)", "Tests"; from a draw it is already filled in. Actions: "Add the results" (opens `/labs/new?appointment=‹id›`, which links the report after saving), "Link a report" (a list of the owner's reports), "Unlink the report", "Change", "Delete" after a confirmation.
+"Open" and "Done". Form: "Day", "Time (optional)", "Tests"; from a draw it is already filled in. Actions: "Add the results" (opens `/labs/new?appointment=‹id›`, which links the report after saving), "Link a report" (a list of the owner's reports), "Unlink the report", "Change", "Delete" after a confirmation.
 - Open and before today, first in the list: "This day has passed. Link the report, change the day, or delete the appointment."
 - Errors: "Choose a day within 366 days from today." / "Choose at least one test." / at the maximum: "You have too many appointments. Delete an old one first."
 - "On this day these tests will be past their date: ‹markers›."
@@ -212,10 +220,16 @@ Choice "Month", "Week", "Year". A table of days; per day "‹n› intakes", sess
 - If the report was saved but not linked: "Your report is saved, but the appointment is still open. Link it here."
 - Empty: "You have no appointment."
 
+### 6.10 `/u/[name]`, the public page of a person
+Heading "‹name›", then tabs "Dashboard" (M09; the tab is absent until it exists), "Daily log", "Planner". The same components as 6.3, 6.5 and 6.6 to 6.9 without any button that changes data. Whoever builds the first tab builds the page.
+- Sentences are in the third person: "‹name› has never measured ‹marker›." in place of "Do this test now: you have never measured ‹marker›."
+- Under the heading: "‹name› chose to make these data public. They describe one person and are not advice."
+- 404: "There is no public page with this name."
+
 ## 7. Accessibility, language, privacy
 WCAG 2.2 AA; every new route is in `frontend/e2e/routes.json` and passes the mobile gate at 320, 375 and 768 px. Tables have captions and header cells; scales are a `fieldset` with a `legend`; a status is always a word; after a mark, focus stays on the row; after a save that removes a control, focus moves to the message. Targets use `min-h-11`. English is complete; Italian and Chinese fall back to English with `lang="en"` (Q86, Q2641). Sentences are whole templates with plural forms, never joined pieces.
 
-Marks, wellness checks, adherence, plan, draws and appointments are visible to their owner only. The typed schedule and the catalog link of an intervention become public when its owner publishes the protocol (Q2638). No health value, note or place is written to a log. The planner is reached from Today and from More; the bottom bar is decided by Q2603 (Q2634).
+Marks, wellness checks, adherence, plan, draws and appointments are public, on the terms of "The daily log is public" (Q2608). E-mail, credentials and sessions never are. No health value or note is written to a server log. The planner is reached from Today and from More; the bottom bar is decided by Q2603 (Q2634).
 
 ## 8. Demo data
 The three synthetic personas of x05 b3c. Task g1 adds only what this module needs, through the services; only the demo loader may set past version dates.
