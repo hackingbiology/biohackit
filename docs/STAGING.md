@@ -136,3 +136,12 @@ throttles use the connection address and ignore `X-Forwarded-For`, so a spoofed 
 the anonymous throttle on `/api/public/protocols/`. The staging compose leaves it at `0`: no
 proxy runs in front of the one process any more (the Next.js hop of Q139 is gone). Whether Django
 sees each visitor's own address through Docker's port publishing has not been checked (Q1547).
+
+## Evidence catalog
+
+The catalog (`/catalog`) is filled by one command, run by hand; it writes nothing when
+the source did not change:
+
+    docker exec biohackit-staging-frontend-1 python manage.py import_evipedia
+
+It downloads about 62 MB from evipedia.ai and stores about 93 MB in the data volume.

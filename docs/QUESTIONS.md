@@ -1065,3 +1065,5 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2647** · Names of the analytes in the demo. Default taken: **short English names in our own words, stored in the file; not translated, because `Biomarker.name` holds one language**.
 
 **Q2648** · What happens to the pipeline from public posts? Default taken: **it is kept and tested, but its output goes to `data/vendor/demo/` so that it cannot overwrite the invented file; b3a2 stays on hold**. Should it be removed?
+
+**Q2654** · Kinds of the entries. Default taken: **a table proposed by an AI model from the list of entries (`backend/catalog/data/kinds.json`), used now, to be read by a person; a wrong line is corrected in that file and takes effect at the next import**.

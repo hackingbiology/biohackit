@@ -19,4 +19,5 @@ urlpatterns: list = [
     path("daily-log/", include("protocols.daily_log_urls")),
     path("public/protocols/", include("protocols.public_urls")),
     path("substances/", include("substances.urls")),
+    path("catalog/", include("catalog.urls")),
 ]

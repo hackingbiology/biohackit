@@ -1,0 +1,85 @@
+{
+  "description": "Invented catalog answers for the mobile gate and the unit tests; no text, name or level is real.",
+  "responses": [
+    {
+      "pathname": "/api/catalog/",
+      "status": 200,
+      "body": {
+        "sources": [
+          {
+            "name": "Evipedia",
+            "publisher": "Forever Healthy Foundation",
+            "licence": "CC BY 4.0",
+            "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+            "url": "https://evipedia.ai/"
+          }
+        ],
+        "entries": 1,
+        "loaded_at": "2026-01-01T00:00:00Z",
+        "categories": [
+          {
+            "key": "section:isolates",
+            "name": "Placeholder category",
+            "description": "Invented sentence.",
+            "count": 1
+          }
+        ],
+        "latest": [
+          {
+            "slug": "placeholder-a",
+            "name": "Placeholder A",
+            "state": "live",
+            "modified_on": "2026-01-02"
+          }
+        ]
+      }
+    },
+    {
+      "pathname": "/api/catalog/entries/",
+      "status": 200,
+      "body": {
+        "sources": [
+          {
+            "name": "Evipedia",
+            "publisher": "Forever Healthy Foundation",
+            "licence": "CC BY 4.0",
+            "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+            "url": "https://evipedia.ai/"
+          }
+        ],
+        "count": 60,
+        "page": 1,
+        "pages": 2,
+        "results": [
+          {
+            "slug": "placeholder-a",
+            "name": "Placeholder A",
+            "state": "live",
+            "kind": "substance",
+            "category": {
+              "key": "section:isolates",
+              "name": "Placeholder category"
+            },
+            "conclusion": "An invented conclusion. A second sentence.",
+            "finding_counts": {
+              "benefit": {
+                "high": 0,
+                "medium": 1,
+                "low": 0,
+                "speculative": 0
+              },
+              "risk": {
+                "high": 0,
+                "medium": 0,
+                "low": 1,
+                "speculative": 0
+              }
+            },
+            "reviewed_on": "2026-01-03",
+            "url": "https://evipedia.ai/placeholder"
+          }
+        ]
+      }
+    }
+  ]
+}

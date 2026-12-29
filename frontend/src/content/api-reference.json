@@ -127,6 +127,108 @@
       "title": "Accounts API"
     },
     {
+      "file": "docs/api-catalog.md",
+      "sections": [
+        {
+          "anchor": "api-catalog-get-api-catalog",
+          "body": "Number of live entries, sections with their counts, the ten latest changes, and `loaded_at` (`null` while nothing was imported).",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/"
+            }
+          ],
+          "heading": "`GET /api/catalog/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-entries",
+          "body": "Entries by name. Filters: `q` (main and other names), `category` (key of a category or of a section), `kind` (`substance`, `combination`, `practice`, `procedure`, `avoidance`, `comparison`, `unknown`).",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/entries/"
+            }
+          ],
+          "heading": "`GET /api/catalog/entries/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-entries-slug",
+          "body": "One entry, whole: names, conclusion, findings, marker rows, sections, citations. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/entries/<slug>/"
+            }
+          ],
+          "heading": "`GET /api/catalog/entries/<slug>/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-entries-slug-versions",
+          "body": "Every stored version, newest first.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/entries/<slug>/versions/"
+            }
+          ],
+          "heading": "`GET /api/catalog/entries/<slug>/versions/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-entries-slug-versions-number",
+          "body": "One stored version, in the same shape as the entry.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/entries/<slug>/versions/<number>/"
+            }
+          ],
+          "heading": "`GET /api/catalog/entries/<slug>/versions/<number>/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-findings",
+          "body": "Which entries report a benefit or a risk, strongest level first. Filters: `q`, `side` (`benefit`, `risk`), `level` (`high`, `medium`, `low`, `speculative`).",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/findings/"
+            }
+          ],
+          "heading": "`GET /api/catalog/findings/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-markers",
+          "body": "Which entries name a marker, the reason and the range the source writes. Filter: `q`.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/markers/"
+            }
+          ],
+          "heading": "`GET /api/catalog/markers/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-catalog-get-api-catalog-studies-id",
+          "body": "One cited study and the entries that cite it. `404` if unknown.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/catalog/studies/<id>/"
+            }
+          ],
+          "heading": "`GET /api/catalog/studies/<id>/`",
+          "level": 2
+        }
+      ],
+      "title": "Evidence catalog API (E01)"
+    },
+    {
       "file": "docs/api-daily-log.md",
       "sections": [
         {
@@ -1094,6 +1196,46 @@
       "anchor": "api-accounts-post-api-auth-token-refresh",
       "method": "POST",
       "path": "/api/auth/token/refresh/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog",
+      "method": "GET",
+      "path": "/api/catalog/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-entries",
+      "method": "GET",
+      "path": "/api/catalog/entries/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-entries-slug",
+      "method": "GET",
+      "path": "/api/catalog/entries/<slug>/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-entries-slug-versions",
+      "method": "GET",
+      "path": "/api/catalog/entries/<slug>/versions/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-entries-slug-versions-number",
+      "method": "GET",
+      "path": "/api/catalog/entries/<slug>/versions/<number>/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-findings",
+      "method": "GET",
+      "path": "/api/catalog/findings/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-markers",
+      "method": "GET",
+      "path": "/api/catalog/markers/"
+    },
+    {
+      "anchor": "api-catalog-get-api-catalog-studies-id",
+      "method": "GET",
+      "path": "/api/catalog/studies/<id>/"
     },
     {
       "anchor": "api-daily-log-get-api-daily-log-intakes-date-yyyy-mm-dd",

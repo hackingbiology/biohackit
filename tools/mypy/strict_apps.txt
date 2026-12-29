@@ -1,3 +1,4 @@
 backend/terminology
 backend/substances
 backend/jobs
+backend/catalog

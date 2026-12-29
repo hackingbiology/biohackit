@@ -1,0 +1,96 @@
+{
+  "description": "Invented catalog answers for the mobile gate and the unit tests; no text, name or level is real.",
+  "responses": [
+    {
+      "pathname": "/api/catalog/entries/placeholder-a/",
+      "status": 200,
+      "body": {
+        "source": {
+          "name": "Evipedia",
+          "publisher": "Forever Healthy Foundation",
+          "licence": "CC BY 4.0",
+          "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+          "url": "https://evipedia.ai/"
+        },
+        "slug": "placeholder-a",
+        "name": "Placeholder A",
+        "state": "live",
+        "kind": "substance",
+        "category": {
+          "key": "section:isolates",
+          "name": "Placeholder category"
+        },
+        "conclusion": "An invented conclusion. A second sentence.",
+        "finding_counts": {
+          "benefit": {
+            "high": 0,
+            "medium": 1,
+            "low": 0,
+            "speculative": 0
+          },
+          "risk": {
+            "high": 0,
+            "medium": 0,
+            "low": 1,
+            "speculative": 0
+          }
+        },
+        "reviewed_on": "2026-01-03",
+        "url": "https://evipedia.ai/placeholder",
+        "title": "Placeholder A for Health",
+        "doi": "10.0/x",
+        "published_on": "2026-01-01",
+        "modified_on": "2026-01-02",
+        "version": 1,
+        "is_current": true,
+        "structure_ok": true,
+        "substance": null,
+        "other_names": [
+          {
+            "name": "Other A",
+            "ambiguous": true
+          }
+        ],
+        "findings": [
+          {
+            "side": "benefit",
+            "level": "medium",
+            "title": "Invented Effect",
+            "text": "Invented text, see [a study](https://example.org/1).",
+            "conflicted": true,
+            "not_central_to": ""
+          },
+          {
+            "side": "risk",
+            "level": "low",
+            "title": "Invented Harm",
+            "text": "Invented text, see [a study](https://example.org/1).",
+            "conflicted": false,
+            "not_central_to": "Hair Regrowth"
+          }
+        ],
+        "markers": [],
+        "sections": [
+          {
+            "key": "motivation",
+            "title": "Motivation",
+            "text": "**Bold** text.\n\n- one\n- two"
+          },
+          {
+            "key": "monitoring-protocol-defining-success",
+            "title": "Monitoring Protocol & Defining Success",
+            "text": "Text.\n\n| Biomarker | Optimal Functional Range | Why Measure It? | Context/Notes |\n|---|---|---|---|\n| Marker A | none \\| stated | invented | invented |"
+          }
+        ],
+        "citations": [
+          {
+            "study": 7,
+            "label": "Invented study",
+            "url": "https://pubmed.ncbi.nlm.nih.gov/1/",
+            "pmid": "1"
+          }
+        ]
+      }
+    }
+  ]
+}

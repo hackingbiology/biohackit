@@ -72,7 +72,7 @@
     },
     "/api/auth/token/refresh/": {
       "post": {
-        "summary": "Exchange a refresh token for a new access token (rest_framework_simplejwt TokenRefreshView, backend/accounts/urls.py:13). The refresh token is not rotated (backend/biohackit/settings.py:267). Known defect, not listed below: a refresh token of an erased account gets a 500 (docs/QUESTIONS.md Q1603).",
+        "summary": "Exchange a refresh token for a new access token (rest_framework_simplejwt TokenRefreshView, backend/accounts/urls.py:13). The refresh token is not rotated (backend/biohackit/settings.py:269). Known defect, not listed below: a refresh token of an erased account gets a 500 (docs/QUESTIONS.md Q1603).",
         "requestBody": {
           "required": true,
           "content": {
@@ -319,7 +319,7 @@
         }
       },
       "CsrfRefused": {
-        "description": "The request is signed in by browser session and carries no valid CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:239).",
+        "description": "The request is signed in by browser session and carries no valid CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:240).",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" }
@@ -400,7 +400,7 @@
       "TokenPair": {
         "type": "object",
         "x-mapping": "none",
-        "description": "JSON Web Tokens. Lifetimes: access 15 minutes, refresh 7 days (backend/biohackit/settings.py:265).",
+        "description": "JSON Web Tokens. Lifetimes: access 15 minutes, refresh 7 days (backend/biohackit/settings.py:267).",
         "required": ["refresh", "access"],
         "properties": {
           "refresh": { "type": "string" },

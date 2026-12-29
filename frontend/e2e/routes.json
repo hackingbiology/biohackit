@@ -1,5 +1,30 @@
 [
   { "route": "/", "path": "/" },
+  {
+    "route": "/catalog",
+    "path": "/catalog",
+    "fixture": "catalog.json",
+    "expect": "main ul li a[href^='/catalog?category=']"
+  },
+  {
+    "route": "/catalog/[slug]",
+    "path": "/catalog/placeholder-a",
+    "fixture": "catalog-entry.json",
+    "expect": "main table"
+  },
+  {
+    "route": "/catalog/effects",
+    "path": "/catalog/effects",
+    "fixture": "catalog-cross.json",
+    "expect": "main ul li a[href='/catalog/placeholder-a']"
+  },
+  {
+    "route": "/catalog/markers",
+    "path": "/catalog/markers",
+    "fixture": "catalog-cross.json",
+    "expect": "main ul li a[href='/catalog/placeholder-a']"
+  },
+  { "route": "/catalog/studies", "path": "/catalog/studies" },
   { "route": "/docs", "path": "/docs" },
   { "route": "/docs/ai-surfaces", "path": "/docs/ai-surfaces" },
   { "route": "/docs/api", "path": "/docs/api" },

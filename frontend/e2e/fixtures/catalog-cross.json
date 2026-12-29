@@ -1,0 +1,95 @@
+{
+  "description": "Invented catalog answers for the mobile gate and the unit tests; no text, name or level is real.",
+  "responses": [
+    {
+      "pathname": "/api/catalog/findings/",
+      "status": 200,
+      "body": {
+        "sources": [
+          {
+            "name": "Evipedia",
+            "publisher": "Forever Healthy Foundation",
+            "licence": "CC BY 4.0",
+            "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+            "url": "https://evipedia.ai/"
+          }
+        ],
+        "count": 60,
+        "page": 1,
+        "pages": 2,
+        "results": [
+          {
+            "entry": {
+              "slug": "placeholder-a",
+              "name": "Placeholder A",
+              "state": "live"
+            },
+            "side": "benefit",
+            "level": "medium",
+            "title": "Invented Effect",
+            "conflicted": true,
+            "not_central_to": ""
+          }
+        ]
+      }
+    },
+    {
+      "pathname": "/api/catalog/markers/",
+      "status": 200,
+      "body": {
+        "sources": [
+          {
+            "name": "Evipedia",
+            "publisher": "Forever Healthy Foundation",
+            "licence": "CC BY 4.0",
+            "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+            "url": "https://evipedia.ai/"
+          }
+        ],
+        "count": 60,
+        "page": 1,
+        "pages": 2,
+        "results": [
+          {
+            "entry": {
+              "slug": "placeholder-a",
+              "name": "Placeholder A",
+              "state": "live"
+            },
+            "marker": "Marker A",
+            "range": "none stated",
+            "why": "invented"
+          }
+        ]
+      }
+    },
+    {
+      "pathname": "/api/catalog/studies/7/",
+      "status": 200,
+      "body": {
+        "sources": [
+          {
+            "name": "Evipedia",
+            "publisher": "Forever Healthy Foundation",
+            "licence": "CC BY 4.0",
+            "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+            "url": "https://evipedia.ai/"
+          }
+        ],
+        "id": 7,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/1/",
+        "pmid": "1",
+        "entries": [
+          {
+            "entry": {
+              "slug": "placeholder-a",
+              "name": "Placeholder A",
+              "state": "live"
+            },
+            "label": "Invented study"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2363,6 +2363,7 @@ const moreEn: MoreStrings = {
   title: "More",
   intro: "All sections of the app.",
   sections: [
+    { href: "/catalog", label: "Evidence catalog" },
     { href: "/library", label: "Protocol library" },
     { href: "/substances", label: "Substances" },
     { href: "/therapies", label: "Therapies" },

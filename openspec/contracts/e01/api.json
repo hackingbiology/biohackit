@@ -1,0 +1,1344 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it E01 API: evidence catalog",
+    "version": "1",
+    "description": "Contract of the routes of backend/catalog/urls.py. Public and read only: no session or token is read. No FHIR or OMOP mapping is stated for these resources. Texts are those of the source, under its licence, and are not trusted input. Format: docs/CONTRACTS.md."
+  },
+  "paths": {
+    "/api/catalog/": {
+      "get": {
+        "summary": "Counts by section, latest changes.",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/entries/": {
+      "get": {
+        "summary": "Entries, by name.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Each word must start a word of the name or title."
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Key of a category or of a section."
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter outside its list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/entries/{slug}/": {
+      "get": {
+        "summary": "The current version of an entry.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/entries/{slug}/versions/": {
+      "get": {
+        "summary": "Every stored version.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionList"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/entries/{slug}/versions/{number}/": {
+      "get": {
+        "summary": "One stored version.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/findings/": {
+      "get": {
+        "summary": "Which entries report an effect.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Each word must start a word of the name or title."
+          },
+          {
+            "name": "side",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter outside its list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/markers/": {
+      "get": {
+        "summary": "Which entries name a marker.",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Each word must start a word of the name or title."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkerPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A parameter outside its list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequest"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog/studies/{id}/": {
+      "get": {
+        "summary": "Which entries cite a study.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Study"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Over the rate of the scope `catalog`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Source": {
+        "type": "object",
+        "description": "Who wrote the text and under which licence. Shown wherever the text is shown.",
+        "x-mapping": "none",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "publisher": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "licence_url": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "publisher",
+          "licence",
+          "licence_url",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryRef": {
+        "type": "object",
+        "description": "The section of the source a category belongs to.",
+        "x-mapping": "none",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "LevelCounts": {
+        "type": "object",
+        "description": "How many findings stand at each level.",
+        "x-mapping": "none",
+        "properties": {
+          "high": {
+            "type": "integer"
+          },
+          "medium": {
+            "type": "integer"
+          },
+          "low": {
+            "type": "integer"
+          },
+          "speculative": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "high",
+          "medium",
+          "low",
+          "speculative"
+        ],
+        "additionalProperties": false
+      },
+      "FindingCounts": {
+        "type": "object",
+        "description": "Counts by side. Empty of findings when the shape of the review was not recognised.",
+        "x-mapping": "none",
+        "properties": {
+          "benefit": {
+            "$ref": "#/components/schemas/LevelCounts"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/LevelCounts"
+          }
+        },
+        "required": [
+          "benefit",
+          "risk"
+        ],
+        "additionalProperties": false
+      },
+      "EntryRef": {
+        "type": "object",
+        "description": "A link to an entry.",
+        "x-mapping": "none",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "withdrawn"
+            ]
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "EntryLine": {
+        "type": "object",
+        "description": "An entry in a list.",
+        "x-mapping": "none",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "The permanent address."
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "From backend/catalog/data/kinds.json; `unknown` when that table does not decide.",
+            "enum": [
+              "substance",
+              "combination",
+              "practice",
+              "procedure",
+              "avoidance",
+              "comparison",
+              "unknown"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "withdrawn"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          "conclusion": {
+            "type": "string",
+            "description": "Text of the source."
+          },
+          "finding_counts": {
+            "$ref": "#/components/schemas/FindingCounts"
+          },
+          "reviewed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "url": {
+            "type": "string",
+            "description": "The original review."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "state",
+          "category",
+          "conclusion",
+          "finding_counts",
+          "reviewed_on",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "Name": {
+        "type": "object",
+        "description": "Another name. `ambiguous`: the source says it can mean something else.",
+        "x-mapping": "none",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "ambiguous": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "ambiguous"
+        ],
+        "additionalProperties": false
+      },
+      "Finding": {
+        "type": "object",
+        "description": "A benefit or a risk.",
+        "x-mapping": "none",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "benefit",
+              "risk"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "description": "As given by the source.",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "speculative"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "Markdown of the source, not trusted."
+          },
+          "conflicted": {
+            "type": "boolean"
+          },
+          "not_central_to": {
+            "type": "string",
+            "description": "The goal the source says the finding is not central to; empty when it says nothing."
+          }
+        },
+        "required": [
+          "side",
+          "level",
+          "title",
+          "text",
+          "conflicted",
+          "not_central_to"
+        ],
+        "additionalProperties": false
+      },
+      "Marker": {
+        "type": "object",
+        "description": "What the source says to measure. Not a safety rule.",
+        "x-mapping": "none",
+        "properties": {
+          "marker": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string",
+            "description": "As written by the source; not a safety threshold."
+          },
+          "why": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marker",
+          "range",
+          "why",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "Section": {
+        "type": "object",
+        "description": "A section of the review.",
+        "x-mapping": "none",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Same for every review; `whole` when the shape was not recognised."
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "Markdown of the source, not trusted."
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "Citation": {
+        "type": "object",
+        "description": "A cited study.",
+        "x-mapping": "none",
+        "properties": {
+          "study": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "pmid": {
+            "type": "string",
+            "description": "Empty when the source gives none."
+          }
+        },
+        "required": [
+          "study",
+          "label",
+          "url",
+          "pmid"
+        ],
+        "additionalProperties": false
+      },
+      "Entry": {
+        "type": "object",
+        "description": "One version of an entry, whole.",
+        "x-mapping": "none",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "slug": {
+            "type": "string",
+            "description": "The permanent address."
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "From backend/catalog/data/kinds.json; `unknown` when that table does not decide.",
+            "enum": [
+              "substance",
+              "combination",
+              "practice",
+              "procedure",
+              "avoidance",
+              "comparison",
+              "unknown"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "withdrawn"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/CategoryRef"
+          },
+          "conclusion": {
+            "type": "string",
+            "description": "Text of the source."
+          },
+          "finding_counts": {
+            "$ref": "#/components/schemas/FindingCounts"
+          },
+          "reviewed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "url": {
+            "type": "string",
+            "description": "The original review."
+          },
+          "title": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string"
+          },
+          "published_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "modified_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "is_current": {
+            "type": "boolean"
+          },
+          "structure_ok": {
+            "type": "boolean"
+          },
+          "substance": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Id in the substance registry."
+          },
+          "other_names": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Name"
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "markers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Marker"
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            }
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "slug",
+          "name",
+          "kind",
+          "state",
+          "category",
+          "conclusion",
+          "finding_counts",
+          "reviewed_on",
+          "url",
+          "title",
+          "doi",
+          "published_on",
+          "modified_on",
+          "version",
+          "is_current",
+          "structure_ok",
+          "substance",
+          "other_names",
+          "findings",
+          "markers",
+          "sections",
+          "citations"
+        ],
+        "additionalProperties": false
+      },
+      "VersionLine": {
+        "type": "object",
+        "description": "A stored version.",
+        "x-mapping": "none",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "modified_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "reviewed_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "loaded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "is_current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "modified_on",
+          "reviewed_on",
+          "loaded_at",
+          "is_current"
+        ],
+        "additionalProperties": false
+      },
+      "VersionList": {
+        "type": "object",
+        "description": "Newest first.",
+        "x-mapping": "none",
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "withdrawn"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionLine"
+            }
+          }
+        },
+        "required": [
+          "source",
+          "slug",
+          "name",
+          "state",
+          "versions"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryLine": {
+        "type": "object",
+        "description": "A section with its number of live entries.",
+        "x-mapping": "none",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "description",
+          "count"
+        ],
+        "additionalProperties": false
+      },
+      "Latest": {
+        "type": "object",
+        "description": "A recently changed entry.",
+        "x-mapping": "none",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "withdrawn"
+            ]
+          },
+          "modified_on": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "state",
+          "modified_on"
+        ],
+        "additionalProperties": false
+      },
+      "Overview": {
+        "type": "object",
+        "description": "The first page of the catalog.",
+        "x-mapping": "none",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "entries": {
+            "type": "integer"
+          },
+          "loaded_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null while nothing was imported."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryLine"
+            }
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Latest"
+            }
+          }
+        },
+        "required": [
+          "sources",
+          "entries",
+          "loaded_at",
+          "categories",
+          "latest"
+        ],
+        "additionalProperties": false
+      },
+      "EntryPage": {
+        "type": "object",
+        "description": "50 entries by name.",
+        "x-mapping": "none",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryLine"
+            }
+          }
+        },
+        "required": [
+          "sources",
+          "count",
+          "page",
+          "pages",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "FindingLine": {
+        "type": "object",
+        "description": "A finding and the entry that reports it.",
+        "x-mapping": "none",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/EntryRef"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "benefit",
+              "risk"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "description": "As given by the source.",
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "speculative"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "conflicted": {
+            "type": "boolean"
+          },
+          "not_central_to": {
+            "type": "string",
+            "description": "The goal the source says the finding is not central to; empty when it says nothing."
+          }
+        },
+        "required": [
+          "entry",
+          "side",
+          "level",
+          "title",
+          "conflicted",
+          "not_central_to"
+        ],
+        "additionalProperties": false
+      },
+      "FindingPage": {
+        "type": "object",
+        "description": "50 findings, strongest level first, then by title; current versions of live entries only.",
+        "x-mapping": "none",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingLine"
+            }
+          }
+        },
+        "required": [
+          "sources",
+          "count",
+          "page",
+          "pages",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "MarkerLine": {
+        "type": "object",
+        "description": "A marker row and the entry that holds it.",
+        "x-mapping": "none",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/EntryRef"
+          },
+          "marker": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entry",
+          "marker",
+          "range",
+          "why"
+        ],
+        "additionalProperties": false
+      },
+      "MarkerPage": {
+        "type": "object",
+        "description": "50 marker rows by marker; current versions of live entries only.",
+        "x-mapping": "none",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "count": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarkerLine"
+            }
+          }
+        },
+        "required": [
+          "sources",
+          "count",
+          "page",
+          "pages",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "StudyEntry": {
+        "type": "object",
+        "description": "An entry that cites the study.",
+        "x-mapping": "none",
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/EntryRef"
+          },
+          "label": {
+            "type": "string",
+            "description": "How that entry names the study."
+          }
+        },
+        "required": [
+          "entry",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "Study": {
+        "type": "object",
+        "description": "A study, once for the whole catalog.",
+        "x-mapping": "none",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "pmid": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudyEntry"
+            }
+          }
+        },
+        "required": [
+          "sources",
+          "id",
+          "url",
+          "pmid",
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "BadRequest": {
+        "type": "object",
+        "description": "One message under the name of the refused parameter.",
+        "x-mapping": "none",
+        "properties": {
+          "page": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "Detail": {
+        "type": "object",
+        "description": "A message.",
+        "x-mapping": "none",
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

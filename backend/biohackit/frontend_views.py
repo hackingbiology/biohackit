@@ -25,6 +25,7 @@ BACKEND_PREFIX_PATTERN = r"(?:admin|accounts|_allauth|api|static)(?:/|$)"
 # is pre-rendered once with the placeholder ``shell`` and answered by that page for any id.
 # A guard test fails when a ``[param]`` page is missing here.
 DYNAMIC_ROUTES: tuple[str, ...] = (
+    "catalog/[slug]",
     "labs/reports/[id]",
     "protocols/[id]",
     "protocols/[id]/diff",

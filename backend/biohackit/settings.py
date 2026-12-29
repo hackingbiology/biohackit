@@ -69,6 +69,7 @@ INSTALLED_APPS = [
     "terminology",
     "protocols",
     "substances",
+    "catalog",
     "demo",
     "jobs",
 ]
@@ -253,6 +254,7 @@ REST_FRAMEWORK = {
         "loinc_search": env("LOINC_SEARCH_THROTTLE_RATE", default="60/min"),
         "substance_resolve": env("SUBSTANCE_RESOLVE_THROTTLE_RATE", default="60/min"),
         "public_protocols": env("PUBLIC_PROTOCOLS_THROTTLE_RATE", default="60/min"),
+        "catalog": env("CATALOG_THROTTLE_RATE", default="120/min"),
         "substance_extraction": env(
             "SUBSTANCE_EXTRACTION_THROTTLE_RATE", default="60/min"
         ),

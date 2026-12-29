@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A catalog of interventions with permanent addresses
-The system SHALL hold a public catalog of interventions (substances, products, practices, procedures, avoidances), each with one permanent address, its source, its names and its kind. The kind SHALL come from a reviewed table and SHALL be `unknown` where the table does not decide.
+The system SHALL hold a public catalog of interventions (substances, combinations, practices, procedures, avoidances, comparisons), each with one permanent address, its source, its names and its kind. The kind SHALL come from a reviewed table and SHALL be `unknown` where the table does not decide.
 
 #### Scenario: One permanent address per entry
 - **WHEN** an entry changes its name or its text in a later release
