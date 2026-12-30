@@ -63,7 +63,6 @@ INSTALLED_APPS = [
     "allauth.headless",
     "allauth.mfa",
     "accounts.providers.discourse_connect",
-    # local apps
     "accounts",
     "core",
     "terminology",
