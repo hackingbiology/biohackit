@@ -27,6 +27,7 @@ import {
   therapiesIt,
   productsIt,
   checkIt,
+  markerIt,
 } from "@/lib/i18n-it";
 import {
   aiSurfacesZh,
@@ -52,6 +53,7 @@ import {
   therapiesZh,
   productsZh,
   checkZh,
+  markerZh,
 } from "@/lib/i18n-zh";
 
 export type Locale = "en" | "it" | "zh";
@@ -2783,4 +2785,65 @@ export const checkStrings: Record<Locale, CheckStrings> = {
   en: checkEn,
   it: checkIt,
   zh: checkZh,
+};
+
+/** The marker chart and its table (M09 f3). */
+export interface MarkerStrings {
+  summary: string;
+  summaryOne: string;
+  oneResult: string;
+  axisNote: string;
+  showTable: string;
+  moreSpans: string;
+  colDate: string;
+  colValue: string;
+  colUnit: string;
+  colLaboratory: string;
+  colMethod: string;
+  colState: string;
+  colActive: string;
+  colLabRange: string;
+  colOptimalRange: string;
+  colSafety: string;
+  rangeLaboratory: string;
+  rangeOptimal: string;
+  rangeSafety: string;
+  statusInside: string;
+  statusAbove: string;
+  statusBelow: string;
+  statusNotComparable: string;
+  statusNone: string;
+}
+
+const markerEn: MarkerStrings = {
+  summary: "{n} results, from {first} to {last}. Latest: {value} {unit} on {date}.",
+  summaryOne: "1 result, from {first} to {last}. Latest: {value} {unit} on {date}.",
+  oneResult: "One result. A second one is needed to compare.",
+  axisNote: "The vertical axis does not start at zero.",
+  showTable: "Show as table",
+  moreSpans: "{n} more in the table",
+  colDate: "Date",
+  colValue: "Value",
+  colUnit: "Unit",
+  colLaboratory: "Laboratory",
+  colMethod: "Method",
+  colState: "State",
+  colActive: "Active interventions",
+  colLabRange: "Laboratory range",
+  colOptimalRange: "Optimal range",
+  colSafety: "Safety threshold",
+  rangeLaboratory: "Laboratory range",
+  rangeOptimal: "Optimal range",
+  rangeSafety: "Safety threshold",
+  statusInside: "inside",
+  statusAbove: "above",
+  statusBelow: "below",
+  statusNotComparable: "not comparable",
+  statusNone: "none stored",
+};
+
+export const markerStrings: Record<Locale, MarkerStrings> = {
+  en: markerEn,
+  it: markerIt,
+  zh: markerZh,
 };

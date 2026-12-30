@@ -39,7 +39,7 @@ Each page: axe test, entry in `frontend/e2e/routes.json` with a fixture, every s
 - [ ] f1 Fetchers `lib/dashboard.ts`, `lib/doctor.ts` and strings in English, Italian and Chinese. Scenario: `every-code-has-a-sentence`. After s2.
 - [ ] f2 `/dashboard` (design 6.1) and its navigation (Q2603). Scenarios: `status-is-readable-without-colour`, `no-ai-on-the-dashboard`.
 - [ ] f2b The block "What to do first" and the adherence line (design 6.7). After b5 and f2. Done when: each row of the table in 6.7 has a test, with the empty and the more-than-five case.
-- [ ] f3 Chart and table components. Scenarios: `the-table-says-what-the-chart-says`, `the-three-ranges-stay-three-bands`, `accessible-alternative`.
+- [x] f3 Chart and table components. Scenarios: `the-table-says-what-the-chart-says`, `the-three-ranges-stay-three-bands`, `accessible-alternative`.
 - [ ] f4 `/dashboard/biomarkers/[code]` (design 6.2); add the route to `DYNAMIC_ROUTES`. Scenario: `chart-shows-when-an-intervention-was-active`.
 - [ ] f5 `/dashboard/clocks` (design 6.3).
 - [ ] f6 `/doctor` (design 6.4). Scenario: `before-saving-it-is-said-that-the-sheet-is-public`.

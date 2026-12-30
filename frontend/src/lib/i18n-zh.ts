@@ -29,6 +29,7 @@ import type {
   TherapiesStrings,
   ProductsStrings,
   CheckStrings,
+  MarkerStrings,
 } from "@/lib/i18n";
 
 export const aiSurfacesZh: AiSurfacesStrings = {
@@ -1184,4 +1185,31 @@ export const checkZh: CheckStrings = {
   readAgain: "重新读取列表",
   readAgainDone: "列表已重新读取。",
   backLink: "返回物质目录",
+};
+
+export const markerZh: MarkerStrings = {
+  summary: "{n} 个结果，从 {first} 到 {last}。最新：{date} 的 {value} {unit}。",
+  summaryOne: "1 个结果，从 {first} 到 {last}。最新：{date} 的 {value} {unit}。",
+  oneResult: "只有一个结果。需要第二个结果才能比较。",
+  axisNote: "纵轴不从零开始。",
+  showTable: "以表格显示",
+  moreSpans: "另有 {n} 个见表格",
+  colDate: "日期",
+  colValue: "数值",
+  colUnit: "单位",
+  colLaboratory: "实验室",
+  colMethod: "方法",
+  colState: "状态",
+  colActive: "生效中的干预",
+  colLabRange: "实验室参考范围",
+  colOptimalRange: "最佳范围",
+  colSafety: "安全阈值",
+  rangeLaboratory: "实验室参考范围",
+  rangeOptimal: "最佳范围",
+  rangeSafety: "安全阈值",
+  statusInside: "范围内",
+  statusAbove: "高于范围",
+  statusBelow: "低于范围",
+  statusNotComparable: "无法比较",
+  statusNone: "未存储",
 };
