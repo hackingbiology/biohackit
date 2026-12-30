@@ -8,12 +8,20 @@ The invented examples in fixtures/m09/ are for the pages and the chart until the
 exist. The tests of each route compare its real answer with the same contract.
 """
 
+from __future__ import annotations
+
 import json
+import re
 from pathlib import Path
 from typing import Any
 
 import pytest
+from django.urls import Resolver404, resolve
+from rest_framework.test import APIClient
+from rest_framework.throttling import ScopedRateThrottle
 
+from accounts.models import Profile, User
+from dashboards import urls as dashboard_urls
 from tests.contracts import assert_matches_contract, check, load_contract
 
 CONTRACT = load_contract(check.DEFAULT_ROOT / "m09" / "api.json")
@@ -23,6 +31,15 @@ MAPPED = {
     "Result": {"x-fhir": "Observation", "x-omop": "MEASUREMENT"},
     "Span": {"x-omop": "DRUG_EXPOSURE"},
 }
+PREFIX = "/api/dashboard/"
+DASHBOARD = PREFIX
+# Routes of the dashboard URL file that a later part of M09 will add.
+PENDING: dict[str, set[str]] = {
+    "/api/dashboard/biomarkers/{loinc_code}/": {"get"},
+    "/api/dashboard/clocks/": {"get"},
+}
+
+pytestmark = pytest.mark.django_db
 
 
 # scenario: dashboards-and-doctor-view::series-result-is-mapped-view-models-are-not
@@ -80,3 +97,147 @@ def test_the_examples_match_the_contract(example: str, paths: list[str]):
     body: Any = json.loads((EXAMPLES / f"{example}.json").read_text(encoding="utf-8"))
     for path in paths:
         assert_matches_contract(CONTRACT, "get", path, 200, body)
+
+
+# --- routes and the empty dashboard (M09 a1) -----------------------------------------
+
+
+def _contract_path(route: str) -> str:
+    return PREFIX + re.sub(r"<(?:\w+:)?(\w+)>", r"{\1}", route)
+
+
+def _concrete(path: str) -> str:
+    return re.sub(r"\{\w+\}", "1", path)
+
+
+def _methods(view_class: type) -> set[str]:
+    allowed: list[str] = view_class().allowed_methods
+    return {name.lower() for name in allowed} - {"options"}
+
+
+def _resolves(path: str) -> bool:
+    try:
+        resolve(_concrete(path))
+    except Resolver404:
+        return False
+    return True
+
+
+def _routed() -> dict[str, set[str]]:
+    """Path template and methods of each route of backend/dashboards/urls.py."""
+    routed: dict[str, set[str]] = {}
+    for pattern in dashboard_urls.urlpatterns:
+        path = _contract_path(str(pattern.pattern))
+        view_class = pattern.callback.view_class
+        assert resolve(_concrete(path)).func.view_class is view_class
+        routed[path] = _methods(view_class)
+    return routed
+
+
+def route_differences(contract: dict[str, Any]) -> list[str]:
+    """What differs between backend/dashboards/urls.py and the dashboard contract paths."""
+    routed = _routed()
+    described = {
+        path: set(operations) & check.METHODS
+        for path, operations in contract["paths"].items()
+        if path.startswith(PREFIX)
+    }
+    differences: list[str] = []
+    for path in sorted(described):
+        if path in PENDING:
+            if path in routed:
+                differences.append(
+                    f"{path}: in the contract and still listed as pending"
+                )
+            continue
+        if not _resolves(path):
+            differences.append(f"{path}: the contract path does not resolve to a route")
+    for path in sorted(PENDING):
+        if path not in described:
+            differences.append(f"{path}: listed as pending but not in the contract")
+    for path in sorted(set(routed) - set(described)):
+        differences.append(f"{path}: the route is not in the contract")
+    for path in sorted(set(routed) & set(described)):
+        served = routed[path]
+        for method in sorted(served - described[path]):
+            differences.append(f"{method.upper()} {path}: not in the contract")
+        for method in sorted(described[path] - served):
+            differences.append(f"{method.upper()} {path}: not served by the route")
+    return differences
+
+
+def test_every_dashboard_route_is_in_the_contract_or_pending():
+    assert route_differences(CONTRACT) == []
+    scoped = {path for path in CONTRACT["paths"] if path.startswith(PREFIX)}
+    assert scoped == {DASHBOARD, *PENDING}
+    assert len(dashboard_urls.urlpatterns) == 1
+    assert set(_routed()) == {DASHBOARD}
+
+
+def make_user(email: str = "owner@example.com", name: str = "owner-person") -> User:
+    user: User = User.objects.create_user(email=email, password=None)
+    Profile.objects.create(user=user, display_name=name)
+    return user
+
+
+def signed_in(user: User) -> APIClient:
+    client = APIClient()
+    client.force_authenticate(user)
+    return client
+
+
+def dashboard_answer(response: Any, status: int) -> Any:
+    assert response.status_code == status, response.content
+    body = response.json()
+    assert_matches_contract(CONTRACT, "GET", DASHBOARD, status, body)
+    return body
+
+
+def test_the_empty_dashboard_matches_the_contract():
+    body = dashboard_answer(signed_in(make_user()).get(DASHBOARD), 200)
+    assert body["person"] == "owner-person"
+    assert body["headline"] == {
+        "kind": "coverage",
+        "age_delta": None,
+        "coverage": {
+            "groups_with_results": 0,
+            "groups": 0,
+            "newest": None,
+            "newest_days": None,
+        },
+        "reason": "no_clock_reading",
+        "missing": [],
+    }
+    assert body["actions"] == [
+        {"code": "add_lab_report", "count": None},
+        {"code": "import_csv", "count": None},
+        {"code": "describe_protocol", "count": None},
+        {"code": "prepare_for_doctor", "count": None},
+    ]
+    assert body["groups_status"] == "not_determinable"
+    assert body["groups_reason"] == "no_groups_defined"
+    assert body["protocols"] == []
+    assert body["groups"] == []
+    assert body["clocks"] == []
+
+
+def test_the_dashboard_needs_sign_in():
+    body = dashboard_answer(APIClient().get(DASHBOARD), 401)
+    assert set(body) == {"detail"}
+
+
+def test_the_dashboard_is_rate_limited_per_user(monkeypatch):
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", {"dashboard": "1/min"})
+    owner = make_user()
+    other = make_user(email="other@example.com", name="other-person")
+    owner_client = signed_in(owner)
+    assert (
+        dashboard_answer(owner_client.get(DASHBOARD), 200)["person"] == "owner-person"
+    )
+    limited = owner_client.get(DASHBOARD)
+    assert dashboard_answer(limited, 429)
+    assert limited["Retry-After"].isdigit()
+    assert (
+        dashboard_answer(signed_in(other).get(DASHBOARD), 200)["person"]
+        == "other-person"
+    )

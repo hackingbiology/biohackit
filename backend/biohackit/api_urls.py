@@ -16,6 +16,7 @@ urlpatterns: list = [
     path("services/", ServicesStatusView.as_view()),
     path("labs/", include("core.urls")),
     path("protocols/", include("protocols.urls")),
+    path("dashboard/", include("dashboards.urls")),
     path("daily-log/", include("protocols.daily_log_urls")),
     path("public/protocols/", include("protocols.public_urls")),
     path("substances/", include("substances.urls")),
