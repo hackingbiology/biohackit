@@ -36,7 +36,7 @@
 
 ## E. Pages
 Each page: axe test, entry in `frontend/e2e/routes.json` with a fixture, every state of design 6.
-- [ ] f1 Fetchers `lib/dashboard.ts`, `lib/doctor.ts` and strings in English, Italian and Chinese. Scenario: `every-code-has-a-sentence`. After s2.
+- [x] f1 Fetchers `lib/dashboard.ts`, `lib/doctor.ts` and strings in English, Italian and Chinese. Scenario: `every-code-has-a-sentence`. After s2.
 - [ ] f2 `/dashboard` (design 6.1) and its navigation (Q2603). Scenarios: `status-is-readable-without-colour`, `no-ai-on-the-dashboard`.
 - [ ] f2b The block "What to do first" and the adherence line (design 6.7). After b5 and f2. Done when: each row of the table in 6.7 has a test, with the empty and the more-than-five case.
 - [x] f3 Chart and table components. Scenarios: `the-table-says-what-the-chart-says`, `the-three-ranges-stay-three-bands`, `accessible-alternative`.
