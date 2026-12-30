@@ -12,6 +12,9 @@ cd "$(git rev-parse --show-toplevel)" || exit 2
 BASE=${1:-origin/main}; FAIL=0
 step() { echo "=== GATE: $1"; }
 bad() { echo "!!! GATE FAILED: $1"; FAIL=1; }
+# Append-only file: this second definition replaces the one above; it also keeps the names for the last lines.
+FAILED_GATES=""
+bad() { echo "!!! GATE FAILED: $1"; FAIL=1; FAILED_GATES="${FAILED_GATES:+$FAILED_GATES, }$1"; }
 
 step "protected paths"
 CHANGED=$(git diff --name-only "$BASE"...HEAD)
@@ -81,5 +84,6 @@ python3 tools/demo/check_dataset.py || bad "demo dataset check failed"
 step "contracts"
 python3 tools/contracts/check.py || bad "contract check: a module contract is unparsable, has an undefined \$ref, an unmapped resource schema, a coded field without its code system, or the check could not run"
 
+[ -z "$FAILED_GATES" ] || echo "FAILED GATES: $FAILED_GATES"
 [ $FAIL = 0 ] && echo "ALL GATES PASSED" || echo "GATES FAILED"
 exit $FAIL

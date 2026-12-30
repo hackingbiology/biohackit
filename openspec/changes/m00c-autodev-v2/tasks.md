@@ -17,6 +17,7 @@
   - [x] openspec validate (tools/openspec/validate_gate.py, pinned @fission-ai/openspec 2.2.0 via pnpm dlx)
   - [ ] Playwright e2e + axe WCAG 2.2 AA
   - [x] mutmut (tools/mutmut/mutmut_gate.py, pinned mutmut 3.8.1 via uv run --isolated; targets in tools/mutmut/targets.txt)
+  - [x] a failed run ends with `FAILED GATES: <names>` (tools/autodev2/gates.sh, backend/tests/test_gates_report.py); the other points of ticket 457 stay open
 - [x] Spec discovery: compare whitepaper/, docs/presentation/, docs/*.md against openspec/specs; every feature not yet specified becomes a requirement in an OpenSpec change
   - [x] part A: whitepaper/ + docs/foundation.md (docs/spec-discovery/whitepaper.md)
   - [x] part B: docs/hackingbiology-project-spec.md (docs/spec-discovery/project-spec.md)

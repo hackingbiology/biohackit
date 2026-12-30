@@ -18,6 +18,10 @@ The process SHALL merge to main only when the deterministic gates pass on the re
 - **WHEN** a branch deletes a line of `tools/autodev2/gates.sh` or modifies the orchestrator
 - **THEN** the merge is refused and a ticket is opened
 
+#### Scenario: Failed gates named at the end
+- **WHEN** a run of `tools/autodev2/gates.sh` ends and one or more gates failed
+- **THEN** the line just before the final result line is `FAILED GATES:` followed by the name of each failed gate, in the order they ran, and the exit code is 1; when no gate failed there is no such line and the exit code is 0
+
 ### Requirement: Adversarial, verified review
 Every task SHALL be reviewed by independent read-only reviewer agents, and only findings confirmed by a verifier citing file:line SHALL be acted upon; unresolved confirmed findings SHALL become tickets.
 
