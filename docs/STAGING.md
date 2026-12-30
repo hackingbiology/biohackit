@@ -158,7 +158,7 @@ stop it at any time and run it again to go on. A name that PubChem refuses is li
 "no answer" and is asked again at the end of the next run. `--limit 90` asks only that many names. `--dir PATH`
 works without the network, from a file `answers.jsonl` with one line for each name:
 `{"name": "...", "cids": [1], "fetched_on": "2026-12-29"}` (an empty list means "not found").
-What did not agree is listed for staff at `/api/catalog/code-review/`.
+What did not agree is listed for staff on the page `/substances/review`.
 
 The same command then asks Wikidata for each PubChem code found: UNII, ATC and the names in Italian
 and Chinese. It sends one query at a time, with a pause of 1 second, and only the code, never a
@@ -168,3 +168,10 @@ UNII" lists the codes for which nothing, or no UNII, was written, because Wikida
 one. With `--dir`, the optional file `wikidata.jsonl` holds one line for each code:
 `{"cid": 1, "items": [{"item": "Q...", "cids": [1], "unii": ["..."], "atc": ["..."], "names": [{"language": "it", "name": "..."}]}], "fetched_on": "2026-12-29"}`
 (an empty list of items means "no item").
+
+Both commands also link the lab markers of the reviews to the biomarkers of the site, and print
+"marker rows linked to a biomarker" and "as written". A marker is linked only when it is, whole, a
+name that a person reviewed for exactly one biomarker. The table of these names starts empty. Staff
+add them in the Django admin (`/admin/`, "Biomarker synonyms"): saving a name there is its review,
+and the next `link_substances` applies it. Staging does not serve the admin (see "What is
+reachable"), so there every marker stays as written (Q2746).

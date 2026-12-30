@@ -58,6 +58,7 @@ class Command(BaseCommand):
             return
         for key, value in sorted(report.counts.items()):
             self.stdout.write(f"{key}: {value}")
+        self.stdout.write(str(report.markers))
         for label, slugs in (
             ("shape not recognised", report.release.unknown_shape),
             ("kind unknown", report.release.unknown_kind),

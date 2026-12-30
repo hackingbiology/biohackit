@@ -94,4 +94,4 @@ Body `{decision: "corrected", substance: <id>}` or `{decision: "left_out"}`; onl
 
 ## Browser page for reviewers
 
-`/substances/review` (static page) uses `GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/` and `GET /api/substances/`. A name is resolved only to a substance the reviewer chose; suggested substances are listed first and never preselected. A non-staff user gets the API's `403`, shown as a plain "reviewers only" sentence.
+`/substances/review` (static page) uses `GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/`, `GET /api/substances/` and `GET /api/catalog/code-review/` (read only, docs/api-catalog.md). A name is resolved only to a substance the reviewer chose; suggested substances are listed first and never preselected. A non-staff user gets the API's `403`, shown as a plain "reviewers only" sentence.

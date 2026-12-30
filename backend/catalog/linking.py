@@ -4,9 +4,10 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Substances, compound codes and names of the catalog entries (E01, design 4).
 
-Three steps, each repeatable: `link_entries` gives each substance entry its Substance and
-its names, `apply_name_rule` decides which names resolve without a reviewer, and
-`apply_code_rule` writes a PubChem CID only where the names of an entry agree. What
+Four steps, each repeatable: `link_entries` gives each substance entry its Substance and
+its names, `apply_name_rule` decides which names resolve without a reviewer,
+`apply_code_rule` writes a PubChem CID only where the names of an entry agree, and
+`apply_marker_rule` links a marker row to the biomarker whose reviewed name it is. What
 Wikidata gives for a CID is in compounds.py. Nothing here uses the network.
 """
 
@@ -29,6 +30,7 @@ from substances.models import (
 )
 from substances.services import NAME_MAX, SOURCE_MAX, add_code
 from substances.synonyms import accept_by_rule, withdraw_rule
+from terminology.models import BiomarkerSynonym
 
 from .compounds import confirmed_names
 from .models import (
@@ -40,6 +42,7 @@ from .models import (
     EntryState,
     FailedLookup,
     Kind,
+    MarkerRow,
 )
 from .pubchem import LOOKUP_URL, address
 
@@ -307,6 +310,50 @@ def apply_code_rule() -> int:
             result.checked_on = timezone.now().date()
             result.save()
     return incomplete
+
+
+@dataclass(frozen=True)
+class MarkerCounts:
+    """Marker rows of the current versions of live entries."""
+
+    linked: int
+    as_written: int
+
+    def __str__(self) -> str:
+        return (
+            f"marker rows linked to a biomarker: {self.linked}, "
+            f"as written: {self.as_written}"
+        )
+
+
+def _biomarker_names() -> dict[str, int]:
+    """The reviewed names that belong to exactly one biomarker, with its id."""
+    holders: dict[str, set[int]] = {}
+    reviewed = BiomarkerSynonym.objects.filter(reviewed_at__isnull=False)
+    for name, biomarker in reviewed.values_list("normalised_name", "biomarker_id"):
+        holders.setdefault(name, set()).add(biomarker)
+    return {name: ids.pop() for name, ids in holders.items() if len(ids) == 1}
+
+
+@transaction.atomic
+def apply_marker_rule() -> MarkerCounts:
+    """Link each marker row, of any version, whose whole text is one of these names; take
+    back a link that no longer holds. The text of the row is never touched."""
+    names = _biomarker_names()
+    changed = []
+    for row in MarkerRow.objects.only("normalised_marker", "biomarker"):
+        biomarker_id = names.get(row.normalised_marker)
+        if row.biomarker_id != biomarker_id:
+            row.biomarker_id = biomarker_id
+            changed.append(row)
+    MarkerRow.objects.bulk_update(changed, ["biomarker"], batch_size=500)
+    shown = MarkerRow.objects.filter(
+        version__in=Entry.objects.filter(state=EntryState.LIVE).values(
+            "current_version"
+        )
+    )
+    linked = shown.filter(biomarker__isnull=False).count()
+    return MarkerCounts(linked, shown.count() - linked)
 
 
 def no_single_compound(entry: Entry) -> bool:

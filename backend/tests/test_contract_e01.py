@@ -16,6 +16,7 @@ from catalog import urls as catalog_urls
 from catalog.models import Study
 from tests.contracts import assert_matches_contract, check, load_contract
 from tests.test_catalog import load, markdown, review
+from tests.test_catalog_markers import biomarker, named
 
 CONTRACT = load_contract(check.DEFAULT_ROOT / "e01" / "api.json")
 pytestmark = pytest.mark.django_db
@@ -31,6 +32,7 @@ def get(client: Client, path: str, status: int = 200) -> None:
 
 def test_every_answer_matches_the_contract(client):
     get(client, "")  # nothing imported yet
+    named(biomarker("0000-A"), "Marker A")  # one row linked, one as written
     load(review("alpha"), review("beta", category="cancer", markdown="# no shape"))
     load(review("alpha", markdown=markdown("### Low 🟩\n")), accept_withdrawals=True)
     for path in (

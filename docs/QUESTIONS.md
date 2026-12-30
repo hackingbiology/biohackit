@@ -1103,3 +1103,11 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2699** · Which Chinese names? Default taken: **`zh` and its regional and script variants, each with its own tag; a name that several variants share is stored once, `zh` first; classical Chinese, Min Nan and Cantonese are other languages and are left out**. English names that only Wikidata gives are not stored.
 
 **Q2700** · When does Wikidata not confirm a name of Evipedia? Default taken: **when PubChem was not asked for it or leads it to another compound, and when Wikidata gives it for two compounds of the catalog; the name then waits for a person**.
+
+## E01 t4c marker biomarkers (2026-12-30)
+
+**Q2745** · Which names link a marker of a review to a biomarker? Design 4 asks for a reviewed name, and no table held one: LOINC consumer names have no reviewer. Default taken: **a new, empty table `BiomarkerSynonym` that staff fill in the Django admin, where saving is the review; LOINC consumer names and `Biomarker.name` are not used; until a person adds names every marker stays as written**. Who will add the first names, and from which source?
+
+**Q2746** · Staging does not serve `/admin/` (Q1552), so nobody can add marker names there. Default taken: **nothing changes on staging: its marker rows stay as written, and e01 t8 reports that**. Should the names get a page of their own on the site, next to `/substances/review`, or should the admin be reachable from a private address?
+
+**Q2747** · When does a name changed in the admin take effect on the marker rows? Default taken: **at the next `link_substances`, or at the next import that brings a new release; not at the moment of saving**.

@@ -2327,6 +2327,21 @@ export interface ReviewStrings {
   sourceNone: string;
   approveButton: string;
   approved: string;
+  codesHeading: string;
+  codesIntro: string;
+  codesEmpty: string;
+  codesPage: string;
+  codesOutcome: string;
+  outcomeNames: Record<string, string>;
+  outcomeUnknown: string;
+  codesFound: string;
+  codesNotFound: string;
+  codesCid: string;
+  codesSame: string;
+  codesChecked: string;
+  codesRetry: string;
+  codesPrevious: string;
+  codesNext: string;
 }
 
 const reviewEn: ReviewStrings = {
@@ -2375,7 +2390,7 @@ const reviewEn: ReviewStrings = {
   rejected: "Rejected. It is no longer in the queue.",
   substanceNumber: "Substance number",
   synonymHeading: "Synonyms not yet reviewed",
-  synonymIntro: "Clear main names from the evidence catalog are accepted by a fixed rule and are not listed here. The names below find a substance only after a reviewer approves them. Check the language and the source before you approve.",
+  synonymIntro: "Two kinds of names from the evidence catalog are accepted by a fixed rule and are not listed here: a clear main name, and a name that two sources give for the same compound. The names below find a substance only after a reviewer approves them. Check the language and the source before you approve.",
   synonymEmpty: "No synonym is waiting for approval.",
   synonymFor: "For substance:",
   synonymSource: "Source:",
@@ -2384,6 +2399,29 @@ const reviewEn: ReviewStrings = {
   sourceNone: "not given",
   approveButton: "Approve this synonym",
   approved: "Approved. This synonym is now marked as reviewed.",
+  codesHeading: "Catalog entries without a clear compound code",
+  codesIntro: "The names of each entry in the evidence catalog are looked up on PubChem, a public database of compounds. The entries below need a person to look at them. This list only shows what was found: nothing is chosen, merged or changed here.",
+  codesEmpty: "No entry needs a look.",
+  codesPage: "Entries: {count}. Page {page} of {pages}.",
+  codesOutcome: "What happened:",
+  outcomeNames: {
+    agreed: "The names agree on one compound, but another substance has the same one.",
+    no_compound: "No name leads to a compound.",
+    only_main_name: "Only the main name leads to a compound. No other name confirms it.",
+    main_name_not_found: "The main name leads to no compound, but another name does.",
+    main_name_several: "The main name leads to more than one compound.",
+    names_disagree: "Another name leads to a different compound, or to more than one.",
+    stored_code_differs: "The substance has a compound number that a person entered, and the names do not lead to the same one.",
+  },
+  outcomeUnknown: "The system gave an outcome this page does not know.",
+  codesFound: "Compound numbers on PubChem (CID) for each name:",
+  codesNotFound: "none found",
+  codesCid: "Number the names agree on:",
+  codesSame: "Other substances with the same compound:",
+  codesChecked: "Date of this result:",
+  codesRetry: "Load this list again",
+  codesPrevious: "Previous entries",
+  codesNext: "Next entries",
 };
 
 export const reviewStrings: Record<Locale, ReviewStrings> = {

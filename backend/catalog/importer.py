@@ -22,7 +22,7 @@ from django.db import transaction
 
 from substances.models import normalise_name
 
-from .linking import apply_name_rule
+from .linking import MarkerCounts, apply_marker_rule, apply_name_rule
 from .models import (
     CatalogSource,
     Category,
@@ -91,6 +91,7 @@ class Files:
 class Report:
     release: Release | None
     counts: dict[str, int] = field(default_factory=dict)
+    markers: MarkerCounts | None = None
 
 
 def _text(row: dict[str, Any], key: str, limit: int | None = None) -> str:
@@ -404,4 +405,4 @@ def import_release(
         apply_name_rule()  # a name that is now shared or ambiguous stops resolving
         release.counts = dict(counts)
         release.save()
-        return Report(release, dict(counts))
+        return Report(release, dict(counts), apply_marker_rule())

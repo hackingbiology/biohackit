@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { CodeReviewList } from "@/components/CodeReviewList";
 import { useLoaded } from "@/components/ProtocolBits";
 import { useStaffList } from "@/components/SubstanceReviewBits";
 import { SubstanceReviewQueue } from "@/components/SubstanceReviewQueue";
@@ -15,7 +16,7 @@ import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { reviewStrings } from "@/lib/i18n";
 import { fetchReviewQueue, fetchSubstances, fetchSynonyms } from "@/lib/substances";
 
-/** The staff page: the open review queue and the unreviewed synonyms, on the existing staff endpoints. */
+/** The staff page: the open review queue, the unreviewed synonyms and the catalog entries without a clear code. */
 export function SubstanceReview() {
   const locale = useBrowserLocale();
   const t = reviewStrings[locale];
@@ -64,6 +65,7 @@ export function SubstanceReview() {
             keep={kept}
             onKeep={(id) => setKept((now) => new Set(now).add(id))}
           />
+          <CodeReviewList t={t} />
         </>
       )}
     </main>

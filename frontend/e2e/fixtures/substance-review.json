@@ -1,5 +1,5 @@
 {
-  "description": "Staff answers for /substances/review, so the mobile gate renders an open queue item with its suggested substance, and an unreviewed synonym. Placeholder values only, same shape as GET /api/substances/review-queue/, /synonyms/ and /: names, ids and sources are not real.",
+  "description": "Staff answers for /substances/review, so the mobile gate renders an open queue item with its suggested substance, an unreviewed synonym and the catalog entries without a clear code. Placeholder values only, same shape as GET /api/substances/review-queue/, /synonyms/ and /, and GET /api/catalog/code-review/: names, ids and sources are not real.",
   "responses": [
     {
       "pathname": "/api/substances/",
@@ -43,6 +43,38 @@
           "accepted_sources": []
         }
       ]
+    },
+    {
+      "pathname": "/api/catalog/code-review/",
+      "status": 200,
+      "body": {
+        "count": 51,
+        "page": 1,
+        "pages": 2,
+        "results": [
+          {
+            "entry": { "slug": "placeholder-entry", "name": "Placeholder entry with a long name", "state": "live" },
+            "substance": 1,
+            "outcome": "names_disagree",
+            "cid": null,
+            "found": [
+              { "name": "Placeholder entry with a long name", "cids": [1] },
+              { "name": "Placeholder-other-name-without-any-space-in-it", "cids": [2, 3] }
+            ],
+            "checked_on": "2026-01-02",
+            "same_compound": []
+          },
+          {
+            "entry": { "slug": "placeholder-entry-b", "name": "Placeholder entry B", "state": "live" },
+            "substance": 2,
+            "outcome": "agreed",
+            "cid": 1,
+            "found": [{ "name": "Placeholder entry B", "cids": [1] }],
+            "checked_on": "2026-01-02",
+            "same_compound": [{ "id": 1, "name": "Placeholder substance A" }]
+          }
+        ]
+      }
     }
   ]
 }

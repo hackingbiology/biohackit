@@ -748,6 +748,26 @@
         ],
         "additionalProperties": false
       },
+      "BiomarkerRef": {
+        "type": "object",
+        "description": "The biomarker of this site that a marker names. Linked only when the whole marker is a name that a person reviewed for exactly one biomarker.",
+        "x-mapping": "none",
+        "properties": {
+          "loinc_code": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "loinc_code",
+          "name"
+        ],
+        "additionalProperties": false
+      },
       "Marker": {
         "type": "object",
         "description": "What the source says to measure. Not a safety rule.",
@@ -765,13 +785,25 @@
           },
           "notes": {
             "type": "string"
+          },
+          "biomarker": {
+            "description": "Null when the marker stays as the source wrote it.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BiomarkerRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "marker",
           "range",
           "why",
-          "notes"
+          "notes",
+          "biomarker"
         ],
         "additionalProperties": false
       },
@@ -1276,13 +1308,25 @@
           },
           "why": {
             "type": "string"
+          },
+          "biomarker": {
+            "description": "Null when the marker stays as the source wrote it.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BiomarkerRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "entry",
           "marker",
           "range",
-          "why"
+          "why",
+          "biomarker"
         ],
         "additionalProperties": false
       },

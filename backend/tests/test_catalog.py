@@ -7,6 +7,7 @@
 import copy
 import json
 from datetime import UTC, datetime
+from io import BytesIO
 
 import pytest
 from django.core.management import CommandError, call_command
@@ -14,6 +15,7 @@ from django.db import IntegrityError, transaction
 
 from catalog import importer
 from catalog.importer import ImportRefusedError, import_release, read_files
+from catalog.management.commands import import_evipedia
 from catalog.models import CatalogSource, Entry, Finding, Release, Study
 from catalog.parsing import SECTION_TITLES, ShapeError, parse_review
 
@@ -349,6 +351,29 @@ def test_the_command_reads_a_folder_and_reports(tmp_path, capsys):
     (tmp_path / names[0]).write_text("{")
     with pytest.raises(CommandError, match="nothing was written"):
         call_command("import_evipedia", dir=str(tmp_path))
+
+
+def test_the_command_downloads_the_three_files_and_refuses_a_huge_one(
+    monkeypatch, capsys
+):
+    data = files(review("alpha"))
+    published = dict(zip(import_evipedia.FILES, data, strict=True))
+    asked = []
+
+    def fake_urlopen(request, timeout):
+        asked.append(request.full_url)
+        return BytesIO(published[request.full_url.rsplit("/", 1)[-1]])
+
+    monkeypatch.setattr(import_evipedia, "urlopen", fake_urlopen)
+    monkeypatch.setattr(import_evipedia, "MAX_BYTES", 10)
+    with pytest.raises(CommandError, match="larger than 10 bytes"):
+        call_command("import_evipedia")
+    assert not Entry.objects.exists()
+    asked.clear()
+    monkeypatch.setattr(import_evipedia, "MAX_BYTES", max(map(len, data)))
+    call_command("import_evipedia")
+    assert asked == [f"https://evipedia.ai/{name}" for name in import_evipedia.FILES]
+    assert "new: 1" in capsys.readouterr().out
 
 
 def test_reading_does_not_change_the_input():

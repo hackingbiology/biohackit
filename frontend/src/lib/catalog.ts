@@ -2,9 +2,9 @@
 // biohack.it — open-source biohacking platform
 // Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-// Client for the public evidence catalog (openspec/contracts/e01/api.json). No cookie is sent.
+// Client for the evidence catalog (openspec/contracts/e01/api.json). No cookie is sent, except for the staff list.
 
-import type { Fetched } from "@/lib/protocols";
+import { get, isObject, type Fetched } from "@/lib/protocols";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -101,6 +101,21 @@ export interface Study {
   url: string;
   pmid: string;
   entries: { entry: EntryRef; label: string }[];
+}
+
+/** An entry a person should look at (schema CodeReviewLine; the fields the page reads). */
+export interface CodeReviewLine {
+  entry: EntryRef;
+  outcome: string;
+  cid: number | null;
+  found: { name: string; cids: number[] }[];
+  checked_on: string;
+  same_compound: { id: number; name: string }[];
+}
+
+/** Staff only, so the session cookie is sent. */
+export function fetchCodeReview(page: number): Promise<Fetched<Omit<Page<CodeReviewLine>, "sources">>> {
+  return get(`/api/catalog/code-review/?page=${page}`, isObject);
 }
 
 export async function fetchCatalog<T>(path: string): Promise<Fetched<T>> {

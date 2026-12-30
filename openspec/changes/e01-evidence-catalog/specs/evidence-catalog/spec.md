@@ -99,3 +99,16 @@ The system SHALL write a compound code for an entry only when its main name and 
 #### Scenario: A name confirmed by two sources resolves
 - **WHEN** Evipedia and Wikidata give the same name for the same compound, and no other entry holds it
 - **THEN** the name resolves, marked as accepted by rule with both sources
+
+#### Scenario: Staff see the codes that did not agree
+- **WHEN** a staff reviewer opens `/substances/review`
+- **THEN** the page lists the entries whose names did not agree on one compound, and those whose compound another substance holds too, each with a link to the entry, the outcome in plain words, what each name gave, the code if there is one, the date and the other substances with the same compound
+- **AND** the list is read only and in pages, says in words when it is empty or cannot be loaded, and is never shown to a person who is not staff
+
+### Requirement: A marker is linked to a biomarker only by a reviewed name
+The system SHALL link a marker row to a biomarker only when the whole marker, after case and spacing are made equal, is a reviewed name of exactly one biomarker. Every other row SHALL stay as the source wrote it, without a link. A name SHALL count as reviewed by the time of its review, also after the account of the reviewer is erased. No name SHALL be seeded.
+
+#### Scenario: A marker is linked only by a reviewed name
+- **WHEN** marker rows hold a reviewed name, a name nobody reviewed, a name close to a reviewed one, two names in one row, and a name reviewed for two biomarkers
+- **THEN** only the first is linked, and the text of every row is unchanged
+- **AND** a link whose name is deleted or becomes shared is removed at the next import of a new release or the next `link_substances`

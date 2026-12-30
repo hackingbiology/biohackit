@@ -16,7 +16,7 @@ Entries by name. Filters: `q` (main and other names), `category` (key of a categ
 
 ## `GET /api/catalog/entries/<slug>/`
 
-One entry, whole: names, conclusion, findings, marker rows, sections, citations. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.
+One entry, whole: names, conclusion, findings, marker rows, sections, citations. `biomarker` of a marker row: see `/markers/`. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.
 
 `substance` is the id in the substance registry, or `null`. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.
 
@@ -36,10 +36,12 @@ Which entries report a benefit or a risk, strongest level first. Filters: `q`, `
 
 Which entries name a marker, the reason and the range the source writes. Filter: `q`.
 
+`biomarker` is the biomarker of this site that the marker names, with its LOINC code and name. It is `null`, and the marker stays as the source wrote it, unless the whole marker is a name that a person reviewed for exactly one biomarker. No such name comes with the software: until staff add them, every `biomarker` is `null`.
+
 ## `GET /api/catalog/studies/<id>/`
 
 One cited study and the entries that cite it. `404` if unknown.
 
 ## `GET /api/catalog/code-review/`
 
-Staff only (`401` or `403` for others). Entries a person should look at after `link_substances`: `outcome` says why no PubChem code was written (`only_main_name`, `main_name_not_found`, `main_name_several`, `names_disagree`, `stored_code_differs`: staff typed a code that the names do not lead to, also when no name leads to any), and `found` holds what each name gave. `agreed` appears only with `same_compound`: another substance holds the same code; the two were not merged. An entry with no compound and no code is complete and is not listed. Pages of 50.
+Staff only (`401` or `403` for others). Entries a person should look at after `link_substances`: `outcome` says why no PubChem code was written (`only_main_name`, `main_name_not_found`, `main_name_several`, `names_disagree`, `stored_code_differs`: staff typed a code that the names do not lead to, also when no name leads to any), and `found` holds what each name gave. `agreed` appears only with `same_compound`: another substance holds the same code; the two were not merged. An entry with no compound and no code is complete and is not listed. Pages of 50. The page `/substances/review` shows this list, read only.

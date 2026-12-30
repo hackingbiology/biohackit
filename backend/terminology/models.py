@@ -7,12 +7,14 @@
 from decimal import Decimal
 from typing import Any
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Upper
 
 from accounts.models import Sex
 from core.decimal_storage import SQLITE_SIGNIFICANT_DIGITS, stored_exactly
+from substances.models import normalise_name
 
 
 class Source(models.Model):
@@ -196,6 +198,74 @@ class OptimalRange(StratifiedRange):
 
 class SafetyThreshold(RangeBase):
     pass
+
+
+class BiomarkerSynonym(SourcedModel):
+    """A name of a biomarker in one language, as a source writes it (E01, design 4).
+
+    It counts as reviewed when `reviewed_at` is set, also after the account of the
+    reviewer is erased. No row is seeded: staff add them in the admin (Q2745).
+    """
+
+    NAME_MAX = 300  # as long as a marker of the evidence catalog
+
+    biomarker = models.ForeignKey(
+        "core.Biomarker", on_delete=models.CASCADE, related_name="synonyms"
+    )
+    name = models.CharField(max_length=NAME_MAX)
+    normalised_name = models.CharField(max_length=NAME_MAX, editable=False)
+    language = models.CharField(
+        max_length=35, help_text="Language tag, for example en, it or zh."
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        editable=False,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["normalised_name", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["normalised_name", "language", "biomarker"],
+                name="uniq_biomarker_synonym",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(normalised_name="") & ~models.Q(language=""),
+                name="biomarker_synonym_fields_set",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(reviewer__isnull=True)
+                | models.Q(reviewed_at__isnull=False),
+                name="biomarker_synonym_reviewer_has_a_time",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def clean(self) -> None:
+        """Said in the form: `normalised_name` is not a field of it, so Django would not
+        check its length or the unique constraint there."""
+        super().clean()
+        normalised = normalise_name(self.name)
+        if len(normalised) > self.NAME_MAX:
+            raise ValidationError({"name": f"Use at most {self.NAME_MAX} characters."})
+        same = type(self).objects.filter(
+            normalised_name=normalised,
+            language=self.language,
+            biomarker_id=self.biomarker_id,
+        )
+        if same.exclude(pk=self.pk).exists():
+            raise ValidationError({"name": "This name is already recorded."})
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.normalised_name = normalise_name(self.name)
+        super().save(*args, **kwargs)
 
 
 class LoincTerm(SourcedModel):

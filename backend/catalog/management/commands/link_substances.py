@@ -2,7 +2,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""`manage.py link_substances [--dir PATH] [--limit N]` (E01 t4a, t4b, design 4)."""
+"""`manage.py link_substances [--dir PATH] [--limit N]` (E01 t4a, t4b, t4c, design 4)."""
 
 import json
 from collections import Counter
@@ -74,7 +74,8 @@ def _compound_answer(row: Any) -> tuple[int, list[Item]]:
 class Command(BaseCommand):
     help = (
         "Link the substances of the evidence catalog, look up their compounds on "
-        "PubChem, and the codes and names of these compounds on Wikidata."
+        "PubChem, and the codes and names of these compounds on Wikidata. Link the "
+        "marker rows to the biomarkers whose reviewed name they are."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -112,6 +113,8 @@ class Command(BaseCommand):
             f"names accepted by rule: {accepted}, no longer accepted: {withdrawn}"
         )
         self._list("names too long for a synonym", links.too_long)
+        # Before the questions, which can be stopped: it does not depend on them.
+        self.stdout.write(str(linking.apply_marker_rule()))
         silent = [
             service
             for service, stopped in (

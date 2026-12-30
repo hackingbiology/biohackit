@@ -23,6 +23,7 @@
 | `Section` | version, key (one of the 22, or `whole`), order, text; the full text lives only here | version + key |
 | `Finding` | version, side (`benefit`, `risk`), level (`high`, `medium`, `low`, `speculative`), order, title, normalised title, text, `conflicted`, `not_central_to` (the goal the source names) | version + side + order |
 | `MarkerRow` | version, order, marker as written, range as written, why, notes, biomarker (null) | version + order |
+| `BiomarkerSynonym` (app `backend/terminology/`) | biomarker, name, normalised name, language, source, reviewer, time of the review; empty until staff add names (Q2745) | biomarker + language + normalised name |
 | `Study` | PubMed id, address (the title is on each citation: reviews name the same study differently) | address |
 | `Citation` | version, study, order, label | version + order |
 
@@ -65,10 +66,12 @@ Wikidata, read on 2026-12-29:
 - When the CID goes or changes, the codes and names it gave are removed, except a row that staff changed and a name that a person approved. A substance that loses its entry keeps its CID and what comes from it.
 
 **Which name resolves.** M03 asks for a reviewer for each name; with 7,880 names nobody will do it. Rule (Q2652): the main name of an entry, and another name that a second independent source gives for the same CID, are accepted by rule, with both sources stored and `accepted_by = rule`. The second source is Wikidata, in any of the languages asked. It does not count for a name that PubChem was not asked, that PubChem leads to another compound, or that Wikidata gives for another compound of the catalog too (Q2700). A name shared by two entries, or marked ambiguous by the source, never resolves by rule. The rest goes to the review list as today. A synonym resolves when it is reviewed or accepted by rule: one condition for the lookup and for the demo extraction. The rule is applied again at each import and each run, so a name that becomes shared stops resolving; a person's approval is separate and stays. An accepted name whose substance has no code is still answered `no_code` (Q2672).
-**Biomarker of a marker row**: only by exact match on a reviewed synonym of the terminology tables (M01). A row such as "ALT and AST" stays as written.
+**Biomarker of a marker row**: only when the whole marker, after `normalise_name`, equals a reviewed name in `BiomarkerSynonym` that belongs to exactly one biomarker. A row such as "ALT and AST" stays as written.
+- Staff add the names in the Django admin; saving there is the review, and stores who and when. A name counts as reviewed by its time, so erasing the account of the reviewer does not undo it. Nothing is seeded: LOINC consumer names and `Biomarker.name` have no reviewer and are not used (Q2745). Until a person adds names, every row stays as written.
+- The rule runs at each import that writes a release and at each `link_substances`, also with `--dir`, on the rows of all versions. It removes a link that no longer holds. Both commands print how many rows of the current versions are linked and how many are as written. A name changed in the admin has its effect at the next run (Q2747).
 
 ## 5. API (public, read only, limited per client)
-`/api/catalog/entries/` (filters: `q`, `category`, `kind`), `/entries/<slug>/`, `/entries/<slug>/versions/`, `/entries/<slug>/versions/<n>/`, `/findings/?q=&side=&level=`, `/markers/?q=`, `/studies/<id>/`, `/code-review/` (staff only), and `/api/catalog/` for the counts by category, the latest changes and the date of the last import. Contract: `openspec/contracts/e01/api.json`. Each answer that holds text carries source, address, licence and review date.
+`/api/catalog/entries/` (filters: `q`, `category`, `kind`), `/entries/<slug>/`, `/entries/<slug>/versions/`, `/entries/<slug>/versions/<n>/`, `/findings/?q=&side=&level=`, `/markers/?q=`, `/studies/<id>/`, `/code-review/` (staff only, shown on `/substances/review`), and `/api/catalog/` for the counts by category, the latest changes and the date of the last import. Contract: `openspec/contracts/e01/api.json`. Each answer that holds text carries source, address, licence and review date. Each marker has `biomarker`: null, or the LOINC code and the name of the linked biomarker.
 Search (`q`) covers names and finding titles by word start, after `normalise_name`. No fuzzy ranking.
 
 ## 6. Pages

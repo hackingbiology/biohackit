@@ -88,6 +88,13 @@ def entry_ref(entry: Entry) -> dict[str, str]:
     return {"slug": entry.slug, "name": entry.name, "state": entry.state}
 
 
+def biomarker_data(row: MarkerRow) -> dict[str, str] | None:
+    """Null: the marker stays as the source wrote it."""
+    if row.biomarker is None:
+        return None
+    return {"loinc_code": row.biomarker.loinc_code, "name": row.biomarker.name}
+
+
 def word_start(field: str, query: str) -> Q:
     """Each word of the query starts a word of the field: "vit d" finds "vitamin d3"."""
     match = Q()
@@ -239,8 +246,9 @@ class EntryView(CatalogView):
                         "range": m.range_text,
                         "why": m.why,
                         "notes": m.notes,
+                        "biomarker": biomarker_data(m),
                     }
-                    for m in version.marker_rows.all()
+                    for m in version.marker_rows.select_related("biomarker")
                 ],
                 "sections": [
                     {"key": s.key, "title": s.title, "text": s.text}
@@ -331,7 +339,7 @@ class MarkerListView(CatalogView):
 
     def get(self, request: Request) -> Response:
         rows = MarkerRow.objects.filter(current("version")).select_related(
-            "version__entry"
+            "version__entry", "biomarker"
         )
         if query := request.query_params.get("q", "").strip():
             rows = rows.filter(word_start("normalised_marker", query))
@@ -346,6 +354,7 @@ class MarkerListView(CatalogView):
                         "marker": m.marker,
                         "range": m.range_text,
                         "why": m.why,
+                        "biomarker": biomarker_data(m),
                     }
                     for m in found
                 ],

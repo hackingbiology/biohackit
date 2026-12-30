@@ -33,12 +33,12 @@ Ordering: tasks with no new dependency first. Each TG is one implementer run (~6
 - [ ] Evaluate Procrastinate: re-fetch licence and activity from GitHub/PyPI, read its job locking, retry and Django integration, and check it against `Django>=5.0,<6.0` in `backend/pyproject.toml`; then implement an idempotent resumable job with partial results. Celery and django-q2 stay learn-from only. Req: main-IC "Long extraction jobs are queued and resumable"; s01 "Early partial result during long waits". Scan (e). Blocked by: Q110 (approval to add a dependency, as Q74).
 
 ## TG-h — Evipedia seeding and enrichment
-Replaced by `e01-evidence-catalog` (2026-12-29): do not schedule; e01 t4c closes it.
-- [ ] Link substances to Evipedia review ids and PMIDs only; no review text; attribution as the main spec states. Synonyms from Evipedia only if an alias tool is confirmed (re-read the MCP README first); otherwise Q108 applies. Req: M03 "Evipedia content is stored as identifiers"; main-IC "Seed and enrich the catalog from Evipedia" (MODIFIED in this change: names enter as unreviewed candidates). Scan (d). Blocked by: Q15, Q108.
+Closed 2026-12-30 by `e01-evidence-catalog` t4c, which replaces it. The tick means closed, not built as written below; the first real run on PubChem and Wikidata is e01 t8.
+- [x] Link substances to Evipedia review ids and PMIDs only; no review text; attribution as the main spec states. Synonyms from Evipedia only if an alias tool is confirmed (re-read the MCP README first); otherwise Q108 applies. Req: M03 "Evipedia content is stored as identifiers"; main-IC "Seed and enrich the catalog from Evipedia" (MODIFIED in this change: names enter as unreviewed candidates). Scan (d). Blocked by: Q15, Q108.
 
 ## TG-i — Principal peptides seed
-Replaced by `e01-evidence-catalog` (2026-12-29): the peptides are those Evipedia reviews (62 that day); e01 t4c closes it.
-- [ ] Seed the principal peptides as ordinary substances only for names listed in a source that is cited per row (with its codes and synonyms from TG-a and TG-b). No peptide row is seeded without a cited source; BPC-157, ipamorelin and semaglutide in the main spec are examples, not a seed list. Req: main-IC "Principal peptides present in the catalog". Blocked by: Q111, TG-a, TG-b.
+Replaced by `e01-evidence-catalog` (2026-12-29): the peptides are those Evipedia reviews (62 that day). Closed 2026-12-30 by e01 t4c. The tick means closed, not built as written below; loading them on staging is e01 t8.
+- [x] Seed the principal peptides as ordinary substances only for names listed in a source that is cited per row (with its codes and synonyms from TG-a and TG-b). No peptide row is seeded without a cited source; BPC-157, ipamorelin and semaglutide in the main spec are examples, not a seed list. Req: main-IC "Principal peptides present in the catalog". Blocked by: Q111, TG-a, TG-b.
 
 ## TG-j — Export mappings (FHIR, OMOP)
 - [x] OMOP DRUG_EXPOSURE mapping document and function for a tracked intervention: fetch the OMOP CDM DDL and record its commit SHA, check column names against it; concept ids empty until the vocabularies are loaded. Follows docs/omop/measurement-mapping.md. Req: M03 "Protocol export mappings cite their target schema". Scan (c).

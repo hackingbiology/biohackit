@@ -4,7 +4,7 @@
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 import { test, expect, jest, beforeEach } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SubstanceReview } from "@/components/SubstanceReview";
 import { reviewStrings } from "@/lib/i18n";
@@ -21,10 +21,10 @@ beforeEach(() => {
   replies = {};
   sent = [];
   global.fetch = jest.fn(async (url: unknown, init?: RequestInit) => {
-    const path = new URL(String(url)).pathname;
+    const { pathname: path, search } = new URL(String(url));
     const method = init?.method ?? "GET";
     sent.push({ method, path, body: typeof init?.body === "string" ? JSON.parse(init.body) : null });
-    const r = replies[`${method} ${path}`] ?? { status: 500, body: {} };
+    const r = replies[`${method} ${path}${search}`] ?? replies[`${method} ${path}`] ?? { status: 500, body: {} };
     return { status: r.status, json: async () => r.body } as unknown as Response;
   }) as unknown as typeof fetch;
 });
@@ -33,6 +33,7 @@ const t = reviewStrings.en;
 const QUEUE = "GET /api/substances/review-queue/";
 const SYNONYMS = "GET /api/substances/synonyms/";
 const CATALOG = "GET /api/substances/";
+const CODES = "GET /api/catalog/code-review/";
 const posts = () => sent.filter((s) => s.method === "POST");
 
 // Placeholder values: none of these names, sources or ids is real.
@@ -70,7 +71,27 @@ const synonym = (id: number, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function showPage(items: unknown[], synonyms: unknown[]) {
+const codeRow = (n: number, extra: Record<string, unknown> = {}) => ({
+  entry: { slug: `entry-${n}`, name: `Entry ${n}`, state: "live" },
+  substance: n,
+  outcome: "names_disagree",
+  cid: null,
+  found: [
+    { name: `Entry ${n}`, cids: [11] },
+    { name: `Other ${n}`, cids: [12, 13] },
+    { name: `Third ${n}`, cids: [] },
+  ],
+  checked_on: "2026-01-05",
+  same_compound: [],
+  ...extra,
+});
+const codePage = (results: unknown[], page = 1, pages = 1, count = results.length) => ({
+  status: 200,
+  body: { count, page, pages, results },
+});
+
+function showPage(items: unknown[], synonyms: unknown[], codes: Reply = codePage([])) {
+  replies[CODES] = codes;
   replies[CATALOG] = { status: 200, body: catalog };
   replies[QUEUE] = { status: 200, body: items };
   replies[SYNONYMS] = { status: 200, body: synonyms };
@@ -175,6 +196,7 @@ test("a 403 on the lists shows the reviewers-only sentence and no list", async (
   expect(await screen.findByText(t.forbidden)).toHaveAttribute("role", "alert");
   expect(screen.queryByText(t.queueHeading)).toBeNull();
   expect(screen.queryByText(t.synonymHeading)).toBeNull();
+  expect(screen.queryByText(t.codesHeading)).toBeNull();
   expect(screen.queryByText("Forbidden.")).toBeNull();
 });
 
@@ -262,4 +284,137 @@ test("free-text language is not put in lang, a well-formed tag still is", async 
   expect(screen.getByText("Unknown name 8")).toHaveAttribute("lang", "it");
   expect(screen.getByText("Synonym 4")).not.toHaveAttribute("lang");
   expect(screen.getByText("Synonym 5")).toHaveAttribute("lang", "it");
+});
+
+const codeSection = async () =>
+  (await screen.findByRole("heading", { name: t.codesHeading })).closest("section") as HTMLElement;
+
+// scenario: evidence-catalog::staff-see-the-codes-that-did-not-agree
+test("an entry without a clear code shows its link, the outcome in words, what each name gave and the date", async () => {
+  showPage([], [], codePage([codeRow(1), codeRow(2, {
+    outcome: "agreed",
+    cid: 11,
+    found: [{ name: "Entry 2", cids: [11] }],
+    same_compound: [{ id: 8, name: "Placeholder 8" }, { id: 9, name: "Placeholder 9" }],
+  })]));
+  const section = await codeSection();
+  const link = await within(section).findByRole("link", { name: "Entry 1" });
+  expect(link).toHaveAttribute("href", "/catalog/entry-1");
+  const first = link.closest("li") as HTMLElement;
+  expect(first).toHaveTextContent(t.outcomeNames.names_disagree);
+  expect(within(first).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
+    "Entry 1: 11",
+    "Other 1: 12, 13",
+    `Third 1: ${t.codesNotFound}`,
+  ]);
+  expect(first).not.toHaveTextContent(t.codesCid);
+  expect(first).toHaveTextContent(`${t.codesChecked} 2026-01-05`);
+  expect(first).not.toHaveTextContent(t.codesSame);
+
+  const second = within(section).getByRole("link", { name: "Entry 2" }).closest("li") as HTMLElement;
+  expect(second).toHaveTextContent(`${t.codesCid} 11`);
+  expect(second).toHaveTextContent(`${t.codesSame} Placeholder 8, Placeholder 9`);
+  // read only, and one page needs no other
+  expect(within(section).queryAllByRole("button")).toEqual([]);
+  expect(posts()).toEqual([]);
+});
+
+// scenario: evidence-catalog::staff-see-the-codes-that-did-not-agree
+test("names that agree on a number other than the stored one are not said to agree on none", async () => {
+  const found = [{ name: "Entry 1", cids: [11] }, { name: "Other 1", cids: [11] }];
+  showPage([], [], codePage([codeRow(1, { outcome: "stored_code_differs", cid: null, found })]));
+  const row = (await screen.findByRole("link", { name: "Entry 1" })).closest("li") as HTMLElement;
+  expect(row).toHaveTextContent(t.outcomeNames.stored_code_differs);
+  expect(within(row).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Entry 1: 11", "Other 1: 11"]);
+  expect(row).not.toHaveTextContent(t.codesCid);
+});
+
+// CompoundOutcome in backend/catalog/models.py
+test.each([
+  "agreed",
+  "no_compound",
+  "only_main_name",
+  "main_name_not_found",
+  "main_name_several",
+  "names_disagree",
+  "stored_code_differs",
+])("the outcome %s is said in words, in each language", async (outcome) => {
+  for (const words of Object.values(reviewStrings)) expect(words.outcomeNames[outcome]).toBeTruthy();
+  showPage([], [], codePage([codeRow(1, { outcome })]));
+  expect(await screen.findByText(new RegExp(t.outcomeNames[outcome]))).toBeInTheDocument();
+  expect(screen.queryByText(new RegExp(outcome))).toBeNull();
+});
+
+test("an outcome this page does not know gets a sentence, not its code", async () => {
+  showPage([], [], codePage([codeRow(1, { outcome: "something_new" })]));
+  expect(await screen.findByText(new RegExp(t.outcomeUnknown))).toBeInTheDocument();
+  expect(screen.queryByText(/something_new/)).toBeNull();
+});
+
+test("a second page is asked for, takes the focus and leads back", async () => {
+  const user = userEvent.setup();
+  showPage([], [], codePage([codeRow(1)], 1, 2, 51));
+  replies[`${CODES}?page=2`] = codePage([codeRow(51)], 2, 2, 51);
+  const section = await codeSection();
+  expect(await within(section).findByText("Entries: 51. Page 1 of 2.")).toBeInTheDocument();
+  expect(document.body).toHaveFocus(); // loading the page moves nothing
+  expect(within(section).queryByRole("button", { name: t.codesPrevious })).toBeNull();
+  await user.click(within(section).getByRole("button", { name: t.codesNext }));
+  expect(await within(section).findByRole("link", { name: "Entry 51" })).toBeInTheDocument();
+  expect(within(section).queryByRole("link", { name: "Entry 1" })).toBeNull();
+  await waitFor(() => expect(within(section).getByRole("status")).toHaveFocus());
+  expect(within(section).getByRole("status")).toHaveTextContent("Entries: 51. Page 2 of 2.");
+  expect(within(section).queryByRole("button", { name: t.codesNext })).toBeNull();
+  await user.click(within(section).getByRole("button", { name: t.codesPrevious }));
+  expect(await within(section).findByRole("link", { name: "Entry 1" })).toBeInTheDocument();
+});
+
+// scenario: evidence-catalog::staff-see-the-codes-that-did-not-agree
+test("an empty list says so; a failed one says so, keeps the rest of the page and can be loaded again", async () => {
+  const user = userEvent.setup();
+  showPage([item(7)], [], { status: 500, body: {} });
+  const section = await codeSection();
+  expect(await within(section).findByText(t.genericError)).toBeInTheDocument();
+  expect(within(section).queryByText(t.codesEmpty)).toBeNull();
+  expect(screen.getByText("Unknown name 7")).toBeInTheDocument();
+  replies[CODES] = codePage([]);
+  await user.click(within(section).getByRole("button", { name: t.codesRetry }));
+  expect(await within(section).findByText(t.codesEmpty)).toBeInTheDocument();
+  expect(within(section).queryByRole("button")).toBeNull();
+});
+
+test.each([
+  [401, t.signIn],
+  [403, t.forbidden],
+  [429, t.tooMany],
+])("the list answers %i: a plain sentence and no entry", async (status, sentence) => {
+  showPage([], [], { status, body: { detail: "Raw." } });
+  const section = await codeSection();
+  expect(await within(section).findByText(new RegExp(sentence))).toBeInTheDocument();
+  expect(within(section).queryAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
+    status === 401 ? ["/sign-in"] : [],
+  );
+  expect(screen.queryByText("Raw.")).toBeNull();
+});
+
+test("a call that never arrives is a failure too", async () => {
+  const answered = global.fetch;
+  global.fetch = jest.fn(async (url: unknown, init?: RequestInit) => {
+    if (String(url).includes("code-review")) throw new TypeError("no connection");
+    return answered(String(url), init);
+  }) as unknown as typeof fetch;
+  showPage([], []);
+  expect(await within(await codeSection()).findByText(t.genericError)).toBeInTheDocument();
+});
+
+// scenario: evidence-catalog::staff-see-the-codes-that-did-not-agree
+test("a person who is not staff sees only the reviewers-only sentence, and the codes are not even asked for", async () => {
+  replies[CATALOG] = { status: 200, body: catalog };
+  replies[QUEUE] = { status: 403, body: {} };
+  replies[SYNONYMS] = { status: 403, body: {} };
+  replies[CODES] = codePage([codeRow(1)]);
+  render(<SubstanceReview />);
+  expect(await screen.findByText(t.forbidden)).toBeInTheDocument();
+  expect(screen.queryByText(t.codesHeading)).toBeNull();
+  expect(sent.some((s) => s.path.includes("code-review"))).toBe(false);
 });

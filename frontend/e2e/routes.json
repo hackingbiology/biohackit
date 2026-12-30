@@ -118,7 +118,7 @@
     "route": "/substances/review",
     "path": "/substances/review",
     "fixture": "substance-review.json",
-    "expect": "ul li select"
+    "expect": "main:has(ul li select) section[aria-labelledby='codes-heading'] ul li a"
   },
   {
     "route": "/settings",

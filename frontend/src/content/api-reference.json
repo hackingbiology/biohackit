@@ -155,7 +155,7 @@
         },
         {
           "anchor": "api-catalog-get-api-catalog-entries-slug",
-          "body": "One entry, whole: names, conclusion, findings, marker rows, sections, citations. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.\n\n`substance` is the id in the substance registry, or `null`. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.",
+          "body": "One entry, whole: names, conclusion, findings, marker rows, sections, citations. `biomarker` of a marker row: see `/markers/`. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.\n\n`substance` is the id in the substance registry, or `null`. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.",
           "endpoints": [
             {
               "method": "GET",
@@ -203,7 +203,7 @@
         },
         {
           "anchor": "api-catalog-get-api-catalog-markers",
-          "body": "Which entries name a marker, the reason and the range the source writes. Filter: `q`.",
+          "body": "Which entries name a marker, the reason and the range the source writes. Filter: `q`.\n\n`biomarker` is the biomarker of this site that the marker names, with its LOINC code and name. It is `null`, and the marker stays as the source wrote it, unless the whole marker is a name that a person reviewed for exactly one biomarker. No such name comes with the software: until staff add them, every `biomarker` is `null`.",
           "endpoints": [
             {
               "method": "GET",
@@ -227,7 +227,7 @@
         },
         {
           "anchor": "api-catalog-get-api-catalog-code-review",
-          "body": "Staff only (`401` or `403` for others). Entries a person should look at after `link_substances`: `outcome` says why no PubChem code was written (`only_main_name`, `main_name_not_found`, `main_name_several`, `names_disagree`, `stored_code_differs`: staff typed a code that the names do not lead to, also when no name leads to any), and `found` holds what each name gave. `agreed` appears only with `same_compound`: another substance holds the same code; the two were not merged. An entry with no compound and no code is complete and is not listed. Pages of 50.",
+          "body": "Staff only (`401` or `403` for others). Entries a person should look at after `link_substances`: `outcome` says why no PubChem code was written (`only_main_name`, `main_name_not_found`, `main_name_several`, `names_disagree`, `stored_code_differs`: staff typed a code that the names do not lead to, also when no name leads to any), and `found` holds what each name gave. `agreed` appears only with `same_compound`: another substance holds the same code; the two were not merged. An entry with no compound and no code is complete and is not listed. Pages of 50. The page `/substances/review` shows this list, read only.",
           "endpoints": [
             {
               "method": "GET",
@@ -1139,7 +1139,7 @@
         },
         {
           "anchor": "api-substances-browser-page-for-reviewers",
-          "body": "`/substances/review` (static page) uses `GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/` and `GET /api/substances/`. A name is resolved only to a substance the reviewer chose; suggested substances are listed first and never preselected. A non-staff user gets the API's `403`, shown as a plain \"reviewers only\" sentence.",
+          "body": "`/substances/review` (static page) uses `GET /api/substances/review-queue/`, `POST .../review-queue/<id>/resolve/` with `{substance}`, `POST .../review-queue/<id>/reject/`, `GET /api/substances/synonyms/`, `POST .../synonyms/<id>/approve/`, `GET /api/substances/` and `GET /api/catalog/code-review/` (read only, docs/api-catalog.md). A name is resolved only to a substance the reviewer chose; suggested substances are listed first and never preselected. A non-staff user gets the API's `403`, shown as a plain \"reviewers only\" sentence.",
           "endpoints": [],
           "heading": "Browser page for reviewers",
           "level": 2
