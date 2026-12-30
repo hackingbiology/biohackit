@@ -1118,4 +1118,6 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 - **Reference data:** the first 40 indicators and 50 substances, chosen among the most used in biohacking: medicines, peptides and supplements. The list is in #715.
 - **First release:** by invitation. After the test, version 0.1 is offered to an online community as a beta.
 - **PDF import:** in the first release. Limited use of the project's own AI is accepted to support it, and the site invites people to connect their own AI.
+- **One release:** the connection with the person's own AI (MCP, skill file), PDF import, photos of products and spoken or written accounts are all part of MVP 1; there is no earlier release without them. Entry by hand always stays possible.
+- **Who reads photos and documents:** the site may do it, and always invites the person to use their own AI. The site's own reading stays off until its monthly spending limit is recorded here.
 - **Visibility (exception to Q2608 and s02 for the MVP):** in the test phase a person's data are visible only to them; they may choose to share them with the whole initial group. Nothing is public.
