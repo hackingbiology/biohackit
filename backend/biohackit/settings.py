@@ -63,7 +63,6 @@ INSTALLED_APPS = [
     "allauth.headless",
     "allauth.mfa",
     "accounts.providers.discourse_connect",
-    # local apps
     "accounts",
     "core",
     "terminology",
@@ -72,6 +71,7 @@ INSTALLED_APPS = [
     "catalog",
     "demo",
     "jobs",
+    "dashboards",
 ]
 
 MIDDLEWARE = [
@@ -266,6 +266,7 @@ REST_FRAMEWORK = {
         "intake_state": env("INTAKE_STATE_THROTTLE_RATE", default="60/min"),
         "nutrition": env("NUTRITION_THROTTLE_RATE", default="60/min"),
         "exercise": env("EXERCISE_THROTTLE_RATE", default="60/min"),
+        "dashboard": env("DASHBOARD_THROTTLE_RATE", default="60/min"),
     },
 }
 

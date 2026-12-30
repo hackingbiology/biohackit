@@ -12,7 +12,7 @@
 - [ ] r1 (core) Reference data proposal `docs/research/m09-reference-data.md`: cited sources for groups, ranges, safety thresholds, a trend rule and the PhenoAge uncertainty of the markers in the demo. Each number quoted with its source, or "not found". Fabio approves before any row is stored.
 
 ## B. Backend: markers over time
-- [ ] a1 App `dashboards`, its settings, routes and throttles; `GET /api/dashboard/` for a user without data; `ports.py`. Scenarios: `a-module-that-is-not-present-is-reported-as-not-available`. Done when: the answer validates against the contract and another user's data never appears. After s2.
+- [x] a1 App `dashboards`, its settings, routes and throttles; `GET /api/dashboard/` for a user without data; `ports.py`. Scenarios: `a-module-that-is-not-present-is-reported-as-not-available`. Done when: the answer validates against the contract and another user's data never appears. After s2.
 - [ ] a2 `series.py` and the biomarker route: points, previous result, excluded results, change points. Scenarios: `series-across-reports`, `retracted-and-disputed-results-are-left-out-of-the-computations`, `a-change-of-laboratory-is-flagged`, `a-result-in-another-unit-is-listed-not-plotted`.
 - [ ] a3 Three ranges per point, with age and sex at that date; a variant of `core/result_ranges.py` that uses rows loaded once. Scenarios: `stratified-range-applies-when-the-profile-is-complete`, `missing-birth-date-is-named`. Done when: the existing range tests are unchanged and pass.
 - [ ] a4 `spans.py`; `_start_date` in `protocols/omop.py` becomes public. Scenarios: `a-dose-change-ends-one-span-and-starts-another`, `a-paused-protocol-closes-its-spans`, `a-draft-gives-no-span`.
