@@ -1111,3 +1111,11 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2746** · Staging does not serve `/admin/` (Q1552), so nobody can add marker names there. Default taken: **nothing changes on staging: its marker rows stay as written, and e01 t8 reports that**. Should the names get a page of their own on the site, next to `/substances/review`, or should the admin be reachable from a private address?
 
 **Q2747** · When does a name changed in the admin take effect on the marker rows? Default taken: **at the next `link_substances`, or at the next import that brings a new release; not at the moment of saving**.
+
+## MVP 1 — first release (2026-12-30, #715)
+**Answers (Fabio 2026-12-30) — MVP 1 (#715, #714):**
+- **Order:** MVP 1 goes before the rest of the work.
+- **Reference data:** the first 40 indicators and 50 substances, chosen among the most used in biohacking: medicines, peptides and supplements. The list is in #715.
+- **First release:** by invitation. After the test, version 0.1 is offered to an online community as a beta.
+- **PDF import:** in the first release. Limited use of the project's own AI is accepted to support it, and the site invites people to connect their own AI.
+- **Visibility (exception to Q2608 and s02 for the MVP):** in the test phase a person's data are visible only to them; they may choose to share them with the whole initial group. Nothing is public.

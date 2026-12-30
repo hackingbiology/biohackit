@@ -87,3 +87,6 @@ Implementation continues to full functionality of all modules, with every featur
 ## Focus: M05, M09 and M11 (Fabio 2026-12-28)
 
 M05 (daily log, measurement planning), M09 (dashboards, doctor view) and M11 (inventory, delegation, agent access) are specified and built first; with M01–M04 they make a product a person can use every day. M06, M07, M08, M10, M12 and M13 wait. Order: M05 → M09 → M11a → M11b → M11c. Each module gets a readable page in `docs/review/`; its code starts only after Fabio approves that page. The demo uses three invented, clearly marked personas. M08 (safety) must be done before real users are admitted. Tickets: #669, #670.
+
+## MVP 1 first (Fabio 2026-12-30)
+A first release comes before the rest of M05, M09 (core tasks) and M11: a person records what they take and their blood tests, and gets the state of their health indicators and a plan of what to monitor, how often and why. It includes the import of PDF reports and a first connection for the person's own AI (MCP and skill file). By invitation. In the test phase a person's data are visible only to them, and they may choose to share them with the group. Then version 0.1 is offered to a community as a beta. Specification and tasks: #715. The outside contributor's M09 tasks go on unchanged.
