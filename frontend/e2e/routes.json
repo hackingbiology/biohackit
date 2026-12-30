@@ -10,7 +10,7 @@
     "route": "/catalog/[slug]",
     "path": "/catalog/placeholder-a",
     "fixture": "catalog-entry.json",
-    "expect": "main table"
+    "expect": "main:has(table) section[aria-labelledby='catalog-history'] a[href='/catalog/placeholder-a?version=1']"
   },
   {
     "route": "/catalog/effects",
@@ -111,7 +111,7 @@
     "route": "/substances",
     "path": "/substances",
     "fixture": "substances.json",
-    "expect": "ul li ul li"
+    "expect": "main ul li a[href='/catalog/placeholder-a']"
   },
   { "route": "/substances/check", "path": "/substances/check", "expect": "textarea" },
   {

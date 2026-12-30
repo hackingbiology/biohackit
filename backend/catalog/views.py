@@ -88,6 +88,22 @@ def entry_ref(entry: Entry) -> dict[str, str]:
     return {"slug": entry.slug, "name": entry.name, "state": entry.state}
 
 
+def codes_data(entry: Entry) -> list[dict[str, Any]]:
+    """The codes the linked substance holds today, also when an old version is shown."""
+    if entry.substance is None:
+        return []
+    return [
+        {
+            "system": c.system,
+            "code": c.code,
+            "source": c.source,
+            "fetched_on": c.fetched_on,
+            "provisional": c.provisional,
+        }
+        for c in entry.substance.codes.all()
+    ]
+
+
 def biomarker_data(row: MarkerRow) -> dict[str, str] | None:
     """Null: the marker stays as the source wrote it."""
     if row.biomarker is None:
@@ -223,6 +239,7 @@ class EntryView(CatalogView):
                 "is_current": version.pk == entry.current_version_id,
                 "structure_ok": version.structure_ok,
                 "substance": entry.substance_id,
+                "codes": codes_data(entry),
                 "no_single_compound": no_single_compound(entry),
                 "other_names": [
                     {"name": n.name, "ambiguous": n.ambiguous}

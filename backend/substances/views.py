@@ -68,6 +68,12 @@ def _substance_data(substance: Substance) -> dict[str, Any]:
             else None
         ),
         "codes": [_code_data(c) for c in substance.codes.all()],
+        "catalog_entries": [
+            {"slug": e.slug, "name": e.name, "state": e.state}
+            for e in substance.catalog_entries.all()
+            # An entry without a version has no page to open.
+            if e.current_version_id is not None
+        ],
     }
 
 
@@ -83,7 +89,7 @@ class _Base(APIView):  # type: ignore[misc]  # base is Any: DRF untyped
 
 class SubstanceListCreateView(_Base):
     def get(self, request: Request) -> Response:
-        rows = Substance.objects.prefetch_related("codes")
+        rows = Substance.objects.prefetch_related("codes", "catalog_entries")
         return Response([_substance_data(s) for s in rows])
 
     def post(self, request: Request) -> Response:

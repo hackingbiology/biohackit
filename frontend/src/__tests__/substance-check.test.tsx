@@ -31,6 +31,7 @@ const substance = (id: number, name: string) => ({
   class_source: "",
   class_fetched_on: null,
   codes: [],
+  catalog_entries: [],
 });
 const item = (id: number, name: string, extra: Record<string, unknown> = {}) => ({
   id,

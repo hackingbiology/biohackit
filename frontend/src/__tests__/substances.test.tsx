@@ -51,6 +51,7 @@ const substance = (id: number, name: string, extra: Partial<Substance> = {}): Su
       provisional: false,
     },
   ],
+  catalog_entries: [],
   ...extra,
 });
 
@@ -87,6 +88,32 @@ test("the list shows each code as stored with source and fetch date, marks a pro
   expect(screen.getByText(t.noMatch)).toHaveAttribute("role", "status");
   await user.clear(screen.getByLabelText(t.filterLabel));
   expect(screen.getByText(`${t.count} 2`)).toHaveAttribute("role", "status");
+});
+
+// scenario: evidence-catalog::from-a-category-to-an-entry-and-back
+test("a substance links to each of its catalog entries, and one without an entry shows no link", async () => {
+  replies[LIST] = {
+    status: 200,
+    body: [
+      substance(1, "Alpha Placeholder", {
+        catalog_entries: [
+          { slug: "alpha one", name: "Alpha review", state: "live" },
+          { slug: "alpha-two", name: "Old alpha review", state: "withdrawn" },
+        ],
+      }),
+      substance(2, "Beta Placeholder"),
+    ],
+  };
+  render(<SubstanceCatalog />);
+  const alpha = (await screen.findByRole("heading", { name: "Alpha Placeholder" })).parentElement as HTMLElement;
+  expect(within(alpha).getByText(t.entriesLabel)).toBeInTheDocument();
+  expect(within(alpha).getByRole("link", { name: "Alpha review" })).toHaveAttribute("href", "/catalog/alpha%20one");
+  const old = within(alpha).getByRole("link", { name: "Old alpha review" });
+  expect(old).toHaveAttribute("href", "/catalog/alpha-two");
+  expect(old.parentElement).toHaveTextContent(t.entryWithdrawn);
+  const beta = screen.getByRole("heading", { name: "Beta Placeholder" }).parentElement as HTMLElement;
+  expect(within(beta).queryByRole("link")).toBeNull();
+  expect(within(beta).queryByText(t.entriesLabel)).toBeNull();
 });
 
 // scenario: interventions-and-catalog::a-name-lookup-shows-the-resolved-substance-or-says-it-was-queued

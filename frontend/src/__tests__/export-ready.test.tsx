@@ -53,6 +53,18 @@ describe("RequireSignIn", () => {
     expect(screen.queryByText("secret")).toBeNull();
   });
 
+  // scenario: evidence-catalog::an-entry-starts-a-protocol-draft
+  test("keeps the query of the page, so the entry is not lost at sign-in", async () => {
+    mockPath = "/protocols/new";
+    window.history.replaceState(null, "", "/protocols/new?entry=placeholder-a");
+    session(401, { meta: { is_authenticated: false } });
+    await guard("secret");
+    const next = "/protocols/new?entry=placeholder-a";
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/sign-in?next=${encodeURIComponent(next)}`));
+    expect(safeNext(next, window.location.origin)).toBe(next);
+    window.history.replaceState(null, "", "/");
+  });
+
   test("renders the children when signed in", async () => {
     session(200, { meta: { is_authenticated: true } });
     await guard("secret");

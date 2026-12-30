@@ -112,3 +112,25 @@ The system SHALL link a marker row to a biomarker only when the whole marker, af
 - **WHEN** marker rows hold a reviewed name, a name nobody reviewed, a name close to a reviewed one, two names in one row, and a name reviewed for two biomarkers
 - **THEN** only the first is linked, and the text of every row is unchanged
 - **AND** a link whose name is deleted or becomes shared is removed at the next import of a new release or the next `link_substances`
+
+### Requirement: An entry shows its codes and its history, and starts a protocol draft
+The system SHALL show on the page of an entry the codes that its linked substance holds, each with its source, its date and whether it is provisional; SHALL list every stored version and open the text of each; and SHALL offer, only for a live entry with a linked substance, a new protocol draft that holds the name of the entry and nothing else. The list of substances SHALL link each substance to its entries.
+
+#### Scenario: Codes carry their source and date
+- **WHEN** the linked substance of an entry holds codes
+- **THEN** each code is shown with its system, its source, the day it was taken and, in words, whether it is provisional
+- **AND** a source is a link only when it is an `https` address
+- **AND** an old version says that the codes are those of today
+- **AND** without a code a neutral sentence is shown, and "No single compound" only when the API says so
+
+#### Scenario: An old version is readable from the entry
+- **WHEN** a visitor opens an old version from the history of an entry
+- **THEN** the page shows its old text, says that it is an old version and of which date, and links to the current one
+- **AND** a version number that is not valid or not stored gives the message that the page does not exist
+
+#### Scenario: An entry starts a protocol draft
+- **WHEN** a person chooses "Add to a protocol" on a live entry with a linked substance
+- **THEN** the form of a new protocol opens with one intervention that holds only the name of the entry, without amount, unit or schedule
+- **AND** nothing is saved until the person submits the form
+- **AND** if the name cannot be read, the form is empty and a sentence says so
+- **AND** an entry that is withdrawn or has no linked substance does not offer it

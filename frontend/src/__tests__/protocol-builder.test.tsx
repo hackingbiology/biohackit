@@ -4,8 +4,9 @@
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 import { test, expect, jest, beforeEach } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import entryFixture from "../../e2e/fixtures/catalog-entry.json";
 import { ProtocolActions } from "@/components/ProtocolActions";
 import { ProtocolDetail } from "@/components/ProtocolDetail";
 import { ProtocolList } from "@/components/ProtocolList";
@@ -25,6 +26,7 @@ let replies: Record<string, { status: number; body: unknown }> = {};
 beforeEach(() => {
   sent = [];
   replies = {};
+  window.history.replaceState(null, "", "/protocols/new");
   global.fetch = jest.fn(async (url: unknown, init?: RequestInit) => {
     const path = new URL(String(url)).pathname;
     const method = init?.method ?? "GET";
@@ -125,6 +127,45 @@ test("a create with an empty title sends nothing, then POSTs the amount as typed
   });
   expect(typeof (sent[0].body?.interventions as { amount: unknown }[])[0].amount).toBe("string");
 }, 30000);
+
+const ENTRY = "GET /api/catalog/entries/placeholder-a/";
+
+// scenario: evidence-catalog::an-entry-starts-a-protocol-draft
+test("?entry= fills in the name of the entry and nothing else, and saves nothing before the submit", async () => {
+  const user = userEvent.setup();
+  const open = jest.fn();
+  window.history.replaceState(null, "", "/protocols/new?entry=placeholder-a");
+  replies[ENTRY] = { status: 200, body: entryFixture.responses[0].body };
+  render(<ProtocolNew open={open} />);
+  expect(await screen.findByLabelText(t.colName)).toHaveValue("Placeholder A");
+  expect(screen.getByText(t.prefilled)).toHaveAttribute("role", "status");
+  const rows = screen.getAllByRole("group", { name: /^Intervention/ });
+  expect(rows).toHaveLength(1);
+  for (const label of [t.colAmount, t.colUnit, t.colSchedule, t.colFormulation, t.fieldProvenanceSource]) {
+    expect(within(rows[0]).getByLabelText(label)).toHaveValue("");
+  }
+  expect(screen.getByLabelText(t.fieldTitle)).toHaveValue("");
+  expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual([ENTRY]);
+
+  replies["POST /api/protocols/"] = { status: 201, body: draft({ id: 12 }) };
+  await user.type(screen.getByLabelText(t.fieldTitle), "My draft");
+  await user.click(screen.getByRole("button", { name: t.createButton }));
+  await waitFor(() => expect(open).toHaveBeenCalledWith("/protocols/12"));
+  expect(sent[1].body).toEqual({
+    title: "My draft",
+    interventions: [{ name: "Placeholder A", amount: "", unit: "", schedule: "", basis: "absolute" }],
+  });
+});
+
+// scenario: evidence-catalog::an-entry-starts-a-protocol-draft
+test.each([404, 429, 500])("a %s for the entry gives the empty form and a sentence", async (status) => {
+  window.history.replaceState(null, "", "/protocols/new?entry=placeholder-a");
+  replies[ENTRY] = { status, body: {} };
+  render(<ProtocolNew open={jest.fn()} />);
+  expect(await screen.findByText(t.prefillFailed)).toHaveAttribute("role", "status");
+  expect(screen.getByLabelText(t.fieldTitle)).toHaveValue("");
+  expect(screen.queryByLabelText(t.colName)).toBeNull();
+});
 
 // scenario: protocols::a-new-draft-is-created-from-the-builder
 test("a provenance without a source sends nothing and links the message to the source field", async () => {

@@ -13,7 +13,8 @@ from django.test import Client
 from accounts.models import User
 from catalog import linking
 from catalog import urls as catalog_urls
-from catalog.models import Study
+from catalog.models import Entry, Study
+from substances.models import Substance, SubstanceCode
 from tests.contracts import assert_matches_contract, check, load_contract
 from tests.test_catalog import load, markdown, review
 from tests.test_catalog_markers import biomarker, named
@@ -35,6 +36,15 @@ def test_every_answer_matches_the_contract(client):
     named(biomarker("0000-A"), "Marker A")  # one row linked, one as written
     load(review("alpha"), review("beta", category="cancer", markdown="# no shape"))
     load(review("alpha", markdown=markdown("### Low 🟩\n")), accept_withdrawals=True)
+    substance = Substance.objects.create(name="Substance A")
+    SubstanceCode.objects.create(
+        substance=substance,
+        system="unii",
+        code="0000-A",
+        source="Invented label",
+        fetched_on=date(2026, 1, 5),
+    )
+    Entry.objects.filter(slug="alpha").update(substance=substance)
     for path in (
         "",
         "entries/",

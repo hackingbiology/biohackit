@@ -81,6 +81,12 @@ export const emptyIntervention = (): InterventionForm => ({
   kept: {},
 });
 
+/** A new draft with one intervention that holds only a name. */
+export const formWithName = (name: string): FormState => ({
+  ...emptyForm(),
+  interventions: [{ ...emptyIntervention(), name }],
+});
+
 export const emptyMeasure = (): MeasureForm => ({ loinc_code: "", purpose: "efficacy", kept: {} });
 export const emptyCycle = (): CycleForm => ({ label: "", on_days: "", off_days: "" });
 

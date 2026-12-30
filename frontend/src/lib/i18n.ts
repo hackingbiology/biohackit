@@ -1859,6 +1859,8 @@ export interface ProtocolStrings {
   fieldOnDays: string;
   fieldOffDays: string;
   createButton: string;
+  prefilled: string;
+  prefillFailed: string;
   saveButton: string;
   saved: string;
   created: string;
@@ -2047,6 +2049,8 @@ const protocolEn: ProtocolStrings = {
   fieldOnDays: "Days on",
   fieldOffDays: "Days off",
   createButton: "Create draft",
+  prefilled: "The name of the intervention comes from the evidence catalog. Amount, unit and schedule are empty. Nothing is saved until you create the draft.",
+  prefillFailed: "The name could not be read from the evidence catalog, so the form is empty. You can type the name yourself.",
   saveButton: "Save changes",
   saved: "Draft saved.",
   created: "Draft created. Opening it now.",
@@ -2210,6 +2214,8 @@ export interface SubstanceStrings {
   codeSource: string;
   codeFetched: string;
   provisional: string;
+  entriesLabel: string;
+  entryWithdrawn: string;
   lookupHeading: string;
   lookupIntro: string;
   lookupLabel: string;
@@ -2252,6 +2258,8 @@ const substanceEn: SubstanceStrings = {
   codeSource: "Source",
   codeFetched: "Fetched on",
   provisional: "Provisional: not yet confirmed by a reviewer.",
+  entriesLabel: "In the evidence catalog:",
+  entryWithdrawn: "no longer published by the source",
   lookupHeading: "Look up a name",
   lookupIntro: "Type a substance name. It is matched exactly against names checked by a reviewer or accepted by a fixed rule from the evidence catalog; a name that is not matched is not guessed.",
   lookupLabel: "Substance name",

@@ -71,7 +71,7 @@ Wikidata, read on 2026-12-29:
 - The rule runs at each import that writes a release and at each `link_substances`, also with `--dir`, on the rows of all versions. It removes a link that no longer holds. Both commands print how many rows of the current versions are linked and how many are as written. A name changed in the admin has its effect at the next run (Q2747).
 
 ## 5. API (public, read only, limited per client)
-`/api/catalog/entries/` (filters: `q`, `category`, `kind`), `/entries/<slug>/`, `/entries/<slug>/versions/`, `/entries/<slug>/versions/<n>/`, `/findings/?q=&side=&level=`, `/markers/?q=`, `/studies/<id>/`, `/code-review/` (staff only, shown on `/substances/review`), and `/api/catalog/` for the counts by category, the latest changes and the date of the last import. Contract: `openspec/contracts/e01/api.json`. Each answer that holds text carries source, address, licence and review date. Each marker has `biomarker`: null, or the LOINC code and the name of the linked biomarker.
+`/api/catalog/entries/` (filters: `q`, `category`, `kind`), `/entries/<slug>/`, `/entries/<slug>/versions/`, `/entries/<slug>/versions/<n>/`, `/findings/?q=&side=&level=`, `/markers/?q=`, `/studies/<id>/`, `/code-review/` (staff only, shown on `/substances/review`), and `/api/catalog/` for the counts by category, the latest changes and the date of the last import. Contract: `openspec/contracts/e01/api.json`. Each answer that holds text carries source, address, licence and review date. An entry has `codes`: the codes its linked substance holds today, each with source, date and `provisional`, also in the answer for an old version. Each substance of `/api/substances/` has `catalog_entries` (slug, name, state): its entries that hold a version. Each marker has `biomarker`: null, or the LOINC code and the name of the linked biomarker.
 Search (`q`) covers names and finding titles by word start, after `normalise_name`. No fuzzy ranking.
 
 ## 6. Pages
@@ -87,7 +87,9 @@ Search (`q`) covers names and finding titles by word start, after `normalise_nam
 - Every label of a level is a word, never only a colour. The levels are the source's: "Evidence level given by Evipedia".
 - On every entry, at the top: "Evidence review by Evipedia (Forever Healthy), CC BY 4.0, reviewed on ‹date›", with the link. Next to it: "Written with AI by the source. Not medical advice."
 - Empty: "The catalog has not been loaded yet." Withdrawn: "Evipedia no longer publishes this review. This is the last version we hold, of ‹date›." No match: "No entry has this name."
-- `/substances` stays, and links each substance to its entry.
+- `/catalog/<slug>?version=<n>` shows a stored version: "This is an old version of this review, of ‹date the source gives›", with a link to the current one. The codes are those of today and the page says so. A number that is not valid or not stored: "This page of the catalog does not exist."
+- "Add to a protocol" (live entry with a linked substance) opens `/protocols/new?entry=<slug>`: one intervention with the name of the entry, no amount, unit or schedule, nothing saved until the person submits. The intervention holds no link to the substance (Q2795).
+- `/substances` stays, and links each substance to its entry or entries.
 - Pages are served by the single process like `/protocols/<id>`.
 
 ## 7. Scale

@@ -18,7 +18,7 @@ Entries by name. Filters: `q` (main and other names), `category` (key of a categ
 
 One entry, whole: names, conclusion, findings, marker rows, sections, citations. `biomarker` of a marker row: see `/markers/`. A withdrawn entry is still answered, with `state` `withdrawn`. `404` if unknown.
 
-`substance` is the id in the substance registry, or `null`. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.
+`substance` is the id in the substance registry, or `null`. `codes` holds the codes of that substance, each with `system` (`rxcui`, `pubchem_cid`, `unii`, `atc`), `code`, `source`, `fetched_on` and `provisional`; it is empty without a linked substance or without a code. `source` is an address or free text: make it a link only when it is an `https` address. `no_single_compound` is `true` only when every name of the entry was looked up on PubChem and none leads to a compound (a plant, a mixture), and the substance holds no PubChem code. `false` says nothing: the lookup may be incomplete, the names may not agree, or staff typed a code.
 
 ## `GET /api/catalog/entries/<slug>/versions/`
 
@@ -26,7 +26,7 @@ Every stored version, newest first.
 
 ## `GET /api/catalog/entries/<slug>/versions/<number>/`
 
-One stored version, in the same shape as the entry.
+One stored version, in the same shape as the entry. Its conclusion, findings, markers, sections, citations and dates are those of that version; the name, the state, `substance` and `codes` are those of today. `404` if there is no such version.
 
 ## `GET /api/catalog/findings/`
 

@@ -23,7 +23,8 @@ from typing import Any
 
 import pytest
 from django.core.cache import cache
-from django.db import transaction
+from django.db import connection, transaction
+from django.test.utils import CaptureQueriesContext
 from django.urls import Resolver404, resolve
 from django.utils import timezone
 from rest_framework.response import Response
@@ -31,6 +32,7 @@ from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import User
+from catalog.models import Entry
 from substances import urls as substance_urls
 from substances.models import (
     AmbiguityReason,
@@ -55,6 +57,7 @@ from tests.contracts import (
     check,
     load_contract,
 )
+from tests.test_catalog import load, review
 
 CONTRACT_PATH = check.DEFAULT_ROOT / "m03" / "api.json"
 CONTRACT = load_contract(CONTRACT_PATH)
@@ -483,6 +486,51 @@ def test_substance_list_follows_the_contract(member, staff):
     assert rows[1]["class_fetched_on"] == "2026-01-02"
     assert rows[1]["codes"][0]["provisional"] is True
     assert matches("GET", LIST, staff.get(LIST), 200) == rows
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+# scenario: evidence-catalog::from-a-category-to-an-entry-and-back
+def test_a_substance_names_its_catalog_entries(member, substance):
+    load(review("beta", "Beta review"), review("alpha", "Alpha review"))
+    Entry.objects.update(substance=substance)
+    Entry.objects.filter(slug="beta").update(state="withdrawn")
+    bare = Entry.objects.get(slug="alpha")
+    Entry.objects.create(
+        source=bare.source,
+        slug="no-version",
+        name="No version",
+        kind="substance",
+        category=bare.category,
+        substance=substance,
+    )
+    expected = [
+        {"slug": "alpha", "name": "Alpha review", "state": "live"},
+        {"slug": "beta", "name": "Beta review", "state": "withdrawn"},
+    ]
+    rows = matches("GET", LIST, member.get(LIST), 200)
+    assert rows[0]["catalog_entries"] == expected
+    path = url(DETAIL, pk=substance.pk)
+    assert matches("GET", path, member.get(path), 200)["catalog_entries"] == expected
+
+
+def test_the_list_needs_the_same_queries_for_one_and_thirty_linked_substances(
+    member, django_assert_num_queries
+):
+    load(*(review(f"a{i}") for i in range(30)))
+
+    def link(entry: Entry) -> None:
+        entry.substance = Substance.objects.create(name=entry.name)
+        entry.save()
+
+    first, *others = Entry.objects.all()
+    link(first)
+    with CaptureQueriesContext(connection) as one:
+        assert len(member.get(LIST).json()) == 1
+    for entry in others:
+        link(entry)
+    with django_assert_num_queries(len(one)):
+        rows = member.get(LIST).json()
+    assert [len(row["catalog_entries"]) for row in rows] == [1] * 30
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract

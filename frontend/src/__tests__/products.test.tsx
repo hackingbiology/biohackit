@@ -29,6 +29,7 @@ const substance = (id: number, name: string) => ({
   class_source: "",
   class_fetched_on: null,
   codes: [],
+  catalog_entries: [],
 });
 const ingredient = (id: number, sub: number, amount: string | null, unit: string | null) => ({
   id,

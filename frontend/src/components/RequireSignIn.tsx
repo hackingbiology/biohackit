@@ -13,12 +13,12 @@ import { fetchUsername } from "@/lib/username";
 /**
  * Client-side sign-in guard (replaces the former server middleware, which a
  * static export cannot run). A signed-out visitor is sent to
- * /sign-in?next=<path>. If the session check itself fails (offline, server
+ * /sign-in?next=<path and query>. If the session check itself fails (offline, server
  * down) the children render and their own data requests report the problem.
  * The server still verifies the session on every data request.
  *
  * A signed-in user who has no username yet is sent to
- * /welcome/username?next=<path> first (Q1095); the welcome page itself sets
+ * /welcome/username?next=<path and query> first (Q1095); the welcome page itself sets
  * allowMissingUsername. Failing to read the username never blocks the page.
  */
 export function RequireSignIn({
@@ -34,7 +34,9 @@ export function RequireSignIn({
 
   useEffect(() => {
     let live = true;
-    const next = encodeURIComponent(pathname);
+    // The query is kept too (/protocols/new?entry=…), when the address is already that of this page.
+    const { pathname: shown, search } = window.location;
+    const next = encodeURIComponent(shown === pathname ? pathname + search : pathname);
     getSession()
       .then(async (result) => {
         if (!live) return;

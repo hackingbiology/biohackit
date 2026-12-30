@@ -2,7 +2,7 @@
 
 Any signed-in user can read. Only staff can create or edit (Q114): a non-staff user gets `403` on a write, an anonymous user gets `401` or `403` on everything. Session (with CSRF) or token auth as in the labs API. Nothing is seeded and no bulk terminology file is stored (Q105, Q106).
 
-A substance has `name` (required), `substance_class` (free text, may be empty; when set it needs `class_source` and `class_fetched_on`, same rules as a code, and an empty class clears both) and `codes`. A code is `{system, code, source, fetched_on, provisional}`:
+A substance has `name` (required), `substance_class` (free text, may be empty; when set it needs `class_source` and `class_fetched_on`, same rules as a code, and an empty class clears both) and `codes`. The answers also hold `catalog_entries`, read-only: the entries of the evidence catalog linked to the substance, as `{slug, name, state}` (`state` is `live` or `withdrawn`); the page of an entry is `/catalog/<slug>`. A code is `{system, code, source, fetched_on, provisional}`:
 
 - `system` is `rxcui`, `pubchem_cid`, `unii` or `atc`.
 - `code` is kept as entered after a strip. There is no format check, because no cited format rule exists yet (Q116).

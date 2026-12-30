@@ -701,6 +701,46 @@
         ],
         "additionalProperties": false
       },
+      "Code": {
+        "type": "object",
+        "description": "An external identifier of the linked substance. No FHIR or OMOP mapping and no system address is stated for it (Q1720, Q1721).",
+        "x-mapping": "none",
+        "properties": {
+          "system": {
+            "type": "string",
+            "description": "A name used by this API, not an address of a code system.",
+            "enum": [
+              "rxcui",
+              "pubchem_cid",
+              "unii",
+              "atc"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the code came from: an address, or free text typed by staff. Not trusted input."
+          },
+          "fetched_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "provisional": {
+            "type": "boolean",
+            "description": "True while the code is not confirmed by a reviewer."
+          }
+        },
+        "required": [
+          "system",
+          "code",
+          "source",
+          "fetched_on",
+          "provisional"
+        ],
+        "additionalProperties": false
+      },
       "Finding": {
         "type": "object",
         "description": "A benefit or a risk.",
@@ -941,6 +981,13 @@
             ],
             "description": "Id in the substance registry."
           },
+          "codes": {
+            "type": "array",
+            "description": "The codes the linked substance holds today, also in the answer for an old version; empty without a linked substance or without a code.",
+            "items": {
+              "$ref": "#/components/schemas/Code"
+            }
+          },
           "no_single_compound": {
             "type": "boolean",
             "description": "True only when every name of the entry was looked up on PubChem and none leads to a compound, and the substance holds no PubChem code. False also when the lookup is not complete or the names did not agree."
@@ -995,6 +1042,7 @@
           "is_current",
           "structure_ok",
           "substance",
+          "codes",
           "no_single_compound",
           "other_names",
           "findings",

@@ -45,6 +45,23 @@ export interface CatalogStrings {
   studies: string;
   whoCites: string;
   withdrawn: string;
+  withdrawnLast: string;
+  codes: string;
+  noCodes: string;
+  codeSource: string;
+  codeFetched: string;
+  codeProvisional: string;
+  codesToday: string;
+  history: string;
+  historyIntro: string;
+  historyLine: string;
+  historyCurrent: string;
+  historyShown: string;
+  historyError: string;
+  oldVersion: string;
+  openCurrent: string;
+  addToProtocol: string;
+  addToProtocolNote: string;
   unknownShape: string;
   effectsTitle: string;
   effectsIntro: string;
@@ -113,7 +130,24 @@ const en: CatalogStrings = {
   sections: "The full review",
   studies: "Studies cited",
   whoCites: "Who else cites it",
-  withdrawn: "{source} no longer publishes this review. This is the last version we hold.",
+  withdrawn: "{source} no longer publishes this review.",
+  withdrawnLast: "This is the last version we hold.",
+  codes: "Codes",
+  noCodes: "No code is stored for this entry.",
+  codeSource: "Source",
+  codeFetched: "Taken on {date}",
+  codeProvisional: "Provisional: not yet confirmed by a reviewer.",
+  codesToday: "These are the codes stored today, not those of the day of this old version.",
+  history: "History",
+  historyIntro: "Every version of this review that we stored, newest first. Dates of the text are given by the source.",
+  historyLine: "Version {n}: text of {date}, stored here on {loaded}",
+  historyCurrent: "current version",
+  historyShown: "shown on this page",
+  historyError: "The list of versions could not be read. Try again later.",
+  oldVersion: "This is an old version of this review, of {date}.",
+  openCurrent: "Open the current version",
+  addToProtocol: "Add to a protocol",
+  addToProtocolNote: "Opens a new draft with only this name. You need to be signed in. Nothing is saved until you create the draft.",
   unknownShape: "This review has a different structure, so it is shown whole.",
   effectsTitle: "Benefits and risks",
   effectsIntro: "Search an effect to see which interventions report it, and how strong the evidence is.",
@@ -182,7 +216,24 @@ const it: CatalogStrings = {
   sections: "La revisione completa",
   studies: "Studi citati",
   whoCites: "Chi altro lo cita",
-  withdrawn: "{source} non pubblica più questa revisione. Questa è l'ultima versione che abbiamo.",
+  withdrawn: "{source} non pubblica più questa revisione.",
+  withdrawnLast: "Questa è l'ultima versione che abbiamo.",
+  codes: "Codici",
+  noCodes: "Nessun codice è memorizzato per questa voce.",
+  codeSource: "Fonte",
+  codeFetched: "Preso il {date}",
+  codeProvisional: "Provvisorio: non ancora confermato da un revisore.",
+  codesToday: "Questi sono i codici memorizzati oggi, non quelli del giorno di questa vecchia versione.",
+  history: "Storia",
+  historyIntro: "Tutte le versioni di questa revisione che abbiamo memorizzato, dalla più recente. Le date del testo sono indicate dalla fonte.",
+  historyLine: "Versione {n}: testo del {date}, memorizzata qui il {loaded}",
+  historyCurrent: "versione attuale",
+  historyShown: "mostrata in questa pagina",
+  historyError: "Non è stato possibile leggere l'elenco delle versioni. Riprova più tardi.",
+  oldVersion: "Questa è una vecchia versione di questa revisione, del {date}.",
+  openCurrent: "Apri la versione attuale",
+  addToProtocol: "Aggiungi a un protocollo",
+  addToProtocolNote: "Apre una nuova bozza con solo questo nome. Devi aver effettuato l'accesso. Niente viene salvato finché non crei la bozza.",
   unknownShape: "Questa revisione ha una struttura diversa, quindi è mostrata per intero.",
   effectsTitle: "Benefici e rischi",
   effectsIntro: "Cerca un effetto per vedere quali interventi lo riportano e quanto sono solide le prove. I testi sono in inglese.",
@@ -251,7 +302,24 @@ const zh: CatalogStrings = {
   sections: "完整综述",
   studies: "引用的研究",
   whoCites: "还有谁引用了它",
-  withdrawn: "{source} 已不再发布此综述。这是我们保存的最后一个版本。",
+  withdrawn: "{source} 已不再发布此综述。",
+  withdrawnLast: "这是我们保存的最后一个版本。",
+  codes: "代码",
+  noCodes: "没有为此条目存储代码。",
+  codeSource: "来源",
+  codeFetched: "获取于 {date}",
+  codeProvisional: "暂定：尚未经审阅者确认。",
+  codesToday: "这些是今天存储的代码，而不是此旧版本当时的代码。",
+  history: "历史",
+  historyIntro: "我们存储的此综述的所有版本，最新的在前。文本日期由来源给出。",
+  historyLine: "版本 {n}：文本日期 {date}，本站存储于 {loaded}",
+  historyCurrent: "当前版本",
+  historyShown: "本页显示的版本",
+  historyError: "无法读取版本列表。请稍后重试。",
+  oldVersion: "这是此综述的旧版本，日期为 {date}。",
+  openCurrent: "打开当前版本",
+  addToProtocol: "添加到方案",
+  addToProtocolNote: "打开一份只包含此名称的新草稿。您需要先登录。在您创建草稿之前，不会保存任何内容。",
   unknownShape: "此综述的结构不同，因此完整显示。",
   effectsTitle: "益处和风险",
   effectsIntro: "搜索一种效果，查看哪些干预措施提到它，以及证据有多强。文本为英文。",

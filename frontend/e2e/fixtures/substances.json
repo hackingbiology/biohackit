@@ -1,5 +1,5 @@
 {
-  "description": "Catalog answer for /substances, so the mobile gate renders the list with a code, its source and fetch date, and the provisional mark instead of the signed-out message. Placeholder values only, same shape as GET /api/substances/: the names, codes and sources are not real.",
+  "description": "Catalog answer for /substances, so the mobile gate renders the list with a code, its source and fetch date, the provisional mark and a link to its catalog entry instead of the signed-out message. Placeholder values only, same shape as GET /api/substances/: the names, codes and sources are not real.",
   "responses": [
     {
       "pathname": "/api/substances/",
@@ -19,6 +19,13 @@
               "source": "Placeholder source, not a real citation",
               "fetched_on": "2026-01-02",
               "provisional": true
+            }
+          ],
+          "catalog_entries": [
+            {
+              "slug": "placeholder-a",
+              "name": "Placeholder A",
+              "state": "live"
             }
           ]
         }

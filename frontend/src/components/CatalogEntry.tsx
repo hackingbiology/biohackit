@@ -5,17 +5,30 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Frame, Problem, useCatalog } from "@/components/CatalogBits";
 import { SourceText } from "@/components/SourceText";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
-import { LEVELS, slugFromPath, type Entry, type Finding, type Side } from "@/lib/catalog";
+import {
+  entryHref,
+  LEVELS,
+  slugFromPath,
+  systemName,
+  versionNumber,
+  type Entry,
+  type EntryCode,
+  type Finding,
+  type Side,
+  type VersionList,
+} from "@/lib/catalog";
 import { catalogStrings, fill, type CatalogStrings } from "@/lib/catalog-strings";
 
 const MEASURE = "monitoring-protocol-defining-success";
 // Shown in their own part of the page, from the same text.
 const SHOWN_ABOVE = [MEASURE, "conclusion", "expected-benefits", "potential-risks-side-effects"];
 const summary = "min-h-11 cursor-pointer py-2 font-semibold";
+const link = "inline-flex min-h-11 items-center underline";
 
 function FindingItem({ f, s }: { f: Finding; s: CatalogStrings }) {
   return (
@@ -60,11 +73,92 @@ function Findings({ entry, side, s }: { entry: Entry; side: Side; s: CatalogStri
   );
 }
 
+function CodeItem({ c, s }: { c: EntryCode; s: CatalogStrings }) {
+  return (
+    <li className="break-words rounded border border-slate-700 p-3">
+      <p>
+        <strong>{systemName(c.system)}:</strong> {c.code}
+      </p>
+      <p>
+        {s.codeSource}:{" "}
+        {/^https:\/\/\S+$/.test(c.source) ? (
+          <a href={c.source} rel="noopener noreferrer" className={`${link} break-all`}>
+            {c.source}
+          </a>
+        ) : (
+          c.source
+        )}
+      </p>
+      <p>{fill(s.codeFetched, { date: c.fetched_on })}</p>
+      {c.provisional && <p className="font-semibold">{s.codeProvisional}</p>}
+    </li>
+  );
+}
+
+function Codes({ entry, s }: { entry: Entry; s: CatalogStrings }) {
+  return (
+    <section aria-labelledby="catalog-codes" className="space-y-2">
+      <h2 id="catalog-codes" className="text-xl font-semibold">
+        {s.codes}
+      </h2>
+      {!entry.is_current && <p className="text-sm">{s.codesToday}</p>}
+      {entry.no_single_compound && <p>{s.noCompound}</p>}
+      {entry.codes.length === 0 && !entry.no_single_compound && <p>{s.noCodes}</p>}
+      {entry.codes.length > 0 && (
+        <ul className="space-y-2 text-sm">
+          {entry.codes.map((c) => (
+            <CodeItem key={`${c.system} ${c.code}`} c={c} s={s} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function History({ entry, s }: { entry: Entry; s: CatalogStrings }) {
+  const { load, data } = useCatalog<VersionList>(`entries/${encodeURIComponent(entry.slug)}/versions/`);
+  return (
+    <section aria-labelledby="catalog-history" className="space-y-2">
+      <h2 id="catalog-history" className="text-xl font-semibold">
+        {s.history}
+      </h2>
+      <p className="text-sm">{s.historyIntro}</p>
+      {load === "loading" && <p role="status">{s.loading}</p>}
+      {load !== "loading" && !data && <p role="alert">{s.historyError}</p>}
+      {data && (
+        <ul>
+          {data.versions.map((v) => (
+            <li key={v.version}>
+              <Link
+                href={v.is_current ? entryHref(entry.slug) : `${entryHref(entry.slug)}?version=${v.version}`}
+                aria-current={v.version === entry.version ? "page" : undefined}
+                className={link}
+              >
+                {fill(s.historyLine, { n: v.version, date: v.modified_on, loaded: v.loaded_at.slice(0, 10) })}
+              </Link>
+              {v.is_current && ` · ${s.historyCurrent}`}
+              {v.version === entry.version && ` · ${s.historyShown}`}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function EntryBody({ entry, s }: { entry: Entry; s: CatalogStrings }) {
   const measure = entry.sections.find((x) => x.key === MEASURE);
   const rest = entry.sections.filter((x) => !SHOWN_ABOVE.includes(x.key));
   return (
     <>
+      {!entry.is_current && (
+        <div role="note" className="rounded border-2 border-current p-3">
+          <p className="font-semibold">{fill(s.oldVersion, { date: entry.modified_on })}</p>
+          <Link href={entryHref(entry.slug)} className={link}>
+            {s.openCurrent}
+          </Link>
+        </div>
+      )}
       <p>
         {s.kinds[entry.kind]} ·{" "}
         <Link href={`/catalog?category=${encodeURIComponent(entry.category.key)}`} className="underline">
@@ -89,14 +183,32 @@ function EntryBody({ entry, s }: { entry: Entry; s: CatalogStrings }) {
           </a>
         </p>
       </aside>
-      {entry.state === "withdrawn" && <p role="note">{fill(s.withdrawn, { source: entry.source.name })}</p>}
+      {entry.state === "withdrawn" && (
+        <p role="note">
+          {fill(s.withdrawn, { source: entry.source.name })} {entry.is_current && s.withdrawnLast}
+        </p>
+      )}
       {entry.other_names.length > 0 && (
         <p className="break-words">
           <strong>{s.otherNames}:</strong>{" "}
           {entry.other_names.map((n) => (n.ambiguous ? `${n.name} (${s.ambiguous})` : n.name)).join(", ")}
         </p>
       )}
-      {entry.no_single_compound && <p>{s.noCompound}</p>}
+      <Codes entry={entry} s={s} />
+      {entry.substance !== null && entry.state === "live" && (
+        <div>
+          <Link
+            href={`/protocols/new?entry=${encodeURIComponent(entry.slug)}`}
+            aria-describedby="catalog-add-note"
+            className="inline-flex min-h-11 items-center rounded border border-current px-4 py-2 font-semibold"
+          >
+            {s.addToProtocol}
+          </Link>
+          <p id="catalog-add-note" className="text-sm">
+            {s.addToProtocolNote}
+          </p>
+        </div>
+      )}
       <section aria-labelledby="catalog-conclusion" className="space-y-2">
         <h2 id="catalog-conclusion" className="text-xl font-semibold">
           {s.conclusion}
@@ -154,15 +266,14 @@ function EntryBody({ entry, s }: { entry: Entry; s: CatalogStrings }) {
           ))}
         </ol>
       </details>
+      <History entry={entry} s={s} />
     </>
   );
 }
 
-export function CatalogEntry() {
-  const s = catalogStrings[useBrowserLocale()];
-  const [slug, setSlug] = useState<string | null>(null);
-  useEffect(() => setSlug(slugFromPath(window.location.pathname)), []);
-  const { load, data } = useCatalog<Entry>(slug === null ? null : `entries/${encodeURIComponent(slug)}/`);
+/** One version of one entry; `path` null waits for the address. */
+function EntryPage({ path, s }: { path: string | null; s: CatalogStrings }) {
+  const { load, data } = useCatalog<Entry>(path);
   const title = data?.name ?? s.title;
   useDocumentTitle(`${title} — biohack.it`);
   return (
@@ -170,4 +281,24 @@ export function CatalogEntry() {
       {load === "ok" && data ? <EntryBody entry={data} s={s} /> : <Problem load={load} s={s} />}
     </Frame>
   );
+}
+
+/** The current version, or the one that `?version=` names. */
+export function CatalogEntry() {
+  const s = catalogStrings[useBrowserLocale()];
+  const wanted = useSearchParams().get("version");
+  const [slug, setSlug] = useState<string | null>(null);
+  useEffect(() => setSlug(slugFromPath(window.location.pathname)), []);
+  const number = wanted === null ? null : versionNumber(wanted);
+  if (wanted !== null && number === null) {
+    return (
+      <Frame s={s} title={s.title}>
+        <Problem load="notFound" s={s} />
+      </Frame>
+    );
+  }
+  const entry = slug === null ? null : `entries/${encodeURIComponent(slug)}/`;
+  const path = entry && number !== null ? `${entry}versions/${number}/` : entry;
+  // The key drops the text of the version shown before.
+  return <EntryPage key={path} path={path} s={s} />;
 }

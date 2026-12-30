@@ -5,8 +5,8 @@
       "pathname": "/api/substances/",
       "status": 200,
       "body": [
-        { "id": 1, "name": "Placeholder substance A", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [] },
-        { "id": 2, "name": "Placeholder substance B", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [] }
+        { "id": 1, "name": "Placeholder substance A", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [], "catalog_entries": [] },
+        { "id": 2, "name": "Placeholder substance B", "substance_class": "", "class_source": "", "class_fetched_on": null, "codes": [], "catalog_entries": [] }
       ]
     },
     {

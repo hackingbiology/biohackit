@@ -6,6 +6,7 @@
 // Client for the substance catalog read and the name lookup (docs/api-substances.md). Types follow
 // backend/substances/views.py (`_substance_data`, `_code_data`, ResolveNameView). Values are shown as received.
 
+import type { EntryRef } from "@/lib/catalog";
 import { act, get, isObject, type Acted, type Fetched } from "@/lib/protocols";
 
 export interface SubstanceCode {
@@ -25,6 +26,8 @@ export interface Substance {
   class_source: string;
   class_fetched_on: string | null;
   codes: SubstanceCode[];
+  /** Its entries in the evidence catalog. */
+  catalog_entries: EntryRef[];
 }
 
 export interface Resolution {

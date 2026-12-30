@@ -6,7 +6,7 @@
 
 import copy
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from io import BytesIO
 
 import pytest
@@ -18,6 +18,7 @@ from catalog.importer import ImportRefusedError, import_release, read_files
 from catalog.management.commands import import_evipedia
 from catalog.models import CatalogSource, Entry, Finding, Release, Study
 from catalog.parsing import SECTION_TITLES, ShapeError, parse_review
+from substances.models import Substance, SubstanceCode
 
 pytestmark = pytest.mark.django_db
 NOW = datetime(2026, 12, 29, tzinfo=UTC)
@@ -129,10 +130,69 @@ def test_a_changed_review_gets_a_version_and_the_old_one_stays(client):
     assert (old["version"], old["is_current"], len(old["findings"])) == (1, False, 3)
     assert (new["version"], new["is_current"], len(new["findings"])) == (2, True, 2)
     assert old["markers"] and old["citations"]
+    listed = client.get("/api/catalog/entries/alpha/versions/").json()["versions"]
+    assert [(v["version"], v["is_current"]) for v in listed] == [(2, True), (1, False)]
     # a text that comes back is the first version again
     load(review("alpha"))
     entry = Entry.objects.get()
     assert (entry.current_version.number, entry.versions.count()) == (1, 2)
+
+
+# scenario: evidence-catalog::an-old-version-is-readable-from-the-entry
+def test_an_old_version_keeps_its_own_conclusion_and_findings(client):
+    load(review("alpha", conclusion="Old words."))
+    text = markdown("### Low 🟩\n\n#### Only One\n")
+    load(review("alpha", conclusion="New words.", markdown=text))
+    old = client.get("/api/catalog/entries/alpha/versions/1/").json()
+    assert old["conclusion"] == "Old words."
+    assert "Invented Effect" in [f["title"] for f in old["findings"]]
+    new = client.get("/api/catalog/entries/alpha/versions/2/").json()
+    assert new["conclusion"] == "New words."
+    assert "Invented Effect" not in [f["title"] for f in new["findings"]]
+    for number in ("3", "9" * 30):
+        path = f"/api/catalog/entries/alpha/versions/{number}/"
+        assert client.get(path).status_code == 404
+
+
+# scenario: evidence-catalog::codes-carry-their-source-and-date
+def test_an_entry_gives_the_codes_its_substance_holds_today(client):
+    load(review("alpha"), review("beta"))
+    load(review("alpha", conclusion="Changed."), review("beta"))
+    substance = Substance.objects.create(name="Substance A")
+    Entry.objects.filter(slug="alpha").update(substance=substance)
+    for system, code, source, provisional in (
+        ("pubchem_cid", "0000-A", "https://example.org/a", True),
+        ("unii", "0000-B", "Invented label", False),
+    ):
+        SubstanceCode.objects.create(
+            substance=substance,
+            system=system,
+            code=code,
+            source=source,
+            fetched_on=date(2026, 1, 5),
+            provisional=provisional,
+        )
+    codes = client.get("/api/catalog/entries/alpha/").json()["codes"]
+    assert codes == [
+        {
+            "system": "pubchem_cid",
+            "code": "0000-A",
+            "source": "https://example.org/a",
+            "fetched_on": "2026-01-05",
+            "provisional": True,
+        },
+        {
+            "system": "unii",
+            "code": "0000-B",
+            "source": "Invented label",
+            "fetched_on": "2026-01-05",
+            "provisional": False,
+        },
+    ]
+    old = client.get("/api/catalog/entries/alpha/versions/1/").json()
+    assert (old["is_current"], old["codes"]) == (False, codes)
+    unlinked = client.get("/api/catalog/entries/beta/").json()
+    assert (unlinked["substance"], unlinked["codes"]) == (None, [])
 
 
 # scenario: evidence-catalog::a-withdrawn-review-stays-readable

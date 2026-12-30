@@ -44,6 +44,7 @@ const catalog = [1, 2, 3].map((id) => ({
   class_source: "",
   class_fetched_on: null,
   codes: [],
+  catalog_entries: [],
 }));
 const item = (id: number, extra: Record<string, unknown> = {}) => ({
   id,

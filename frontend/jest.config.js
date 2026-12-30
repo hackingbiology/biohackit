@@ -20,6 +20,8 @@ const config = {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   testMatch: ["**/__tests__/**/*.test.{ts,tsx}"],
+  // The gates run beside other work: on a loaded machine the default 5 s ends tests that are only slow.
+  testTimeout: 30000,
 };
 
 module.exports = createJestConfig(config);

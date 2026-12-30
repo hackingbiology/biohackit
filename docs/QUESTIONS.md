@@ -1121,3 +1121,6 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 - **One release:** the connection with the person's own AI (MCP, skill file), PDF import, photos of products and spoken or written accounts are all part of MVP 1; there is no earlier release without them. Entry by hand always stays possible.
 - **Who reads photos and documents:** the site may do it, and always invites the person to use their own AI. The site's own reading stays off until its monthly spending limit is recorded here.
 - **Visibility (exception to Q2608 and s02 for the MVP):** in the test phase a person's data are visible only to them; they may choose to share them with the whole initial group. Nothing is public.
+## E01 t9 entry page (2026-12-30)
+
+**Q2795** · What does "Add to a protocol" put in the draft? An intervention holds a free-text name and no link to a substance. Default taken: **only the name is prefilled, the intervention holds no substance link; amount, unit and schedule stay empty and nothing is saved until the person submits**. The catalog link of an intervention is planned in M05 (`openspec/changes/m05-daily-log-measurement-planning/proposal.md`).

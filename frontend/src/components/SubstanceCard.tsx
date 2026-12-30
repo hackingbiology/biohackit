@@ -3,6 +3,7 @@
 // Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
+import { EntryLink } from "@/components/CatalogBits";
 import type { SubstanceStrings } from "@/lib/i18n";
 import type { Substance } from "@/lib/substances";
 
@@ -40,6 +41,19 @@ export function SubstanceCard({ substance, t }: { substance: Substance; t: Subst
             </li>
           ))}
         </ul>
+      )}
+      {substance.catalog_entries.length > 0 && (
+        <div className="text-sm break-words">
+          <p>{t.entriesLabel}</p>
+          <ul>
+            {substance.catalog_entries.map((e) => (
+              <li key={e.slug}>
+                <EntryLink entry={e} />
+                {e.state === "withdrawn" && ` (${t.entryWithdrawn})`}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

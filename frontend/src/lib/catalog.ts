@@ -53,6 +53,14 @@ export interface Section {
   title: string;
   text: string;
 }
+/** A code of the linked substance, as it is today. */
+export interface EntryCode {
+  system: string;
+  code: string;
+  source: string;
+  fetched_on: string;
+  provisional: boolean;
+}
 export interface Entry extends EntryLine {
   source: Source;
   title: string;
@@ -61,11 +69,17 @@ export interface Entry extends EntryLine {
   version: number;
   is_current: boolean;
   structure_ok: boolean;
+  /** Id in the substance registry. */
+  substance: number | null;
+  codes: EntryCode[];
   no_single_compound: boolean;
   other_names: { name: string; ambiguous: boolean }[];
   findings: Finding[];
   sections: Section[];
   citations: { study: number; label: string; url: string; pmid: string }[];
+}
+export interface VersionList extends EntryRef {
+  versions: { version: number; modified_on: string; loaded_at: string; is_current: boolean }[];
 }
 export interface Overview {
   sources: Source[];
@@ -147,6 +161,18 @@ export function query(params: URLSearchParams, keys: string[], change: Record<st
 
 export function entryHref(slug: string): string {
   return `/catalog/${encodeURIComponent(slug)}`;
+}
+
+/** The number in `?version=`; null when it cannot be a stored version. */
+export function versionNumber(text: string): number | null {
+  return /^[1-9]\d{0,8}$/.test(text) ? Number(text) : null;
+}
+
+/** The names the code systems call themselves, the same in every language. */
+const SYSTEMS: Record<string, string> = { rxcui: "RxCUI", pubchem_cid: "PubChem CID", unii: "UNII", atc: "ATC" };
+
+export function systemName(system: string): string {
+  return SYSTEMS[system] ?? system;
 }
 
 export function slugFromPath(path: string): string | null {
