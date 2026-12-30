@@ -28,6 +28,7 @@ import {
   productsIt,
   checkIt,
   markerIt,
+  dashboardIt,
 } from "@/lib/i18n-it";
 import {
   aiSurfacesZh,
@@ -54,6 +55,7 @@ import {
   productsZh,
   checkZh,
   markerZh,
+  dashboardZh,
 } from "@/lib/i18n-zh";
 
 export type Locale = "en" | "it" | "zh";
@@ -2884,4 +2886,73 @@ export const markerStrings: Record<Locale, MarkerStrings> = {
   en: markerEn,
   it: markerIt,
   zh: markerZh,
+};
+
+/** Sentences for every status, reason, signal, action and contract code of M09 (f1). */
+export interface DashboardStrings {
+  code: Record<string, string>;
+}
+
+const dashboardEn: DashboardStrings = {
+  code: {
+    ok: "Available",
+    not_determinable: "Not determinable from the stored data",
+    unavailable: "Not available on this instance",
+    inside: "Inside the range",
+    above: "Above the limit",
+    below: "Below the limit",
+    not_comparable: "Not comparable in this unit",
+    none: "None stored",
+    no_results: "No results are stored for this marker.",
+    no_dated_result: "No result has a date.",
+    no_value_in_analyte_unit: "No result has a value in the marker's unit.",
+    all_results_excluded: "Every result is withdrawn or marked as possibly wrong.",
+    no_range: "No range with a source is stored.",
+    ambiguous_several_thresholds: "Several safety thresholds are stored, so none is shown.",
+    no_birth_date: "The date of birth is missing.",
+    no_sex: "The sex is missing.",
+    no_groups_defined: "No grouping is defined yet.",
+    no_clock_reading: "No biological clock reading is available.",
+    inputs_undated: "The clock inputs have no date.",
+    no_uncertainty_source: "No uncertainty with a source is stored.",
+    analyte_not_mapped: "An input of the clock is not mapped to a marker.",
+    missing_input: "An input of the clock is missing.",
+    not_finite_input: "An input of the clock is not a finite number.",
+    ambiguous_analyte: "More than one marker matches an input of the clock.",
+    unit_not_convertible: "An input of the clock is in a unit that cannot be converted.",
+    crp_not_positive: "The C-reactive protein value must be above zero.",
+    mortality_score_out_of_range: "The mortality score is outside the range of the clock.",
+    no_rule: "No trend rule with a source is stored.",
+    insufficient_points: "Too few results are available for a trend.",
+    insufficient_span: "The results cover too few days for a trend.",
+    module_not_available: "This part is not available on this instance yet.",
+    critical_value: "The latest value is outside the stored safety threshold.",
+    sustained_trend: "The results follow a trend that passes the stored rule.",
+    sudden_jump: "The latest value differs from the previous one by more than the stored rule allows.",
+    overdue: "A planned test is past its date.",
+    to_do_now: "A planned test is due now.",
+    off_track: "The marked intakes were below the plan.",
+    add_lab_report: "Add a lab report: type in the results of a blood test.",
+    import_csv: "Import a file: read results from a CSV file.",
+    describe_protocol: "Describe your protocol: write down what you take and why.",
+    mark_today: "Mark today: say what you took today.",
+    confirm_results: "Confirm your results: some results are not confirmed yet.",
+    prepare_for_doctor: "Prepare for my doctor: make a sheet you can print or share.",
+    cohort: "Comparison with other people",
+    percentile: "Population percentile",
+    evidence: "Published evidence",
+    not_an_object: "The request was not a JSON object.",
+    unknown_key: "The request held a field that is not allowed.",
+    unknown_selection: "The selection names an item that cannot be chosen.",
+    empty_selection: "Choose at least one item for the sheet.",
+    too_long: "A text is too long for the sheet.",
+    wrong_type: "A field has the wrong type.",
+    too_many_sheets: "You already have the maximum number of sheets.",
+  },
+};
+
+export const dashboardStrings: Record<Locale, DashboardStrings> = {
+  en: dashboardEn,
+  it: dashboardIt,
+  zh: dashboardZh,
 };
