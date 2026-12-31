@@ -48,6 +48,8 @@ Scenarios of this stage belong to `terminology-reference-data`.
 - [ ] 4.2b2 Drafts, part 2b: the same for products, intakes and profile. After c1b. Its scenarios and design come first
 - [ ] 4.2 Proposing tools and the page that confirms the drafts. After c1d, 4.2b1 and 4.2b2. It brings the demo draft of a persona, left out of 4.2b1 because another lane is working in `backend/demo` (Q3413)
 - [ ] 4.3 Permission and its withdrawal, reading and proposing apart. After c1d. Scenario: `an-agent-sees-no-more-than-its-person`
+- [x] 4.2c1 Paste page and check page, part 1 (`design-drafts.md` section 8): paste, check, confirm lab results, undo, discard. Its four scenarios are the last ones of `agent-access`. AI entry: `/start` links to `/drafts`; `SKILL.md` unchanged (Q3423)
+- [ ] 4.2c2 Part 2: correct a line; show the text first sent, `missing` and the report of a duplicate. Demo draft: 4.2; public schema: c16
 - [ ] 4.4 Skill file, tried with several AIs. After c1d
 - [ ] 4.5 Needs linked to the roadmap. After c1e
 - [ ] 4.6 Trial with Claude, ChatGPT and a developer client; guide to connect. After c1d

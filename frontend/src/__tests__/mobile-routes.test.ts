@@ -41,7 +41,7 @@ describe("mobile gate route list", () => {
     for (const entry of listed) {
       expect(entry.path).not.toMatch(/[[\]()]/);
       if (!entry.route.includes("[")) {
-        expect(entry.path).toBe(entry.route);
+        expect(entry.path.split("?")[0]).toBe(entry.route);
         continue;
       }
       const shape = entry.route.replace(/\[[^\]]+\]/g, "[^/]+");

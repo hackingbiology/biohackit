@@ -7,6 +7,7 @@ import { expect, test } from "@jest/globals";
 import { readdirSync, readFileSync } from "fs";
 import { join } from "path";
 import * as catalog from "@/lib/catalog-strings";
+import * as drafts from "@/lib/drafts-strings";
 import * as i18n from "@/lib/i18n";
 import * as start from "@/lib/start-strings";
 
@@ -20,7 +21,7 @@ const SAME = new Set([
 
 const SAME_IN_ITALIAN = new Set(["Password", "Link", "Dose", "In {unit}: {value}"]);
 
-const groups = Object.entries({ ...i18n, ...catalog, ...start }).filter(([name]) => /Strings$/.test(name)) as unknown as [
+const groups = Object.entries({ ...i18n, ...catalog, ...drafts, ...start }).filter(([name]) => /Strings$/.test(name)) as unknown as [
   string,
   Record<string, Texts>,
 ][];

@@ -152,8 +152,9 @@ Ordine di costruzione. Sostituiscono i punti 4.1–4.8, 6.3, 7.1–7.3 e 8.1–8
 - [x] c1 parte 1 Bozze: tabella, lettura del formato, controlli, voci del catalogo, correzione, scarto, scadenza ([design-drafts.md](../../openspec/changes/mvp1-first-release/design-drafts.md)). Usate anche dal PDF
 - [x] c1 parte 2a Referti: conferma di tutti i valori o solo di alcuni nei dati veri, doppioni con ciò che c'è già, annullamento entro 24 ore ([design-drafts.md](../../openspec/changes/mvp1-first-release/design-drafts.md), sezione 7)
 - [ ] c1 parte 2b Lo stesso per prodotti, assunzioni e dati di base. Dopo il design c1b
-- [ ] c2 Pagina «Controlla e conferma» nel sito, con la bozza di prova di una persona inventata (rimandata a qui perché `backend/demo` è in uso in un altro lavoro)
-- [ ] c3 Formato pubblico, testo guida, pagina «Incolla dalla tua AI»
+- [x] c2 e c3 parte 1 Le pagine «Incolla dalla tua AI» e «Controlla e conferma» (design-drafts.md, sezione 8)
+- [ ] c2 parte 2 Correggere una riga; bozza di prova di una persona inventata
+- [ ] c3 parte 2 Formato pubblico, con c16
 - [ ] c4 Prova tecnica: `mcp` dentro Django e accesso con allauth, con Claude vero su indirizzo https
 - [ ] c5 Strumenti di lettura, anche senza account per il catalogo
 - [ ] c6 Pagina di collegamento: registrazione, invito, tre consensi, ritorno alla chat

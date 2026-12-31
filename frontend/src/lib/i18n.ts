@@ -2453,6 +2453,7 @@ const moreEn: MoreStrings = {
   intro: "All sections of the app.",
   sections: [
     { href: "/start", label: "Start with your AI" },
+    { href: "/drafts", label: "Paste from your AI" },
     { href: "/catalog", label: "Evidence catalog" },
     { href: "/library", label: "Protocol library" },
     { href: "/substances", label: "Substances" },

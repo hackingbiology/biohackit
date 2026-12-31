@@ -31,6 +31,8 @@
   { "route": "/docs/architecture", "path": "/docs/architecture" },
   { "route": "/docs/changelog", "path": "/docs/changelog" },
   { "route": "/docs/user-guide", "path": "/docs/user-guide" },
+  { "route": "/drafts", "path": "/drafts", "fixture": "drafts.json", "expect": "main ul li a" },
+  { "route": "/drafts/review", "path": "/drafts/review?id=7", "fixture": "drafts.json", "expect": "main li input" },
   { "route": "/ecosystem", "path": "/ecosystem" },
   {
     "route": "/exercise",

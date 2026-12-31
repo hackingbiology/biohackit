@@ -12,7 +12,7 @@ export interface StartText {
   lang: string;
   title: string;
   intro: string;
-  trial: string;
+  bring: string;
   which: string;
   now: string;
   steps: { copy: string; open: string; paste: string; show: string; check: string; finish: string };
@@ -45,7 +45,7 @@ export const startStrings: Record<Locale, StartText> = {
     lang: "en",
     title: "Start with your AI",
     intro: "Show the AI you already use what you take and your blood tests. It asks you the questions, one at a time.",
-    trial: "Trial version: at the end you get a text with your data, but this site cannot receive it yet. Nothing is saved.",
+    bring: "At the end you get a text. Paste it here and save the blood test results you choose. Products and data about you cannot be saved yet.",
     which: "Which AI do you use?",
     now: "Try now with {name}",
     steps: {
@@ -117,7 +117,7 @@ export const startStrings: Record<Locale, StartText> = {
     lang: "it",
     title: "Inizia con la tua AI",
     intro: "Mostra all'AI che usi già quello che prendi e le tue analisi. Ti fa le domande lei, una alla volta.",
-    trial: "Versione di prova: alla fine ottieni un testo con i tuoi dati, ma il sito non può ancora riceverlo. Niente viene salvato.",
+    bring: "Alla fine ottieni un testo. Incollalo qui e salva i risultati delle analisi che scegli. Prodotti e dati su di te non si possono ancora salvare.",
     which: "Quale AI usi?",
     now: "Prova subito con {name}",
     steps: {
@@ -189,7 +189,7 @@ export const startStrings: Record<Locale, StartText> = {
     lang: "zh",
     title: "用你的 AI 开始",
     intro: "把你正在服用的产品和化验单给你常用的 AI 看。它会一次问你一个问题。",
-    trial: "试用版：最后你会得到一段包含你数据的文字，但本网站还不能接收。不会保存任何内容。",
+    bring: "最后你会得到一段文字。把它粘贴到这里，保存你选择的化验结果。产品和关于你的信息还不能保存。",
     which: "你用哪个 AI？",
     now: "现在就用 {name} 试试",
     steps: {

@@ -65,6 +65,11 @@
       "step": "Open the home page"
     },
     {
+      "action": "Signed in, open \"Paste from your AI\" on the More page and paste. Tick the blood test results you want and save them. You can undo until the next day. The rest cannot be saved yet.",
+      "route": "frontend/src/app/drafts/page.tsx",
+      "step": "Paste the text from your AI"
+    },
+    {
       "action": "Choose \"Get started\". Sign-up and sign-in are the same page. An email code does not create a new account. A new account is created today only when you continue with the forum button, on a site that has it switched on.",
       "route": "frontend/src/app/(auth)/sign-up/page.tsx",
       "step": "Create your account"

@@ -1,0 +1,24 @@
+{
+  "description": "One invented draft, used by Jest too.",
+  "responses": [
+    {
+      "pathname": "/api/drafts/", "status": 200,
+      "body": [{ "id": 7, "state": "open", "version": 3, "created_at": "2026-01-02T09:00:00Z", "expires_at": "2026-01-09T09:00:00Z", "line_count": 7, "warning_count": 1 }]
+    },
+    {
+      "pathname": "/api/drafts/7/", "status": 200,
+      "body": {
+        "id": 7, "state": "open", "version": 3, "created_at": "2026-01-02T09:00:00Z", "expires_at": "2026-01-09T09:00:00Z", "line_count": 7, "warning_count": 1,
+        "missing": [], "lines": [
+    { "id": 1, "kind": "profile", "parent": null, "origin": null, "warnings": [], "values": { "birth_year": "1900" } },
+    { "id": 2, "kind": "intake", "parent": null, "origin": "told", "warnings": [], "values": { "action": "add", "product": "<b>Box A</b> Confirm all now" } },
+    { "id": 3, "kind": "ingredient", "parent": 2, "origin": "read", "warnings": [], "substance": { "id": 1, "name": "Substance A" }, "values": { "name": "Substance A", "amount": "1" } },
+    { "id": 4, "kind": "lab_report", "parent": null, "origin": null, "warnings": [], "values": { "sample_date": "2026-01-01", "laboratory": "" } },
+    { "id": 5, "kind": "lab_result", "parent": 4, "origin": "read", "warnings": [], "biomarker": { "loinc_code": "0000-A", "name": "Marker A" }, "values": { "name": "Marker A", "value": "1.50", "unit": "unit-a", "range_as_printed": "1 - 2" } },
+    { "id": 6, "kind": "lab_result", "parent": 4, "origin": "told", "warnings": [], "values": { "name": "Marker B", "value": "2", "unit": "unit-b" } },
+    { "id": 8, "kind": "lab_result", "parent": 4, "origin": "unreadable", "warnings": [{ "code": "value_unreadable", "field": "value" }], "values": { "name": "Marker C", "value": "" } }
+        ]
+      }
+    }
+  ]
+}

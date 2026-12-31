@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import data from "@/content/ai-start.json";
 import { StartPicture, type Step } from "@/components/StartPicture";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
+import { draftsStrings } from "@/lib/drafts-strings";
 import { PROMPT_START, startStrings, type ClientId, type FactName, type StartText } from "@/lib/start-strings";
 
 const focus =
@@ -83,7 +84,10 @@ export function StartWithAi() {
     <main lang={t.lang} className="mx-auto max-w-xl space-y-6 p-4 pb-20 sm:p-8">
       <h1 className="text-2xl font-bold">{t.title}</h1>
       <p>{t.intro}</p>
-      <p className="rounded-lg border border-amber-700 p-3 dark:border-amber-300">{t.trial}</p>
+      <p className="rounded-lg border border-amber-700 p-3 dark:border-amber-300">
+        {t.bring}{" "}
+        <Link href="/drafts" className={`inline-block py-2 underline underline-offset-4 ${focus}`}>{draftsStrings[locale].pasteTitle}</Link>
+      </p>
 
       <fieldset className="space-y-2">
         <legend className="text-lg font-semibold">{t.which}</legend>

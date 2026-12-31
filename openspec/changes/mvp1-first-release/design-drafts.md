@@ -105,3 +105,19 @@ A confirmed line shows its `confirmation`. It cannot be corrected or confirmed a
 | account erased | confirmations and receipts go with it |
 
 A draft whose lines are all confirmed still takes room among the 20 until it is discarded (Q3412). The demo draft of a persona comes with the page c2 (Q3413).
+
+## 8. The two pages (c3 and c2, part 1)
+From sections 5 and 9 of `docs/review/ai-chat-design.md`; open choices: Q3422 to Q3425. No new route, no AI. Words in EN, IT, ZH: `frontend/src/lib/drafts-strings.ts`.
+
+| Page | Shows | States |
+|---|---|---|
+| `/drafts` "Paste from your AI" | text field (code marks around the text are removed, Q2909), drafts with expiry, link to `/start` | no drafts, empty field, refused (reason, place, code), too many drafts, no answer. The text stays in the field |
+| `/drafts/review?id=` "Check and confirm" | lines by report and product: values, origin, match, warnings, as plain text | not there, expired, nothing ticked, blocked, already there, changed, saved, undone, undo refused, discarded |
+
+- Nothing is ticked at the start. The request holds the ticked lines and the version read. `accept_duplicates` holds a line only after "Save (name) again anyway".
+- A name that is twice in the draft shows its report and result number, on ticks and links.
+- After `version_changed`, a lost answer or an undo with `404` the draft is read again, without ticks; the page says only what is known. Each save shows its undo and the end time.
+- `same_day`: after the save, the page names each line with the value, unit and state of the other result in the record, and links to `/labs`. The advice on corrections says that a new text does not replace a saved line: undo first.
+- A warning on the profile names its field, because a profile has two units.
+- Part 2 (Q3425): correcting a line; the text first sent, `missing` and the report of a duplicate.
+- No value is judged, compared with its range or coloured.

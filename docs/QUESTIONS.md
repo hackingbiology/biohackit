@@ -1330,3 +1330,12 @@ Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, section 7.
 **Q3455** · Two active ranges whose laboratory or ancestry differ only in capital letters: are they the same identity? Default taken: **no: the constraint compares the text as stored. The selectors ignore capitals, so they see a tie and answer "no range"; the check of ties at loading (part 2) will refuse the pair**.
 
 **Q3456** · The M01 contract cites lines of `backend/terminology/models.py`, and this part adds about 170 lines above them, so those line numbers now point to other code. Default taken: **contracts are not touched in part 1; task 0.0a, which edits the M01 contract, corrects them**.
+## MVP1 c2 and c3 part 1: paste and check pages (2026-12-31)
+
+**Q3422** · Does the undo ask first? Default taken: **no, the lines open again; discarding asks, because it cannot be undone**.
+
+**Q3423** · Should `SKILL.md` say that products cannot be saved yet? Default taken: **no: `/start` and both pages say it, and a loaded copy would be wrong after part 2b**.
+
+**Q3424** · Should these pages say who can read the saved results? Default taken: **not before task 1.0 sets the visibility rule**.
+
+**Q3425** · What left part 1 to keep the diff under 70,000 bytes (Q2864)? Default taken: **`missing`, the text first sent and the report of a duplicate: they stop nothing; they are in 4.2c2**. `same_day` came back after the review: without it a second value entered the record without notice. The fixes of the review took the diff over 70,000 bytes. Default taken: **keep them with their tests; the limit that stops a run is 131,072 bytes**.

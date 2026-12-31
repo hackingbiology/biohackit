@@ -83,3 +83,25 @@ For 24 hours after a confirmation the system SHALL let the person undo it. Undoi
 - **WHEN** a person undoes a confirmation before 24 hours have passed
 - **THEN** the report it created is removed, the other reports do not change, and its lines are open again in the draft
 - **AND** once 24 hours have passed the answer is a refusal and the report stays
+
+### Requirement: The person checks and confirms a draft on the site
+A signed-in person SHALL be able to paste the block of their AI on a page of the site and see each line of the draft with its origin, match and warnings. The page SHALL choose no line, judge no value and show text of the block only as plain text.
+
+#### Scenario: A pasted block opens the page to check it
+- **WHEN** a person pastes a valid block, also with the code marks of a chat around it
+- **THEN** the block is sent without those marks and otherwise unchanged, and the page of its draft opens
+
+#### Scenario: A refused block says where the problem is
+- **WHEN** the block is refused
+- **THEN** the page says the reason and the place in plain words, with the code
+- **AND** the text stays in the field
+
+#### Scenario: The page confirms only the lines the person ticked
+- **WHEN** a person ticks two of three results and confirms
+- **THEN** the request holds those two lines and the version read, and with nothing ticked none is sent
+- **AND** a result already in the record is accepted only after the person ticks it by name
+- **AND** after the save, the page shows what the record already held for the same marker and day with another value or unit
+
+#### Scenario: The page says what cannot be saved yet
+- **WHEN** a draft holds products or data about the person
+- **THEN** the page shows them, says that they cannot be saved yet, and offers no choice on them
