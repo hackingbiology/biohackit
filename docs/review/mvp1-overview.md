@@ -23,7 +23,7 @@ Vogliamo imparare tre cose:
 | Passo | Che cosa fa | Che cosa ottiene |
 |---|---|---|
 | **1. Su di me** | sesso, età, altezza, peso; se vuole girovita e pressione | intervalli adatti a lei |
-| **2. Che cosa prendo** | fotografa le scatole, lo racconta a voce o lo cerca per nome | l'elenco con dosi e orari, e il totale al giorno per sostanza |
+| **2. Che cosa prendo** | mostra le scatole in video o in foto, lo racconta a voce o lo cerca per nome | l'elenco con dosi e orari, e il totale al giorno per sostanza |
 | **3. Le mie analisi** | carica il PDF, usa la propria AI o scrive i valori | i valori con unità e intervallo del laboratorio |
 | **4. Il mio quadro** | legge | ogni indicatore: dove si trova, come cambia, che cosa può influire |
 | **5. Il mio piano** | legge, stampa, porta al medico | che cosa controllare, ogni quanto, perché, con quale fonte |
@@ -35,7 +35,8 @@ Vogliamo imparare tre cose:
 - **51 sostanze** fra le più usate: 18 farmaci e ormoni, 10 peptidi, 23 integratori, con le regole su che cosa controllare. Le altre del catalogo si possono registrare, ma il piano dice che per loro le regole mancano.
 - **Il piano**, calcolato con regole fisse: stessi dati, stesso risultato.
 - **La propria AI collegata** (MCP e skill file): legge il piano, prepara le bozze, risponde alle domande.
-- **Foto, PDF e voce**: la persona mostra o racconta, l'AI prepara, la persona conferma.
+- **Video, foto, PDF e voce**: la persona mostra o racconta, l'AI prepara, la persona conferma.
+- **Il video guidato**: la persona prende in mano i prodotti uno per uno, fronte e retro, e la sua AI le dice che cosa fare. Se la sua AI non accetta video, la guida con le foto. Il video non arriva a biohack.it.
 - **I bisogni**: la propria AI può segnalare che cosa manca e collegarlo alla roadmap. La squadra decide.
 - **Italiano, inglese e cinese**, prima di tutto per il telefono.
 
