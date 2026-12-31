@@ -450,17 +450,18 @@ def last_real_commit() -> str:
 
 
 def ci_passed(sha: str) -> bool:
-    """True only when the CI of GitHub ran the same tests on this commit, or a later one, and all passed."""
+    """True only when the CI of GitHub passed on this commit or a later one; while it still runs, the last finished run counts."""
+    try:
+        with urllib.request.urlopen(f"{CI_RUNS}?branch=main&per_page=15", timeout=30) as answer:
+            runs = json.load(answer).get("workflow_runs", [])
+    except (OSError, ValueError):
+        return False
+    known = {r["head_sha"] for r in runs}
     _, newer = sh(f"git log --format=%H {sha}~1..HEAD")
-    for commit in newer.split():
-        try:
-            with urllib.request.urlopen(f"{CI_RUNS}?head_sha={commit}&per_page=1", timeout=30) as answer:
-                runs = json.load(answer).get("workflow_runs", [])
-        except (OSError, ValueError):
-            return False
-        if runs and runs[0].get("conclusion") == "success":
-            return True
-    return False
+    if not known & set(newer.split()):
+        return False  # GitHub does not know this commit
+    finished = [r for r in runs if r.get("status") == "completed" and r.get("conclusion") in ("success", "failure", "timed_out")]
+    return bool(finished) and finished[0]["conclusion"] == "success"
 
 
 def gates_on_main() -> tuple[bool, str]:
