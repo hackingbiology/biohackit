@@ -14,7 +14,8 @@ requirement "Committed demo dataset".
 | `clinician-guided-protocol` | 6, from 8 January to 3 December | lipids, ApoB, blood sugar, HbA1c, creatinine, ALT |
 | `n-of-1-researcher` | 6, from 5 January to 14 December | ferritin, haemoglobin, TSH, vitamin D3, hs-CRP, blood sugar |
 
-Protocols, products, intakes, nutrition and exercise follow in task b3c2.
+Each persona also has products, one active protocol and intakes (below). Nutrition days,
+exercise and therapy sessions follow in task b3c2b.
 
 - `"synthetic": true` at the top marks the whole file.
 - `analytes` gives each LOINC code a short name in our own words. No LOINC name is copied.
@@ -28,6 +29,54 @@ On screen, the banner on every demo page says that the data are examples and not
 measurements. A downloaded lab report carries its own mark: the note on every FHIR
 Observation, and `"synthetic": true` with the note at the top of the OMOP file.
 
+### Products, protocol and intakes
+
+| Persona | Level | Protocol since | Each intake | Intakes in the file until |
+| --- | --- | --- | --- | --- |
+| `self-tracker` | research | 13 January 2026 | vitamin D3 25 ug daily; fish oil 1000 mg daily | 14 December 2026 |
+| `clinician-guided-protocol` | medical | 9 January 2026 | metformin hydrochloride 500 mg twice daily; lovastatin 10 mg daily | 3 December 2026 |
+| `n-of-1-researcher` | research | 6 January 2026 | creatine monohydrate 3000 mg daily; vitamin D3 25 ug daily | 14 December 2026 |
+
+`intakes` holds runs: from a first to a last day, one intervention has one state (`done`,
+`partial`, `skipped`, `missed`) or `null`, an intake nobody marked. Every day from the
+start of the protocol to the last lab date is in one run.
+
+That a persona takes a product is invented. The name, contents and dose of a product are
+not: they were read on its label. The label address is the only link the file may hold.
+
+| Product | Label, read on 2026-12-31 | Sentence that gives the dose |
+| --- | --- | --- |
+| Vitamin D3 25 mcg (1000 IU), 25 mcg in one softgel | NIH label database: <https://api.ods.od.nih.gov/dsld/v9/label/304857> | "Adults: Take one (1) softgel daily as a dietary supplement or as directed by your healthcare professional." |
+| Fish Oil 1000 mg, with 300 mg of omega-3 fatty acids in one softgel | NIH label database: <https://api.ods.od.nih.gov/dsld/v9/label/239401> | "Adults, take one softgel daily with food as a dietary supplement." |
+| Creatine Monohydrate, 3000 mg in 3 tablets | NIH label database: <https://api.ods.od.nih.gov/dsld/v9/label/339433> | "Consume 3 tablets, once daily." |
+| Metformin hydrochloride tablets USP, 500 mg | DailyMed: <https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=583dac53-65e7-4710-912a-ecd89d07ad03> | "The recommended starting dose of metformin hydrochloride tablets is 500 mg orally twice a day or 850 mg once a day, given with meals." |
+| Lovastatin tablets USP, 10 mg | DailyMed: <https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=df7ddf4f-d569-431e-81f1-9129d7043150> | "A starting dose of 10 mg of lovastatin may be considered for patients requiring smaller reductions." |
+
+- The creatine label gives 3000 mg for 3 tablets; the 1000 mg for one tablet in the file is
+  that number divided by 3.
+- `ug` is the UCUM code of the microgram (the "mcg" of the label), checked on 2026-12-31
+  with the UCUM service of the NLM: 1 `ug` is 0.001 `mg`.
+- The labels are of the United States. No EU or Chinese label was read (Q2876).
+
+**Left out, because no label was read for them:** testosterone, berberine and rapamycin.
+No other statin than lovastatin is in the file.
+
+### How the clinician-guided protocol fits the lab values
+
+The lab values of b3c1 did not change. From the first to the last date total cholesterol
+goes from 246 to 208 mg/dL (-15%), LDL from 166 to 134 (-19%), HDL from 42 to 46 (+10%).
+The lovastatin label (Table II, 10 mg in the evening, after 6 weeks) gives mean changes of
+-16%, -21% and +5%. Fasting blood sugar goes from 108 to 98 mg/dL and HbA1c from 6.0 to
+5.7%, the direction expected with metformin; creatinine stays between 0.95 and 0.98 mg/dL
+and ALT goes down from 38 to 28 U/L.
+
+Two limits: the invented values fall slowly over 11 months, while the label reports its
+changes after 6 weeks; and the metformin label is for type 2 diabetes, a diagnosis the file
+does not state. The file shows how the site works. It is not an example of a treatment.
+
+Ferritin and haemoglobin of `n-of-1-researcher` go up with no product in the file that
+explains it: iron is not among the substances of the task.
+
 ## How to edit it
 
 1. Edit `data/demo/personas.json` by hand. Write values as text (`"5.6"`, not `5.6`).
@@ -38,7 +87,10 @@ Observation, and `"synthetic": true` with the note at the top of the OMOP file.
    pair to `ALLOWED_UNITS` and a name to `analytes`. Use one unit for each code.
 4. Never add a pseudonym, post, link, citation, reference range, threshold or a dose
    without a fetched label.
-5. Run `python3 tools/demo/check_dataset.py` and the tests
+5. For a product, open its label first. Write its address, the day and the dose sentence in
+   the file and in the table above. Only the sites in `LABEL_HOSTS`
+   (`tools/demo/check_dataset.py`) are accepted.
+6. Run `python3 tools/demo/check_dataset.py` and the tests
    `backend/tests/test_committed_demo_dataset.py` and
    `backend/tests/test_synthetic_demo_data.py`.
 
@@ -54,7 +106,16 @@ The command refuses a database that holds a user who is not a demo user. For a f
 synthetic it creates the `Unit` and `Biomarker` rows that are missing, under the source
 "Synthetic demo data" (Q2645). It adds no ranges, categories, conversions or LOINC terms,
 and it never changes a row that exists: after renaming an analyte, start from a new demo
-database. A second run replaces the lab reports and leaves the same counts.
+database. A second run on the same day replaces the lab reports, protocols, products and
+intakes and leaves the same counts.
+
+For the products it also creates the missing `Substance` rows, with the name only (Q2874).
+The protocol starts as already running. Marks are dated at noon (UTC) of the due day, and
+the protocol is tracked since its start; its version 1 keeps the load date, because a
+version cannot be changed. The command adds the intakes of the load day and of the next 14
+days and never marks them. So the Today page is empty from the 15th day after a load: run
+the command again. The days between the last date in the file and the load day have no
+intakes (Q2875). The intakes in the file must end before the load day.
 
 ## What it must never feed
 

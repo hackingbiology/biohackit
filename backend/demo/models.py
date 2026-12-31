@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from django.db import models
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 
@@ -26,9 +26,23 @@ class DemoProvenanceKind(models.TextChoices):
     SYNTHETIC = "synthetic", "Synthetic demo data"
 
 
+TARGETS = ("result", "protocol", "product", "intake")
+
+
+def _only_target(target: str) -> models.Q:
+    """The row points to `target` alone; only a protocol row names an intervention."""
+    others = {f"{name}__isnull": name != target for name in TARGETS}
+    if target == "protocol":
+        return models.Q(
+            **others, intervention_index__isnull=False, intervention_hash__gt=""
+        )
+    return models.Q(**others, intervention_index__isnull=True, intervention_hash="")
+
+
 class DemoProvenance(models.Model):
-    """Provenance of one demo `LabResult`, or of one intervention of a demo `Protocol`
-    (its position in `Protocol.interventions`): a pseudonymous post (pseudonym, site,
+    """Provenance of one demo `LabResult`, `Product` or `IntakeEvent`, or of one
+    intervention of a demo `Protocol` (its position in `Protocol.interventions`): a
+    pseudonymous post (pseudonym, site,
     post URL, post date, snapshot hash), a note that the value was sampled from a
     distribution of the corpus, or a note that it is synthetic (invented, x05 b3c), which
     never names a poster or a post. Nothing else about a poster is kept.
@@ -46,6 +60,20 @@ class DemoProvenance(models.Model):
     )
     protocol = models.ForeignKey(
         "protocols.Protocol",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="demo_provenance",
+    )
+    product = models.OneToOneField(
+        "substances.Product",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="demo_provenance",
+    )
+    intake = models.OneToOneField(
+        "protocols.IntakeEvent",
         null=True,
         blank=True,
         on_delete=models.CASCADE,
@@ -78,18 +106,10 @@ class DemoProvenance(models.Model):
                 name="demoprovenance_known_origin",
             ),
             models.CheckConstraint(
-                condition=models.Q(
-                    result__isnull=False,
-                    protocol__isnull=True,
-                    intervention_index__isnull=True,
-                    intervention_hash="",
-                )
-                | models.Q(
-                    result__isnull=True,
-                    protocol__isnull=False,
-                    intervention_index__isnull=False,
-                    intervention_hash__gt="",
-                ),
+                condition=_only_target("result")
+                | _only_target("protocol")
+                | _only_target("product")
+                | _only_target("intake"),
                 name="demoprovenance_exactly_one_target",
             ),
             models.UniqueConstraint(
@@ -142,3 +162,24 @@ def drop_stale_provenance(
     stale = [row.pk for row in rows if not row.vouches_for(instance.interventions)]
     if stale:
         DemoProvenance.objects.filter(pk__in=stale).delete()
+
+
+@receiver(post_save, sender="substances.Product")
+@receiver(post_save, sender="protocols.IntakeEvent")
+def drop_edited_provenance(
+    sender: Any, instance: Any, created: bool, **kwargs: Any
+) -> None:
+    """A product or an intake the demo user changed is no longer the loaded one."""
+    if not created:
+        target = "product" if sender.__name__ == "Product" else "intake"
+        DemoProvenance.objects.filter(**{target: instance}).delete()
+
+
+@receiver(post_save, sender="substances.ProductIngredient")
+@receiver(post_delete, sender="substances.ProductIngredient")
+def drop_provenance_of_changed_ingredients(
+    sender: Any, instance: Any, **kwargs: Any
+) -> None:
+    """An ingredient added, edited or removed changes its product. The loader writes the
+    provenance row of a product after its ingredients."""
+    DemoProvenance.objects.filter(product_id=instance.product_id).delete()

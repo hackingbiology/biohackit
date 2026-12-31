@@ -11,14 +11,14 @@ is skipped and counted; nothing is created to fill the gap. Only for a file mark
 synthetic (x05 b3c) are the missing `Unit` and `Biomarker` rows of its codes created,
 without ranges, categories or conversions. A persona's therapies
 become one draft `Protocol`, built through `protocols.services`; a therapy whose
-substance, unit or timing is not known is skipped and counted the same way.
+substance, unit or timing is not known is skipped and counted the same way. The products,
+the running protocol and the intakes of a synthetic persona are loaded by `routine`.
 """
 
 import importlib.util
 import json
-from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from pathlib import Path
@@ -38,10 +38,20 @@ from core.models import Biomarker, BiomarkerRole, LabReport, LabReportOrigin, La
 from protocols import services as protocol_services
 from protocols.models import Protocol
 from substances.models import Substance, SubstanceCode, normalise_name
+from substances.services import create_substance
 from terminology.models import Source, Unit
 
-from .extract import FREQUENCIES, _substance_names
-from .models import DemoProvenance, intervention_hash
+from .extract import _substance_names
+from .load_common import (
+    LoadError,
+    LoadSummary,
+    Persona,
+    Registry,
+    provenance_row,
+    timing_wording,
+)
+from .models import intervention_hash
+from .routine import clear_routine, load_routine
 
 DEMO_EMAIL_DOMAIN = "demo.invalid"  # reserved TLD: never routable
 SKIP_NO_BIOMARKER = "no-biomarker"
@@ -55,16 +65,7 @@ SYNTHETIC_SOURCE_URL = (
     "https://github.com/hackingbiology/biohackit/blob/main/docs/DEMO-DATA.md"
 )
 SYNTHETIC_KEYS = {"kind", "note"}
-TIMING_KEYS = {"frequency", "period", "periodUnit"}
-# FHIR Timing (frequency, period, periodUnit) -> the one wording that stands for it.
-TIMING_WORDING = {timing: wording for wording, timing in FREQUENCIES.items()}
-
-Persona = Mapping[str, Any]
 Therapy = Mapping[str, Any]
-
-
-class LoadError(Exception):
-    """The file or the database cannot be loaded; the message names the problem."""
 
 
 @dataclass(frozen=True)
@@ -74,29 +75,6 @@ class Dataset:
 
     personas: list[Persona]
     synthetic_analytes: Mapping[str, str] | None
-
-
-@dataclass
-class LoadSummary:
-    users: int = 0
-    reports: int = 0
-    results: int = 0
-    skipped: Counter[str] = field(default_factory=Counter)
-    protocols: int = 0
-    therapies: int = 0
-    therapies_skipped: Counter[str] = field(default_factory=Counter)
-    units_created: int = 0
-    biomarkers_created: int = 0
-
-
-@dataclass(frozen=True)
-class Registry:
-    """What a therapy may refer to: registry substances and terminology units."""
-
-    ids_by_code: Mapping[tuple[str, str], frozenset[int]]
-    ids_by_name: Mapping[str, frozenset[int]]
-    names: Mapping[int, str]
-    units: frozenset[str]
 
 
 def dataset_problems(path: Path) -> list[str]:
@@ -239,22 +217,6 @@ def _persona_user(persona: Persona, password: str) -> User:
     return user
 
 
-def _provenance(block: Mapping[str, Any], **target: Any) -> DemoProvenance:
-    """The row of one target: `result=`, or `protocol=` with `intervention_index=`
-    and `intervention_hash=`."""
-    if block["kind"] != "post":
-        return DemoProvenance(kind=block["kind"], note=block["note"], **target)
-    return DemoProvenance(
-        kind="post",
-        pseudonym=str(block["pseudonym"]),
-        site=str(block["site"]),
-        post_url=str(block["post_url"]),
-        post_date=date.fromisoformat(str(block["post_date"])),
-        snapshot_hash=str(block["snapshot_hash"]),
-        **target,
-    )
-
-
 def _series_skip(
     lab: Mapping[str, Any], biomarkers: Mapping[str, Biomarker], units: set[str]
 ) -> str | None:
@@ -306,7 +268,7 @@ def _load_labs(
                     f"{user.username} {lab['loinc_code']} value {point['value']} "
                     f"cannot be stored: {'; '.join(exc.messages)}"
                 ) from exc
-            _provenance(point["provenance"], result=result).save()
+            provenance_row(point["provenance"], result=result).save()
             summary.results += 1
 
 
@@ -335,22 +297,6 @@ def _substance_ids(therapy: Therapy, registry: Registry) -> frozenset[int]:
     return registry.ids_by_name.get(name, frozenset())
 
 
-def _timing_wording(timing: Mapping[str, Any]) -> str | None:
-    """The closed-list wording of a FHIR Timing, or None when it is not in the list."""
-    if set(timing) != TIMING_KEYS:
-        return None
-    frequency, period, unit = (
-        timing["frequency"],
-        timing["period"],
-        timing["periodUnit"],
-    )
-    if type(frequency) is not int or type(period) is not int:  # a bool is not a count
-        return None
-    if not isinstance(unit, str):
-        return None
-    return TIMING_WORDING.get((frequency, period, unit))
-
-
 def _intervention(therapy: Therapy, registry: Registry) -> dict[str, str] | str:
     """The protocol intervention of one therapy, or the reason it is skipped."""
     ids = _substance_ids(therapy, registry)
@@ -360,7 +306,7 @@ def _intervention(therapy: Therapy, registry: Registry) -> dict[str, str] | str:
         return SKIP_AMBIGUOUS_SUBSTANCE
     if therapy["ucum"] not in registry.units:
         return SKIP_NO_UNIT
-    wording = _timing_wording(therapy["timing"])
+    wording = timing_wording(therapy["timing"])
     if wording is None:
         return SKIP_NO_TIMING
     return {
@@ -412,7 +358,7 @@ def _load_therapies(
     protocol = _create_protocol(user, persona, kept)
     summary.protocols += 1
     for index, (therapy, _) in enumerate(kept):
-        _provenance(
+        provenance_row(
             therapy["provenance"],
             protocol=protocol,
             intervention_index=index,
@@ -425,8 +371,8 @@ def _load_therapies(
 def _create_synthetic_catalogue(
     personas: Sequence[Persona], names: Mapping[str, str], summary: LoadSummary
 ) -> None:
-    """The missing Unit and Biomarker rows of the codes a synthetic file uses. Existing
-    rows are left as they are."""
+    """The missing Unit, Biomarker and Substance rows a synthetic file uses. Existing rows
+    are left as they are."""
     source, _ = Source.objects.get_or_create(
         name=SYNTHETIC_SOURCE,
         version="",
@@ -439,8 +385,15 @@ def _create_synthetic_catalogue(
     unit_by_analyte = {
         lab["loinc_code"]: lab["ucum"] for p in personas for lab in p.get("labs", [])
     }
-    therapy_units = {t["ucum"] for p in personas for t in p.get("therapies", [])}
-    for code in sorted({*unit_by_analyte.values(), *therapy_units}):
+    ingredients = [
+        ingredient
+        for persona in personas
+        for product in persona.get("products", [])
+        for ingredient in product["ingredients"]
+    ]
+    therapies = [t for p in personas for t in p.get("therapies", [])]
+    dose_units = {item["ucum"] for item in [*therapies, *ingredients]}
+    for code in sorted({*unit_by_analyte.values(), *dose_units}):
         _, created = Unit.objects.get_or_create(
             ucum_code=code, defaults={"display": code, "source": source}
         )
@@ -456,12 +409,23 @@ def _create_synthetic_catalogue(
             },
         )
         summary.biomarkers_created += created
+    _create_missing_substances(
+        sorted({str(i["substance_name"]) for i in ingredients}), summary
+    )
+
+
+def _create_missing_substances(names: Sequence[str], summary: LoadSummary) -> None:
+    """A substance row with only its name: no code and no class is invented for it."""
+    for name in names:
+        if normalise_name(name) not in _substance_names():
+            create_substance({"name": name})
+            summary.substances_created += 1
 
 
 @transaction.atomic
 def load_personas(path: Path) -> LoadSummary:
-    """Create or update the demo users and replace their lab reports and protocols,
-    all or nothing."""
+    """Create or update the demo users and replace their lab reports, protocols, products
+    and intakes, all or nothing."""
     dataset = read_dataset(path)
     refuse_real_database()
     summary = LoadSummary()
@@ -478,6 +442,7 @@ def load_personas(path: Path) -> LoadSummary:
         summary.users += 1
         LabReport.objects.filter(owner=user).delete()
         _load_labs(user, persona.get("labs", []), summary)
-        Protocol.objects.filter(owner=user).delete()
+        clear_routine(user)
         _load_therapies(user, persona, registry, summary)
+        load_routine(user, persona, registry, summary)
     return summary

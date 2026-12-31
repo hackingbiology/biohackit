@@ -2,7 +2,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""The committed demo dataset (x05 b3c1): data/demo/personas.json, invented by hand and
+"""The committed demo dataset (x05 b3c1, b3c2a): data/demo/personas.json, invented by hand and
 marked synthetic (docs/DEMO-DATA.md).
 
 The pipeline (extract_demo, build_personas) writes the same shape with post or sampled
@@ -18,6 +18,8 @@ from pathlib import Path
 import pytest
 from django.conf import settings as django_settings
 from django.core.management import call_command
+from django.utils import timezone
+from rest_framework.test import APIClient
 
 from accounts.models import User
 from core.models import Biomarker, BiomarkerRole, LabReport, LabResult
@@ -32,10 +34,18 @@ from demo.load import (
 )
 from demo.models import DemoProvenance
 from demo.personas import PERSONAS, build_personas
+from protocols.models import (
+    ActivationAcknowledgment,
+    IntakeEvent,
+    Protocol,
+    ProtocolVersion,
+)
+from substances.models import Product, ProductIngredient, Substance
 from terminology.models import Source, Unit
 
 DEMO_DIR = Path(django_settings.BASE_DIR).parent / "data" / "demo"
 DATASET = DEMO_DIR / "personas.json"
+DOC = DEMO_DIR.parent.parent / "docs" / "DEMO-DATA.md"
 CORPUS = {"first_post_date": "2024-01-01", "last_post_date": "2024-03-01"}
 NO_REMOVALS: frozenset[str] = frozenset()
 TOTAL, HDL, LDL, TRIGLYCERIDES = "2093-3", "2085-9", "13457-7", "2571-8"
@@ -161,11 +171,62 @@ def test_committed_dataset_loads_on_a_migrated_database(db):
 
 # scenario: product-walkthrough::load-demo-reload-idempotent
 def test_committed_dataset_reload_leaves_the_same_counts(db):
-    models = (User, Source, Unit, Biomarker, LabReport, LabResult, DemoProvenance)
+    models = (
+        *(User, Source, Unit, Biomarker, LabReport, LabResult, DemoProvenance),
+        *(Substance, Product, ProductIngredient, Protocol, ProtocolVersion),
+        *(ActivationAcknowledgment, IntakeEvent),
+    )
     load_committed()
     first = [m.objects.count() for m in models]
     assert "created" not in load_committed()
     assert [m.objects.count() for m in models] == first
+
+
+# scenario: product-walkthrough::committed-demo-dataset-passes-check-and-loads
+# scenario: product-walkthrough::synthetic-protocol-products-and-intakes-loaded
+# scenario: product-walkthrough::demo-today-list-is-not-empty
+def test_each_committed_persona_has_a_routine_and_something_due_today(db):
+    load_committed()
+    today = timezone.localdate()
+    client = APIClient()
+    for user in User.objects.all():
+        assert Protocol.objects.get(owner=user).state == "active"
+        assert Product.objects.filter(owner=user).exists()
+        client.force_authenticate(user)
+        response = client.get("/api/daily-log/today/", {"date": today.isoformat()})
+        assert response.status_code == 200
+        items = response.json()["items"]
+        assert items
+        assert {(i["kind"], i["state"]) for i in items} == {("intake", None)}
+    states = IntakeEvent.objects.filter(due_date__lt=today).values_list("state")
+    assert set(states) == {("done",), ("partial",), ("skipped",), ("missed",), (None,)}
+
+
+# scenario: product-walkthrough::demo-dose-without-a-read-source-refused
+def test_each_committed_dose_has_its_label_in_the_docs():
+    """The address, the day and the quoted sentence of each label, also in DEMO-DATA.md."""
+    text = " ".join(DOC.read_text(encoding="utf-8").split())
+    for persona in read_dataset(DATASET).personas:
+        for product in persona["products"]:
+            for key in ("label_source", "label_fetched_on", "dose_quote"):
+                assert product[key] in text
+
+
+def test_committed_doses_agree_with_the_contents_of_the_label():
+    """Dose times intakes a day = amount in one unit times units a day."""
+    for persona in read_dataset(DATASET).personas:
+        products = {p["id"]: p for p in persona["products"]}
+        for item in persona["protocol"]["interventions"]:
+            assert item["timing"]["period"] == 1 and item["timing"]["periodUnit"] == "d"
+            (content,) = (
+                i
+                for i in products[item["product"]]["ingredients"]
+                if i["substance_name"] == item["substance_name"]
+            )
+            assert content["ucum"] == item["ucum"]
+            assert Decimal(item["dose"]) * item["timing"]["frequency"] == Decimal(
+                content["amount_per_unit"]
+            ) * Decimal(item["units_per_day"])
 
 
 def test_committed_dataset_uses_only_the_listed_codes_and_units():

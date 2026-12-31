@@ -390,7 +390,270 @@
           ]
         }
       ],
-      "therapies": []
+      "therapies": [],
+      "products": [
+        {
+          "id": "vitamin-d3",
+          "name": "Vitamin D3 25 mcg (1000 IU)",
+          "label_source": "https://api.ods.od.nih.gov/dsld/v9/label/304857",
+          "label_fetched_on": "2026-12-31",
+          "dose_quote": "Adults: Take one (1) softgel daily as a dietary supplement or as directed by your healthcare professional.",
+          "ingredients": [
+            {
+              "substance_name": "Vitamin D3",
+              "amount_per_unit": "25",
+              "ucum": "ug"
+            }
+          ],
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "id": "fish-oil",
+          "name": "Fish Oil 1000 mg",
+          "label_source": "https://api.ods.od.nih.gov/dsld/v9/label/239401",
+          "label_fetched_on": "2026-12-31",
+          "dose_quote": "Adults, take one softgel daily with food as a dietary supplement.",
+          "ingredients": [
+            {
+              "substance_name": "Fish oil",
+              "amount_per_unit": "1000",
+              "ucum": "mg"
+            },
+            {
+              "substance_name": "Omega-3 fatty acids",
+              "amount_per_unit": "300",
+              "ucum": "mg"
+            }
+          ],
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        }
+      ],
+      "protocol": {
+        "level": "research",
+        "in_effect_since": "2026-01-13",
+        "interventions": [
+          {
+            "product": "vitamin-d3",
+            "substance_name": "Vitamin D3",
+            "dose": "25",
+            "ucum": "ug",
+            "timing": {
+              "frequency": 1,
+              "period": 1,
+              "periodUnit": "d"
+            },
+            "units_per_day": "1",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "product": "fish-oil",
+            "substance_name": "Fish oil",
+            "dose": "1000",
+            "ucum": "mg",
+            "timing": {
+              "frequency": 1,
+              "period": 1,
+              "periodUnit": "d"
+            },
+            "units_per_day": "1",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "intakes": [
+        {
+          "intervention": 0,
+          "first_date": "2026-01-13",
+          "last_date": "2026-02-20",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-02-21",
+          "last_date": "2026-02-22",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-02-23",
+          "last_date": "2026-05-08",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-05-09",
+          "last_date": "2026-05-11",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-05-12",
+          "last_date": "2026-07-19",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-07-20",
+          "last_date": "2026-07-26",
+          "state": null,
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-07-27",
+          "last_date": "2026-09-30",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-10-01",
+          "last_date": "2026-10-14",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-10-15",
+          "last_date": "2026-11-01",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-11-02",
+          "last_date": "2026-11-22",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-11-23",
+          "last_date": "2026-12-14",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-01-13",
+          "last_date": "2026-03-13",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-03-14",
+          "last_date": "2026-03-14",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-03-15",
+          "last_date": "2026-05-31",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-06-01",
+          "last_date": "2026-06-07",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-06-08",
+          "last_date": "2026-08-09",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-08-10",
+          "last_date": "2026-08-14",
+          "state": null,
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-08-15",
+          "last_date": "2026-12-14",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        }
+      ]
     },
     {
       "id": "clinician-guided-protocol",
@@ -883,7 +1146,245 @@
           ]
         }
       ],
-      "therapies": []
+      "therapies": [],
+      "products": [
+        {
+          "id": "metformin",
+          "name": "Metformin hydrochloride tablets USP, 500 mg",
+          "label_source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=583dac53-65e7-4710-912a-ecd89d07ad03",
+          "label_fetched_on": "2026-12-31",
+          "dose_quote": "The recommended starting dose of metformin hydrochloride tablets is 500 mg orally twice a day or 850 mg once a day, given with meals.",
+          "ingredients": [
+            {
+              "substance_name": "Metformin hydrochloride",
+              "amount_per_unit": "500",
+              "ucum": "mg"
+            }
+          ],
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "id": "lovastatin",
+          "name": "Lovastatin tablets USP, 10 mg",
+          "label_source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=df7ddf4f-d569-431e-81f1-9129d7043150",
+          "label_fetched_on": "2026-12-31",
+          "dose_quote": "A starting dose of 10 mg of lovastatin may be considered for patients requiring smaller reductions.",
+          "ingredients": [
+            {
+              "substance_name": "Lovastatin",
+              "amount_per_unit": "10",
+              "ucum": "mg"
+            }
+          ],
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        }
+      ],
+      "protocol": {
+        "level": "medical",
+        "in_effect_since": "2026-01-09",
+        "interventions": [
+          {
+            "product": "metformin",
+            "substance_name": "Metformin hydrochloride",
+            "dose": "500",
+            "ucum": "mg",
+            "timing": {
+              "frequency": 2,
+              "period": 1,
+              "periodUnit": "d"
+            },
+            "units_per_day": "2",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "product": "lovastatin",
+            "substance_name": "Lovastatin",
+            "dose": "10",
+            "ucum": "mg",
+            "timing": {
+              "frequency": 1,
+              "period": 1,
+              "periodUnit": "d"
+            },
+            "units_per_day": "1",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "intakes": [
+        {
+          "intervention": 0,
+          "first_date": "2026-01-09",
+          "last_date": "2026-03-27",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-03-28",
+          "last_date": "2026-03-29",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-03-30",
+          "last_date": "2026-06-14",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-06-15",
+          "last_date": "2026-06-16",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-06-17",
+          "last_date": "2026-08-02",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-08-03",
+          "last_date": "2026-08-05",
+          "state": null,
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-08-06",
+          "last_date": "2026-12-03",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-01-09",
+          "last_date": "2026-02-13",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-02-14",
+          "last_date": "2026-02-14",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-02-15",
+          "last_date": "2026-04-30",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-05-01",
+          "last_date": "2026-05-03",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-05-04",
+          "last_date": "2026-08-02",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-08-03",
+          "last_date": "2026-08-05",
+          "state": null,
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-08-06",
+          "last_date": "2026-10-10",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-10-11",
+          "last_date": "2026-10-11",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-10-12",
+          "last_date": "2026-12-03",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        }
+      ]
     },
     {
       "id": "n-of-1-researcher",
@@ -1214,7 +1715,246 @@
           ]
         }
       ],
-      "therapies": []
+      "therapies": [],
+      "products": [
+        {
+          "id": "creatine",
+          "name": "Creatine Monohydrate",
+          "label_source": "https://api.ods.od.nih.gov/dsld/v9/label/339433",
+          "label_fetched_on": "2026-12-31",
+          "dose_quote": "Consume 3 tablets, once daily.",
+          "ingredients": [
+            {
+              "substance_name": "Creatine monohydrate",
+              "amount_per_unit": "1000",
+              "ucum": "mg"
+            }
+          ],
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "id": "vitamin-d3",
+          "name": "Vitamin D3 25 mcg (1000 IU)",
+          "label_source": "https://api.ods.od.nih.gov/dsld/v9/label/304857",
+          "label_fetched_on": "2026-12-31",
+          "dose_quote": "Adults: Take one (1) softgel daily as a dietary supplement or as directed by your healthcare professional.",
+          "ingredients": [
+            {
+              "substance_name": "Vitamin D3",
+              "amount_per_unit": "25",
+              "ucum": "ug"
+            }
+          ],
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        }
+      ],
+      "protocol": {
+        "level": "research",
+        "in_effect_since": "2026-01-06",
+        "interventions": [
+          {
+            "product": "creatine",
+            "substance_name": "Creatine monohydrate",
+            "dose": "3000",
+            "ucum": "mg",
+            "timing": {
+              "frequency": 1,
+              "period": 1,
+              "periodUnit": "d"
+            },
+            "units_per_day": "3",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "product": "vitamin-d3",
+            "substance_name": "Vitamin D3",
+            "dose": "25",
+            "ucum": "ug",
+            "timing": {
+              "frequency": 1,
+              "period": 1,
+              "periodUnit": "d"
+            },
+            "units_per_day": "1",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "intakes": [
+        {
+          "intervention": 0,
+          "first_date": "2026-01-06",
+          "last_date": "2026-03-08",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-03-09",
+          "last_date": "2026-03-11",
+          "state": "partial",
+          "amount": "2000",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-03-12",
+          "last_date": "2026-06-20",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-06-21",
+          "last_date": "2026-06-22",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-06-23",
+          "last_date": "2026-09-06",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-09-07",
+          "last_date": "2026-09-13",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-09-14",
+          "last_date": "2026-11-15",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-11-16",
+          "last_date": "2026-11-17",
+          "state": null,
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 0,
+          "first_date": "2026-11-18",
+          "last_date": "2026-12-14",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-01-06",
+          "last_date": "2026-04-05",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-04-06",
+          "last_date": "2026-04-06",
+          "state": "missed",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-04-07",
+          "last_date": "2026-07-31",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-08-01",
+          "last_date": "2026-08-09",
+          "state": "skipped",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-08-10",
+          "last_date": "2026-10-18",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-10-19",
+          "last_date": "2026-10-20",
+          "state": null,
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        {
+          "intervention": 1,
+          "first_date": "2026-10-21",
+          "last_date": "2026-12-14",
+          "state": "done",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        }
+      ]
     }
   ]
 }

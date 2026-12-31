@@ -17,6 +17,9 @@ provenance (post_url and snapshot_hash) or a sampled-from-distribution note.
 The invented dataset (x05 b3c, Fabio 2026-12-28) is a ``personas.json`` file with
 ``"synthetic": true``: every value carries only kind ``synthetic`` and the fixed note
 (no pseudonym, site, post, hash or citation), never next to a post or sampled value.
+Only in that file a persona may hold products, a protocol and intakes (x05 b3c2a): closed
+keys, dates inside its lab dates, references that exist, and for each dose the label it was
+read from (address on a label site, day of reading, quoted sentence).
 A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
 only.
@@ -26,7 +29,9 @@ import json
 import re
 import sys
 import unicodedata
+from datetime import date, timedelta
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
@@ -135,10 +140,215 @@ def _lab_errors(lab: object) -> list[str]:
     return errors
 
 
-def _one_persona_errors(persona: object) -> list[str]:
+ROUTINE_KEYS = {"products", "protocol", "intakes"}
+PRODUCT_KEYS = {
+    "id",
+    "name",
+    "label_source",
+    "label_fetched_on",
+    "dose_quote",
+    "ingredients",
+    "provenance",
+}
+INGREDIENT_KEYS = {"substance_name", "amount_per_unit", "ucum"}
+PROTOCOL_KEYS = {"level", "in_effect_since", "interventions"}
+INTERVENTION_KEYS = {
+    "product",
+    "substance_name",
+    "dose",
+    "ucum",
+    "timing",
+    "units_per_day",
+    "provenance",
+}
+INTAKE_KEYS = {
+    "intervention",
+    "first_date",
+    "last_date",
+    "state",
+    "amount",
+    "provenance",
+}
+INTAKE_OPTIONAL = {"amount"}
+# Null is an intake nobody marked.
+INTAKE_STATES = {"done", "partial", "skipped", "missed", None}
+# DailyMed (NLM) and the Dietary Supplement Label Database (NIH): labels, never a post.
+LABEL_HOSTS = {"dailymed.nlm.nih.gov", "api.ods.od.nih.gov"}
+
+
+def _day(value: object) -> date | None:
+    try:
+        return date.fromisoformat(value) if isinstance(value, str) else None
+    except ValueError:
+        return None
+
+
+def _text(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _closed(
+    node: dict[str, object], keys: set[str], what: str, optional: set[str] | None = None
+) -> list[str]:
+    """Every key is known, and every key that is not optional is there."""
+    missing = sorted(keys - (optional or set()) - set(node))
+    return [
+        *_unknown(node, keys, what),
+        *(f"{what} lacks the key {key}" for key in missing),
+    ]
+
+
+def _timeline(persona: dict[str, object]) -> tuple[date, date] | None:
+    """The first and the last lab date of the persona."""
+    points = [p for lab in _objects(persona, "labs") for p in _objects(lab, "points")]
+    days = [day for point in points if (day := _day(point.get("date")))]
+    return (min(days), max(days)) if days else None
+
+
+def _label_errors(product: dict[str, object]) -> list[str]:
+    """A dose needs a label that was read: address, day and quoted sentence."""
+    what = f"product {product.get('id')}"
+    errors: list[str] = []
+    address = urlsplit(str(product.get("label_source")))
+    if address.scheme != "https" or address.netloc not in LABEL_HOSTS:
+        errors.append(f"{what}: the dose has no label address on a known label site")
+    if _day(product.get("label_fetched_on")) is None:
+        errors.append(f"{what}: the dose has no day on which its label was read")
+    if not _text(product.get("dose_quote")):
+        errors.append(f"{what}: the dose has no sentence quoted from its label")
+    return errors
+
+
+def _product_errors(product: dict[str, object]) -> list[str]:
+    errors = [
+        *_closed(product, PRODUCT_KEYS, "a persona product"),
+        *_valued_errors(product, PRODUCT_KEYS, "a persona product"),
+        *_label_errors(product),
+    ]
+    ingredients = _objects(product, "ingredients")
+    if not ingredients:
+        errors.append(f"product {product.get('id')} lists no ingredient")
+    for ingredient in ingredients:
+        errors.extend(_closed(ingredient, INGREDIENT_KEYS, "a product ingredient"))
+        if not all(_text(ingredient.get(key)) for key in INGREDIENT_KEYS):
+            errors.append("a product ingredient has a value that is not text")
+    return errors
+
+
+def _intervention_errors(
+    item: dict[str, object], products: dict[str, dict[str, object]]
+) -> list[str]:
+    what = f"intervention {item.get('substance_name')}"
+    errors = [
+        *_closed(item, INTERVENTION_KEYS, "a protocol intervention"),
+        *_valued_errors(item, INTERVENTION_KEYS, "a protocol intervention"),
+    ]
+    if not all(_text(item.get(key)) for key in ("dose", "ucum", "units_per_day")):
+        errors.append(f"{what} has a dose, unit or count that is not text")
+    if not isinstance(item.get("timing"), dict):
+        errors.append(f"{what} has no timing")
+    product = products.get(str(item.get("product")))
+    if product is None:
+        return [*errors, f"{what}: the dose names no product of the persona"]
+    names = {i.get("substance_name") for i in _objects(product, "ingredients")}
+    if item.get("substance_name") not in names:
+        errors.append(f"{what} is not an ingredient of its product")
+    return errors
+
+
+def _run_errors(run: dict[str, object], count: int) -> list[str]:
+    errors = [
+        *_closed(run, INTAKE_KEYS, "a persona intake", INTAKE_OPTIONAL),
+        *_valued_errors(run, INTAKE_KEYS, "a persona intake"),
+    ]
+    index = run.get("intervention")
+    if type(index) is not int or not 0 <= index < count:
+        errors.append(f"an intake names no intervention of the protocol: {index}")
+    state = run.get("state")
+    if not (state is None or isinstance(state, str)) or state not in INTAKE_STATES:
+        errors.append(f"an intake has an unknown state: {state}")
+    if "amount" in run and (state != "partial" or not _text(run["amount"])):
+        errors.append("an intake amount is text, and only for the state partial")
+    return errors
+
+
+def _order_errors(
+    runs: list[dict[str, object]], index: int, start: date | None
+) -> list[str]:
+    """The runs of one intervention begin with the protocol and leave no day out."""
+    what = f"intakes of intervention {index}"
+    expected = start
+    for run in runs:
+        first, last = _day(run.get("first_date")), _day(run.get("last_date"))
+        if first is None or last is None or last < first:
+            return [f"{what}: a bad first or last date"]
+        if first != expected:
+            return [f"{what}: a gap or an overlap at {first}"]
+        expected = last + timedelta(days=1)
+    return [] if runs else [f"{what}: none"]
+
+
+def _outside_errors(
+    persona: dict[str, object], start: date | None, runs: list[dict[str, object]]
+) -> list[str]:
+    timeline = _timeline(persona)
+    if timeline is None:
+        return ["a persona with a protocol has no lab date"]
+    ends = [_day(run.get(key)) for run in runs for key in ("first_date", "last_date")]
+    return [
+        f"persona {persona.get('id')}: {day} is outside its lab dates"
+        for day in dict.fromkeys([start, *ends])
+        if day is not None and not timeline[0] <= day <= timeline[1]
+    ]
+
+
+def _routine_errors(persona: dict[str, object]) -> list[str]:
+    """Products, protocol and intakes of a synthetic persona (x05 b3c2a)."""
+    if not ROUTINE_KEYS & set(persona):
+        return []
+    protocol = persona.get("protocol")
+    if not isinstance(protocol, dict) or ROUTINE_KEYS - set(persona):
+        return ["a persona has only a part of products, protocol and intakes"]
+    errors = _closed(protocol, PROTOCOL_KEYS, "a persona protocol")
+    if persona.get("therapies"):
+        errors.append("a persona has both therapies and a protocol")
+    for node, key in (
+        (persona, "products"),
+        (persona, "intakes"),
+        (protocol, "interventions"),
+    ):
+        value = node.get(key)
+        if not isinstance(value, list) or not value:
+            errors.append(f"persona {key} must be a list that is not empty")
+        elif len(_objects(node, key)) != len(value):
+            errors.append(f"persona {key} holds something that is not an object")
+    products = _objects(persona, "products")
+    by_id = {str(p.get("id")): p for p in products}
+    if len(by_id) != len(products):
+        errors.append("two products of a persona have the same id")
+    if protocol.get("level") not in ("medical", "research"):
+        errors.append("a persona protocol has no level (medical or research)")
+    start = _day(protocol.get("in_effect_since"))
+    if start is None:
+        errors.append("a persona protocol has a bad in_effect_since")
+    items = _objects(protocol, "interventions")
+    runs = _objects(persona, "intakes")
+    errors += [e for p in products for e in _product_errors(p)]
+    errors += [e for i in items for e in _intervention_errors(i, by_id)]
+    errors += [e for run in runs for e in _run_errors(run, len(items))]
+    for index in range(len(items)):
+        own = [run for run in runs if run.get("intervention") == index]
+        errors += _order_errors(own, index, start)
+    return [*errors, *_outside_errors(persona, start, runs)]
+
+
+def _one_persona_errors(persona: object, synthetic: bool) -> list[str]:
     if not isinstance(persona, dict):
         return ["a persona is not an object"]
-    errors = _unknown(persona, PERSONA_KEYS, "a persona")
+    keys = PERSONA_KEYS | ROUTINE_KEYS if synthetic else PERSONA_KEYS
+    errors = _unknown(persona, keys, "a persona")
+    if synthetic:
+        errors.extend(_routine_errors(persona))
     labs, therapies = persona.get("labs", []), persona.get("therapies", [])
     if not isinstance(labs, list) or not isinstance(therapies, list):
         return [*errors, "persona labs and therapies must be lists"]
@@ -204,13 +414,14 @@ def _origin_errors(top: dict[str, object]) -> list[str]:
 
 
 def persona_errors(text: str) -> list[str]:
-    """A personas file (x05 a4a, b3c): strict shape, provenance on every value."""
+    """A personas file (x05 a4a, b3c, b3c2a): strict shape, provenance on every value."""
     top = json.loads(text)
     if not isinstance(top, dict) or not isinstance(top.get("personas"), list):
         return ["a personas file must be an object with a personas list"]
     if not top["personas"]:
         return ["a personas file holds no value with provenance"]
-    errors = [e for p in top["personas"] for e in _one_persona_errors(p)]
+    synthetic = top.get("synthetic") is True
+    errors = [e for p in top["personas"] for e in _one_persona_errors(p, synthetic)]
     return [*errors, *_origin_errors(top)]
 
 

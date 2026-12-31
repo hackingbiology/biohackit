@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
+"""What the parts of load_demo share: the error, the counts, the registry, the provenance
+row and the closed list of timings."""
+
+from collections import Counter
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any
+
+from .extract import FREQUENCIES
+from .models import DemoProvenance
+
+TIMING_KEYS = {"frequency", "period", "periodUnit"}
+# FHIR Timing (frequency, period, periodUnit) -> the one wording that stands for it.
+TIMING_WORDING = {timing: wording for wording, timing in FREQUENCIES.items()}
+
+Persona = Mapping[str, Any]
+
+
+class LoadError(Exception):
+    """The file or the database cannot be loaded; the message names the problem."""
+
+
+@dataclass
+class LoadSummary:
+    users: int = 0
+    reports: int = 0
+    results: int = 0
+    skipped: Counter[str] = field(default_factory=Counter)
+    protocols: int = 0
+    therapies: int = 0
+    therapies_skipped: Counter[str] = field(default_factory=Counter)
+    units_created: int = 0
+    biomarkers_created: int = 0
+    substances_created: int = 0
+    products: int = 0
+    active_protocols: int = 0
+    intakes: int = 0
+
+
+@dataclass(frozen=True)
+class Registry:
+    """What a therapy may refer to: registry substances and terminology units."""
+
+    ids_by_code: Mapping[tuple[str, str], frozenset[int]]
+    ids_by_name: Mapping[str, frozenset[int]]
+    names: Mapping[int, str]
+    units: frozenset[str]
+
+
+def provenance_row(block: Mapping[str, Any], **target: Any) -> DemoProvenance:
+    """The row of one target: `result=`, `product=`, `intake=`, or `protocol=` with
+    `intervention_index=` and `intervention_hash=`."""
+    if block["kind"] != "post":
+        return DemoProvenance(kind=block["kind"], note=block["note"], **target)
+    return DemoProvenance(
+        kind="post",
+        pseudonym=str(block["pseudonym"]),
+        site=str(block["site"]),
+        post_url=str(block["post_url"]),
+        post_date=date.fromisoformat(str(block["post_date"])),
+        snapshot_hash=str(block["snapshot_hash"]),
+        **target,
+    )
+
+
+def timing_wording(timing: Mapping[str, Any]) -> str | None:
+    """The closed-list wording of a FHIR Timing, or None when it is not in the list."""
+    if set(timing) != TIMING_KEYS:
+        return None
+    frequency, period, unit = (
+        timing["frequency"],
+        timing["period"],
+        timing["periodUnit"],
+    )
+    if type(frequency) is not int or type(period) is not int:  # a bool is not a count
+        return None
+    if not isinstance(unit, str):
+        return None
+    return TIMING_WORDING.get((frequency, period, unit))

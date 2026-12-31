@@ -1194,3 +1194,16 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 **Q2923** · A person links an intervention to the catalog and later renames it. Is it the same substance as before the link? Default taken: **yes; each version is compared with the next one, so the entry day does not move. An intervention renamed without a link or a product in common is a new one**.
 
 **Q2924** · Does "active for n days" count the first day? Design 3.1 says "the active days from the entry day to the stated day". Default taken: **both days are counted, so the first day is day 1; days overdue start after the due date (design 3.5)**.
+## X05 b3c2a: products, protocol and intakes of the demo personas (2026-12-31)
+
+**Q2872** · Which statin does the clinician-guided persona take? The task says "a statin", and the lab values of b3c1 show LDL -19%. Default taken: **lovastatin 10 mg daily: its label names this starting dose and reports a mean LDL change of -21% with it. The pravastatin and fluvastatin labels read on the same day recommend 40 mg or more for most adults to start** (`docs/DEMO-DATA.md`).
+
+**Q2873** · Level of the demo protocols. Q1446 said that the loader never chooses one, and an active protocol needs one. Default taken: **the synthetic file states it, as part of the invented person: medical for the clinician-guided persona, research for the other two. For research the loader gives the acknowledgment in the name of the demo user. Therapies from posts keep Q1445-Q1447 (draft, no level, no intakes)**. Are these levels right?
+
+**Q2874** · Who creates the `Substance` rows of the products, since the registry of a new database is empty (Q1397)? Default taken: **`load_demo`, only for the synthetic file and only in a demo database, with the name alone: no code, no class**.
+
+**Q2875** · What happens between the last date of the file (December 2026) and the load day? Default taken: **no intakes are made for those days, so a gap is visible; from the load day there are 15 days of unmarked intakes. After that the command must run again**. Should staging run it every day?
+
+**Q2876** · Labels of the European Union and China for the demo products. Default taken: **only labels of the United States were read; the file names one label for each product**. Should a later task add the others?
+
+**Q2877** · Are product names shown with the brand? Default taken: **no: the name on the label without the brand, so that the demo advertises nobody; the label address identifies the product**.

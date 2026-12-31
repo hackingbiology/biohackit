@@ -19,7 +19,9 @@ class Command(BaseCommand):
         "(password from BIOHACKIT_DEMO_PASSWORD) with their lab series, their "
         "therapies as one draft protocol each, and provenance. Refuses a database "
         "that holds a non-demo user. For a file marked synthetic it creates the "
-        "missing Unit and Biomarker rows. Idempotent."
+        "missing Unit, Biomarker and Substance rows, and loads the products, the "
+        "active protocol and the intakes of each persona, with unmarked intakes for "
+        "today and the next 14 days. Idempotent."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -41,6 +43,17 @@ class Command(BaseCommand):
             self.stdout.write(
                 f"load_demo: created {summary.units_created} units, "
                 f"{summary.biomarkers_created} biomarkers (synthetic demo data)"
+            )
+        if summary.substances_created:
+            self.stdout.write(
+                f"load_demo: created {summary.substances_created} substances "
+                "(name only, synthetic demo data)"
+            )
+        if summary.active_protocols:
+            self.stdout.write(
+                f"load_demo: {summary.products} products, "
+                f"{summary.active_protocols} active protocols, "
+                f"{summary.intakes} intakes"
             )
         for reason, count in sorted(summary.skipped.items()):
             self.stdout.write(f"load_demo: skipped {count} series ({reason})")
