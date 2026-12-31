@@ -113,3 +113,35 @@ test("no edit form is offered once the protocol has left draft", async ({ page }
   await expect(page.getByRole("heading", { name: "Sharing" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Edit this draft" })).toHaveCount(0);
 });
+
+// scenario: daily-log-and-adherence::schedule-saved-with-the-protocol
+test("an interval out of range is refused beside its field, then the schedule is saved with the reason", async ({ page }) => {
+  const writes: Write[] = [];
+  await serve(page, "active", writes, { status: 400, json: { detail: "Placeholder refusal." } });
+  await page.goto("/protocols/9");
+  await page.locator("#ver-reason").fill("placeholder reason");
+  const every = page.locator("#pb-iv-1-every");
+  await every.fill("367");
+  await page.getByRole("button", { name: "Save as a new version" }).click();
+  await expect(page.locator("#pb-iv-1-every-error")).toHaveText("Give a whole number of days, 1 to 366.");
+  await expect(every).toBeFocused();
+  expect(writes).toEqual([]);
+  await noViolations(page);
+
+  await every.fill("3");
+  await page.locator("#pb-iv-1-first-day").fill("2026-01-05");
+  await page.getByRole("button", { name: "Save as a new version" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Placeholder refusal." })).toBeVisible();
+  expect(writes).toHaveLength(1);
+  const body = writes[0].body as { reason: string; interventions: Record<string, unknown>[] };
+  expect(body.reason).toBe("placeholder reason");
+  expect(body.interventions[1]).toMatchObject({
+    schedule: "placeholder schedule text",
+    cadence: { mode: "interval", times_per_day: 1, days_of_week: null, interval_days: 3 },
+    cadence_start: "2026-01-05",
+  });
+  const small = await page
+    .locator("select[id^='pb-'], input[id^='pb-']:not([type='checkbox']), label:has(> input[id^='pb-'][type='checkbox'])")
+    .evaluateAll((nodes) => nodes.filter((node) => node.getBoundingClientRect().height < 44).map((node) => node.id));
+  expect(small).toEqual([]);
+});

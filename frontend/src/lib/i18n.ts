@@ -1897,6 +1897,39 @@ export interface ProtocolStrings {
   routeSubcutaneous: string;
   routeIntramuscular: string;
   routeOther: string;
+  fieldWhen: string;
+  whenNone: string;
+  whenDaily: string;
+  whenWeekdays: string;
+  whenInterval: string;
+  whenNeeded: string;
+  fieldTimes: string;
+  fieldWeekdays: string;
+  fieldEvery: string;
+  fieldFirstDay: string;
+  fieldSubstance: string;
+  substanceNone: string;
+  substanceHint: string;
+  substanceSaved: string;
+  substancesEmpty: string;
+  substancesFailed: string;
+  substancesRetry: string;
+  fieldPhase: string;
+  phaseNone: string;
+  phaseInitiation: string;
+  phaseTitration: string;
+  phaseMaintenance: string;
+  phaseHint: string;
+  planningPublic: string;
+  fieldRepeat: string;
+  repeatHint: string;
+  fieldOptionalTest: string;
+  needFirstDay: string;
+  needWeekday: string;
+  needInterval: string;
+  needFirstDayFirst: string;
+  /** Monday first, as ISO weekdays 1 to 7. */
+  weekdayNames: string[];
 }
 
 const protocolEn: ProtocolStrings = {
@@ -2087,6 +2120,38 @@ const protocolEn: ProtocolStrings = {
   routeSubcutaneous: "subcutaneous",
   routeIntramuscular: "intramuscular",
   routeOther: "other",
+  fieldWhen: "When do you take it?",
+  whenNone: "No schedule to tick off",
+  whenDaily: "Every day",
+  whenWeekdays: "On some days of the week",
+  whenInterval: "Every few days",
+  whenNeeded: "Only when I need it",
+  fieldTimes: "Times a day",
+  fieldWeekdays: "Days of the week",
+  fieldEvery: "Every n days",
+  fieldFirstDay: "First day",
+  fieldSubstance: "Which substance is it?",
+  substanceNone: "Not linked",
+  substanceHint: "Linking lets the planner look for safety rules. We never guess from the name.",
+  substanceSaved: "Saved link (catalog number {id})",
+  substancesEmpty: "The catalog is empty, so nothing can be linked yet.",
+  substancesFailed: "We could not load the catalog. A link you already saved is kept.",
+  substancesRetry: "Try again",
+  fieldPhase: "Phase",
+  phaseNone: "Not declared",
+  phaseInitiation: "Starting",
+  phaseTitration: "Adjusting the dose",
+  phaseMaintenance: "Stable dose",
+  phaseHint: "Your safety tests can be closer together while you start or change a dose.",
+  planningPublic: "Everybody can see a published protocol: what you take, when, since when and in which phase.",
+  fieldRepeat: "Repeat every n days (optional)",
+  repeatHint: "Your own choice. We do not suggest a number.",
+  fieldOptionalTest: "Optional test",
+  needFirstDay: "Choose the first day.",
+  needWeekday: "Choose at least one day of the week.",
+  needInterval: "Give a whole number of days, 1 to 366.",
+  needFirstDayFirst: "Please choose the first day of intervention {n} in the form above and save it first.",
+  weekdayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
 };
 
 export const protocolStrings: Record<Locale, ProtocolStrings> = {

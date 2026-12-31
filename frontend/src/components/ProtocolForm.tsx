@@ -6,11 +6,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ALERT, button, Field, input, problemText } from "@/components/ProtocolField";
+import { InterventionPlanning, MeasurePlanning, type SubstanceList } from "@/components/ProtocolPlanning";
+import { useLoaded } from "@/components/ProtocolBits";
 import type { ProtocolStrings } from "@/lib/i18n";
 import {
   emptyCycle,
   emptyIntervention,
   emptyMeasure,
+  isInline,
   problemOf,
   PURPOSES,
   ROUTES,
@@ -22,10 +26,7 @@ import {
 } from "@/lib/protocol-form";
 import { ASKED } from "@/components/ProtocolReasonAck";
 import type { Acted } from "@/lib/protocols";
-
-const input = "w-full min-h-11 rounded border p-2";
-const button = "min-h-11 rounded border px-4 py-2 font-medium";
-const ALERT = "pb-alert";
+import { fetchSubstances } from "@/lib/substances";
 
 /** The words for a refused or failed save; a 400 is the API's own message. */
 export function saveProblem(res: Acted<unknown>, t: ProtocolStrings): string {
@@ -34,50 +35,6 @@ export function saveProblem(res: Acted<unknown>, t: ProtocolStrings): string {
   if (res.status === 401 || res.status === 403) return t.actionSignIn;
   if (res.status === 404) return t.protocolGone;
   return t.saveFailed;
-}
-
-function problemText(p: Problem, t: ProtocolStrings): string {
-  const words = {
-    title: t.needTitle,
-    name: t.needName,
-    source: t.needSource,
-    provenance: t.needProvenance,
-    loinc: t.needLoinc,
-    cycleLabel: t.needCycleLabel,
-    days: t.needDays,
-  };
-  return words[p.code];
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  invalid,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  invalid: boolean;
-  /** Receives the props that tie the control to its hint and to the alert. */
-  children: (props: { id: string; "aria-describedby"?: string; "aria-invalid": boolean }) => ReactNode;
-}) {
-  const hintId = `${id}-hint`;
-  const describedBy = [hint ? hintId : "", invalid ? ALERT : ""].filter(Boolean).join(" ");
-  return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block font-medium">
-        {label}
-      </label>
-      {hint && (
-        <p id={hintId} className="text-sm">
-          {hint}
-        </p>
-      )}
-      {children({ id, "aria-describedby": describedBy || undefined, "aria-invalid": invalid })}
-    </div>
-  );
 }
 
 const fill = (template: string, n: number): string => template.replace("{n}", String(n + 1));
@@ -97,7 +54,15 @@ interface RowProps<T> {
   remove: () => void;
 }
 
-function InterventionRow({ n, row, t, problem, change, remove }: RowProps<InterventionForm>) {
+function InterventionRow({
+  n,
+  row,
+  t,
+  problem,
+  change,
+  remove,
+  substances,
+}: RowProps<InterventionForm> & { substances: SubstanceList }) {
   const id = (name: string) => `pb-iv-${n}-${name}`;
   const bad = (name: string) => problem?.field === id(name);
   const text = (name: "amount" | "unit" | "schedule" | "formulation") =>
@@ -133,6 +98,7 @@ function InterventionRow({ n, row, t, problem, change, remove }: RowProps<Interv
       <Field id={id("schedule")} label={t.colSchedule} invalid={false}>
         {text("schedule")}
       </Field>
+      <InterventionPlanning n={n} row={row} t={t} problem={problem} change={change} substances={substances} />
       <Field id={id("basis")} label={t.fieldBasis} invalid={false}>
         {(props) => (
           <select
@@ -225,6 +191,7 @@ function MeasureRow({ n, row, t, problem, change, remove }: RowProps<MeasureForm
           </select>
         )}
       </Field>
+      <MeasurePlanning n={n} row={row} t={t} problem={problem} change={change} />
       <button type="button" onClick={remove} className={button}>
         {fill(t.removeMeasure, n)}
       </button>
@@ -314,6 +281,8 @@ interface Props {
   Heading: "h2" | "h3";
   /** The form as last saved: "not chosen" is offered only while its level is empty. Defaults to `start`. */
   baseline?: FormState;
+  /** True when a save makes a version: an interval then needs its first day. */
+  needsFirstDay?: boolean;
   /** Extra checks run after the form's own; a refusal says what to show and which field to focus. */
   check?: () => { text: string; field: string } | null;
   /** Called after each edit of the form; true when it dropped a captured acknowledgment, so the sentence asking for it goes too. */
@@ -322,13 +291,20 @@ interface Props {
   children?: ReactNode;
 }
 
-export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix, Heading, baseline, check, onEdit, children }: Props) {
+export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix, Heading, baseline, needsFirstDay = false, check, onEdit, children }: Props) {
   const [form, setForm] = useState<FormState>(start);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const alert = useRef<HTMLParagraphElement | null>(null);
-  const set = (patch: Partial<FormState>) => setForm((now) => ({ ...now, ...patch }));
+  const set = (patch: Partial<FormState>) => {
+    setForm((now) => ({ ...now, ...patch }));
+    // Words beside a field go with the first edit: a row removed above would leave them on another row.
+    setProblem((now) => (now && isInline(now) ? null : now));
+  };
+  const [attempt, setAttempt] = useState(0);
+  const catalog = useLoaded(form.interventions.length > 0 ? String(attempt) : null, fetchSubstances);
+  const substances: SubstanceList = { ...catalog, retry: () => setAttempt((now) => now + 1) };
 
   useEffect(() => {
     // The sentence tells the user to read a statement and tick a box that are now gone.
@@ -339,10 +315,10 @@ export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = problemOf(form);
+    const found = problemOf(form, needsFirstDay);
     setProblem(found);
     if (found) {
-      setError(problemText(found, t));
+      setError(isInline(found) ? "" : problemText(found, t));
       document.getElementById(found.field)?.focus();
       return;
     }
@@ -410,6 +386,7 @@ export function ProtocolForm({ start, t, submitLabel, onSubmit, status, idPrefix
             row={row}
             t={t}
             problem={problem}
+            substances={substances}
             change={(patch) => set({ interventions: replaceAt(form.interventions, n, patch) })}
             remove={() => {
               set({ interventions: without(form.interventions, n) });

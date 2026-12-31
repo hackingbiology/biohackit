@@ -1,5 +1,5 @@
 {
-  "description": "Owner protocol answers for /protocols /protocols/9 and /protocols/9/diff, so the mobile gate renders the list, the intervention table and the version table instead of the signed-out message. Placeholder values only, same shape as openspec/contracts/m03/api.json: the names, doses and units are not real.",
+  "description": "Owner protocol answers for /protocols /protocols/9 and /protocols/9/diff, so the mobile gate renders the list, the intervention table and the version table instead of the signed-out message. The two interventions and the measure hold planning keys, so the gate also renders the weekday and interval fields. Placeholder values only, same shape as openspec/contracts/m03/api.json: the names, doses and units are not real.",
   "responses": [
     {
       "pathname": "/api/protocols/",
@@ -44,11 +44,47 @@
             "provenance": "",
             "provenance_source": "",
             "route": "oral",
-            "formulation": ""
+            "formulation": "",
+            "cadence": {
+              "mode": "days_of_week",
+              "times_per_day": 2,
+              "days_of_week": [
+                1,
+                4
+              ],
+              "interval_days": null
+            },
+            "substance_id": 1,
+            "phase": "titration"
+          },
+          {
+            "name": "Placeholder substance B",
+            "amount": "1.5",
+            "unit": "xa",
+            "schedule": "placeholder schedule text",
+            "basis": "absolute",
+            "provenance": "",
+            "provenance_source": "",
+            "route": "oral",
+            "formulation": "",
+            "cadence": {
+              "mode": "interval",
+              "times_per_day": 1,
+              "days_of_week": null,
+              "interval_days": 2
+            },
+            "cadence_start": "2026-01-02"
           }
         ],
         "cycles": [],
-        "measures": [],
+        "measures": [
+          {
+            "loinc_code": "0000-A",
+            "purpose": "safety",
+            "interval_days": 30,
+            "optional": true
+          }
+        ],
         "goals": [],
         "latest_version": 2,
         "published": true,
@@ -116,6 +152,21 @@
           }
         ]
       }
+    },
+    {
+      "pathname": "/api/substances/",
+      "status": 200,
+      "body": [
+        {
+          "id": 1,
+          "name": "Placeholder substance A",
+          "substance_class": "",
+          "class_source": "",
+          "class_fetched_on": null,
+          "codes": [],
+          "catalog_entries": []
+        }
+      ]
     }
   ]
 }

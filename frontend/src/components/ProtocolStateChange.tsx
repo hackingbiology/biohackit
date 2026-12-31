@@ -36,6 +36,10 @@ function mayNeedAck(p: Protocol, target: State): boolean {
   return target === "active" && (p.level === "research" || p.interventions.some((i) => i.provenance === "animal-derived"));
 }
 
+/** The place of the first intervention by interval without a first day, or -1: only a draft may lack it. */
+const lacksFirstDay = (p: Protocol): number =>
+  p.interventions.findIndex((i) => i.cadence?.mode === "interval" && !i.cadence_start);
+
 export function ProtocolStateChange({ protocol, t, onSaved }: Props) {
   const options = NEXT[protocol.state];
   const [chosen, setChosen] = useState<State | "">("");
@@ -67,6 +71,11 @@ export function ProtocolStateChange({ protocol, t, onSaved }: Props) {
     setStatus("");
     if (protocol.state === "draft" && protocol.level === "") {
       refuse(t.needLevelFirst);
+      return;
+    }
+    const dayless = lacksFirstDay(protocol);
+    if (dayless >= 0) {
+      refuse(t.needFirstDayFirst.replace("{n}", String(dayless + 1)));
       return;
     }
     const missing = ra.check(t.reasonRequired, "state-reason");

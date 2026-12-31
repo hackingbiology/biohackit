@@ -37,6 +37,8 @@ beforeEach(() => {
 });
 
 const t = protocolStrings.en;
+/** What was sent to be saved; the form also reads the substance catalog. */
+const writes = () => sent.filter((s) => s.method !== "GET");
 
 // Placeholder values: none of these names, units or codes is real.
 const draft = (extra: Partial<Protocol> = {}): Protocol => ({
@@ -106,10 +108,10 @@ test("a create with an empty title sends nothing, then POSTs the amount as typed
   await user.click(screen.getByRole("button", { name: t.createButton }));
 
   await waitFor(() => expect(open).toHaveBeenCalledWith("/protocols/12"));
-  expect(sent).toHaveLength(1);
-  expect(sent[0].method).toBe("POST");
-  expect(sent[0].path).toBe("/api/protocols/");
-  expect(sent[0].body).toEqual({
+  expect(writes()).toHaveLength(1);
+  expect(writes()[0].method).toBe("POST");
+  expect(writes()[0].path).toBe("/api/protocols/");
+  expect(writes()[0].body).toEqual({
     title: "My draft",
     level: "research",
     interventions: [
@@ -125,7 +127,7 @@ test("a create with an empty title sends nothing, then POSTs the amount as typed
     measures: [{ loinc_code: "0000-0", purpose: "efficacy" }],
     cycles: [{ label: "cycle A", on_days: 5, off_days: 2 }],
   });
-  expect(typeof (sent[0].body?.interventions as { amount: unknown }[])[0].amount).toBe("string");
+  expect(typeof (writes()[0].body?.interventions as { amount: unknown }[])[0].amount).toBe("string");
 }, 30000);
 
 const ENTRY = "GET /api/catalog/entries/placeholder-a/";
@@ -145,13 +147,13 @@ test("?entry= fills in the name of the entry and nothing else, and saves nothing
     expect(within(rows[0]).getByLabelText(label)).toHaveValue("");
   }
   expect(screen.getByLabelText(t.fieldTitle)).toHaveValue("");
-  expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual([ENTRY]);
+  expect(sent.map((s) => `${s.method} ${s.path}`)).toEqual([ENTRY, "GET /api/substances/"]);
 
   replies["POST /api/protocols/"] = { status: 201, body: draft({ id: 12 }) };
   await user.type(screen.getByLabelText(t.fieldTitle), "My draft");
   await user.click(screen.getByRole("button", { name: t.createButton }));
   await waitFor(() => expect(open).toHaveBeenCalledWith("/protocols/12"));
-  expect(sent[1].body).toEqual({
+  expect(writes()[0].body).toEqual({
     title: "My draft",
     interventions: [{ name: "Placeholder A", amount: "", unit: "", schedule: "", basis: "absolute" }],
   });
@@ -180,7 +182,7 @@ test("a provenance without a source sends nothing and links the message to the s
   expect(screen.getByRole("alert")).toHaveTextContent(t.needSource);
   expect(source).toHaveFocus();
   expect(source).toHaveAttribute("aria-describedby", expect.stringContaining("pb-alert"));
-  expect(sent).toEqual([]);
+  expect(writes()).toEqual([]);
 });
 
 // scenario: protocols::a-new-draft-is-created-from-the-builder

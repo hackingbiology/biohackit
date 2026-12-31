@@ -1419,3 +1419,14 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3627** · `awaiting_resolution()` gives only the identity of a rule. MVP 1 design 3 adds its `review_text`, which the page shows (M05 6.6). Default taken: **only the identity in this part, as for the other reviewed tables; b3 part 2, the first to read contested rules, adds the text of the review**.
 
 **Q3628** · What does "not blank" mean for the database, and must the older reviewed tables (ranges, conversions, thresholds) follow? Default taken: **in the tables of the planner, a text made only of spaces, tabs or line breaks is refused, also for the name of who resolved a contested row, and the SHA-256 has 64 characters. The older tables keep their constraints: the check of the seed file already refuses those rows**.
+## M05 a3: planning fields of the protocol form (2026-12-31)
+
+**Q3572** · When does the form ask for the first day of "Every few days"? Design 2 lets a draft lack it; design 6.1 only gives the words. Default taken: **a draft is saved without it (a copied protocol arrives like that); an edit of a started protocol is refused beside the field; "Change the state" on such a draft sends nothing and names the intervention that needs its first day**.
+
+**Q3573** · Which schedules show "Times a day"? Design 6.1 can be read as "Every day" only. Default taken: **all three typed schedules, as the API stores it and as therapies and exercise do; otherwise a stored "twice on Mondays" could not be seen or changed**.
+
+**Q3574** · What stands in "Times a day" at first? Default taken: **1, which is what the API stores when nothing is said, as in the exercise and therapy forms. It is not a suggestion of a dose; the number of days and the repeat of a test start empty**. A value the API refuses (for example 25) shows the API's own message, because design 6.1 has no words for it.
+
+**Q3575** · The API accepts a first day with "Every day" and weekdays too, but the form shows the field with "Every few days" only. Default taken: **such a stored day is kept unchanged until the person picks another schedule, and is not shown**.
+
+**Q3576** · Words that design 6.1 does not give. Default taken: **"Days of the week" for the group of days; "Saved link (catalog number ‹id›)" for a link whose name is not in the list; "We could not load the catalog. A link you already saved is kept." with "Try again"**.

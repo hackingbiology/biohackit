@@ -63,6 +63,7 @@ export function ProtocolVersionedEdit({ protocol, t, onSaved }: Props) {
       <ProtocolForm
         start={start}
         baseline={saved}
+        needsFirstDay
         t={t}
         submitLabel={t.saveVersionButton}
         onSubmit={save}

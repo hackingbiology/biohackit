@@ -8,11 +8,15 @@
 // The browser session cookie plus the X-CSRFToken header authenticate every call.
 
 import { csrfToken } from "@/lib/allauth";
+import type { Cadence } from "@/lib/exercise";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 export type Level = "" | "medical" | "research";
 export type Origin = "curated" | "community";
+
+/** As the owner declares it, never inferred. */
+export type Phase = "initiation" | "titration" | "maintenance";
 
 export interface Intervention {
   name: string;
@@ -27,6 +31,13 @@ export interface Intervention {
   provenance_source: string;
   route: string;
   formulation: string;
+  // The planning keys (docs/api-protocols.md) are in the answer only when set.
+  cadence?: Cadence;
+  /** The first day, YYYY-MM-DD; only together with `cadence`. */
+  cadence_start?: string;
+  as_needed?: boolean;
+  substance_id?: number;
+  phase?: Phase;
 }
 
 export interface Cycle {
@@ -38,6 +49,9 @@ export interface Cycle {
 export interface Measure {
   loinc_code: string;
   purpose: "efficacy" | "safety" | "baseline";
+  /** The owner's own choice of how often to repeat the test; in the answer only when set. */
+  interval_days?: number;
+  optional?: boolean;
 }
 
 export interface Protocol {
