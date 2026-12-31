@@ -265,4 +265,4 @@ Le istruzioni si possono provare **oggi**, senza server: l'AI fa l'intervista e 
 - [ ] c16 Controllo automatico del formato `biohackit-draft/1`: schema pubblico ed esempi inventati. Con c3
 - [ ] c17 Promemoria dal piano: e-mail o calendario, solo su richiesta. Dopo il piano
 - [ ] c18 Lettura dentro il sito con l'AI pagata dalla persona, prima OpenRouter: chiave solo nel browser, consenso, tetto di spesa, stesse bozze ([analisi, sezione 9](ai-chat-analysis.md)). **Si decide dopo la prova #718**
-- [ ] c19 Lettura dentro il sito con l'AI del progetto, «finché c'è credito»: limiti per mese e per persona, consenso, foto cancellate, stesse bozze ([analisi, sezione 10](ai-chat-analysis.md)). **Prima di c18.** Resta spenta finché manca il limite di Fabio e il parere legale
+- [ ] c19 Lettura dentro il sito con l'AI del progetto, «finché c'è credito»: limiti per mese e per persona, consenso, foto cancellate, stesse bozze ([analisi, sezione 10](ai-chat-analysis.md)). **Prima di c18.** Limite deciso da Fabio il 31/12/2026: **100 $ al mese**, imposto dal codice e dal fornitore. Fino al parere legale solo per Fabio e Michele
