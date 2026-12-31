@@ -150,8 +150,9 @@ Si costruisce per primo: prova le bozze senza bisogno di MCP, e copre tutte le A
 Ordine di costruzione. Sostituiscono i punti 4.1–4.8, 6.3, 7.1–7.3 e 8.1–8.3 di #714 e #715, che dicevano le stesse cose in più posti.
 
 - [x] c1 parte 1 Bozze: tabella, lettura del formato, controlli, voci del catalogo, correzione, scarto, scadenza ([design-drafts.md](../../openspec/changes/mvp1-first-release/design-drafts.md)). Usate anche dal PDF
-- [ ] c1 parte 2 Conferma di tutta la bozza o di una parte nei dati veri, doppioni con ciò che c'è già, annullamento entro 24 ore
-- [ ] c2 Pagina «Controlla e conferma» nel sito
+- [x] c1 parte 2a Referti: conferma di tutti i valori o solo di alcuni nei dati veri, doppioni con ciò che c'è già, annullamento entro 24 ore ([design-drafts.md](../../openspec/changes/mvp1-first-release/design-drafts.md), sezione 7)
+- [ ] c1 parte 2b Lo stesso per prodotti, assunzioni e dati di base. Dopo il design c1b
+- [ ] c2 Pagina «Controlla e conferma» nel sito, con la bozza di prova di una persona inventata (rimandata a qui perché `backend/demo` è in uso in un altro lavoro)
 - [ ] c3 Formato pubblico, testo guida, pagina «Incolla dalla tua AI»
 - [ ] c4 Prova tecnica: `mcp` dentro Django e accesso con allauth, con Claude vero su indirizzo https
 - [ ] c5 Strumenti di lettura, anche senza account per il catalogo

@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it drafts API",
     "version": "1",
-    "description": "Written before the code (MVP1 c1 part 1). Rules: openspec/changes/mvp1-first-release/design-drafts.md. The API sends codes, never sentences. A draft is not in the record of the person; confirming it is part 2. All text in a draft is untrusted data: show it as plain text."
+    "description": "Written before the code (MVP1 c1). Rules: openspec/changes/mvp1-first-release/design-drafts.md. The API sends codes, never sentences. A draft is not in the record of the person; only its person can confirm lab results from it. All text in a draft is untrusted data: show it as plain text."
   },
   "paths": {
     "/api/drafts/": {
@@ -252,6 +252,141 @@
           }
         }
       }
+    },
+    "/api/drafts/{draft_id}/confirm/": {
+      "post": {
+        "summary": "The person confirms chosen lab results into their record: all of the chosen ones, or nothing is stored.",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Confirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused, or a request body that is not JSON. Nothing was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Refused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LinesBlocked"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The draft cannot be confirmed as asked. Nothing was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Conflict"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AlreadyInRecord"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/drafts/confirmations/{confirmation_id}/undo/": {
+      "post": {
+        "summary": "Undo a confirmation within 24 hours. No request body.",
+        "parameters": [
+          {
+            "name": "confirmation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Undone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Undone"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Too late, or a result was changed. Nothing was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UndoRefused"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -277,7 +412,7 @@
         }
       },
       "NotFound": {
-        "description": "No such draft or line for this person; another person's gets the same answer.",
+        "description": "No such draft, line or confirmation for this person; another person's gets the same answer.",
         "content": {
           "application/json": {
             "schema": {
@@ -352,7 +487,10 @@
               "bad_date",
               "not_in_list",
               "not_yes_no",
-              "not_a_version"
+              "not_a_version",
+              "not_a_line",
+              "unknown_line",
+              "repeated_line"
             ]
           },
           "path": {
@@ -364,7 +502,7 @@
       },
       "Conflict": {
         "type": "object",
-        "description": "The draft cannot be corrected.",
+        "description": "The draft cannot be corrected or confirmed.",
         "x-mapping": "none",
         "required": [
           "code"
@@ -374,9 +512,10 @@
             "type": "string",
             "enum": [
               "expired",
-              "version_changed"
+              "version_changed",
+              "already_confirmed"
             ],
-            "description": "`version_changed`: read the draft again, then correct it."
+            "description": "`version_changed`: read the draft again first. `already_confirmed`: the line, or a result of this report line, is in the record; undo the confirmation to change it."
           }
         },
         "additionalProperties": false
@@ -693,7 +832,8 @@
           "substance",
           "biomarker",
           "warnings",
-          "corrected_at"
+          "corrected_at",
+          "confirmation"
         ],
         "properties": {
           "id": {
@@ -800,6 +940,17 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "confirmation": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LineConfirmation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: the line is not in the record."
           }
         },
         "additionalProperties": false
@@ -827,11 +978,11 @@
               "open",
               "expired"
             ],
-            "description": "An expired draft can be read and discarded, not corrected."
+            "description": "An expired draft can be read and discarded, not corrected or confirmed."
           },
           "version": {
             "type": "integer",
-            "description": "Grows by one at each correction."
+            "description": "Grows by one at each correction, confirmation and undo."
           },
           "created_at": {
             "type": "string",
@@ -876,11 +1027,11 @@
               "open",
               "expired"
             ],
-            "description": "An expired draft can be read and discarded, not corrected."
+            "description": "An expired draft can be read and discarded, not corrected or confirmed."
           },
           "version": {
             "type": "integer",
-            "description": "Grows by one at each correction."
+            "description": "Grows by one at each correction, confirmation and undo."
           },
           "created_at": {
             "type": "string",
@@ -910,6 +1061,367 @@
               "$ref": "#/components/schemas/Line"
             },
             "description": "In the order of the block; a parent comes before its children."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConfirmRequest": {
+        "type": "object",
+        "description": "What the person chose.",
+        "x-mapping": "none",
+        "required": [
+          "version",
+          "lines"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "The version the person has read."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Ids of the chosen lines of kind `lab_result`: at least one, each once."
+          },
+          "accept_duplicates": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Only when repeating a request answered with `already_in_record`: the ids among `lines` that the person wants to store anyway."
+          }
+        },
+        "additionalProperties": false
+      },
+      "LineConfirmation": {
+        "type": "object",
+        "description": "Where a confirmed line is in the record.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "confirmed_at",
+          "undo_until",
+          "lab_report",
+          "lab_result"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Id of the confirmation, for the undo."
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the person confirmed it."
+          },
+          "undo_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "24 hours after `confirmed_at`; from this moment it cannot be undone."
+          },
+          "lab_report": {
+            "type": "integer"
+          },
+          "lab_result": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Confirmation": {
+        "type": "object",
+        "description": "One confirmation.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "confirmed_at",
+          "undo_until",
+          "lab_reports"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "confirmed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the person confirmed it."
+          },
+          "undo_until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "24 hours after `confirmed_at`; from this moment it cannot be undone."
+          },
+          "lab_reports": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "The new reports, one for each drafted report with a chosen line; read them with /api/labs/reports/{id}/."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SameDay": {
+        "type": "object",
+        "description": "A result of the record with the same indicator and sample day, and another value or unit. It stops nothing.",
+        "x-mapping": "none",
+        "required": [
+          "line",
+          "lab_report",
+          "lab_result",
+          "value",
+          "unit",
+          "validation_state"
+        ],
+        "properties": {
+          "line": {
+            "type": "integer"
+          },
+          "lab_report": {
+            "type": "integer"
+          },
+          "lab_result": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "string",
+            "description": "The stored decimal, as text."
+          },
+          "unit": {
+            "type": "string"
+          },
+          "validation_state": {
+            "type": "string",
+            "enum": [
+              "entered",
+              "user_confirmed",
+              "source_verified",
+              "disputed",
+              "retracted"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Duplicate": {
+        "type": "object",
+        "description": "The same indicator, sample day, value and unit: already in the record, or on another chosen line.",
+        "x-mapping": "none",
+        "required": [
+          "line",
+          "lab_report",
+          "lab_result",
+          "validation_state",
+          "same_as_line"
+        ],
+        "properties": {
+          "line": {
+            "type": "integer"
+          },
+          "lab_report": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The report that holds it; null when it is on another chosen line."
+          },
+          "lab_result": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The result in the record; null when it is on another chosen line."
+          },
+          "validation_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "entered",
+              "user_confirmed",
+              "source_verified",
+              "disputed",
+              "retracted",
+              null
+            ]
+          },
+          "same_as_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The other chosen line; null when it is in the record."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Confirmed": {
+        "type": "object",
+        "description": "What was stored, and the draft after it.",
+        "x-mapping": "none",
+        "required": [
+          "confirmation",
+          "same_day",
+          "draft"
+        ],
+        "properties": {
+          "confirmation": {
+            "$ref": "#/components/schemas/Confirmation"
+          },
+          "same_day": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SameDay"
+            }
+          },
+          "draft": {
+            "$ref": "#/components/schemas/Draft"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AlreadyInRecord": {
+        "type": "object",
+        "description": "Ask the person. To store a line anyway, repeat the request with its id in `accept_duplicates`.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "duplicates",
+          "same_day"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "already_in_record"
+            ]
+          },
+          "duplicates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Duplicate"
+            }
+          },
+          "same_day": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SameDay"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "BlockedLine": {
+        "type": "object",
+        "description": "Why a chosen line cannot be stored. A line can appear more than once.",
+        "x-mapping": "none",
+        "required": [
+          "line",
+          "code",
+          "field"
+        ],
+        "properties": {
+          "line": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "not_a_lab_result",
+              "name_missing",
+              "name_not_matched",
+              "value_missing",
+              "value_unreadable",
+              "value_not_plain",
+              "unit_missing",
+              "date_missing",
+              "date_not_full",
+              "refused_by_record"
+            ]
+          },
+          "field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The field to look at; `sample_date` is on the parent of the line. null: the whole line."
+          }
+        },
+        "additionalProperties": false
+      },
+      "LinesBlocked": {
+        "type": "object",
+        "description": "Some chosen lines cannot be stored, so none was.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "lines"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "lines_blocked"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedLine"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Undone": {
+        "type": "object",
+        "description": "What was removed, and the draft with its lines open again.",
+        "x-mapping": "none",
+        "required": [
+          "lab_reports",
+          "draft"
+        ],
+        "properties": {
+          "lab_reports": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Ids of the removed reports; empty if they were already deleted."
+          },
+          "draft": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Draft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null: the draft was discarded or replaced."
+          }
+        },
+        "additionalProperties": false
+      },
+      "UndoRefused": {
+        "type": "object",
+        "description": "The confirmation stays.",
+        "x-mapping": "none",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "undo_expired",
+              "changed_since"
+            ],
+            "description": "`changed_since`: a result of the confirmation is no longer as it was confirmed."
           }
         },
         "additionalProperties": false

@@ -1,11 +1,11 @@
-# MVP 1 design — drafts (c1 part 1)
+# MVP 1 design — drafts (c1)
 
 Taken from `docs/review/ai-chat-design.md`, sections 5, 6, 9, 10 and 12. What that page does not decide is a question with its default (Q2897 to Q2911, Q3197, Q3198). Requirements: `specs/agent-access/spec.md`. Contract: `openspec/contracts/drafts/api.json`.
 
 ## 1. What part 1 does
 A signed-in person sends one `biohackit-draft/1` block (`skills/biohackit/SKILL.md`). It is checked, matched to the catalog and kept apart. The person can read it, correct a line, or discard it. The paste page (c3), the own AI (c7), PDF and photos use the same service, `backend/drafts/services.py`.
 
-**Part 2** does the rest of c1: confirming all or some lines into real records, the question on a report or product that is already there, the checks for impossible values that need the record, and the 24-hour undo. Until then nothing leaves a draft.
+**Part 2** lets the person move lines into the record. Part 2a, for lab results, is in section 7. Part 2b (products, intakes, profile) waits for c1b: until then those lines do not leave the draft.
 
 ## 2. Two tables
 | Table | Holds |
@@ -49,8 +49,59 @@ A warning never stops a draft. A match is not a judgement on the product.
 - Each correction names the version it was made on; an old one gets `409`. It adds one to the version.
 - A correction runs the same checks and the matching again. If it changes the value or its unit, the origin becomes `told`; an unreadable value stays unreadable until the person writes it (Q2907).
 - After 7 days the state is `expired`: the draft can be read and discarded, not corrected. The same block sent again takes its place.
-- Discarding deletes the rows (Q2908).
+- Discarding deletes the rows (Q2908). What was confirmed from the draft stays in the record (section 7.5).
 - A person has at most 20 drafts, open and expired together, because expired ones are kept (Q3197). One more gets `409` `too_many_drafts` until the person discards one; the same block sent again needs no new room. The list reads the two numbers stored on the draft, never its lines.
 
 ## 6. Safety
 Every text is data: it is stored, compared with `=` and returned as JSON, never run, formatted into a query or sent to an AI. The draft is not part of the plan, of sharing or of any public answer. The rate limit is per person. No value is written to a log.
+
+## 7. Part 2a: confirming lab results
+Taken from sections 5 and 6 of `docs/review/ai-chat-design.md`. What that page leaves open is a question with its default (Q3397 to Q3413).
+
+### 7.1 The request
+`POST /api/drafts/<id>/confirm/` with `version`, `lines` (the id of each chosen result; "all" is all the ids, so nothing is confirmed unseen, Q3397) and, only when repeating a request, `accept_duplicates`. It is one transaction, one at a time for each person. The draft goes to its next version.
+
+Each drafted report with at least one chosen line becomes **one new** `LabReport`: origin `import`, import name `biohackit-draft/1`, laboratory as sent. Confirming the other lines later makes another report (Q3398), so that an undo never touches an earlier confirmation. Results go through `core.views._create_result`, as typed and CSV results do, with the state `user_confirmed` (Q3399). No table of `core` changes.
+
+### 7.2 What blocks
+Every problem found on the chosen lines is named, and nothing is stored.
+
+| Code | When |
+|---|---|
+| `not_a_lab_result` | the line is a report, a product, an ingredient or a profile |
+| `name_missing`, `name_not_matched`, `value_missing`, `value_unreadable`, `unit_missing` | as in the warnings of section 4 |
+| `value_not_plain` | not digits with at most one point and a minus in front: `<0.10`, `1,50`, `1e3` (Q3400) |
+| `date_missing`, `date_not_full` | the report has no date of the sample, or only its month |
+| `refused_by_record` | the save rules of a result say no: too many decimals, or an indicator that needs a method |
+
+`unit_unknown` does not block: the record keeps such a unit as written and does not convert it (Q3401). The match is the one shown to the person; it is not made again (Q3402).
+
+### 7.3 Dates
+A full day is stored at 12:00 UTC (Q3403), because the record holds a moment and the report states a day. The receipt keeps the text as sent. No day is guessed: a missing or month-only date is corrected first, on the line of the report. A day in the future is not blocked, as for typed results (Q3404).
+
+### 7.4 Already there
+| Found | What happens |
+|---|---|
+| same indicator, day, value and unit in the record, or on another chosen line | `409` `already_in_record`; stored only if the line is in `accept_duplicates` |
+| same indicator and day, other value or unit | shown in `same_day`, never blocks |
+
+Values are compared as numbers (`4.5` is `4.50`), units as text, days in UTC. A get-based result has no moment, so its entry date is used. A result without any date is not compared (Q3405). Disputed and retracted results count too, and their state is shown (Q3406).
+
+### 7.5 The receipt and the undo
+Two tables of `drafts`: `Confirmation` (owner, draft, time, end of the undo) and `Receipt` (confirmation, draft line, result, origin, date and values as confirmed, with the range printed on the report). The record has no place yet for the printed range or for the origin: the receipt keeps them (Q3407).
+
+A confirmed line shows its `confirmation`. It cannot be corrected or confirmed again, and the report line above it cannot be corrected: `409` `already_confirmed`.
+
+`POST /api/drafts/confirmations/<id>/undo/`, before 24 hours have passed, deletes the reports of that confirmation and the receipts, and opens the lines again.
+
+| Case | Default |
+|---|---|
+| 24 hours or more | `409` `undo_expired` |
+| undone twice | `404`: the receipt is gone, because nothing is kept of what the person took back (Q3408) |
+| draft discarded, or replaced after its expiry | the record stays; the undo still works, with no draft to open (Q3409) |
+| draft expired, undo still open | the undo works; the lines are open in an expired draft, so they are read-only |
+| report deleted elsewhere | its receipts go with it and its lines are open again; the undo removes what is left (Q3410) |
+| a result changed since, for example disputed or retracted | `409` `changed_since`, nothing is removed; the whole report can still be deleted with `DELETE /api/labs/reports/<id>/` (Q3411) |
+| account erased | confirmations and receipts go with it |
+
+A draft whose lines are all confirmed still takes room among the 20 until it is discarded (Q3412). The demo draft of a persona comes with the page c2 (Q3413).

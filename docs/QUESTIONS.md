@@ -1221,6 +1221,44 @@ Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, where `docs/rev
 
 **Q3198** · How many lines can a whole block have? With 50 items in each list, a block within the size limit could still make about 2,500 lines. Default taken: **500: a parameter of the code (`MAX_LINES`), not a cited limit; over it the block is refused, never cut**. To be compared with real blocks in c13, with Q2899.
 
+## MVP1 c1 part 2a: confirming lab results (2026-12-31)
+
+Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, section 7.
+
+**Q3397** · How does the person confirm everything? Default taken: **the request names each chosen line, also when they are all; there is no "confirm all" that could take a line nobody has seen**.
+
+**Q3398** · Lines of the same drafted report are confirmed at two moments. One report or two? Default taken: **two: each confirmation makes its own report, so that its undo removes only what it created**.
+
+**Q3399** · Which state do confirmed results have? A CSV import uses `user_confirmed`, a typed result starts as `entered`. Default taken: **`user_confirmed`, because the person chose each line**.
+
+**Q3400** · Which values are "plain"? `1.500` can be one and a half or, on an Italian report, one thousand five hundred. Default taken: **digits, at most one point, a minus in front; `1.500` is read as 1.5, as in typed results, and nothing is guessed from the size**. Should the review page (c2) ask about a point followed by three digits?
+
+**Q3401** · Does a unit that the site does not know block a confirmation? Default taken: **no: the record already keeps such units as written, without converting them; the warning stays on the line**.
+
+**Q3402** · The catalog can change between the draft and its confirmation. Is the name matched again? Default taken: **no: the person confirms the match they were shown; correcting the line matches it again**.
+
+**Q3403** · The record holds a moment, the draft a day. Which hour? Default taken: **12:00 UTC, with the date as sent on the receipt. In zones 12 hours or more ahead of UTC the local date shown can be the next day**. Should the record get a field for a day without an hour?
+
+**Q3404** · A sample date in the future? Default taken: **not blocked, as in typed results and CSV**. Should all three refuse it together, in the rules of the record?
+
+**Q3405** · When is a result "already in the record"? Default taken: **same person, indicator, UTC day, value as a number and unit as text; the entry date is used for get-based results; a result without a date is not compared; the same value written with another unit is shown, not blocked. Two equal lines chosen together are asked about too**.
+
+**Q3406** · Do disputed and retracted results count as already there? Default taken: **yes, with their state shown, so that a value the person withdrew does not come back unnoticed**.
+
+**Q3407** · The record has no field for the range printed on the report, nor for the origin (read or told). Where do they stay? Default taken: **on the receipt, also after the draft is discarded; showing the printed range beside the result comes with task 1.4**.
+
+**Q3408** · Is a trace kept of a confirmation that was undone? Default taken: **no: its receipts are deleted, and a second undo answers "not found"**.
+
+**Q3409** · What happens to confirmed results when their draft is discarded? Default taken: **they stay in the record and can still be undone; there is no line to open again**.
+
+**Q3410** · The person deletes the report elsewhere and the draft is still there. Default taken: **its lines are open again, because "confirmed" means "in the record"; an undo removes what is left of the confirmation, if anything**.
+
+**Q3411** · A result was disputed or retracted after the confirmation. Can the confirmation be undone? Default taken: **no, `409` and nothing is removed: the undo would erase a later choice; the whole report can still be deleted with the route of the lab reports**.
+
+**Q3412** · Does a draft that is fully confirmed take room among the 20? Default taken: **yes, until the person discards it, because its lines serve the undo**. Should it go by itself when the 24 hours end?
+
+**Q3413** · When does a demo persona get a draft to try? Default taken: **with the page c2, because `backend/demo` is in use by another task now**.
+
 ## E01 t9 entry page (2026-12-30)
 
 **Q2795** · What does "Add to a protocol" put in the draft? An intervention holds a free-text name and no link to a substance. Default taken: **only the name is prefilled, the intervention holds no substance link; amount, unit and schedule stay empty and nothing is saved until the person submits**. The catalog link of an intervention is planned in M05 (`openspec/changes/m05-daily-log-measurement-planning/proposal.md`).

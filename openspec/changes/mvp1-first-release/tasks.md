@@ -42,8 +42,9 @@ Scenarios of this stage belong to `terminology-reference-data`.
 ## Stage 3 — Own AI (#715, section D; after 2.3)
 - [ ] 4.1 MCP entry point with the reading tools. After c1d
 - [x] 4.2a Drafts, part 1 (c1 part 1 of `docs/review/ai-chat-design.md`): contract, table, strict parser, matching, warnings, correction, discard, expiry (`design-drafts.md`). Scenarios of `agent-access`: `a-draft-is-kept-apart-from-the-record`, `an-unreadable-value-stays-empty`, `a-missing-unit-is-named-not-guessed`, `the-same-draft-sent-twice-is-one-draft`, `an-expired-draft-cannot-be-used`, `a-draft-of-another-person-is-not-found`, `text-in-a-draft-is-never-an-instruction`, `a-person-has-a-limited-number-of-drafts`. AI entry: the format in `skills/biohackit/SKILL.md` is unchanged; a test parses its example
-- [ ] 4.2b Drafts, part 2 (c1 part 2): confirming all or some lines into the record, duplicates of what is already there, undo within 24 hours. Its scenarios and design come first
-- [ ] 4.2 Proposing tools and the page that confirms the drafts. After c1d and 4.2b
+- [x] 4.2b1 Drafts, part 2a: lab results confirmed into the record, all or some, duplicates of what is already there, undo within 24 hours (`design-drafts.md` section 7). Scenarios of `agent-access`: `confirmed-results-enter-the-record`, `only-the-chosen-lines-are-confirmed`, `a-line-that-cannot-be-stored-is-named-and-nothing-is-stored`, `a-result-already-in-the-record-is-asked-about`, `a-confirmation-is-undone-within-24-hours`, `a-draft-is-confirmed-only-by-its-person`. AI entry: not affected
+- [ ] 4.2b2 Drafts, part 2b: the same for products, intakes and profile. After c1b. Its scenarios and design come first
+- [ ] 4.2 Proposing tools and the page that confirms the drafts. After c1d, 4.2b1 and 4.2b2. It brings the demo draft of a persona, left out of 4.2b1 because another lane is working in `backend/demo` (Q3413)
 - [ ] 4.3 Permission and its withdrawal, reading and proposing apart. After c1d. Scenario: `an-agent-sees-no-more-than-its-person`
 - [ ] 4.4 Skill file, tried with several AIs. After c1d
 - [ ] 4.5 Needs linked to the roadmap. After c1e

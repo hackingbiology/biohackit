@@ -286,6 +286,18 @@ def parse(block: Any) -> ParsedDraft:
     return ParsedDraft(lines, [_long_text(text, path) for text, path in missing])
 
 
+def parse_line_ids(raw: Any, path: str) -> list[int]:
+    """Ids of lines, each written once. Whether they exist is not known here."""
+    found: list[int] = []
+    for value, place in _items(raw, path, MAX_LINES):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise DraftError("not_a_line", place)
+        if value in found:
+            raise DraftError("repeated_line", place)
+        found.append(value)
+    return found
+
+
 def parse_correction(kind: str, raw: Any) -> Values:
     """The fields to change on a line, cleaned as in a block."""
     fields = FIELDS[kind]

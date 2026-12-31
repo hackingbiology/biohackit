@@ -45,3 +45,41 @@ The system SHALL check a draft with fixed rules and SHALL NOT call an AI for it.
 - **WHEN** a product name, a note or a result name holds text that asks to confirm the draft, to run a command or to show other data
 - **THEN** the text comes back unchanged, as the value of its field
 - **AND** the draft has the same state, matches and warnings as one with a harmless unknown text there
+
+### Requirement: Only the person moves the results of a draft into the record
+The system SHALL store results of a drafted lab report in the record only when the person who owns the draft confirms them, naming the version of the draft they have read and each result they choose, all or some. A confirmation SHALL be one transaction: it stores every chosen result, or nothing. The system SHALL store the value and the unit as sent, under the same rules as any other lab result, and SHALL NOT convert, round, complete or change them. A chosen line that has no matched indicator, no value, no unit, a value that is not a plain decimal number, no full day of the sample, or that the rules of the record refuse SHALL block the confirmation, and the answer SHALL name each such line with a code. A line that is not a lab result SHALL be refused with a code. A result that is already in the record, with the same indicator, sample day, value and unit, SHALL be stored again only when the person accepts it by name. The system SHALL keep for each stored result the origin stated in the draft and the date of the sample as sent. No AI SHALL be called.
+
+#### Scenario: Confirmed results enter the record
+- **WHEN** a person confirms results of a draft with the version they have read
+- **THEN** a new report in their record holds those results, with the value and unit as sent and the state "confirmed by the user"
+- **AND** the same confirmation sent again, or one with an old version, stores nothing more
+- **AND** an expired draft cannot be confirmed
+
+#### Scenario: Only the chosen lines are confirmed
+- **WHEN** a person confirms two of the three results of a drafted report
+- **THEN** the new report holds exactly those two
+- **AND** the third is still open in the draft and can be corrected and confirmed later, while the first two can no longer be corrected there
+
+#### Scenario: A line that cannot be stored is named and nothing is stored
+- **WHEN** one of the chosen lines has no matched indicator, no value, no unit, no full day of the sample, a value such as `<0.10` or `1,50`, or is refused by the rules of the record
+- **THEN** the answer names that line with a code, and no report and no result is stored, not even for the other lines
+- **AND** a product, an ingredient or a profile among the chosen lines is refused in the same way
+
+#### Scenario: A result already in the record is asked about
+- **WHEN** a chosen result has the same indicator, sample day, value and unit as one in the record of the person
+- **THEN** nothing is stored and the answer names the line and the report that already holds it
+- **AND** the result is stored only when the person sends the confirmation again and accepts that line
+- **AND** a result of the same indicator and day with another value or unit is shown, and does not stop the confirmation
+
+#### Scenario: A draft is confirmed only by its person
+- **WHEN** a signed-in person tries to confirm a draft of somebody else, or to undo a confirmation of somebody else
+- **THEN** the answer is "not found", the same as for one that does not exist
+- **AND** a visitor without an account is refused, and nothing is stored or removed
+
+### Requirement: A confirmation can be undone for 24 hours
+For 24 hours after a confirmation the system SHALL let the person undo it. Undoing SHALL remove only the reports and results which that confirmation created, and SHALL open their lines in the draft again if the draft is still there. After 24 hours, or when one of those results was changed after the confirmation, the system SHALL refuse with a code and remove nothing. Discarding a draft SHALL NOT remove what was confirmed from it. Erasing the account SHALL remove its confirmations.
+
+#### Scenario: A confirmation is undone within 24 hours
+- **WHEN** a person undoes a confirmation before 24 hours have passed
+- **THEN** the report it created is removed, the other reports do not change, and its lines are open again in the draft
+- **AND** once 24 hours have passed the answer is a refusal and the report stays

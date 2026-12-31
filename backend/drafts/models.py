@@ -2,10 +2,11 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Drafts prepared by the person's own AI (MVP1 c1 part 1, design-drafts.md).
+"""Drafts prepared by the person's own AI (MVP1 c1, design-drafts.md).
 
-A draft is kept apart: no other app reads these tables, and nothing here writes to a
-report, a product, a protocol or a profile. The rows go away with the account.
+A draft is kept apart: no other app reads these tables. Only a confirmation of the
+person (`confirm.py`) writes to the record, and its receipts say what it created. The
+rows go away with the account.
 """
 
 from datetime import datetime
@@ -97,3 +98,37 @@ class DraftLine(models.Model):
                 fields=["draft", "position"], name="draft_line_position_unique"
             ),
         ]
+
+
+class Confirmation(models.Model):
+    """One gesture of the person that moved lines into the record. It outlives its draft,
+    so that it can still be undone; undoing deletes it."""
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
+    )
+    draft = models.ForeignKey(
+        Draft, null=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    confirmed_at = models.DateTimeField()
+    undo_until = models.DateTimeField()
+
+
+class Receipt(models.Model):
+    """Which line became which result, and what the record has no field for. It goes away
+    with the result: a line without a receipt is open."""
+
+    confirmation = models.ForeignKey(
+        Confirmation, on_delete=models.CASCADE, related_name="receipts"
+    )
+    line = models.OneToOneField(
+        DraftLine, null=True, on_delete=models.SET_NULL, related_name="receipt"
+    )
+    result = models.OneToOneField(
+        "core.LabResult", on_delete=models.CASCADE, related_name="+"
+    )
+    origin = models.CharField(max_length=10, choices=Origin.choices)
+    # As sent: the record holds a moment, not a day.
+    sample_date = models.CharField(max_length=10)
+    # The values of the line as confirmed, with the range printed on the report.
+    values = models.JSONField()

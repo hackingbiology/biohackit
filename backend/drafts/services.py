@@ -2,8 +2,8 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Create, correct and discard a draft. Nothing here writes to the record of the person:
-confirming is part 2 of c1 (design-drafts.md, section 1)."""
+"""Create and correct a draft. Nothing here writes to the record of the person: only
+`confirm.py` does."""
 
 import hashlib
 import json
@@ -12,11 +12,11 @@ from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 
 from .checks import UNIT_OF, VALUE_FIELD, check_line
-from .models import Draft, DraftLine, LineKind, Origin
+from .models import Draft, DraftLine, LineKind, Origin, Receipt
 from .parsing import (
     DraftError,
     ParsedDraft,
@@ -32,12 +32,17 @@ MAX_DRAFTS = 20  # of one person, open and expired: a parameter of the code (Q31
 
 
 class DraftConflictError(Exception):
-    """The draft is expired or changed since the person read it, or there is no room
-    for a new one."""
+    """The state of the draft or of its confirmation does not allow the request, or
+    there is no room for a new draft; `code` says which."""
 
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
+
+
+def lock_person(owner_id: int) -> None:
+    """One change at a time for each person, until the transaction ends."""
+    get_user_model().objects.select_for_update().get(pk=owner_id)
 
 
 def _digest(parsed: ParsedDraft) -> str:
@@ -79,8 +84,7 @@ def create_draft(owner: Any, block: Any) -> tuple[Draft, bool]:
     digest = _digest(parsed)
     now = timezone.now()
     with transaction.atomic():
-        # One creation at a time for each person, so that the count below holds.
-        get_user_model().objects.select_for_update().get(pk=owner.pk)
+        lock_person(owner.pk)  # so that the count below holds
         drafts = Draft.objects.filter(owner=owner)
         drafts.filter(digest=digest, expires_at__lte=now).delete()
         same = drafts.filter(digest=digest).first()
@@ -114,7 +118,7 @@ def _origin_after(line: DraftLine, values: Values) -> str:
     return Origin.TOLD if changed else line.origin
 
 
-def _take_version(draft: Draft, version: Any) -> None:
+def take_version(draft: Draft, version: Any) -> None:
     """Move the draft to its next version, only from the one the person has read."""
     if isinstance(version, bool) or not isinstance(version, int):
         raise DraftError("not_a_version", "version")
@@ -133,7 +137,9 @@ def correct_line(draft: Draft, line: DraftLine, body: Any) -> None:
     found = read_object(body, "", {"version", "values"})
     changes = parse_correction(line.kind, found.get("values"))
     with transaction.atomic():
-        _take_version(draft, found.get("version"))
+        take_version(draft, found.get("version"))
+        if Receipt.objects.filter(Q(line=line) | Q(line__parent=line)).exists():
+            raise DraftConflictError("already_confirmed")
         line.refresh_from_db()
         values = {**line.values, **changes}
         line.origin = _origin_after(line, values)

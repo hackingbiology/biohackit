@@ -15,9 +15,27 @@ from rest_framework.response import Response  # type: ignore[import-untyped]  # 
 from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
 
-from . import services
-from .models import Draft, DraftLine
+from . import confirm, services
+from .models import Confirmation, Draft, DraftLine, Receipt
 from .parsing import DraftError, read_object
+
+
+def _confirmation_data(confirmation: Confirmation) -> dict[str, Any]:
+    return {
+        "id": confirmation.pk,
+        "confirmed_at": confirmation.confirmed_at.isoformat(),
+        "undo_until": confirmation.undo_until.isoformat(),
+    }
+
+
+def _receipt_data(receipt: Receipt | None) -> dict[str, Any] | None:
+    if receipt is None:
+        return None
+    return {
+        **_confirmation_data(receipt.confirmation),
+        "lab_report": receipt.result.report_id,
+        "lab_result": receipt.result_id,
+    }
 
 
 def _line_data(line: DraftLine) -> dict[str, Any]:
@@ -39,6 +57,7 @@ def _line_data(line: DraftLine) -> dict[str, Any]:
         ),
         "warnings": line.warnings,
         "corrected_at": line.corrected_at.isoformat() if line.corrected_at else None,
+        "confirmation": _receipt_data(getattr(line, "receipt", None)),
     }
 
 
@@ -55,7 +74,9 @@ def _summary_data(draft: Draft) -> dict[str, Any]:
 
 
 def _draft_data(draft: Draft) -> dict[str, Any]:
-    lines = list(draft.lines.select_related("substance", "biomarker"))
+    lines = draft.lines.select_related(
+        "substance", "biomarker", "receipt__confirmation", "receipt__result"
+    )
     return {
         **_summary_data(draft),
         "missing": draft.missing,
@@ -77,6 +98,16 @@ class _DraftBase(APIView):  # type: ignore[misc]  # base is Any: DRF untyped
             return Response(body, status=status.HTTP_400_BAD_REQUEST)
         if isinstance(exc, services.DraftConflictError):
             return Response({"code": exc.code}, status=status.HTTP_409_CONFLICT)
+        if isinstance(exc, confirm.LinesBlockedError):
+            blocked = {"code": "lines_blocked", "lines": exc.lines}
+            return Response(blocked, status=status.HTTP_400_BAD_REQUEST)
+        if isinstance(exc, confirm.AlreadyInRecordError):
+            there = {
+                "code": "already_in_record",
+                "duplicates": exc.duplicates,
+                "same_day": exc.same_day,
+            }
+            return Response(there, status=status.HTTP_409_CONFLICT)
         return super().handle_exception(exc)
 
 
@@ -109,3 +140,25 @@ class DraftLineView(_DraftBase):
         line = get_object_or_404(DraftLine, pk=line_id, draft=draft)
         services.correct_line(draft, line, request.data)
         return Response(_draft_data(draft))
+
+
+class DraftConfirmView(_DraftBase):
+    def post(self, request: Request, draft_id: int) -> Response:
+        draft = get_object_or_404(self.owned(request), pk=draft_id)
+        done = confirm.confirm(draft, request.data)
+        body = {
+            "confirmation": {
+                **_confirmation_data(done.confirmation),
+                "lab_reports": done.lab_reports,
+            },
+            "same_day": done.same_day,
+            "draft": _draft_data(draft),
+        }
+        return Response(body, status=status.HTTP_201_CREATED)
+
+
+class ConfirmationUndoView(_DraftBase):
+    def post(self, request: Request, confirmation_id: int) -> Response:
+        lab_reports, draft = confirm.undo(request.user.pk, confirmation_id)
+        shown = _draft_data(draft) if draft else None
+        return Response({"lab_reports": lab_reports, "draft": shown})

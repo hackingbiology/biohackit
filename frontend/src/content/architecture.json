@@ -52,7 +52,7 @@
       "component": "drafts app",
       "layer": "backend",
       "path": "backend/drafts",
-      "purpose": "What a person's own AI prepared, checked by fixed rules and kept apart from the record"
+      "purpose": "What a person's own AI prepared, checked by fixed rules and kept apart from the record until the person confirms it"
     },
     {
       "component": "Measurement hypertable",
