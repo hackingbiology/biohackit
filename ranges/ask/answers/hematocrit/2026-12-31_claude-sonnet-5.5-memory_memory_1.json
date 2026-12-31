@@ -1,0 +1,122 @@
+{
+ "ai": "Claude Sonnet 5.5, memory",
+ "how": "memory",
+ "day": "2026-12-31",
+ "prompt_sha256": "2dbc86817456fb7b91ed99da1213f94304876d154f26448671d41a9ead495fb1",
+ "answer": {
+  "marker": "hematocrit",
+  "rows": [],
+  "not_found": [
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "what": "I could not open any source in this session. This environment has no web access, so I could not check a verbatim quote."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "EU",
+    "what": "I could not open any source in this session. This environment has no web access, so I could not check a verbatim quote."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "CN",
+    "what": "I could not open any source in this session. This environment has no web access, so I could not check a verbatim quote. The Chinese health-industry standard WS/T 405 for blood-cell reference intervals is the likely source, but I did not open it."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "US",
+    "what": "Not searched. I could not check any decision limit, such as the WHO anemia cut-offs or a polycythemia threshold, against a source."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "EU",
+    "what": "Not searched."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "CN",
+    "what": "Not searched."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "INT",
+    "what": "Not searched. The WHO anemia cut-offs and the WHO polycythemia vera criteria were not opened."
+   },
+   {
+    "kind": "optimal",
+    "region": "US",
+    "what": "Not searched."
+   },
+   {
+    "kind": "optimal",
+    "region": "EU",
+    "what": "Not searched."
+   },
+   {
+    "kind": "optimal",
+    "region": "CN",
+    "what": "Not searched."
+   },
+   {
+    "kind": "optimal",
+    "region": "INT",
+    "what": "Not searched."
+   },
+   {
+    "kind": "context_limit",
+    "region": "US",
+    "what": "Not searched. Testosterone therapy hematocrit thresholds (such as the Endocrine Society and AUA guidance), CKD and pregnancy were not opened."
+   },
+   {
+    "kind": "context_limit",
+    "region": "EU",
+    "what": "Not searched."
+   },
+   {
+    "kind": "context_limit",
+    "region": "CN",
+    "what": "Not searched."
+   },
+   {
+    "kind": "context_limit",
+    "region": "INT",
+    "what": "Not searched."
+   },
+   {
+    "kind": "context_effect",
+    "region": "US",
+    "what": "Not searched for any situation (pregnancy, menopause, diabetes, CKD, cardiovascular disease, heavy exercise, hormones, statins, metformin, GLP-1 medicines, rapamycin, creatine, biotin, high-dose vitamin D)."
+   },
+   {
+    "kind": "context_effect",
+    "region": "EU",
+    "what": "Not searched."
+   },
+   {
+    "kind": "context_effect",
+    "region": "CN",
+    "what": "Not searched."
+   },
+   {
+    "kind": "context_effect",
+    "region": "INT",
+    "what": "Not searched."
+   }
+  ],
+  "unsourced": [
+   {
+    "what": "Typical adult hematocrit reference intervals from general knowledge (roughly 0.41–0.50 in men and 0.36–0.44 in women)",
+    "why": "I cannot name an exact source or give a word-for-word quote. These figures are from memory and vary by laboratory, so I did not write them as rows."
+   },
+   {
+    "what": "WHO anemia thresholds, testosterone-therapy hematocrit action limits (often cited near 0.54), and the usual lower values in pregnancy",
+    "why": "These are from memory. I could not open the documents or copy a quote with the exact numbers and units."
+   },
+   {
+    "what": "Effects on hematocrit from testosterone, SGLT2 inhibitors, CKD, pregnancy, and altitude or training",
+    "why": "These are from memory. No source was opened, so I did not write them as rows."
+   }
+  ],
+  "disagreements": []
+ }
+}

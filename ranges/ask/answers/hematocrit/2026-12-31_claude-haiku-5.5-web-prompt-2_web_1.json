@@ -1,0 +1,191 @@
+{
+ "ai": "Claude Haiku 5.5, web, prompt 2",
+ "how": "web",
+ "day": "2026-12-31",
+ "prompt_sha256": "622d4ee8fda2a319f26c24c592a1481fd00d6beba4f17e6b093ad5ddb531dad6",
+ "answer": {
+  "marker": "hematocrit",
+  "rows": [
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "sex": "female",
+    "age_from": 18,
+    "age_to": null,
+    "situation": {
+     "type": "none",
+     "name": ""
+    },
+    "low": "36.0",
+    "high": "45.0",
+    "unit": "%",
+    "said_by": "University of Washington Medicine Laboratory Medicine & Pathology (clinical test guide)",
+    "source_title": "Hematocrit (Lab Code HCT) test guide",
+    "year": 2021,
+    "url": "https://testguide.labmed.uw.edu/view/HCT?tabs=yes",
+    "quote": "Female (18y and older): \"18y-\" 36.0-45.0 (table cell text as extracted from the page; the page is in the Units: % table)",
+    "searched": true,
+    "note": "Effective date 12/13/2021 as shown on the page. This is one academic hospital laboratory's interval, not a national population survey. The quote is the extracted table cell text, not a full sentence."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "sex": "male",
+    "age_from": 18,
+    "age_to": null,
+    "situation": {
+     "type": "none",
+     "name": ""
+    },
+    "low": "38.0",
+    "high": "50.0",
+    "unit": "%",
+    "said_by": "University of Washington Medicine Laboratory Medicine & Pathology (clinical test guide)",
+    "source_title": "Hematocrit (Lab Code HCT) test guide",
+    "year": 2021,
+    "url": "https://testguide.labmed.uw.edu/view/HCT?tabs=yes",
+    "quote": "Male (18y and older): \"18y-\" 38.0-50.0 (table cell text as extracted from the page; the page is in the Units: % table)",
+    "searched": true,
+    "note": "Effective date 12/13/2021 as shown on the page. This is one academic hospital laboratory's interval, not a national population survey. The quote is the extracted table cell text, not a full sentence."
+   }
+  ],
+  "not_found": [
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "what": "Only one page was opened and checked for US adults (UW lab test guide). A NHANES-based adult interval was found (Fulgoni et al., 2018) but its values could not be quoted verbatim, so no row was written. The Mayo Clinic page returned HTTP 403. No CDC or NHANES table was opened, and no FDA label was searched."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "EU",
+    "what": "One search was run. It found no pan-European multicentre adult haematocrit interval. National studies (Germany, Belgium, Spain) appeared only as search snippets and were not opened, so no rows were written."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "CN",
+    "what": "One Chinese search was run. It identified WS/T 405-2012 as the adult blood-cell reference standard, but only through a secondary citation. The NHC PDF I opened was unreadable (compressed text), so no HCT numbers were verified."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "INT",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "US",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "EU",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "CN",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "INT",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "US",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "EU",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "CN",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "INT",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "context_limit",
+    "region": "US",
+    "what": "Situations (pregnancy, menopause, diabetes, CKD, cardiovascular disease, exercise, testosterone and other hormones, statins, metformin, GLP-1 drugs, rapamycin, creatine, biotin, high-dose vitamin D) were not searched in this session."
+   },
+   {
+    "kind": "context_limit",
+    "region": "EU",
+    "what": "Situations were not searched in this session."
+   },
+   {
+    "kind": "context_limit",
+    "region": "CN",
+    "what": "Situations were not searched in this session."
+   },
+   {
+    "kind": "context_limit",
+    "region": "INT",
+    "what": "Situations were not searched in this session."
+   },
+   {
+    "kind": "context_effect",
+    "region": "US",
+    "what": "Situations were not searched in this session."
+   },
+   {
+    "kind": "context_effect",
+    "region": "EU",
+    "what": "Situations were not searched in this session."
+   },
+   {
+    "kind": "context_effect",
+    "region": "CN",
+    "what": "Situations were not searched in this session."
+   },
+   {
+    "kind": "context_effect",
+    "region": "INT",
+    "what": "Situations were not searched in this session."
+   }
+  ],
+  "unsourced": [
+   {
+    "what": "Men 41–50 %, women 36–47 % (Mayo Clinic, consumer health page)",
+    "why": "Seen only in a search snippet. The Mayo page returned HTTP 403 and was not opened."
+   },
+   {
+    "what": "Men 41–50 %, women 36–48 % (American Red Cross)",
+    "why": "Seen only in a search snippet. The page was not opened, and it is a blood-donation source rather than a laboratory reference."
+   },
+   {
+    "what": "Men 42–52 %, women 36–48 % (Davis Lab and Diagnostic Tests, nursing reference)",
+    "why": "Seen only in a search snippet. The page was not opened."
+   },
+   {
+    "what": "Men 40–54 % (0.41–0.54 L/L) (McMaster Textbook of Internal Medicine)",
+    "why": "Seen only in a search snippet. The page was not opened. No female value was shown."
+   },
+   {
+    "what": "Men 40–50 %, women 35–45 % (WS/T 405-2012, China)",
+    "why": "Written from memory. No source was opened and the figures were not verified. The official text must be checked."
+   },
+   {
+    "what": "Fulgoni et al., Am J Clin Pathol 2019; 10.1093/ajcp/aqy116 (NHANES, piecewise regression): men lower limit 35.0 % at ages 71–79; women 32.5–45.2 % (20–45), 32.5–46.8 % (46–50), 34.2–46.8 % (51–79)",
+    "why": "Opened through a summarising fetch, not read directly. The only male sentence gives one limit, not an interval. The women's figures are paraphrased from Table 3, not quoted verbatim, so no row can be written."
+   },
+   {
+    "what": "Adult haematocrit intervals from German (seven-city), Belgian (Sysmex XN), Spanish (Barcelona) and Turkish (n=3363) multicentre studies",
+    "why": "Seen only in search snippets, which give no numbers. The papers were not opened."
+   }
+  ],
+  "disagreements": [
+   "US lower limit for men differs across sources: 38.0 % (UW lab test guide) versus 41 % (Mayo, Red Cross, from snippets) versus 42 % (Davis, from snippet).",
+   "US upper limit for men: 50.0 % (UW lab test guide) versus 50 % (Mayo, Red Cross) versus 52 % (Davis) versus 54 % (McMaster).",
+   "US upper limit for women: 45.0 % (UW lab test guide) versus 47 % (Mayo) versus 48 % (Red Cross, Davis).",
+   "These sources come from different laboratories and populations. The snippets were not verified against their pages, so these disagreements are provisional."
+  ]
+ }
+}

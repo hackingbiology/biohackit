@@ -1,0 +1,93 @@
+{
+ "ai": "Claude Haiku 5.5, memory",
+ "how": "memory",
+ "day": "2026-12-31",
+ "prompt_sha256": "2dbc86817456fb7b91ed99da1213f94304876d154f26448671d41a9ead495fb1",
+ "answer": {
+  "marker": "hematocrit",
+  "rows": [],
+  "not_found": [
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "what": "Not searched: no web search or page-fetch tool is available in this session, so no source could be opened or quoted. Adult sex- and age-specific hematocrit intervals from a US source were not verified."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "EU",
+    "what": "Not searched: no web access in this session. No EU or European-society interval was verified."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "CN",
+    "what": "Not searched: no web access in this session. No Chinese national or society interval was verified."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "INT",
+    "what": "Not searched: no web access in this session. No WHO or other international interval was verified."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "US",
+    "what": "Not searched: no web access in this session. No US body threshold for hematocrit (for example for polycythaemia or for erythrocytosis-related action) was verified."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "EU",
+    "what": "Not searched: no web access in this session. No European society threshold was verified."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "CN",
+    "what": "Not searched: no web access in this session. No Chinese guideline threshold was verified."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "INT",
+    "what": "Not searched: no web access in this session. No WHO or other international threshold was verified."
+   },
+   {
+    "kind": "optimal",
+    "region": "US",
+    "what": "Not searched: no web access in this session. No US society goal, low-risk study value, or named-expert statement was verified."
+   },
+   {
+    "kind": "optimal",
+    "region": "EU",
+    "what": "Not searched: no web access in this session. No European society goal was verified."
+   },
+   {
+    "kind": "optimal",
+    "region": "CN",
+    "what": "Not searched: no web access in this session. No Chinese goal was verified."
+   },
+   {
+    "kind": "optimal",
+    "region": "INT",
+    "what": "Not searched: no web access in this session. No international goal or named-expert statement was verified."
+   },
+   {
+    "kind": "context_limit",
+    "region": "any",
+    "what": "Not searched: no web access in this session. No limit or goal for pregnancy, menopause, diabetes, chronic kidney disease, cardiovascular disease, heavy exercise, testosterone or other hormones, statins, metformin, GLP-1 medicines, rapamycin, creatine, biotin, or high-dose vitamin D was verified."
+   },
+   {
+    "kind": "context_effect",
+    "region": "any",
+    "what": "Not searched: no web access in this session. No documented effect on hematocrit or on its measurement from the listed conditions, medicines, or supplements was verified."
+   }
+  ],
+  "unsourced": [
+   {
+    "what": "Typical adult hematocrit ranges used by many laboratories (roughly 40 to 52 % for men and 36 to 48 % for women).",
+    "why": "Recalled from memory. No named source was opened or quoted, so it cannot be written as a row. Laboratory-specific ranges vary."
+   },
+   {
+    "what": "Common polycythaemia-related hematocrit cut-offs cited in clinical texts (for example about 52 % in men and 48 % in women).",
+    "why": "Recalled from memory. The guideline that uses these values was not identified or opened, so no source can be named or quoted."
+   }
+  ],
+  "disagreements": []
+ }
+}

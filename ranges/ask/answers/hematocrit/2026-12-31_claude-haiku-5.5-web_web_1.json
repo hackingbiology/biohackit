@@ -1,0 +1,238 @@
+{
+ "ai": "Claude Haiku 5.5, web",
+ "how": "web",
+ "day": "2026-12-31",
+ "prompt_sha256": "2dbc86817456fb7b91ed99da1213f94304876d154f26448671d41a9ead495fb1",
+ "answer": {
+  "marker": "hematocrit",
+  "rows": [
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "sex": "male",
+    "age_from": null,
+    "age_to": null,
+    "situation": {
+     "type": "none",
+     "name": ""
+    },
+    "low": "37",
+    "high": "48",
+    "unit": "%",
+    "said_by": "MedlinePlus Medical Encyclopedia, National Library of Medicine (NIH)",
+    "source_title": "Hematocrit",
+    "year": 2026,
+    "url": "https://medlineplus.gov/ency/article/003646.htm",
+    "quote": "Male: 37% to 48%",
+    "searched": true,
+    "note": "Adult range, no age bounds given on the page. Last reviewed 2/27/2026. Quote came through a page-reading tool, so check it against the page before relying on it. Search snippets that gave 40.7–50.3 for men were not the page's figures and are not used."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "sex": "female",
+    "age_from": null,
+    "age_to": null,
+    "situation": {
+     "type": "none",
+     "name": ""
+    },
+    "low": "34",
+    "high": "43",
+    "unit": "%",
+    "said_by": "MedlinePlus Medical Encyclopedia, National Library of Medicine (NIH)",
+    "source_title": "Hematocrit",
+    "year": 2026,
+    "url": "https://medlineplus.gov/ency/article/003646.htm",
+    "quote": "Female: 34% to 43%",
+    "searched": true,
+    "note": "Adult range, no age bounds given on the page. Page states: 'Normal value ranges vary slightly among different labs.' No pregnancy-specific range is given."
+   },
+   {
+    "kind": "context_limit",
+    "region": "US",
+    "sex": "male",
+    "age_from": null,
+    "age_to": null,
+    "situation": {
+     "type": "medicine",
+     "name": "testosterone therapy"
+    },
+    "low": null,
+    "high": "54",
+    "unit": "%",
+    "said_by": "Endocrine Society (Bhasin S et al.)",
+    "source_title": "Testosterone Therapy in Men With Hypogonadism: An Endocrine Society Clinical Practice Guideline",
+    "year": 2018,
+    "url": "https://academic.oup.com/jcem/article/103/5/1715/2805007",
+    "quote": "In some men with hypogonadism, T therapy can cause erythrocytosis (hematocrit > 54%).",
+    "searched": true,
+    "note": "Erythrocytosis section. Quote came through a page-reading tool; verify against the full text. Secondary reviews also cite 50% for this guideline; the primary text read here gives 54% here and 48% in Table 7 (see the next row)."
+   },
+   {
+    "kind": "context_limit",
+    "region": "US",
+    "sex": "male",
+    "age_from": null,
+    "age_to": null,
+    "situation": {
+     "type": "medicine",
+     "name": "testosterone therapy"
+    },
+    "low": null,
+    "high": "48",
+    "unit": "%",
+    "said_by": "Endocrine Society (Bhasin S et al.)",
+    "source_title": "Testosterone Therapy in Men With Hypogonadism: An Endocrine Society Clinical Practice Guideline",
+    "year": 2018,
+    "url": "https://academic.oup.com/jcem/article/103/5/1715/2805007",
+    "quote": "Hematocrit > 48% (>50% for men living at high altitude)",
+    "searched": true,
+    "note": "Table 7, conditions with high risk of adverse outcomes during testosterone therapy. Quote came through a page-reading tool; verify against the full text."
+   },
+   {
+    "kind": "context_limit",
+    "region": "US",
+    "sex": "male",
+    "age_from": null,
+    "age_to": null,
+    "situation": {
+     "type": "state",
+     "name": "high altitude residence"
+    },
+    "low": null,
+    "high": "50",
+    "unit": "%",
+    "said_by": "Endocrine Society (Bhasin S et al.)",
+    "source_title": "Testosterone Therapy in Men With Hypogonadism: An Endocrine Society Clinical Practice Guideline",
+    "year": 2018,
+    "url": "https://academic.oup.com/jcem/article/103/5/1715/2805007",
+    "quote": "Hematocrit > 48% (>50% for men living at high altitude)",
+    "searched": true,
+    "note": "Limit for men on testosterone therapy living at high altitude. Same Table 7 entry as the 48% row."
+   },
+   {
+    "kind": "context_effect",
+    "region": "US",
+    "sex": "male",
+    "age_from": null,
+    "age_to": null,
+    "situation": {
+     "type": "medicine",
+     "name": "testosterone therapy"
+    },
+    "low": null,
+    "high": null,
+    "unit": "",
+    "said_by": "Endocrine Society (Bhasin S et al.)",
+    "source_title": "Testosterone Therapy in Men With Hypogonadism: An Endocrine Society Clinical Practice Guideline",
+    "year": 2018,
+    "url": "https://academic.oup.com/jcem/article/103/5/1715/2805007",
+    "quote": "Using therapeutic phlebotomy to lower hematocrit is also effective in managing T treatment–induced erythrocytosis.",
+    "searched": true,
+    "note": "Testosterone raises hematocrit (erythrocytosis). Guideline advises withholding T until hematocrit returns to normal, then resuming at a lower dose; phlebotomy is named as an option. No new limit is given here."
+   }
+  ],
+  "not_found": [
+   {
+    "kind": "reference_interval",
+    "region": "INT",
+    "what": "WHO 2024 haemoglobin cutoff guideline opened; its overview page does not give adult cutoffs and never mentions hematocrit. The full PDF was not read. No hematocrit interval found."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "US",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "EU",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "CN",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "decision_limit",
+    "region": "INT",
+    "what": "Not searched in this session (WHO page had no hematocrit content)."
+   },
+   {
+    "kind": "optimal",
+    "region": "US",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "EU",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "CN",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "optimal",
+    "region": "INT",
+    "what": "Not searched in this session."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "EU",
+    "what": "Not searched in this session (EU or European society interval for adults by sex)."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "CN",
+    "what": "Not searched in this session (Chinese national standard for adult hematocrit)."
+   },
+   {
+    "kind": "reference_interval",
+    "region": "US",
+    "what": "Age-specific groups not searched; MedlinePlus gives adult-only ranges."
+   },
+   {
+    "kind": "context_limit",
+    "region": "EU",
+    "what": "Not searched in this session (European testosterone guideline, e.g. EAU/EAA)."
+   },
+   {
+    "kind": "context_effect",
+    "region": "US",
+    "what": "Pregnancy, menopause, diabetes, chronic kidney disease, cardiovascular disease, heavy exercise, other hormones, statins, metformin, GLP-1 medicines, rapamycin, creatine, biotin, high-dose vitamin D: not searched in this session."
+   }
+  ],
+  "unsourced": [
+   {
+    "what": "Mayo Clinic adult range of about 41%–50% for men and 36%–47% for women",
+    "why": "Seen only in a search snippet; the Mayo page was not opened."
+   },
+   {
+    "what": "American Red Cross adult range of 41%–50% for men and 36%–44% for women",
+    "why": "Seen only in a search snippet; the Red Cross page was not opened."
+   },
+   {
+    "what": "Healthline range of 38.8%–50% for men and 34.9%–44.5% for women",
+    "why": "Seen only in a search snippet; the page was not opened and it is not a primary source."
+   },
+   {
+    "what": "MedlinePlus range of 40.7%–50.3% for men and 36.1%–44.3% for women",
+    "why": "Seen in a search snippet, but the opened MedlinePlus page gives 37%–48% and 34%–43%. Not used."
+   },
+   {
+    "what": "Endocrine Society stop threshold of 50% hematocrit",
+    "why": "Appears only in secondary reviews. The primary text read here gives 54% and 48%/50% (altitude), not 50% for the general stop rule."
+   }
+  ],
+  "disagreements": [
+   "US adult male range: MedlinePlus page gives 37%–48%; search snippets gave 40.7%–50.3% and other sites gave 41%–50%. Only the opened page is used.",
+   "US adult female range: MedlinePlus page gives 34%–43%; other sites give 36%–44% or 36%–47%.",
+   "Testosterone therapy: the Endocrine Society text gives hematocrit > 54% for erythrocytosis and > 48% in Table 7 (> 50% at high altitude). Secondary sources cite 50% or 54% as the guideline's stop point, so the primary text is the one to follow.",
+   "MedlinePlus notes that lab ranges vary slightly by lab, so a lab's own reference interval should be used to read a result.",
+   "Coverage is partial: only the US reference interval, the testosterone limits, and the testosterone effect were checked. EU, CN, INT optimal and decision limits, and most listed situations, were not searched."
+  ]
+ }
+}

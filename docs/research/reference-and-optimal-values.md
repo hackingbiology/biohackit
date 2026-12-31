@@ -103,19 +103,21 @@ Pregnancy and phase of the cycle, menopause, fasting, time of the day, recent ex
 **What this means.** The two projects are containers: the authority is of the source inside each row. So a row is shown with that source, never as "according to Longevity Ranges".
 - **Kept out by default:** functional medicine and commercial lists.
 - **To renew:** some guidelines are old. NCEP is of 2001; the ESC/EAS one is of 2019, and an update of 2025 exists; for the AHA/ACC one of 2018 a new one came out in 2026.
-- **To check:** in 52 rows at least one number is not in the quotation, for example because the source gives other units or words. Not necessarily wrong.
+- **Not verifiable by a program:** in 52 rows (24 markers) at least one number is not in the quotation. Read one by one: almost all are conversions of units, or "below 55" written as 54, and their notes say so. No error was found this way.
+- **Reproducible as software: yes.** On 2026-12-31 a clean build from their sources gave JSON, CSV and FHIR files identical to the published ones, byte for byte. What cannot be repeated by a program yet is the step from the source to the number. We asked them: see the ticket.
 - **Missing:** China; common intervals for Europe; limits that hold with a medicine or a disease. These are our 15 rows, and the next ones.
 
 **Standard formats.** HL7 FHIR has the right place for this: `ObservationDefinition.qualifiedValue` holds range, sex, age, population, a text condition and a category (`reference`, `critical`, `absolute`) [13]. It has **no category for "optimal"** and no field for the person who says it, so an export to FHIR loses something. LOINC names the test and holds no ranges.
 
 ## 6. What we do
-0. **Import first.** Whole databases, at a fixed version, no number changed (`ranges/fetch.py`). We write a row only when nobody has it.
-1. **A module of its own**, [`ranges/`](../../ranges/README.md): data in JSON, a program that checks it, a catalog for people and AI. It depends on nothing else, so it can become a separate repository.
-2. **It fills the site**, and is not typed again: the loader of the first release (`seed_reference`, change `mvp1-first-release`) reads only `reviewed` rows.
-3. **Order**: the indicators of the first usable slice, then the 40.
+1. **Import first.** Whole databases, at a fixed version, no number changed (`ranges/fetch.py`). We write a row only when nobody has it.
+2. **A module of its own**, [`ranges/`](../../ranges/README.md): data in JSON, a program that checks it, a catalog for people and AI. It depends on nothing else, so it can become a separate repository.
+3. **It fills the site**, and is not typed again: the loader of the first release (`seed_reference`, change `mvp1-first-release`) reads only `reviewed` rows.
+4. **Order**: the indicators of the first usable slice, then the 40.
    For each: China, Europe, United States; then decision limits; then optimal values of level A, B, C; then the situations of the substances in the catalog.
-4. **Take and give back**: rows from longevity-ranges and NHANES are taken with their quotation, read again, and corrections are offered to the authors, when Fabio agrees.
-5. **It updates itself, with a brake.** A weekly job without AI fetches each source, compares it with the stored fingerprint and lists what changed. A number never changes alone: a changed source makes the row `contested` until somebody reads it.
+5. **Ask several AIs in the same way** ([`ranges/ask/`](../../ranges/ask/README.md)): to find sources and disagreements, never to decide a number.
+6. **Take and give back**: rows from longevity-ranges and NHANES are taken with their quotation, read again, and corrections are offered to the authors, when Fabio agrees.
+7. **It updates itself, with a brake.** A weekly job without AI fetches each source, compares it with the stored fingerprint and lists what changed. A number never changes alone: a changed source makes the row `contested` until somebody reads it.
 
 ## 7. What the person sees
 > **Hematocrit 0.48** · your laboratory: 0.40–0.52
