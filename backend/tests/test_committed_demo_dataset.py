@@ -2,7 +2,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""The committed demo dataset (x05 b3c1, b3c2a): data/demo/personas.json, invented by hand and
+"""The committed demo dataset (x05 b3c1, b3c2): data/demo/personas.json, invented by hand and
 marked synthetic (docs/DEMO-DATA.md).
 
 The pipeline (extract_demo, build_personas) writes the same shape with post or sampled
@@ -36,9 +36,16 @@ from demo.models import DemoProvenance
 from demo.personas import PERSONAS, build_personas
 from protocols.models import (
     ActivationAcknowledgment,
+    ExerciseProfile,
+    ExerciseSessionEvent,
     IntakeEvent,
+    NutritionAdherence,
+    NutritionPlan,
     Protocol,
     ProtocolVersion,
+    Therapy,
+    TherapySessionEvent,
+    TherapyType,
 )
 from substances.models import Product, ProductIngredient, Substance
 from terminology.models import Source, Unit
@@ -174,7 +181,9 @@ def test_committed_dataset_reload_leaves_the_same_counts(db):
     models = (
         *(User, Source, Unit, Biomarker, LabReport, LabResult, DemoProvenance),
         *(Substance, Product, ProductIngredient, Protocol, ProtocolVersion),
-        *(ActivationAcknowledgment, IntakeEvent),
+        *(ActivationAcknowledgment, IntakeEvent, NutritionPlan, NutritionAdherence),
+        *(ExerciseProfile, ExerciseSessionEvent),
+        *(TherapyType, Therapy, TherapySessionEvent),
     )
     load_committed()
     first = [m.objects.count() for m in models]
@@ -197,7 +206,8 @@ def test_each_committed_persona_has_a_routine_and_something_due_today(db):
         assert response.status_code == 200
         items = response.json()["items"]
         assert items
-        assert {(i["kind"], i["state"]) for i in items} == {("intake", None)}
+        assert "intake" in {i["kind"] for i in items}
+        assert {i["state"] for i in items} == {None}
     states = IntakeEvent.objects.filter(due_date__lt=today).values_list("state")
     assert set(states) == {("done",), ("partial",), ("skipped",), ("missed",), (None,)}
 

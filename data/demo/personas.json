@@ -653,6 +653,333 @@
             "note": "synthetic demo data, invented: not a measurement of any person"
           }
         }
+      ],
+      "nutrition": {
+        "plan": {
+          "pattern": "intermittent_fasting",
+          "window_start": "12:00",
+          "window_end": "20:00",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        "days": [
+          {
+            "first_date": "2026-01-13",
+            "last_date": "2026-02-20",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-02-21",
+            "last_date": "2026-02-22",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-02-23",
+            "last_date": "2026-05-08",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-05-09",
+            "last_date": "2026-05-11",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-05-12",
+            "last_date": "2026-07-19",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-07-20",
+            "last_date": "2026-07-26",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-07-27",
+            "last_date": "2026-10-03",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-10-04",
+            "last_date": "2026-10-04",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-10-05",
+            "last_date": "2026-12-14",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "exercise": {
+        "profile": {
+          "strength": true,
+          "cardio": true,
+          "mobility": false,
+          "hiit": false,
+          "strength_cadence": {
+            "mode": "days_of_week",
+            "days_of_week": [
+              2,
+              5
+            ]
+          },
+          "cardio_cadence": {
+            "mode": "days_of_week",
+            "days_of_week": [
+              1,
+              3,
+              6
+            ]
+          },
+          "start_date": "2026-01-13",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        "sessions": [
+          {
+            "kind": "strength",
+            "first_date": "2026-01-13",
+            "last_date": "2026-03-20",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-03-21",
+            "last_date": "2026-03-27",
+            "state": "skipped",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-03-28",
+            "last_date": "2026-07-19",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-07-20",
+            "last_date": "2026-07-26",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-07-27",
+            "last_date": "2026-11-15",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-11-16",
+            "last_date": "2026-11-20",
+            "state": "partial",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-11-21",
+            "last_date": "2026-12-14",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-01-13",
+            "last_date": "2026-05-08",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-05-09",
+            "last_date": "2026-05-11",
+            "state": "skipped",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-05-12",
+            "last_date": "2026-07-19",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-07-20",
+            "last_date": "2026-07-26",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-07-27",
+            "last_date": "2026-10-04",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-10-05",
+            "last_date": "2026-10-10",
+            "state": "missed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-10-11",
+            "last_date": "2026-12-14",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "therapy_sessions": [
+        {
+          "name": "Sauna",
+          "cadence": {
+            "mode": "days_of_week",
+            "days_of_week": [
+              7
+            ]
+          },
+          "start_date": "2026-02-01",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          },
+          "runs": [
+            {
+              "first_date": "2026-02-01",
+              "last_date": "2026-05-08",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-05-09",
+              "last_date": "2026-05-11",
+              "state": "skipped",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-05-12",
+              "last_date": "2026-07-19",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-07-20",
+              "last_date": "2026-07-26",
+              "state": null,
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-07-27",
+              "last_date": "2026-12-14",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
+        }
       ]
     },
     {
@@ -1384,7 +1711,243 @@
             "note": "synthetic demo data, invented: not a measurement of any person"
           }
         }
-      ]
+      ],
+      "nutrition": {
+        "plan": {
+          "pattern": "conventional",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        "days": [
+          {
+            "first_date": "2026-01-09",
+            "last_date": "2026-03-27",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-03-28",
+            "last_date": "2026-03-29",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-03-30",
+            "last_date": "2026-06-14",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-06-15",
+            "last_date": "2026-06-16",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-06-17",
+            "last_date": "2026-08-02",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-08-03",
+            "last_date": "2026-08-05",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-08-06",
+            "last_date": "2026-12-03",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "exercise": {
+        "profile": {
+          "strength": false,
+          "cardio": true,
+          "mobility": true,
+          "hiit": false,
+          "cardio_cadence": {
+            "mode": "interval",
+            "interval_days": 2
+          },
+          "mobility_cadence": {
+            "mode": "daily"
+          },
+          "start_date": "2026-01-09",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        "sessions": [
+          {
+            "kind": "cardio",
+            "first_date": "2026-01-09",
+            "last_date": "2026-03-27",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-03-28",
+            "last_date": "2026-03-29",
+            "state": "skipped",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-03-30",
+            "last_date": "2026-06-14",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-06-15",
+            "last_date": "2026-06-17",
+            "state": "missed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-06-18",
+            "last_date": "2026-08-02",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-08-03",
+            "last_date": "2026-08-05",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-08-06",
+            "last_date": "2026-12-03",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-01-09",
+            "last_date": "2026-02-13",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-02-14",
+            "last_date": "2026-02-14",
+            "state": "missed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-02-15",
+            "last_date": "2026-08-02",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-08-03",
+            "last_date": "2026-08-05",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-08-06",
+            "last_date": "2026-10-10",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-10-11",
+            "last_date": "2026-10-11",
+            "state": "skipped",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "mobility",
+            "first_date": "2026-10-12",
+            "last_date": "2026-12-03",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "n-of-1-researcher",
@@ -1953,6 +2516,331 @@
             "kind": "synthetic",
             "note": "synthetic demo data, invented: not a measurement of any person"
           }
+        }
+      ],
+      "nutrition": {
+        "plan": {
+          "pattern": "conventional",
+          "carbohydrate_percent": "40",
+          "protein_percent": "30",
+          "fat_percent": "30",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        "days": [
+          {
+            "first_date": "2026-01-06",
+            "last_date": "2026-04-05",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-04-06",
+            "last_date": "2026-04-06",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-04-07",
+            "last_date": "2026-07-31",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-08-01",
+            "last_date": "2026-08-09",
+            "state": "deviated",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-08-10",
+            "last_date": "2026-11-15",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-11-16",
+            "last_date": "2026-11-17",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "first_date": "2026-11-18",
+            "last_date": "2026-12-14",
+            "state": "followed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "exercise": {
+        "profile": {
+          "strength": true,
+          "cardio": true,
+          "mobility": false,
+          "hiit": true,
+          "strength_cadence": {
+            "mode": "days_of_week",
+            "days_of_week": [
+              1,
+              3,
+              5
+            ]
+          },
+          "cardio_cadence": {
+            "mode": "days_of_week",
+            "days_of_week": [
+              6
+            ]
+          },
+          "start_date": "2026-01-06",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          }
+        },
+        "sessions": [
+          {
+            "kind": "strength",
+            "first_date": "2026-01-06",
+            "last_date": "2026-06-20",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-06-21",
+            "last_date": "2026-06-22",
+            "state": "missed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-06-23",
+            "last_date": "2026-07-31",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-08-01",
+            "last_date": "2026-08-09",
+            "state": "skipped",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-08-10",
+            "last_date": "2026-10-18",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-10-19",
+            "last_date": "2026-10-25",
+            "state": "partial",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-10-26",
+            "last_date": "2026-11-15",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-11-16",
+            "last_date": "2026-11-17",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "strength",
+            "first_date": "2026-11-18",
+            "last_date": "2026-12-14",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-01-06",
+            "last_date": "2026-07-31",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-08-01",
+            "last_date": "2026-08-09",
+            "state": "skipped",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-08-10",
+            "last_date": "2026-11-15",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-11-16",
+            "last_date": "2026-11-22",
+            "state": null,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "kind": "cardio",
+            "first_date": "2026-11-23",
+            "last_date": "2026-12-14",
+            "state": "done",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ]
+      },
+      "therapy_sessions": [
+        {
+          "name": "Cold plunge",
+          "cadence": {
+            "mode": "interval",
+            "interval_days": 7
+          },
+          "start_date": "2026-03-10",
+          "provenance": {
+            "kind": "synthetic",
+            "note": "synthetic demo data, invented: not a measurement of any person"
+          },
+          "runs": [
+            {
+              "first_date": "2026-03-10",
+              "last_date": "2026-07-31",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-08-01",
+              "last_date": "2026-08-09",
+              "state": "skipped",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-08-10",
+              "last_date": "2026-10-18",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-10-19",
+              "last_date": "2026-10-25",
+              "state": "missed",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-10-26",
+              "last_date": "2026-11-15",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-11-16",
+              "last_date": "2026-11-17",
+              "state": null,
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            },
+            {
+              "first_date": "2026-11-18",
+              "last_date": "2026-12-14",
+              "state": "done",
+              "provenance": {
+                "kind": "synthetic",
+                "note": "synthetic demo data, invented: not a measurement of any person"
+              }
+            }
+          ]
         }
       ]
     }

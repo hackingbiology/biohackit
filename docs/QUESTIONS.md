@@ -1283,3 +1283,11 @@ Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, section 7.
 **Q2876** · Labels of the European Union and China for the demo products. Default taken: **only labels of the United States were read; the file names one label for each product**. Should a later task add the others?
 
 **Q2877** · Are product names shown with the brand? Default taken: **no: the name on the label without the brand, so that the demo advertises nobody; the label address identifies the product**.
+
+## X05 b3c2b: nutrition, exercise and therapy sessions of the demo personas (2026-12-31)
+
+**Q3272** · Which settings (temperature, duration, intensity) do the demo therapies have? No source was read for one. Default taken: **none: a therapy is a name (Sauna, Cold plunge) and a rhythm, and `docs/DEMO-DATA.md` says so**. Should a later task read a source and add them, so that the demo also shows therapy parameters?
+
+**Q3273** · The nutrition, exercise and therapy services refuse a day more than 366 days back, and the file starts in January 2026. What does `load_demo` do from January 2027? Default taken: **it leaves the older days out, prints how many of each kind, and keeps the rest; the limit of the services does not change**. The history gets shorter with time, and with a load after 15 December 2027 no marked day is left. Should the dates of the file move forward once a year?
+
+**Q3274** · Do deviated days carry a note? M04 allows one. Default taken: **no: the check refuses it, because free text could carry a name, a link or a food**.

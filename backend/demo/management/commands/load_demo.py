@@ -10,6 +10,7 @@ from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
+from core.cadence import MAX_WINDOW_DAYS
 from demo.load import LoadError, load_personas
 
 
@@ -20,8 +21,10 @@ class Command(BaseCommand):
         "therapies as one draft protocol each, and provenance. Refuses a database "
         "that holds a non-demo user. For a file marked synthetic it creates the "
         "missing Unit, Biomarker and Substance rows, and loads the products, the "
-        "active protocol and the intakes of each persona, with unmarked intakes for "
-        "today and the next 14 days. Idempotent."
+        "active protocol, the intakes, the nutrition days, the exercise sessions and "
+        "the therapy sessions of each persona, with unmarked ones for today and the "
+        "next 14 days. Days too old for the services are left out and counted. "
+        "Idempotent."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -54,6 +57,14 @@ class Command(BaseCommand):
                 f"load_demo: {summary.products} products, "
                 f"{summary.active_protocols} active protocols, "
                 f"{summary.intakes} intakes"
+            )
+        if summary.habits:
+            loaded = ", ".join(f"{n} {what}" for what, n in summary.habits.items())
+            self.stdout.write(f"load_demo: {loaded}")
+        for what, count in summary.left_out.items():
+            self.stdout.write(
+                f"load_demo: left out {count} {what} "
+                f"(more than {MAX_WINDOW_DAYS} days before the load day)"
             )
         for reason, count in sorted(summary.skipped.items()):
             self.stdout.write(f"load_demo: skipped {count} series ({reason})")

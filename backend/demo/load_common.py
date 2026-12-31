@@ -3,13 +3,15 @@
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """What the parts of load_demo share: the error, the counts, the registry, the provenance
-row and the closed list of timings."""
+rows, the time of a mark and the closed list of timings."""
 
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import UTC, date, datetime, time
 from typing import Any
+
+from django.db.models import Model
 
 from .extract import FREQUENCIES
 from .models import DemoProvenance
@@ -17,6 +19,10 @@ from .models import DemoProvenance
 TIMING_KEYS = {"frequency", "period", "periodUnit"}
 # FHIR Timing (frequency, period, periodUnit) -> the one wording that stands for it.
 TIMING_WORDING = {timing: wording for wording, timing in FREQUENCIES.items()}
+
+# Unmarked records are made for the load day and this many days after it.
+PENDING_DAYS = 14
+BATCH = 200
 
 Persona = Mapping[str, Any]
 
@@ -40,6 +46,9 @@ class LoadSummary:
     products: int = 0
     active_protocols: int = 0
     intakes: int = 0
+    habits: Counter[str] = field(default_factory=Counter)
+    # Days with a record in the file that are too old for the services, by kind.
+    left_out: Counter[str] = field(default_factory=Counter)
 
 
 @dataclass(frozen=True)
@@ -53,8 +62,9 @@ class Registry:
 
 
 def provenance_row(block: Mapping[str, Any], **target: Any) -> DemoProvenance:
-    """The row of one target: `result=`, `product=`, `intake=`, or `protocol=` with
-    `intervention_index=` and `intervention_hash=`."""
+    """The row of one target, named by its field in `DemoProvenance` (`result=`,
+    `intake=`, ...); `protocol=` goes with `intervention_index=` and
+    `intervention_hash=`."""
     if block["kind"] != "post":
         return DemoProvenance(kind=block["kind"], note=block["note"], **target)
     return DemoProvenance(
@@ -66,6 +76,18 @@ def provenance_row(block: Mapping[str, Any], **target: Any) -> DemoProvenance:
         snapshot_hash=str(block["snapshot_hash"]),
         **target,
     )
+
+
+def vouch(target: str, rows: Iterable[Model], block: Mapping[str, Any]) -> int:
+    """One provenance row for each of `rows`, all with the same origin; their number."""
+    made = [provenance_row(block, **{target: row}) for row in rows]
+    DemoProvenance.objects.bulk_create(made, batch_size=BATCH)
+    return len(made)
+
+
+def noon(day: date) -> datetime:
+    """The time of a mark of the file: noon (UTC) of its day."""
+    return datetime.combine(day, time(12), tzinfo=UTC)
 
 
 def timing_wording(timing: Mapping[str, Any]) -> str | None:

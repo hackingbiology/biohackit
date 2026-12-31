@@ -12,7 +12,7 @@ dates and its cross-references were checked by tools/demo/check_dataset.py.
 """
 
 from collections.abc import Iterable, Mapping
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import date, timedelta
 from typing import Any
 
 from django.utils import timezone
@@ -30,17 +30,19 @@ from substances.products import add_ingredient, create_product
 from substances.services import SubstanceError
 
 from .load_common import (
+    BATCH,
+    PENDING_DAYS,
     LoadError,
     LoadSummary,
     Persona,
     Registry,
+    noon,
     provenance_row,
     timing_wording,
+    vouch,
 )
-from .models import DemoProvenance, intervention_hash
+from .models import intervention_hash
 
-PENDING_DAYS = 14
-BATCH = 200
 DAYS = {"d": 1, "wk": 7}
 
 
@@ -79,7 +81,7 @@ def load_routine(
                 date.fromisoformat(run["last_date"]),
             )
             _mark(user, events, run, item["ucum"])
-            summary.intakes += _vouch(events, run["provenance"])
+            summary.intakes += vouch("intake", events, run["provenance"])
         pending = generate_intake_events(
             version,
             str(index),
@@ -88,7 +90,7 @@ def load_routine(
             today,
             today + timedelta(days=PENDING_DAYS),
         )
-        summary.intakes += _vouch(pending, item["provenance"])
+        summary.intakes += vouch("intake", pending, item["provenance"])
 
 
 def _substance(name: str, registry: Registry) -> int:
@@ -200,13 +202,6 @@ def _mark(
             )
         except ValueError as exc:
             raise LoadError(f"an intake cannot be stored: {exc}") from exc
-        event.state_set_at = datetime.combine(event.due_date, time(12), tzinfo=UTC)
+        event.state_set_at = noon(event.due_date)
         marked.append(event)
     IntakeEvent.objects.bulk_update(marked, ["state_set_at"], batch_size=BATCH)
-
-
-def _vouch(events: list[IntakeEvent], block: Mapping[str, Any]) -> int:
-    DemoProvenance.objects.bulk_create(
-        [provenance_row(block, intake=event) for event in events], batch_size=BATCH
-    )
-    return len(events)

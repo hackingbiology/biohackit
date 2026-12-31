@@ -14,8 +14,8 @@ requirement "Committed demo dataset".
 | `clinician-guided-protocol` | 6, from 8 January to 3 December | lipids, ApoB, blood sugar, HbA1c, creatinine, ALT |
 | `n-of-1-researcher` | 6, from 5 January to 14 December | ferritin, haemoglobin, TSH, vitamin D3, hs-CRP, blood sugar |
 
-Each persona also has products, one active protocol and intakes (below). Nutrition days,
-exercise and therapy sessions follow in task b3c2b.
+Each persona also has products, one active protocol and intakes, a nutrition plan and an
+exercise plan; two of them have a therapy (all below).
 
 - `"synthetic": true` at the top marks the whole file.
 - `analytes` gives each LOINC code a short name in our own words. No LOINC name is copied.
@@ -77,6 +77,52 @@ does not state. The file shows how the site works. It is not an example of a tre
 Ferritin and haemoglobin of `n-of-1-researcher` go up with no product in the file that
 explains it: iron is not among the substances of the task.
 
+### Nutrition, exercise and therapy sessions
+
+The three tables below give the whole routine of each persona. In the file, `nutrition`
+holds a `plan` and runs of `days`; `exercise` holds a `profile` and runs of `sessions`, each
+for one `kind`; `therapy_sessions` holds a name, a rhythm (`cadence`), a first day and
+`runs`. A run is a first day, a last day and one state; `null` means that nobody marked it.
+A state counts only on the days when a session is due.
+
+`self-tracker`, until 14 December 2026:
+
+| What | Plan | Since | Days that are not `followed` or `done` |
+| --- | --- | --- | --- |
+| Nutrition | intermittent fasting, 12:00 to 20:00 | 13 January | deviated 21-22 February, 9-11 May, 4 October; unmarked 20-26 July |
+| Strength | Tuesday and Friday | 13 January | skipped 21-27 March; unmarked 20-26 July; partial 16-20 November |
+| Cardio | Monday, Wednesday and Saturday | 13 January | skipped 9-11 May; unmarked 20-26 July; missed 5-10 October |
+| Therapy: Sauna | Sunday | 1 February | skipped 9-11 May; unmarked 20-26 July |
+
+`clinician-guided-protocol`, until 3 December 2026 (no therapy):
+
+| What | Plan | Since | Days that are not `followed` or `done` |
+| --- | --- | --- | --- |
+| Nutrition | conventional | 9 January | deviated 28-29 March, 15-16 June; unmarked 3-5 August |
+| Cardio | every 2 days | 9 January | skipped 28-29 March; missed 15-17 June; unmarked 3-5 August |
+| Mobility | every day | 9 January | missed 14 February; unmarked 3-5 August; skipped 11 October |
+
+`n-of-1-researcher`, until 14 December 2026:
+
+| What | Plan | Since | Days that are not `followed` or `done` |
+| --- | --- | --- | --- |
+| Nutrition | conventional; 40% carbohydrate, 30% protein, 30% fat | 6 January | deviated 6 April, 1-9 August; unmarked 16-17 November |
+| Strength | Monday, Wednesday and Friday | 6 January | missed 21-22 June; skipped 1-9 August; partial 19-25 October; unmarked 16-17 November |
+| Cardio | Saturday | 6 January | skipped 1-9 August; unmarked 16-22 November |
+| HIIT | yes; M04 stores no plan and no session for it | | |
+| Therapy: Cold plunge | every 7 days | 10 March | skipped 1-9 August; missed 19-25 October; unmarked 16-17 November |
+
+The eating hours and the three shares are what an invented person says about themselves.
+They come from no source and are not a recommendation.
+
+**Left out, and why:**
+
+- Temperature, duration, intensity and every other setting of a therapy: no source was read
+  for one (Q3272). The name may hold only letters and spaces, so that no setting enters it.
+- Foods, calories, sets, repetitions and exercise loads: M04 does not store them.
+- Notes on a deviated day: free text could carry a name, a link or a food.
+- Any claim that a habit changed a lab value, and any detail from a forum post.
+
 ## How to edit it
 
 1. Edit `data/demo/personas.json` by hand. Write values as text (`"5.6"`, not `5.6`).
@@ -90,9 +136,13 @@ explains it: iron is not among the substances of the task.
 5. For a product, open its label first. Write its address, the day and the dose sentence in
    the file and in the table above. Only the sites in `LABEL_HOSTS`
    (`tools/demo/check_dataset.py`) are accepted.
-6. Run `python3 tools/demo/check_dataset.py` and the tests
-   `backend/tests/test_committed_demo_dataset.py` and
-   `backend/tests/test_synthetic_demo_data.py`.
+6. For nutrition, exercise or a therapy, change the runs so that each begins on the day after
+   the one before it. The first run of an activity or a therapy begins on its `start_date`.
+   Give a state only to a run with a day when a session is due. Change the tables above too.
+7. Run `python3 tools/demo/check_dataset.py` and the tests
+   `backend/tests/test_committed_demo_dataset.py`,
+   `backend/tests/test_synthetic_demo_data.py` and
+   `backend/tests/test_synthetic_demo_habits.py`.
 
 ## How it is loaded
 
@@ -106,8 +156,8 @@ The command refuses a database that holds a user who is not a demo user. For a f
 synthetic it creates the `Unit` and `Biomarker` rows that are missing, under the source
 "Synthetic demo data" (Q2645). It adds no ranges, categories, conversions or LOINC terms,
 and it never changes a row that exists: after renaming an analyte, start from a new demo
-database. A second run on the same day replaces the lab reports, protocols, products and
-intakes and leaves the same counts.
+database. A second run on the same day replaces the lab reports, protocols, products,
+intakes, nutrition, exercise and therapy records and leaves the same counts.
 
 For the products it also creates the missing `Substance` rows, with the name only (Q2874).
 The protocol starts as already running. Marks are dated at noon (UTC) of the due day, and
@@ -116,6 +166,24 @@ version cannot be changed. The command adds the intakes of the load day and of t
 days and never marks them. So the Today page is empty from the 15th day after a load: run
 the command again. The days between the last date in the file and the load day have no
 intakes (Q2875). The intakes in the file must end before the load day.
+
+Nutrition, exercise and therapy records go through the same services as the site
+(`backend/demo/habits.py`). Marks are dated at noon (UTC) of their day. Therapy sessions of
+the load day and of the next 14 days are created without a mark. Exercise sessions are not
+created: the site works out the due ones from the plan, so those between the last date of the
+file and the load day are shown as unmarked.
+
+These services accept a day at most 366 days back. The file starts in January 2026, so from
+January 2027 its first days are too old. The command leaves them out, keeps the later ones
+and prints the counts, for example `left out 3 nutrition days (more than 366 days before the
+load day)`; it does not fail (Q3273). It counts the days that would have had a record. An old
+exercise session that was left out is shown as unmarked. Lab values, products and intakes
+have no such limit.
+
+A record that the demo user changes loses its synthetic provenance row, because it is no
+longer the invented one. A reload puts everything back.
+
+AI entry: not affected (no function that a person uses through an AI changes).
 
 ## What it must never feed
 

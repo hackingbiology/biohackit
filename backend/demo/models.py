@@ -7,6 +7,8 @@
 import hashlib
 import json
 from collections.abc import Mapping, Sequence
+from functools import reduce
+from operator import or_
 from typing import Any
 
 from django.db import models
@@ -26,7 +28,18 @@ class DemoProvenanceKind(models.TextChoices):
     SYNTHETIC = "synthetic", "Synthetic demo data"
 
 
-TARGETS = ("result", "protocol", "product", "intake")
+# Records whose row goes away with any change: model name -> field of `DemoProvenance`.
+TARGET_OF_MODEL = {
+    "Product": "product",
+    "IntakeEvent": "intake",
+    "NutritionPlan": "nutrition_plan",
+    "NutritionAdherence": "nutrition_day",
+    "ExerciseProfile": "exercise_profile",
+    "ExerciseSessionEvent": "exercise_session",
+    "Therapy": "therapy",
+    "TherapySessionEvent": "therapy_session",
+}
+TARGETS = ("result", "protocol", *TARGET_OF_MODEL.values())
 
 
 def _only_target(target: str) -> models.Q:
@@ -40,12 +53,12 @@ def _only_target(target: str) -> models.Q:
 
 
 class DemoProvenance(models.Model):
-    """Provenance of one demo `LabResult`, `Product` or `IntakeEvent`, or of one
-    intervention of a demo `Protocol` (its position in `Protocol.interventions`): a
-    pseudonymous post (pseudonym, site,
-    post URL, post date, snapshot hash), a note that the value was sampled from a
-    distribution of the corpus, or a note that it is synthetic (invented, x05 b3c), which
-    never names a poster or a post. Nothing else about a poster is kept.
+    """Provenance of one demo record (a `LabResult` or a model of `TARGET_OF_MODEL`), or
+    of one intervention of a demo `Protocol` (its position in `Protocol.interventions`):
+    a pseudonymous post (pseudonym, site, post URL, post date, snapshot hash), a note that
+    the value was sampled from a distribution of the corpus, or a note that it is synthetic
+    (invented, x05 b3c), which never names a poster or a post. Nothing else about a poster
+    is kept.
 
     A protocol is editable, so an intervention row also keeps `intervention_hash`, the
     hash of the intervention it was loaded for. A row vouches only for that exact
@@ -79,6 +92,49 @@ class DemoProvenance(models.Model):
         on_delete=models.CASCADE,
         related_name="demo_provenance",
     )
+    # No reverse name: the M04 models show no field that comes from the demo.
+    nutrition_plan = models.OneToOneField(
+        "protocols.NutritionPlan",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    nutrition_day = models.OneToOneField(
+        "protocols.NutritionAdherence",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    exercise_profile = models.OneToOneField(
+        "protocols.ExerciseProfile",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    exercise_session = models.OneToOneField(
+        "protocols.ExerciseSessionEvent",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    therapy = models.OneToOneField(
+        "protocols.Therapy",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
+    therapy_session = models.OneToOneField(
+        "protocols.TherapySessionEvent",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="+",
+    )
     intervention_index = models.PositiveIntegerField(null=True, blank=True)
     intervention_hash = models.CharField(max_length=64, blank=True, default="")
     kind = models.CharField(max_length=9, choices=DemoProvenanceKind.choices)
@@ -106,10 +162,7 @@ class DemoProvenance(models.Model):
                 name="demoprovenance_known_origin",
             ),
             models.CheckConstraint(
-                condition=_only_target("result")
-                | _only_target("protocol")
-                | _only_target("product")
-                | _only_target("intake"),
+                condition=reduce(or_, (_only_target(name) for name in TARGETS)),
                 name="demoprovenance_exactly_one_target",
             ),
             models.UniqueConstraint(
@@ -166,12 +219,18 @@ def drop_stale_provenance(
 
 @receiver(post_save, sender="substances.Product")
 @receiver(post_save, sender="protocols.IntakeEvent")
+@receiver(post_save, sender="protocols.NutritionPlan")
+@receiver(post_save, sender="protocols.NutritionAdherence")
+@receiver(post_save, sender="protocols.ExerciseProfile")
+@receiver(post_save, sender="protocols.ExerciseSessionEvent")
+@receiver(post_save, sender="protocols.Therapy")
+@receiver(post_save, sender="protocols.TherapySessionEvent")
 def drop_edited_provenance(
     sender: Any, instance: Any, created: bool, **kwargs: Any
 ) -> None:
-    """A product or an intake the demo user changed is no longer the loaded one."""
+    """A record the demo user changed is no longer the loaded one."""
     if not created:
-        target = "product" if sender.__name__ == "Product" else "intake"
+        target = TARGET_OF_MODEL[sender.__name__]
         DemoProvenance.objects.filter(**{target: instance}).delete()
 
 

@@ -19,7 +19,9 @@ The invented dataset (x05 b3c, Fabio 2026-12-28) is a ``personas.json`` file wit
 (no pseudonym, site, post, hash or citation), never next to a post or sampled value.
 Only in that file a persona may hold products, a protocol and intakes (x05 b3c2a): closed
 keys, dates inside its lab dates, references that exist, and for each dose the label it was
-read from (address on a label site, day of reading, quoted sentence).
+read from (address on a label site, day of reading, quoted sentence). It may also hold
+nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
+therapy is a plain name and a rhythm, never a setting.
 A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
 only.
@@ -256,6 +258,12 @@ def _intervention_errors(
     return errors
 
 
+def _state_error(state: object, states: set[str | None], what: str) -> list[str]:
+    if (state is None or isinstance(state, str)) and state in states:
+        return []
+    return [f"{what} has an unknown state: {state}"]
+
+
 def _run_errors(run: dict[str, object], count: int) -> list[str]:
     errors = [
         *_closed(run, INTAKE_KEYS, "a persona intake", INTAKE_OPTIONAL),
@@ -265,18 +273,16 @@ def _run_errors(run: dict[str, object], count: int) -> list[str]:
     if type(index) is not int or not 0 <= index < count:
         errors.append(f"an intake names no intervention of the protocol: {index}")
     state = run.get("state")
-    if not (state is None or isinstance(state, str)) or state not in INTAKE_STATES:
-        errors.append(f"an intake has an unknown state: {state}")
+    errors += _state_error(state, INTAKE_STATES, "an intake")
     if "amount" in run and (state != "partial" or not _text(run["amount"])):
         errors.append("an intake amount is text, and only for the state partial")
     return errors
 
 
 def _order_errors(
-    runs: list[dict[str, object]], index: int, start: date | None
+    runs: list[dict[str, object]], what: str, start: date | None
 ) -> list[str]:
-    """The runs of one intervention begin with the protocol and leave no day out."""
-    what = f"intakes of intervention {index}"
+    """The runs of one record begin on its first day and leave no day out."""
     expected = start
     for run in runs:
         first, last = _day(run.get("first_date")), _day(run.get("last_date"))
@@ -293,13 +299,22 @@ def _outside_errors(
 ) -> list[str]:
     timeline = _timeline(persona)
     if timeline is None:
-        return ["a persona with a protocol has no lab date"]
+        return ["a persona with dated records has no lab date"]
     ends = [_day(run.get(key)) for run in runs for key in ("first_date", "last_date")]
     return [
         f"persona {persona.get('id')}: {day} is outside its lab dates"
         for day in dict.fromkeys([start, *ends])
         if day is not None and not timeline[0] <= day <= timeline[1]
     ]
+
+
+def _list_errors(node: dict[str, object], key: str) -> list[str]:
+    value = node.get(key)
+    if not isinstance(value, list) or not value:
+        return [f"persona {key} must be a list that is not empty"]
+    if len(_objects(node, key)) != len(value):
+        return [f"persona {key} holds something that is not an object"]
+    return []
 
 
 def _routine_errors(persona: dict[str, object]) -> list[str]:
@@ -317,11 +332,7 @@ def _routine_errors(persona: dict[str, object]) -> list[str]:
         (persona, "intakes"),
         (protocol, "interventions"),
     ):
-        value = node.get(key)
-        if not isinstance(value, list) or not value:
-            errors.append(f"persona {key} must be a list that is not empty")
-        elif len(_objects(node, key)) != len(value):
-            errors.append(f"persona {key} holds something that is not an object")
+        errors += _list_errors(node, key)
     products = _objects(persona, "products")
     by_id = {str(p.get("id")): p for p in products}
     if len(by_id) != len(products):
@@ -338,17 +349,157 @@ def _routine_errors(persona: dict[str, object]) -> list[str]:
     errors += [e for run in runs for e in _run_errors(run, len(items))]
     for index in range(len(items)):
         own = [run for run in runs if run.get("intervention") == index]
-        errors += _order_errors(own, index, start)
+        errors += _order_errors(own, f"intakes of intervention {index}", start)
     return [*errors, *_outside_errors(persona, start, runs)]
+
+
+HABIT_KEYS = {"nutrition", "exercise", "therapy_sessions"}
+SPAN_KEYS = {"first_date", "last_date", "state", "provenance"}
+NUTRITION_KEYS = {"plan", "days"}
+PLAN_OPTIONAL = {
+    "window_start",
+    "window_end",
+    "carbohydrate_percent",
+    "protein_percent",
+    "fat_percent",
+}
+PLAN_KEYS = {"pattern", "provenance"} | PLAN_OPTIONAL
+EATING_PATTERNS = {
+    "omad",
+    "calorie_restriction",
+    "intermittent_fasting",
+    "conventional",
+}
+# Null is a day nobody marked.
+NUTRITION_STATES = {"followed", "deviated", None}
+EXERCISE_KEYS = {"profile", "sessions"}
+EXERCISE_KINDS = ("strength", "cardio", "mobility")
+KIND_CADENCES = {f"{kind}_cadence" for kind in EXERCISE_KINDS}
+PROFILE_KEYS = {*EXERCISE_KINDS, "hiit", "start_date", "provenance"} | KIND_CADENCES
+CADENCE_KEYS = {"mode", "times_per_day", "days_of_week", "interval_days"}
+THERAPY_PLAN_KEYS = {"name", "cadence", "start_date", "runs", "provenance"}
+# Letters only: a digit or a sign could carry a temperature, a duration or a link.
+THERAPY_NAME = re.compile(r"[A-Za-z]+(?: [A-Za-z]+)*")
+
+
+def _object_errors(
+    node: dict[str, object], keys: set[str], what: str, optional: set[str] | None = None
+) -> list[str]:
+    """Closed keys, and the provenance of the object."""
+    problem = _provenance_error(node.get("provenance"))
+    return [*_closed(node, keys, what, optional), *([problem] if problem else [])]
+
+
+def _cadence_errors(cadence: object, what: str) -> list[str]:
+    """Its keys only; `core.cadence` checks the values when the file is loaded."""
+    if not isinstance(cadence, dict):
+        return [f"{what} has no cadence"]
+    return _closed(
+        cadence, CADENCE_KEYS, f"the cadence of {what}", CADENCE_KEYS - {"mode"}
+    )
+
+
+def _nutrition_errors(persona: dict[str, object]) -> list[str]:
+    nutrition = persona["nutrition"]
+    if not isinstance(nutrition, dict) or not isinstance(nutrition.get("plan"), dict):
+        return ["persona nutrition has no plan"]
+    plan = nutrition["plan"]
+    days = _objects(nutrition, "days")
+    errors = [
+        *_closed(nutrition, NUTRITION_KEYS, "persona nutrition"),
+        *_object_errors(plan, PLAN_KEYS, "a nutrition plan", PLAN_OPTIONAL),
+        *_list_errors(nutrition, "days"),
+    ]
+    pattern = plan.get("pattern")
+    if not isinstance(pattern, str) or pattern not in EATING_PATTERNS:
+        errors.append(f"a nutrition plan has an unknown pattern: {pattern}")
+    for run in days:
+        errors += _object_errors(run, SPAN_KEYS, "a nutrition day")
+        errors += _state_error(run.get("state"), NUTRITION_STATES, "a nutrition day")
+    start = _day(days[0].get("first_date")) if days else None
+    errors += _order_errors(days, "nutrition days", start)
+    return [*errors, *_outside_errors(persona, start, days)]
+
+
+def _exercise_errors(persona: dict[str, object]) -> list[str]:
+    exercise = persona["exercise"]
+    if not isinstance(exercise, dict) or not isinstance(exercise.get("profile"), dict):
+        return ["persona exercise has no profile"]
+    profile = exercise["profile"]
+    sessions = _objects(exercise, "sessions")
+    errors = [
+        *_closed(exercise, EXERCISE_KEYS, "persona exercise"),
+        *_object_errors(profile, PROFILE_KEYS, "an exercise profile", KIND_CADENCES),
+        *_list_errors(exercise, "sessions"),
+    ]
+    start = _day(profile.get("start_date"))
+    if start is None:
+        errors.append("an exercise profile has a bad start_date")
+    planned = [
+        kind
+        for kind in EXERCISE_KINDS
+        if profile.get(kind) is True and f"{kind}_cadence" in profile
+    ]
+    for kind in planned:
+        errors += _cadence_errors(profile[f"{kind}_cadence"], kind)
+        own = [run for run in sessions if run.get("kind") == kind]
+        errors += _order_errors(own, f"{kind} sessions", start)
+    for run in sessions:
+        errors += _object_errors(run, SPAN_KEYS | {"kind"}, "an exercise session")
+        errors += _state_error(run.get("state"), INTAKE_STATES, "an exercise session")
+        if run.get("kind") not in planned:
+            errors.append(
+                "an exercise session names an activity the profile does not plan: "
+                f"{run.get('kind')}"
+            )
+    return [*errors, *_outside_errors(persona, start, sessions)]
+
+
+def _therapy_plan_errors(
+    persona: dict[str, object], therapy: dict[str, object]
+) -> list[str]:
+    name = therapy.get("name")
+    what = f"therapy {name}"
+    runs = _objects(therapy, "runs")
+    errors = [
+        *_object_errors(therapy, THERAPY_PLAN_KEYS, "a persona therapy plan"),
+        *_cadence_errors(therapy.get("cadence"), what),
+        *_list_errors(therapy, "runs"),
+    ]
+    if not isinstance(name, str) or not THERAPY_NAME.fullmatch(name):
+        errors.append(f"{what}: the name must be plain words, without a setting")
+    start = _day(therapy.get("start_date"))
+    if start is None:
+        errors.append(f"{what} has a bad start_date")
+    for run in runs:
+        errors += _object_errors(run, SPAN_KEYS, "a therapy session")
+        errors += _state_error(run.get("state"), INTAKE_STATES, "a therapy session")
+    errors += _order_errors(runs, f"sessions of {what}", start)
+    return [*errors, *_outside_errors(persona, start, runs)]
+
+
+def _habit_errors(persona: dict[str, object]) -> list[str]:
+    """Nutrition, exercise and therapy sessions of a synthetic persona (x05 b3c2b)."""
+    errors: list[str] = []
+    if "nutrition" in persona:
+        errors += _nutrition_errors(persona)
+    if "exercise" in persona:
+        errors += _exercise_errors(persona)
+    if "therapy_sessions" in persona:
+        errors += _list_errors(persona, "therapy_sessions")
+        for therapy in _objects(persona, "therapy_sessions"):
+            errors += _therapy_plan_errors(persona, therapy)
+    return errors
 
 
 def _one_persona_errors(persona: object, synthetic: bool) -> list[str]:
     if not isinstance(persona, dict):
         return ["a persona is not an object"]
-    keys = PERSONA_KEYS | ROUTINE_KEYS if synthetic else PERSONA_KEYS
+    keys = PERSONA_KEYS | ROUTINE_KEYS | HABIT_KEYS if synthetic else PERSONA_KEYS
     errors = _unknown(persona, keys, "a persona")
     if synthetic:
         errors.extend(_routine_errors(persona))
+        errors.extend(_habit_errors(persona))
     labs, therapies = persona.get("labs", []), persona.get("therapies", [])
     if not isinstance(labs, list) or not isinstance(therapies, list):
         return [*errors, "persona labs and therapies must be lists"]
@@ -414,7 +565,7 @@ def _origin_errors(top: dict[str, object]) -> list[str]:
 
 
 def persona_errors(text: str) -> list[str]:
-    """A personas file (x05 a4a, b3c, b3c2a): strict shape, provenance on every value."""
+    """A personas file (x05 a4a, b3c, b3c2): strict shape, provenance on every value."""
     top = json.loads(text)
     if not isinstance(top, dict) or not isinstance(top.get("personas"), list):
         return ["a personas file must be an object with a personas list"]

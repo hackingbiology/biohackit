@@ -12,7 +12,8 @@ synthetic (x05 b3c) are the missing `Unit` and `Biomarker` rows of its codes cre
 without ranges, categories or conversions. A persona's therapies
 become one draft `Protocol`, built through `protocols.services`; a therapy whose
 substance, unit or timing is not known is skipped and counted the same way. The products,
-the running protocol and the intakes of a synthetic persona are loaded by `routine`.
+the running protocol and the intakes of a synthetic persona are loaded by `routine`, its
+nutrition, exercise and therapy sessions by `habits`.
 """
 
 import importlib.util
@@ -42,6 +43,7 @@ from substances.services import create_substance
 from terminology.models import Source, Unit
 
 from .extract import _substance_names
+from .habits import clear_habits, load_habits
 from .load_common import (
     LoadError,
     LoadSummary,
@@ -424,8 +426,8 @@ def _create_missing_substances(names: Sequence[str], summary: LoadSummary) -> No
 
 @transaction.atomic
 def load_personas(path: Path) -> LoadSummary:
-    """Create or update the demo users and replace their lab reports, protocols, products
-    and intakes, all or nothing."""
+    """Create or update the demo users and replace their lab reports, protocols, products,
+    intakes, nutrition, exercise and therapy sessions, all or nothing."""
     dataset = read_dataset(path)
     refuse_real_database()
     summary = LoadSummary()
@@ -445,4 +447,6 @@ def load_personas(path: Path) -> LoadSummary:
         clear_routine(user)
         _load_therapies(user, persona, registry, summary)
         load_routine(user, persona, registry, summary)
+        clear_habits(user)
+        load_habits(user, persona, summary)
     return summary
