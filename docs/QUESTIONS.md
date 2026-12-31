@@ -1127,6 +1127,62 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 
 - **Reference standards (Fabio 2026-12-31):** always the United States, Europe and China; national ones of other countries are avoided. Defaults taken: "Europe" means bodies of the Union and European societies, not a single member state; when the three differ all are shown, each with its name; when one of the three has nothing, it is shown as "not found"; an international source (WHO, IFCC, UCUM) is accepted beside them, and says so. A national source is used only if none of the three covers the item, marked as such and listed for Fabio.
 
+**Part 1a of the change `mvp1-first-release` (2026-12-31): scope, visibility, reference data.** #715 and its two comments were read from the public GitHub API with a tool that returns the content in its own words, not the raw text, because `gh` and `curl` were not allowed in that run. The two lists were asked for twice and agree.
+
+**Q2845** · Who is the initial group? Default taken: **the accounts that accepted an invitation to the trial, those of the team included; no account sees more than another through the pages**.
+
+**Q2846** · What happens to the data when the trial ends? Default taken: **nothing changes by itself; they become public only after a new, explicit acceptance of that person**. The people of the trial are told that nothing is public.
+
+**Q2847** · What does the sharing choice cover? Default taken: **everything together, not single items; off at the start; it can be turned off at any time; never shared: e-mail, credentials, sessions, date of birth (the age is shown), drafts and genetic data, protocol items marked `genomic` included**.
+
+**Q2848** · Which tasks of `s02-radical-openness` go on during the trial? Default taken: **only the acceptance record of t3, with a text for the trial (c1e); t1, t2, t4 and t5 wait for its end**.
+
+**Q2849** · `docs/ROADMAP.md` says that M08 (safety) must be done before real users are admitted; #715 proposed a minimal fixed warning on critical values instead, and no answer to that proposal is recorded here. Default taken: **the roadmap holds: no real person enters until Fabio says whether the minimal warning, from sourced thresholds only, is enough for 5 to 10 invited people**. Needed before task 3.5.
+
+**Q2850** · Where is the text of a source kept, so that code can find the quotation? Default taken: **Evipedia texts are already in the database; other texts stay in the git-ignored `data/vendor/`, because their licences are not known yet; the row stores the hash of the text and the day of the check, and `seed_reference` repeats only what the file allows**. Consequence: on staging the quotation of a label is not searched again.
+
+**Q2851** · Which sources may support a row? Default taken: **a range needs a laboratory, a guideline, an authority or a published study, never Evipedia alone; a monitoring rule may also rest on a sentence of Evipedia, shown as "written with AI by the source"; when an official label says something on the same analyte, the label is used**.
+
+**Q2852** · How does an interval become days? M05 asks for a fixed table and does not give it. Default taken: **week 7, month 30, year 365, and 12 months count as one year; when the source gives two intervals ("every X to Y months") the shorter is used and the sentence is shown**. These are conventions of the calendar, not medical values.
+
+**Q2853** · Several LOINC codes can fit one indicator (total or free, different methods). Default taken: **the code is chosen in the review with every candidate of release 2.83 in view; without one clear answer the analyte is not loaded and is reported**.
+
+**Q2854** · Statins, PCSK9 inhibitors and estrogens are groups, not single substances. Default taken: **the rule belongs to the entry of the group and applies when the person chose that entry; the site never infers that a product belongs to a group**. Consequence: who records only the name of one statin is told that it was not checked. Should a reviewed list of the members be made?
+
+**Q2855** · #715 says that testosterone is in the catalog as `male_hrt`, a procedure, and only entries of kind `substance` can hold a substance. Default taken: **task 6.1 changes the kind of that single entry in `backend/catalog/data/kinds.json` after checking it in the imported catalog; until then the plan says that testosterone has no rule**.
+
+**Q2856** · May a monitoring rule depend on age and sex? M05 has one rule for a substance and an analyte; #715 asks for a base by age and sex and gives an example that changes with age. Default taken: **yes, with the same fields as a range; the most specific rule that has an interval gives it, and every sentence that applies is shown**.
+
+**Q2857** · Does a value out of range shorten the time to the next test? #715: only if a sourced rule says so. Default taken: **not in the first set; the plan says by how much the value is out and keeps the interval**. A rule with this condition would need one more field.
+
+**Q2858** · HOMA-IR and eGFR are calculated. Default taken: **the value printed on the report is recorded; the site computes neither until a formula with its constants is stored with a source** (m02 TG-n leaves HOMA-IR for a later part).
+
+**Q2859** · Are optimal ranges part of the first set? Default taken: **no; only reference ranges and sourced thresholds. An optimal range needs source, population, endpoint, grade and review date, and stays possible later**.
+
+**Q2860** · Every group of indicators needs a source. Default taken: **the eight areas of #715, section A, stored with #715 as their source and called our own grouping, not a clinical one**.
+
+**Q2861** · Who writes "what it is" and "why it matters"? Default taken: **AI, offline, from a quoted source; reviewed by a second run and labelled as written by AI, in the three languages**. Should a person read the Italian and the Chinese before the trial?
+
+**Q2862** · Are the substances 50 or 51? The answer above says 50; the list of #715 has 51, because testosterone was found later under another name. Default taken: **51**.
+
+**Q2863** · "Visible only to them" and the people who run the server. Who has access to the server can technically read the database. Default taken: **the acceptance text of the trial says so in one plain sentence (c1e)**. Who has that access, and is it written down?
+
+**Q2864** (operator) · `mvp1-c1` ended with "Argument list too long". `agent()` passes the whole prompt as one argument of `claude -p` (`tools/autodev2/orchestrator.py:238`), and `diff_of()` (line 342) lets a diff of up to 120,000 characters into it. Measured on this host on 2026-12-31: one argument of 131,071 bytes starts, one of 131,072 fails with that error, and 500,000 bytes pass through stdin. The limit counts bytes, and rules, role and task are added to the diff. That this caused the failure is likely, not proven: the log of that run was not read. Default taken: **nothing is changed here, because a task may not edit that file; tasks keep their diff under 70,000 bytes**. Proposal: pass the prompt through stdin (`subprocess.run(..., input=prompt)`), after checking that `claude -p` reads it there, and say in the prompt when a diff was cut.
+
+**Q2865** · Where are the proposed reference rows read? Default taken: **`docs/research/mvp1-reference-data.md`, with every row "not found" and every contested one; Fabio looks at the two lists by 6 January (`docs/review/mvp1-overview.md`) and is not asked to approve row by row (Q2605)**.
+
+**Q2866** · Tasks of m11c cannot be cited: `docs/drafts/2026-12-27/m11c-agent-access/tasks.md` is an empty skeleton. Default taken: **the tasks of the own AI are 4.1 to 4.6 of this change, designed in c1d; M11c later takes only what is left**.
+
+**Q2867** · How are a low and a high safety threshold of one analyte stored? Today the code gives no answer when an analyte has two rows. Default taken: **one row with low, high or both, from one source; when the two bounds are only in different sources, one is stored and the report names the missing side; a threshold with one bound never answers "inside", and the person is told which side is not checked**.
+
+**Q2868** · What happens to a threshold or a range that its source gives only for some people (pregnancy, a disease, a treatment; for a threshold also an age or a sex)? Default taken: **it is refused and reported, because the site cannot check the condition; the trial is for adults only, and its acceptance text says so (c1e)**.
+
+**Q2869** · A conversion factor is replaced: what happens to the values already converted with the old one? Default taken: **they are computed again from the reported value with the factor in use, or cleared when there is none, so that no comparison rests on a withdrawn factor; the reported value never changes, and the report of `seed_reference` counts them**.
+
+**Q2870** · A result equal to a bound: inside or outside? Default taken: **as the source words it; the file says for each bound whether it is included, and unclear words make the row contested** (review of c1a, #720).
+
+**Q2871** · Does a new version of a monitoring rule restart the due date? Default taken: **no; the first day on which the rule came into use is kept, so an overdue test stays overdue** (review of c1a, #720).
+
 ## E01 t9 entry page (2026-12-30)
 
 **Q2795** · What does "Add to a protocol" put in the draft? An intervention holds a free-text name and no link to a substance. Default taken: **only the name is prefilled, the intervention holds no substance link; amount, unit and schedule stay empty and nothing is saved until the person submits**. The catalog link of an intervention is planned in M05 (`openspec/changes/m05-daily-log-measurement-planning/proposal.md`).
