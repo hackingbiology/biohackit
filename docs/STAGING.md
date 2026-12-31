@@ -90,13 +90,15 @@ accepts a password on staging was not checked (Q1552).
   2. a Python stage installs the backend (`uv sync --frozen --no-dev`), copies
      those files and collects the admin styles.
 - On start the container runs `manage.py migrate`, `manage.py seed_demo`,
+  `manage.py link_substances --offline`,
   `manage.py load_demo --personas ../data/demo/personas.json`, then
   `python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser`: one
   process serves the pages, `/api` and `/_allauth` on the same address and runs
   the background jobs. `DEBUG=false`, `NOINDEX=true`,
   `BIOHACKIT_HIDE_SERVER_PAGES=true`, `BIOHACKIT_DEMO_MODE=true`.
-- If `migrate` or `seed_demo` fails, the container stops. If `load_demo` fails,
-  its error is in the container log and the site starts with the data it had.
+- If `migrate` or `seed_demo` fails, the container stops. If `link_substances` or
+  `load_demo` fails, its error is in the container log and the site starts with the
+  data it had.
 - The database is the SQLite file `/data/biohackit.sqlite3`; uploads go to
   `/data/private_media`. `/data` is the one named volume, `data-staging`. A backup
   is a copy of that folder taken while the container is stopped.
@@ -143,11 +145,11 @@ backend/.venv/bin/python tools/staging/smoke.py
 
 runs the same steps on your machine without a container: it copies `frontend/`
 to a temporary folder, installs it from the frozen lockfile, builds the static
-files, then runs `migrate`, `seed_demo`, `load_demo` and `biohackit serve` on an
-empty temporary data folder and requests `/`, `/demo` and `/api/public/protocols/`
+files, then runs `migrate`, `seed_demo`, `link_substances --offline`, `load_demo` and
+`biohackit serve` on an empty temporary data folder and requests `/`, `/demo` and `/api/public/protocols/`
 (200) and `/admin/` and `/accounts/login/` (404). Then it enters as each of the
-three people and expects at least one lab report. A failed `load_demo` stops the
-smoke, unlike the container. It never uses the database named in your
+three people and expects at least one lab report. A failed
+`link_substances` or `load_demo` stops the smoke, unlike the container. It never uses the database named in your
 `backend/.env`: it sets `DATABASE_URL` to empty, with every setting of the
 compose file, and stops before `serve` when `biohackit.sqlite3` is not in the
 temporary folder after `migrate`. It also
@@ -193,7 +195,17 @@ the source did not change:
 
 It downloads about 62 MB from evipedia.ai and stores about 93 MB in the data volume.
 
-After an import, a second command links the substances and looks up their names on PubChem:
+Each start of the container runs `link_substances --offline`. It gives each substance of the
+catalog its row and its names, and asks nothing to any service. With an empty catalog it writes
+nothing. Then `load_demo` links what the demo people take to the catalog, and prints how many
+links are missing. So after the first import, start the container again, or run by hand:
+
+    docker exec biohackit-staging-frontend-1 python manage.py link_substances --offline
+    docker exec biohackit-staging-frontend-1 python manage.py load_demo --personas ../data/demo/personas.json
+
+The start never downloads the catalog. `--offline` cannot be used with `--dir` or `--limit`.
+
+After an import, the same command without `--offline` also looks up the names on PubChem:
 
     docker exec biohackit-staging-frontend-1 python manage.py link_substances
 

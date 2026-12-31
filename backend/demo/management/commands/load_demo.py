@@ -23,8 +23,9 @@ class Command(BaseCommand):
         "missing Unit, Biomarker and Substance rows, and loads the products, the "
         "active protocol, the intakes, the nutrition days, the exercise sessions and "
         "the therapy sessions of each persona, with unmarked ones for today and the "
-        "next 14 days. Days too old for the services are left out and counted. "
-        "Idempotent."
+        "next 14 days. An intervention that names a catalog entry gets the substance "
+        "of that entry; a missing link is counted. Days too old for the services are "
+        "left out and counted. Idempotent."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -57,6 +58,12 @@ class Command(BaseCommand):
                 f"load_demo: {summary.products} products, "
                 f"{summary.active_protocols} active protocols, "
                 f"{summary.intakes} intakes"
+            )
+        if summary.catalog_links or summary.catalog_links_missing:
+            self.stdout.write(
+                f"load_demo: {summary.catalog_links} interventions linked to their "
+                f"catalog entry, {summary.catalog_links_missing} links missing "
+                "(entry absent, withdrawn or without a substance)"
             )
         if summary.habits:
             loaded = ", ".join(f"{n} {what}" for what, n in summary.habits.items())

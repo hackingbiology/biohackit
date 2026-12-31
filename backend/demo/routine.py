@@ -25,7 +25,7 @@ from core.cadence import MODE_DAILY, MODE_INTERVAL, Cadence
 from protocols import services as protocol_services
 from protocols.intake import generate_intake_events, set_intake_state
 from protocols.models import IntakeEvent, Protocol, ProtocolVersion
-from substances.models import Product, normalise_name
+from substances.models import Product
 from substances.products import add_ingredient, create_product
 from substances.services import SubstanceError
 
@@ -67,6 +67,7 @@ def load_routine(
         raise LoadError(f"{persona['id']}: the intakes must end before the load day")
     version = _start_protocol(user, persona, products, registry)
     summary.active_protocols += 1
+    _count_catalog_links(persona["protocol"]["interventions"], registry, summary)
     for index, item in enumerate(persona["protocol"]["interventions"]):
         runs = [run for run in persona["intakes"] if run["intervention"] == index]
         start = date.fromisoformat(persona["protocol"]["in_effect_since"])
@@ -94,10 +95,20 @@ def load_routine(
 
 
 def _substance(name: str, registry: Registry) -> int:
-    ids = registry.ids_by_name.get(normalise_name(name), frozenset())
-    if len(ids) != 1:
-        raise LoadError(f"'{name}' names {len(ids)} substances, not one")
-    return next(iter(ids))
+    substance_id = registry.substance_named(name)
+    if substance_id is None:
+        raise LoadError(f"no substance is named '{name}'")
+    return substance_id
+
+
+def _count_catalog_links(
+    items: Iterable[Mapping[str, Any]], registry: Registry, summary: LoadSummary
+) -> None:
+    for item in items:
+        if "catalog_entry" in item:
+            linked = item["catalog_entry"] in registry.ids_by_entry
+            summary.catalog_links += linked
+            summary.catalog_links_missing += not linked
 
 
 def _create_product(user: User, item: Mapping[str, Any], registry: Registry) -> Product:
@@ -129,6 +140,8 @@ def _intervention(
     wording = timing_wording(item["timing"])
     if wording is None:
         raise LoadError(f"{item['substance_name']}: the timing is not in the list")
+    # Without a live and linked entry the intervention is loaded without the link.
+    linked = registry.ids_by_entry.get(item.get("catalog_entry", ""))
     return {
         "name": registry.names[_substance(item["substance_name"], registry)],
         "amount": item["dose"],
@@ -136,6 +149,7 @@ def _intervention(
         "schedule": wording,
         "product_id": products[item["product"]].pk,
         "units_per_day": item["units_per_day"],
+        **({} if linked is None else {"substance_id": linked}),
     }
 
 

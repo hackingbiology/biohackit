@@ -35,6 +35,7 @@ from rest_framework.exceptions import (  # type: ignore[import-untyped]  # DRF s
 )
 
 from accounts.models import Profile, User
+from catalog.linking import linked_substances
 from core.models import Biomarker, BiomarkerRole, LabReport, LabReportOrigin, LabResult
 from protocols import services as protocol_services
 from protocols.models import Protocol
@@ -285,6 +286,7 @@ def load_registry() -> Registry:
         ids_by_name={k: frozenset(v) for k, v in _substance_names().items()},
         names=dict(Substance.objects.values_list("id", "name")),
         units=frozenset(Unit.objects.values_list("ucum_code", flat=True)),
+        ids_by_entry=linked_substances(),
     )
 
 
@@ -418,8 +420,9 @@ def _create_synthetic_catalogue(
 
 def _create_missing_substances(names: Sequence[str], summary: LoadSummary) -> None:
     """A substance row with only its name: no code and no class is invented for it."""
-    for name in names:
-        if normalise_name(name) not in _substance_names():
+    registry = load_registry()
+    for name in {normalise_name(name): name for name in names}.values():
+        if registry.substance_named(name) is None:
             create_substance({"name": name})
             summary.substances_created += 1
 

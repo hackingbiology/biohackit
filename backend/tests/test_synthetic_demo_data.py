@@ -689,12 +689,6 @@ def _reaches_today(data: Data) -> None:
         (_in(*ITEM, dose="1e3"), "protocol cannot be stored"),
         (_in("products", 0, label_fetched_on="2999-01-01"), "product 0000-a cannot be"),
         (_in("intakes", 1, amount="1e3"), "an intake cannot be stored"),
-        (
-            lambda d: Substance.objects.bulk_create(
-                [Substance(name="Substance A"), Substance(name="substance a")]
-            ),
-            "'Substance A' names 2 substances",
-        ),
     ],
 )
 def test_routine_that_cannot_be_stored_changes_nothing(db, tmp_path, change, message):

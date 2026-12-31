@@ -50,6 +50,8 @@ The corpus (about 60 MB) is never committed. Tests use a small invented file wit
 4. Each CID that a live entry's substance holds is asked once to the Wikidata Query Service, in one query with the CID and the properties, never a name. The answer is stored at once in `WikidataAnswer`; a failure only in `FailedCompoundLookup`, with the same order as for the names. `--dir` reads `wikidata.jsonl` if it is there; `--limit` counts names and CIDs apart.
 5. The Wikidata rule and the name rule below are applied, before the questions of step 4 and after them.
 
+`--offline` runs only what needs no service: step 1, the name rule and the marker rule. It uses the Wikidata answers already stored, writes no code, and is refused together with `--dir` or `--limit`. Staging runs it at each start, before `load_demo`; the import and the questions to PubChem and Wikidata stay by hand. The demo personas point to an entry by its slug, never by a name (x05, Q3497).
+
 Limits, read on 2026-12-29: "not make more than 5 requests per second", 30 seconds per request (`https://pubchem.ncbi.nlm.nih.gov/docs/programmatic-access`), 503 when busy (`/docs/pug-rest`), header `X-Throttling-Control` (`/docs/dynamic-request-throttling`). The command makes at most 2 per second, tries a name 4 times, waits a minute near the limit, and stops after 3 names in a row for which the service does not answer (no connection, 429, 5xx, a redirect, 401 or 403). Any other unusable reply refuses only that name and does not count. The requests name no project and no person.
 
 Wikidata, read on 2026-12-29:

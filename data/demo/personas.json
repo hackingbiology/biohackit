@@ -441,6 +441,7 @@
           {
             "product": "vitamin-d3",
             "substance_name": "Vitamin D3",
+            "catalog_entry": "vitamin_d",
             "dose": "25",
             "ucum": "ug",
             "timing": {
@@ -1519,6 +1520,7 @@
           {
             "product": "metformin",
             "substance_name": "Metformin hydrochloride",
+            "catalog_entry": "metformin",
             "dose": "500",
             "ucum": "mg",
             "timing": {
@@ -2324,6 +2326,7 @@
           {
             "product": "creatine",
             "substance_name": "Creatine monohydrate",
+            "catalog_entry": "creatine",
             "dose": "3000",
             "ucum": "mg",
             "timing": {
@@ -2340,6 +2343,7 @@
           {
             "product": "vitamin-d3",
             "substance_name": "Vitamin D3",
+            "catalog_entry": "vitamin_d",
             "dose": "25",
             "ucum": "ug",
             "timing": {

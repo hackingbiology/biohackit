@@ -2,7 +2,8 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""`manage.py link_substances [--dir PATH] [--limit N]` (E01 t4a, t4b, t4c, design 4)."""
+"""`manage.py link_substances [--offline | [--dir PATH] [--limit N]]` (E01 t4a, t4b, t4c,
+t8a, design 4)."""
 
 import json
 from collections import Counter
@@ -90,9 +91,17 @@ class Command(BaseCommand):
             help="ask PubChem for at most this many names, and Wikidata for at most "
             "this many compounds",
         )
+        parser.add_argument(
+            "--offline",
+            action="store_true",
+            help="only the steps that need no service: substances, names and marker "
+            "rows; ask nothing to PubChem or Wikidata",
+        )
 
     def handle(self, *args: Any, **options: Any) -> None:
         limit = options["limit"]
+        if options["offline"] and (options["dir"] is not None or limit is not None):
+            raise CommandError("--offline cannot be used with --dir or --limit")
         if limit is not None and limit < 0:
             raise CommandError("--limit must be 0 or more")
         names = items = None
@@ -105,16 +114,10 @@ class Command(BaseCommand):
                     items = _read_lines(folder / WIKIDATA_FILE, _compound_answer)
             except OSError as exc:
                 raise CommandError(f"nothing was written: {exc}") from exc
-        links = linking.link_entries()
-        accepted, withdrawn = linking.apply_name_rule()
-        self.stdout.write(
-            f"substances created: {links.created}, reused: {links.reused}\n"
-            f"names added: {links.names}\n"
-            f"names accepted by rule: {accepted}, no longer accepted: {withdrawn}"
-        )
-        self._list("names too long for a synonym", links.too_long)
         # Before the questions, which can be stopped: it does not depend on them.
-        self.stdout.write(str(linking.apply_marker_rule()))
+        self._link()
+        if options["offline"]:
+            return
         silent = [
             service
             for service, stopped in (
@@ -127,6 +130,18 @@ class Command(BaseCommand):
             raise CommandError(
                 f"{' and '.join(silent)} does not answer; run the command again later"
             )
+
+    def _link(self) -> None:
+        """The steps that need no service."""
+        links = linking.link_entries()
+        accepted, withdrawn = linking.apply_name_rule()
+        self.stdout.write(
+            f"substances created: {links.created}, reused: {links.reused}\n"
+            f"names added: {links.names}\n"
+            f"names accepted by rule: {accepted}, no longer accepted: {withdrawn}"
+        )
+        self._list("names too long for a synonym", links.too_long)
+        self.stdout.write(str(linking.apply_marker_rule()))
 
     def _compounds(
         self, saved: dict[str, tuple[list[int], date]] | None, limit: int | None

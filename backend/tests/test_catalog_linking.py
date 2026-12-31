@@ -8,6 +8,7 @@ Entries, names, answers and compound numbers are invented; nothing calls the net
 """
 
 import json
+import socket
 from datetime import date
 from http.client import HTTPException
 from io import BytesIO
@@ -22,7 +23,13 @@ from accounts.models import User
 from catalog import importer, linking, pubchem
 from catalog.linking import agreement
 from catalog.management.commands import link_substances
-from catalog.models import CompoundAnswer, CompoundResult, Entry, FailedLookup
+from catalog.models import (
+    CompoundAnswer,
+    CompoundResult,
+    Entry,
+    FailedLookup,
+    MarkerRow,
+)
 from catalog.pubchem import (
     LookupFailedError,
     PubChem,
@@ -466,6 +473,70 @@ def test_wrong_options_are_refused(tmp_path):
         call_command("link_substances", dir=str(tmp_path / "none"))
     with pytest.raises(CommandError, match="--limit"):
         call_command("link_substances", limit=-1)
+
+
+# --- without the network ---
+
+
+def _refuse_every_connection(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError("a test reached the network")
+
+    monkeypatch.setattr(socket, "getaddrinfo", refuse)
+    monkeypatch.setattr(socket, "create_connection", refuse)
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    monkeypatch.setattr(link_substances, "PubChem", refuse)
+    monkeypatch.setattr(link_substances, "Wikidata", refuse)
+
+
+def _tables():
+    models = (Substance, SubstanceSynonym, SubstanceCode, Entry, MarkerRow)
+    return [list(m.objects.order_by("pk").values()) for m in models]
+
+
+# scenario: evidence-catalog::substances-are-linked-without-the-network
+def test_offline_links_the_catalog_and_a_second_run_changes_nothing(
+    monkeypatch, capsys
+):
+    load(review("alpha"), review("beta"), review("gamma", category="exercise"))
+    _refuse_every_connection(monkeypatch)
+    call_command("link_substances", offline=True)
+    out = capsys.readouterr().out
+    assert "substances created: 2, reused: 0\nnames added: 4\n" in out
+    assert "names accepted by rule: 2, no longer accepted: 0" in out
+    assert "marker rows linked to a biomarker: 0, as written: 6" in out
+    assert "answers stored" not in out and "Wikidata" not in out
+    assert entry("alpha").substance and entry("beta").substance
+    assert entry("gamma").substance is None
+    before = _tables()
+    call_command("link_substances", offline=True)
+    out = capsys.readouterr().out
+    assert "substances created: 0, reused: 0\nnames added: 0\n" in out
+    assert "names accepted by rule: 0, no longer accepted: 0" in out
+    assert _tables() == before
+    # The block works: without --offline the command does ask.
+    with pytest.raises(AssertionError, match="reached the network"):
+        call_command("link_substances")
+
+
+# scenario: evidence-catalog::substances-are-linked-without-the-network
+def test_offline_with_an_empty_catalog_writes_nothing(monkeypatch, capsys):
+    typed = Substance.objects.create(name="Invented")
+    before = _tables()
+    _refuse_every_connection(monkeypatch)
+    call_command("link_substances", offline=True)
+    assert "substances created: 0, reused: 0" in capsys.readouterr().out
+    assert _tables() == before
+    assert Substance.objects.get() == typed
+
+
+# scenario: evidence-catalog::substances-are-linked-without-the-network
+@pytest.mark.parametrize("other", [{"dir": "."}, {"dir": ""}, {"limit": 0}])
+def test_offline_is_refused_with_dir_or_limit(other):
+    load(review("alpha"))
+    with pytest.raises(CommandError, match="--offline cannot be used"):
+        call_command("link_substances", offline=True, **other)
+    assert not Substance.objects.exists()
 
 
 # --- PubChem ------------------------------------------------------------------------

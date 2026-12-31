@@ -19,7 +19,8 @@ The invented dataset (x05 b3c, Fabio 2026-12-28) is a ``personas.json`` file wit
 (no pseudonym, site, post, hash or citation), never next to a post or sampled value.
 Only in that file a persona may hold products, a protocol and intakes (x05 b3c2a): closed
 keys, dates inside its lab dates, references that exist, and for each dose the label it was
-read from (address on a label site, day of reading, quoted sentence). It may also hold
+read from (address on a label site, day of reading, quoted sentence). An intervention may
+name its entry of the evidence catalog by slug (e01 t8a). The file may also hold
 nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
 therapy is a plain name and a rhythm, never a setting.
 A record is defined by position:
@@ -161,8 +162,13 @@ INTERVENTION_KEYS = {
     "ucum",
     "timing",
     "units_per_day",
+    "catalog_entry",
     "provenance",
 }
+INTERVENTION_OPTIONAL = {"catalog_entry"}
+# The address of an entry of the evidence catalog, without the site.
+ENTRY_SLUG = re.compile(r"[a-z0-9]+(?:[_-][a-z0-9]+)*")
+ENTRY_SLUG_MAX = 100
 INTAKE_KEYS = {
     "intervention",
     "first_date",
@@ -237,18 +243,30 @@ def _product_errors(product: dict[str, object]) -> list[str]:
     return errors
 
 
+def _entry_slug(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and len(value) <= ENTRY_SLUG_MAX
+        and ENTRY_SLUG.fullmatch(value) is not None
+    )
+
+
 def _intervention_errors(
     item: dict[str, object], products: dict[str, dict[str, object]]
 ) -> list[str]:
     what = f"intervention {item.get('substance_name')}"
     errors = [
-        *_closed(item, INTERVENTION_KEYS, "a protocol intervention"),
+        *_closed(
+            item, INTERVENTION_KEYS, "a protocol intervention", INTERVENTION_OPTIONAL
+        ),
         *_valued_errors(item, INTERVENTION_KEYS, "a protocol intervention"),
     ]
     if not all(_text(item.get(key)) for key in ("dose", "ucum", "units_per_day")):
         errors.append(f"{what} has a dose, unit or count that is not text")
     if not isinstance(item.get("timing"), dict):
         errors.append(f"{what} has no timing")
+    if "catalog_entry" in item and not _entry_slug(item["catalog_entry"]):
+        errors.append(f"{what}: catalog_entry is not the slug of an entry")
     product = products.get(str(item.get("product")))
     if product is None:
         return [*errors, f"{what}: the dose names no product of the persona"]

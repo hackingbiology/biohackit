@@ -61,6 +61,25 @@ not: they were read on its label. The label address is the only link the file ma
 **Left out, because no label was read for them:** testosterone, berberine and rapamycin.
 No other statin than lovastatin is in the file.
 
+### Catalog entries
+
+An intervention may hold `catalog_entry`: the slug of its review in the evidence catalog
+(Evipedia). `load_demo` then links the intervention to the substance of that entry. Each
+review below was opened on the day shown, with its name file (the same address followed by
+`.meta.json`), which gives its main name and its other names.
+
+| Name in the file | Slug | Address | Opened | Why |
+| --- | --- | --- | --- | --- |
+| Vitamin D3 | `vitamin_d` | <https://evipedia.ai/vitamin_d> | 2026-12-31 | The entry "Vitamin D" gives "Vitamin D3" as another name. It also covers vitamin D2 (Q3497). |
+| Metformin hydrochloride | `metformin` | <https://evipedia.ai/metformin> | 2026-12-31 | The entry "Metformin" gives "Metformin Hydrochloride" as another name: a salt (Q3497). |
+| Creatine monohydrate | `creatine` | <https://evipedia.ai/creatine> | 2026-12-31 | The entry "Creatine" gives "Creatine Monohydrate" as another name, and its protocol table names this form (Q3497). |
+| Lovastatin | none | <https://evipedia.ai/statins> | 2026-12-31 | No entry of its own: <https://evipedia.ai/lovastatin> answers 404 and the search of the site gives only entries on statins. "Statins" lists it among the drugs of a class, so it is not the same substance (Q3498). |
+| Fish oil | none | <https://evipedia.ai/omega_3> | 2026-12-31 | No entry of its own: <https://evipedia.ai/fish_oil> answers 404. "Omega-3" gives "Fish Oil" as another name, but the label counts the two apart: 1000 mg of fish oil hold 300 mg of omega-3. A link would read 1000 mg as omega-3 (Q3498). |
+| Omega-3 fatty acids | none | <https://evipedia.ai/omega_3> | 2026-12-31 | Only an ingredient of the fish oil: no intervention has this name, and an ingredient holds no `catalog_entry`. |
+
+The ingredients of a product keep the substance named on the label, also when the
+intervention is linked to an entry with a broader name.
+
 ### How the clinician-guided protocol fits the lab values
 
 The lab values of b3c1 did not change. From the first to the last date total cholesterol
@@ -139,8 +158,12 @@ They come from no source and are not a recommendation.
 6. For nutrition, exercise or a therapy, change the runs so that each begins on the day after
    the one before it. The first run of an activity or a therapy begins on its `start_date`.
    Give a state only to a run with a day when a session is due. Change the tables above too.
-7. Run `python3 tools/demo/check_dataset.py` and the tests
+7. For a `catalog_entry`, open the review first. Write the slug only when the review gives
+   the name of the file and is about that one substance. Add the row to "Catalog entries",
+   also for a name without an entry.
+8. Run `python3 tools/demo/check_dataset.py` and the tests
    `backend/tests/test_committed_demo_dataset.py`,
+   `backend/tests/test_demo_catalog_links.py`,
    `backend/tests/test_synthetic_demo_data.py` and
    `backend/tests/test_synthetic_demo_habits.py`.
 
@@ -160,6 +183,17 @@ database. A second run on the same day replaces the lab reports, protocols, prod
 intakes, nutrition, exercise and therapy records and leaves the same counts.
 
 For the products it also creates the missing `Substance` rows, with the name only (Q2874).
+A name in the file means the substance whose own name it is. A synonym does not count, and of
+several substances with the name the oldest is used (Q3499). So the command gives the same
+records before and after `link_substances`, and also when a name of the catalog is accepted
+later.
+
+An intervention with a `catalog_entry` gets the substance of that entry. The catalog must be
+imported and linked first (`docs/STAGING.md`). If the entry is absent, withdrawn or not linked,
+the intervention is loaded without the link and the command prints how many are missing, for
+example `0 interventions linked to their catalog entry, 4 links missing`. The next load after
+the linking adds them.
+
 The protocol starts as already running. Marks are dated at noon (UTC) of the due day, and
 the protocol is tracked since its start; its version 1 keeps the load date, because a
 version cannot be changed. The command adds the intakes of the load day and of the next 14

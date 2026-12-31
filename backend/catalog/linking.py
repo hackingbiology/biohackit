@@ -34,6 +34,7 @@ from terminology.models import BiomarkerSynonym
 
 from .compounds import confirmed_names
 from .models import (
+    EVIPEDIA_KEY,
     CompoundAnswer,
     CompoundOutcome,
     CompoundResult,
@@ -68,6 +69,14 @@ def substance_entries() -> QuerySet[Entry]:
         .select_related("current_version", "substance")
         .prefetch_related("names")
     )
+
+
+def linked_substances() -> dict[str, int]:
+    """The substance of each live Evipedia entry that has one, by slug."""
+    rows = Entry.objects.filter(
+        source__key=EVIPEDIA_KEY, state=EntryState.LIVE, substance__isnull=False
+    )
+    return dict(rows.values_list("slug", "substance_id"))
 
 
 def _shared_names() -> set[str]:

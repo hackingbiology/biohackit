@@ -13,6 +13,8 @@ from typing import Any
 
 from django.db.models import Model
 
+from substances.models import normalise_name
+
 from .extract import FREQUENCIES
 from .models import DemoProvenance
 
@@ -46,6 +48,9 @@ class LoadSummary:
     products: int = 0
     active_protocols: int = 0
     intakes: int = 0
+    # Interventions that name a catalog entry, with and without its substance.
+    catalog_links: int = 0
+    catalog_links_missing: int = 0
     habits: Counter[str] = field(default_factory=Counter)
     # Days with a record in the file that are too old for the services, by kind.
     left_out: Counter[str] = field(default_factory=Counter)
@@ -59,6 +64,17 @@ class Registry:
     ids_by_name: Mapping[str, frozenset[int]]
     names: Mapping[int, str]
     units: frozenset[str]
+    # The substance of each live and linked catalog entry, by slug.
+    ids_by_entry: Mapping[str, int]
+
+    def substance_named(self, name: str) -> int | None:
+        """The oldest substance whose own name is this one: the rule for the products
+        and the protocol of a synthetic file. A synonym does not count, so that linking
+        the catalog never changes what a name of the file means."""
+        key = normalise_name(name)
+        found = self.ids_by_name.get(key, frozenset())
+        own = [pk for pk in found if normalise_name(self.names[pk]) == key]
+        return min(own, default=None)
 
 
 def provenance_row(block: Mapping[str, Any], **target: Any) -> DemoProvenance:

@@ -105,6 +105,16 @@ The system SHALL write a compound code for an entry only when its main name and 
 - **THEN** the page lists the entries whose names did not agree on one compound, and those whose compound another substance holds too, each with a link to the entry, the outcome in plain words, what each name gave, the code if there is one, the date and the other substances with the same compound
 - **AND** the list is read only and in pages, says in words when it is empty or cannot be loaded, and is never shown to a person who is not staff
 
+### Requirement: The catalog is linked at each start without a service
+`manage.py link_substances --offline` SHALL run only the steps that need no outside service: a substance and its names for each live substance entry, the names accepted by rule, and the biomarkers of the marker rows. It SHALL print the counts of these steps, SHALL ask nothing to PubChem or Wikidata, and SHALL refuse `--dir` and `--limit`, writing nothing. Staging SHALL run it at each start, after the migrations and before the demo data are loaded; it SHALL NOT download the catalog at the start.
+
+#### Scenario: Substances are linked without the network
+- **WHEN** `link_substances --offline` runs on a loaded catalog while no network call is possible
+- **THEN** each live substance entry has a substance with its names, and the counts are printed
+- **AND** a second run creates no substance, adds no name and changes no row
+- **AND** with an empty catalog it writes nothing and succeeds
+- **AND** when it fails while staging starts, its error is printed, the demo data are still loaded and the site is served
+
 ### Requirement: A marker is linked to a biomarker only by a reviewed name
 The system SHALL link a marker row to a biomarker only when the whole marker, after case and spacing are made equal, is a reviewed name of exactly one biomarker. Every other row SHALL stay as the source wrote it, without a link. A name SHALL count as reviewed by the time of its review, also after the account of the reviewer is erased. No name SHALL be seeded.
 

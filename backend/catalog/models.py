@@ -10,6 +10,8 @@ marker row, citation) belongs to one version of one entry.
 
 from django.db import models
 
+EVIPEDIA_KEY = "evipedia"
+
 
 class CatalogSource(models.Model):
     key = models.SlugField(max_length=40, unique=True)

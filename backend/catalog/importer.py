@@ -24,6 +24,7 @@ from substances.models import normalise_name
 
 from .linking import MarkerCounts, apply_marker_rule, apply_name_rule
 from .models import (
+    EVIPEDIA_KEY,
     CatalogSource,
     Category,
     Citation,
@@ -333,7 +334,7 @@ def import_release(
     kind_of_category, kind_of_entry = load_kinds()
     with transaction.atomic():
         source, _ = CatalogSource.objects.update_or_create(
-            key="evipedia", defaults=EVIPEDIA
+            key=EVIPEDIA_KEY, defaults=EVIPEDIA
         )
         last = source.releases.first()
         if last is not None and last.content_hash == files.content_hash:
