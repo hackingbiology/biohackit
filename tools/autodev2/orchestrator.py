@@ -461,12 +461,13 @@ def ci_passed(sha: str) -> bool:
     if not known & set(newer.split()):
         return False  # GitHub does not know this commit
     finished = [r for r in runs if r.get("status") == "completed" and r.get("conclusion") in ("success", "failure", "timed_out")]
+    _main_gate_cache["final"] = bool(finished) and finished[0]["head_sha"] in newer.split()
     return bool(finished) and finished[0]["conclusion"] == "success"
 
 
 def gates_on_main() -> tuple[bool, str]:
     head = last_real_commit()
-    if _main_gate_cache.get("head") == head:
+    if _main_gate_cache.get("head") == head and _main_gate_cache.get("final", True):
         return _main_gate_cache["ok"], _main_gate_cache["tail"]
     if ci_passed(head):
         _main_gate_cache.update(head=head, ok=True, tail="")
@@ -476,7 +477,7 @@ def gates_on_main() -> tuple[bool, str]:
         wt = make_worktree("main-check")
         ok, tail = gates(wt)
         drop_worktree("main-check")
-        _main_gate_cache.update(head=head, ok=ok, tail=tail)
+        _main_gate_cache.update(head=head, ok=ok, tail=tail, final=True)
         log(f"main {head[:7]}: local gates {'passed' if ok else 'FAILED'}")
     return _main_gate_cache["ok"], _main_gate_cache["tail"]
 
