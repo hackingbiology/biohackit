@@ -1125,6 +1125,8 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 
 - **Monthly limit of the site's own AI (Fabio 2026-12-31): 100 USD a month, at the start.** It is the limit that the answers above were waiting for. The reading inside the site (design c19) can be built and is best effort: when the credit ends the site says so and offers the person's own AI or entry by hand. The limit is enforced twice: by our code, and by a hard cap on the key at the provider. Until the legal opinion it reads data only of Fabio and Michele. It is separate from the token budget of development, which does not change.
 
+- **Reference standards (Fabio 2026-12-31):** always the United States, Europe and China; national ones of other countries are avoided. Defaults taken: "Europe" means bodies of the Union and European societies, not a single member state; when the three differ all are shown, each with its name; when one of the three has nothing, it is shown as "not found"; an international source (WHO, IFCC, UCUM) is accepted beside them, and says so. A national source is used only if none of the three covers the item, marked as such and listed for Fabio.
+
 ## E01 t9 entry page (2026-12-30)
 
 **Q2795** · What does "Add to a protocol" put in the draft? An intervention holds a free-text name and no link to a substance. Default taken: **only the name is prefilled, the intervention holds no substance link; amount, unit and schedule stay empty and nothing is saved until the person submits**. The catalog link of an intervention is planned in M05 (`openspec/changes/m05-daily-log-measurement-planning/proposal.md`).

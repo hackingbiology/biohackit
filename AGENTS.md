@@ -12,6 +12,7 @@ biohack.it is an AGPL-3.0 platform for structured self-experimentation. These ru
 
 ## What never changes
 - **Never invent** a value, range, dose, threshold, code (LOINC, UCUM, RxNorm…), source, citation, address, package or API. A missing one is shown as missing. Test data are visibly invented ("Substance A", "Marker B", `0000-A`).
+- **Reference standards: United States, European Union, China.** Ranges, intake limits, labels and guidelines come from bodies of these three (for example NIH and FDA; EFSA, EMA and European societies; the Chinese health and medicines authorities). Avoid those of a single other country, Italy included. When the three differ, show each with its name: never average, never choose in silence. The range printed on a person's own report always stays beside them.
 - **Numbers come from code, never from AI.** AI writes words only, labelled as AI. No page or route of M09 calls an AI.
 - **Everything is public.** What a person records is readable by everybody, with no option to hide a single item. Never sent out: e-mail, credentials, date of birth, drafts, genetic data. Prefer not collecting a datum to protecting it.
 - **No medical advice.** Describe facts and name their source. Never tell a person to take, stop or change something. Never write "everything is fine".
