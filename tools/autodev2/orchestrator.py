@@ -80,6 +80,14 @@ def weekly_cap(rc: dict) -> float:
     return CFG["weekly_share_pct"]
 
 
+def boost(rc: dict, key: str, default):
+    """A setting of scale.json that holds only until share_until, like the raised share (Fabio 2026-12-31)."""
+    until = rc.get("share_until")
+    if key in rc and until and time.time() < dt.datetime.fromisoformat(until).timestamp():
+        return rc[key]
+    return default
+
+
 def burn_active() -> bool:
     return time.time() < dt.datetime.fromisoformat(CFG["burn_until"]).timestamp()
 
@@ -197,14 +205,18 @@ def budget_status() -> dict:
     cal = [r for r in ledger() if r.get("dpct") is not None]
     usd_per_pct = (sum(r["usd"] for r in cal) / sum(r["dpct"] for r in cal)) if sum(r["dpct"] for r in cal) >= 2 else CFG["usd_per_pct_default"]
     # measured share from real utilization deltas; USD fallback only when the usage sample is stale
+    # with parallel lanes the deltas overlap and count the same use more than once: then USD at a fixed rate
     share = dpct if util is not None else usd / usd_per_pct
     elapsed = min(1.0, max(0.0, (time.time() - week_start) / (7 * 86400)))
     rc = runtime_cfg()
+    fixed_rate = boost(rc, "boost_usd_per_pct", None)
+    if fixed_rate:
+        share = usd / float(fixed_rate)
     cap = weekly_cap(rc)
-    allowed = min(cap, cap * elapsed + CFG["pace_headroom_pct"])
+    allowed = min(cap, cap * elapsed + float(boost(rc, "boost_headroom_pct", CFG["pace_headroom_pct"])))
     ok = share < allowed and (util is None or util < CFG["account_stop_pct"])
     burn = burn_active()
-    lanes = 1
+    lanes = int(boost(rc, "boost_lanes", 1))
     if burn:
         # pace line: from the account level at burn start to burn_target_pct at burn_until
         st = jload(STATE / "burn_start.json", None)
@@ -649,7 +661,7 @@ def main() -> None:
                 fails_in_row = 3
                 time.sleep(1200)
                 continue
-            want = b["lanes"] if b.get("burn") else 1
+            want = b["lanes"]
             rcfg = runtime_cfg()
             # analysis lanes (specs, scans, research, docs): no test runs while working, scaled with the pace
             want_a = (int(rcfg.get("analysis_lanes", 0)) * want) // max(1, rcfg.get("lanes_max", CFG["lanes_max"])) if b.get("burn") else 0
