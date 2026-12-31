@@ -157,7 +157,47 @@ Domanda di Fabio del 31 dicembre 2026. È il contrario della chat: la persona re
 - **Dati:** foto e referti passano da OpenRouter e dal fornitore del modello. Va detto prima, e si sceglie un fornitore che non conserva i dati.
 - **Chiave:** resta nel browser della persona, mai sul nostro server. Con un tetto di spesa, che la persona può togliere quando vuole.
 
-**Proposta:** dopo la prova #718. Se copia e incolla o collegamento si rivelano difficili, questa diventa la prima porta per il telefono. Le bozze e la conferma sono le stesse, quindi non si butta niente. Intanto si può compilare il modulo di OpenAI per le app ospitate: se accettano, chi ha ChatGPT userebbe il proprio piano dentro biohack.it. Lo invia Fabio.
+**Proposta** (aggiornata nella sezione 10): dopo la prova #718. Se copia e incolla o collegamento si rivelano difficili, questa diventa la prima porta per il telefono. Le bozze e la conferma sono le stesse, quindi non si butta niente. Intanto si può compilare il modulo di OpenAI per le app ospitate: se accettano, chi ha ChatGPT userebbe il proprio piano dentro biohack.it. Lo invia Fabio.
+
+## 10. Tre porte, un solo motore
+Ragionamento con Fabio del 31 dicembre 2026. **Il motore è sempre codice nostro**: database rigido, regole fisse, piano calcolato. L'AI serve solo a trasformare foto, documenti e parole in una bozza, e a coprire ciò che il codice non copre ancora. Per questo la porta si può cambiare senza cambiare il resto.
+
+| | 1. Nella chat | 2. Nel sito, AI nostra | 3. Nel sito, AI della persona |
+|---|---|---|---|
+| Come | MCP e skill | pulsante «Leggi queste foto» | OpenRouter; più avanti altri |
+| Chi paga | la persona | il progetto | la persona |
+| Preparazione | collegamento dal computer, o copia e incolla | **nessuna** | un conto con credito |
+| Dal telefono | sì, con più app | **sì, una sola** | sì |
+| Conversazione, voce | **sì** | poca: domande fisse del sito | poca |
+| Garanzia | dipende dall'AI | **nessuna: finché c'è credito** | dipende dal conto |
+| Dati di salute passano da | l'azienda scelta dalla persona | un fornitore scelto da noi, **con nostra responsabilità** | l'azienda scelta dalla persona |
+
+### Quanto costa la porta 2
+Stima per un ingresso completo: 10 prodotti con 3 foto ciascuno, una foto d'insieme, un referto di 3 pagine, 12 chiamate con 8.000 token di istruzioni l'una e 12.000 token di risposta. Un'immagine conta da 1.600 a 4.800 token [41]. Prezzi di listino letti il 31 dicembre 2026 [42]; il ragionamento interno dei modelli può aumentare le risposte.
+
+| Modello, esempi | Un ingresso | 100 persone |
+|---|---|---|
+| piccoli (Haiku 5.5, GPT-6 Luna, Mistral 5 Flash) | 0,02–0,03 $ | 2–3 $ |
+| medi (Gemini 3.8 Flash) | 0,17–0,26 $ | 17–26 $ |
+| grandi (Sonnet 5.6, GPT-6.2 Sol) | 0,42–0,64 $ | 42–64 $ |
+
+**Il costo non è il problema.** Contano due altre cose: **quanti numeri sbaglia** un modello piccolo, che non sappiamo ancora, e **la responsabilità sui dati**, perché siamo noi a mandare foto e referti a un fornitore. La seconda va nel parere legale.
+
+### «Al meglio possibile», in pratica
+- limite mensile del progetto e limite per persona; finito il credito il pulsante lo dice e propone le porte 1 e 3, o l'inserimento a mano
+- nessuna funzione dipende da questa porta: se si spegne, il sito funziona
+- prima il codice: codice a barre, ricerca nel catalogo, testo dei PDF; l'AI solo su ciò che resta
+- consenso ogni volta, foto cancellate subito dopo la lettura, fornitore che non le conserva
+- l'AI scrive solo una bozza, nel formato `biohackit-draft/1`; stessi controlli e stessa conferma delle altre porte
+
+### Il ponte via web
+Esiste una proposta, **WebMCP**: il sito offre le sue azioni all'AI che la persona ha nel browser, senza server da collegare. ChatGPT la usa già nel browser della sua app **da computer** [43]; in Chrome è in sperimentazione [44]. Non risulta sul telefono. Si potrà aggiungere con poco, perché le azioni sono le stesse dell'MCP. Non è una base per l'MVP. Un'estensione nostra per il browser è da evitare: non serve sul telefono e va mantenuta.
+
+### Proposta
+1. **Porta 1**: si continua, è la prova #718.
+2. **Porta 2**: si costruisce subito dopo le bozze, spenta finché Fabio non fissa il limite. Per una persona al primo ingresso dal telefono è la strada più corta.
+3. **Porta 3**: solo se la 2 finisce spesso il credito. La richiesta a OpenAI per il piano ChatGPT può aspettare.
+4. Nella prova si misura anche la porta 2, con gli stessi prodotti e più modelli: vince il più economico che non sbaglia numeri senza segnalarlo.
 
 ## Fonti
 1. [Claude, connettori personalizzati](https://support.claude.com/en/articles/11175166)
@@ -200,3 +240,7 @@ Domanda di Fabio del 31 dicembre 2026. È il contrario della chat: la persona re
 38. [OpenRouter, accesso con PKCE](https://openrouter.ai/docs/use-cases/oauth-pkce)
 39. [OpenAI, uso del piano ChatGPT nelle app open source](https://developers.openai.com/siwc/token-sharing-open-source) e [limiti](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
 40. [Anthropic, Linked billing](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing)
+41. [Anthropic, immagini e token](https://platform.claude.com/docs/en/build-with-claude/vision) (altri fornitori contano in modo diverso)
+42. [OpenRouter, elenco dei modelli e prezzi](https://openrouter.ai/api/v1/models)
+43. [OpenAI, Site tools e WebMCP](https://learn.chatgpt.com/docs/webmcp)
+44. [Chromium, esperimento WebMCP](https://groups.google.com/a/chromium.org/g/blink-dev/c/gmYffo5WOE8) (letto nel riassunto della ricerca)
