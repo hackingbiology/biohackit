@@ -235,10 +235,11 @@ def agent(role: str, prompt: str, cwd: Path, tools: str, max_turns: int, task: s
     model = (CFG["burn_models"] if burn_active() else CFG["models"])[role]
     u0, _ = usage_pct()
     t0 = time.time()
-    cmd = ["claude", "-p", prompt, "--model", model, "--effort", CFG["effort"], "--max-turns", str(max_turns),
+    # the prompt goes through stdin: a long one is refused as an argument (E2BIG, 2026-12-31)
+    cmd = ["claude", "-p", "--model", model, "--effort", CFG["effort"], "--max-turns", str(max_turns),
            "--output-format", "json", "--allowedTools", *[t.strip() for t in tools.split(",") if t.strip()]]
     try:
-        p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=3 * 3600,
+        p = subprocess.run(cmd, cwd=cwd, input=prompt, capture_output=True, text=True, timeout=3 * 3600,
                            env={**os.environ, **lane_env()})
         out = p.stdout
         if not out.strip():
