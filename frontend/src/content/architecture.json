@@ -40,7 +40,7 @@
       "component": "terminology app",
       "layer": "backend",
       "path": "backend/terminology",
-      "purpose": "Sources, units and stored unit conversions"
+      "purpose": "Sources, units, and the conversions, ranges and thresholds that are used only after a review"
     },
     {
       "component": "substances app",

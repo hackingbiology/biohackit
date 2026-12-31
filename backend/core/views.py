@@ -102,9 +102,9 @@ def _matches(stored: str, given: str | None) -> bool:
 
 
 def _plausibility(result: LabResult) -> dict[str, Any]:
-    ranges = ReferenceRange.objects.filter(biomarker=result.biomarker).select_related(
-        "unit", "source"
-    )
+    # A range without a confirmed or resolved review is never compared.
+    in_use = ReferenceRange.objects.in_use().filter(biomarker=result.biomarker)
+    ranges = in_use.select_related("unit", "source")
     by_id = {r.pk: r for r in ranges}
     outcome = check_plausibility(
         result.reported_value,

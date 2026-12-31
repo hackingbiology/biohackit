@@ -46,6 +46,7 @@ from tests.contracts import (
     check,
     load_contract,
 )
+from tests.reviewed import in_use
 
 CONTRACT_PATH = check.DEFAULT_ROOT / "m01" / "api.json"
 CONTRACT = load_contract(CONTRACT_PATH)
@@ -128,19 +129,28 @@ def matches(method: str, path: str, response: Response, status: int) -> Any:
     return body
 
 
-def add_range(model: type, biomarker: Biomarker, low: str | None, high: str | None):
+def add_range(
+    model: type,
+    biomarker: Biomarker,
+    low: str | None,
+    high: str | None,
+    **strata: str,
+):
     """A synthetic range row; the bounds are test numbers, not reference data."""
-    return model.objects.create(
+    return in_use(
+        model,
         biomarker=biomarker,
         unit=biomarker.unit,
         source=biomarker.source,
         low=None if low is None else Decimal(low),
         high=None if high is None else Decimal(high),
+        **strata,
     )
 
 
 def add_optimal(biomarker: Biomarker) -> OptimalRange:
-    made: OptimalRange = OptimalRange.objects.create(
+    made: OptimalRange = in_use(
+        OptimalRange,
         biomarker=biomarker,
         unit=biomarker.unit,
         source=biomarker.source,
@@ -429,7 +439,7 @@ def test_ranges_without_rows_follow_the_contract(client, biomarker):
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_ranges_of_every_kind_follow_the_contract(client, biomarker):
     add_range(ReferenceRange, biomarker, "10", "20")
-    add_range(ReferenceRange, biomarker, None, "30")
+    add_range(ReferenceRange, biomarker, None, "30", lab="Lab A")
     add_range(SafetyThreshold, biomarker, "1", None)
     add_optimal(biomarker)
     plain = matches("GET", RANGES, client.get(RANGES), 200)

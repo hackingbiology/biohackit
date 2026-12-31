@@ -20,6 +20,7 @@ from core.models import (
     LabResultValidation,
 )
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 
 def make_source(name):
@@ -82,8 +83,12 @@ def convert(user, result, unit=None):
 
 def test_stored_conversion_shows_value_and_source(user, result, units, source):
     # scenario: biomarkers-and-labs::a-us-unit-result-is-shown-in-si
-    UnitConversion.objects.create(
-        from_unit=units["xa/L"], to_unit=units["xb/L"], factor="2.5", source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["xa/L"],
+        to_unit=units["xb/L"],
+        factor="2.5",
+        source=source,
     )
     data = convert(user, result, "xb/L").json()
     assert data["converted"] is True
@@ -103,10 +108,15 @@ def test_stored_conversion_shows_value_and_source(user, result, units, source):
 
 def test_analyte_specific_conversion_is_preferred(user, result, units, source, analyte):
     other = make_source("specific")
-    UnitConversion.objects.create(
-        from_unit=units["xa/L"], to_unit=units["xb/L"], factor="2", source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["xa/L"],
+        to_unit=units["xb/L"],
+        factor="2",
+        source=source,
     )
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=units["xa/L"],
         to_unit=units["xb/L"],
         factor="10",
@@ -130,8 +140,12 @@ def test_no_conversion_known_shows_reported_value(user, result):
 
 
 def test_inverse_conversion_is_not_used(user, result, units, source):
-    UnitConversion.objects.create(
-        from_unit=units["xb/L"], to_unit=units["xa/L"], factor="2", source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["xb/L"],
+        to_unit=units["xa/L"],
+        factor="2",
+        source=source,
     )
     assert convert(user, result, "xb/L").json()["reason"] == "no_conversion_known"
 
@@ -163,8 +177,12 @@ def test_bad_unit_is_400_naming_unit(user, result, unit):
 
 
 def test_nothing_is_written(user, result, units, source):
-    UnitConversion.objects.create(
-        from_unit=units["xa/L"], to_unit=units["xb/L"], factor="2", source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["xa/L"],
+        to_unit=units["xb/L"],
+        factor="2",
+        source=source,
     )
     before = LabResult.objects.filter(pk=result.pk).values().get()
     convert(user, result, "xb/L")
@@ -182,8 +200,12 @@ def test_conversion_is_exact_beyond_28_digits(user, analyte, units, source):
         reported_value=reported,
         reported_unit="xa/L",
     )
-    UnitConversion.objects.create(
-        from_unit=units["xa/L"], to_unit=units["xb/L"], factor=factor, source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["xa/L"],
+        to_unit=units["xb/L"],
+        factor=factor,
+        source=source,
     )
     data = convert(user, big, "xb/L").json()
     with localcontext() as ctx:

@@ -23,6 +23,7 @@ from core.models import (
     LabResultValidation,
 )
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 STATES = ["entered", "user_confirmed", "source_verified", "disputed", "retracted"]
 migration = importlib.import_module("core.migrations.0009_lab_result_validation_states")
@@ -217,7 +218,8 @@ def test_state_change_keeps_stored_normalisation(client, user, analyte):
     unit_b = Unit.objects.create(
         ucum_code="xb/L", display="xb/L", source=analyte.source
     )
-    factor = UnitConversion.objects.create(
+    factor = in_use(
+        UnitConversion,
         from_unit=unit_b,
         to_unit=analyte.unit,
         factor=Decimal("3"),

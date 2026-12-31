@@ -92,9 +92,9 @@ def _reference_row(result: LabResult, subject: Subject) -> ReferenceRange | None
     lab, method = _norm(result.laboratory), _norm(result.method)
     rows = [
         r
-        for r in ReferenceRange.objects.filter(
-            biomarker=result.biomarker, unit=result.biomarker.unit
-        ).select_related("source")
+        for r in ReferenceRange.objects.in_use()
+        .filter(biomarker=result.biomarker, unit=result.biomarker.unit)
+        .select_related("source")
         if _norm(r.lab) in (None, lab) and _norm(r.method) in (None, method)
     ]
     if not rows:
@@ -138,9 +138,9 @@ def _optimal(result: LabResult, subject: Subject, cmp: Comparison) -> dict[str, 
 
 def _safety(result: LabResult, cmp: Comparison) -> dict[str, Any]:
     rows = list(
-        SafetyThreshold.objects.filter(
-            biomarker=result.biomarker, unit=result.biomarker.unit
-        ).select_related("source")
+        SafetyThreshold.objects.in_use()
+        .filter(biomarker=result.biomarker, unit=result.biomarker.unit)
+        .select_related("source")
     )
     if not rows:
         return _no_range()

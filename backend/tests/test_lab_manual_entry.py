@@ -14,6 +14,7 @@ from accounts.models import User
 from core.models import Biomarker, BiomarkerRole, LabReport, LabReportOrigin, LabResult
 from core.plausibility import RangeCandidate, check_plausibility
 from terminology.models import ReferenceRange, Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 URL = "/api/labs/reports/"
 
@@ -179,8 +180,12 @@ def test_normalised_filled_only_with_stored_conversion(client, analyte, unit_b, 
         0
     ]
     assert row["normalised_value"] is None and row["normalised_unit"] is None
-    UnitConversion.objects.create(
-        from_unit=unit_b, to_unit=analyte.unit, factor=Decimal("2"), source=source
+    in_use(
+        UnitConversion,
+        from_unit=unit_b,
+        to_unit=analyte.unit,
+        factor=Decimal("2"),
+        source=source,
     )
     row = client.post(
         URL, body(reported_unit="xb/L", reported_value="3"), format="json"
@@ -229,8 +234,8 @@ def test_empty_results_and_naive_time_are_400(client, analyte):
 def make_range(analyte, source, **kw):
     kw.setdefault("low", Decimal("1"))
     kw.setdefault("high", Decimal("3"))
-    return ReferenceRange.objects.create(
-        biomarker=analyte, unit=analyte.unit, source=source, **kw
+    return in_use(
+        ReferenceRange, biomarker=analyte, unit=analyte.unit, source=source, **kw
     )
 
 
@@ -258,15 +263,19 @@ def test_plausibility_not_checked(client, analyte, unit_b, source):
     assert p == {"status": "not_checked", "range_source": None}
     make_range(analyte, source, low=Decimal("0"), high=Decimal("1"), sex="F")
     assert plaus(client)["status"] == "within"  # stratified row is ignored
-    make_range(analyte, source, low=Decimal("5"), high=Decimal("6"))
-    assert plaus(client)["status"] == "not_checked"  # ambiguous
+    make_range(analyte, source, low=Decimal("5"), high=Decimal("6"), lab="Lab A")
+    assert plaus(client, laboratory="Lab A")["status"] == "not_checked"  # ambiguous
     assert LabResult.objects.count() == 4
 
 
 def test_plausibility_uses_normalised_unit(client, analyte, unit_b, source):
     make_range(analyte, source)
-    UnitConversion.objects.create(
-        from_unit=unit_b, to_unit=analyte.unit, factor=Decimal("2"), source=source
+    in_use(
+        UnitConversion,
+        from_unit=unit_b,
+        to_unit=analyte.unit,
+        factor=Decimal("2"),
+        source=source,
     )
     assert plaus(client, reported_unit="xb/L", reported_value="1")["status"] == "within"
     assert (

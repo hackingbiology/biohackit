@@ -132,7 +132,7 @@ class Biomarker(models.Model):
 
     def _check_unit_change_keeps_ranges_consistent(self) -> None:
         """Range bounds are stored in the analyte's unit and never converted, so the
-        unit cannot change while a range row still uses another unit."""
+        unit cannot change while a range in use still has another unit."""
         if self.pk is None:
             return
         stored = (
@@ -144,9 +144,9 @@ class Biomarker(models.Model):
         if stored is None or stored == self.unit_id:
             return
         for ranges in (
-            self.referencerange_set,
-            self.optimalrange_set,
-            self.safetythreshold_set,
+            self.referencerange_set.in_use(),
+            self.optimalrange_set.in_use(),
+            self.safetythreshold_set.in_use(),
         ):
             if ranges.exclude(unit_id=self.unit_id).exists():
                 raise ValidationError(

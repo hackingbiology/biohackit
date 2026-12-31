@@ -17,10 +17,58 @@ from .models import (
     ReferenceRange,
     SafetyThreshold,
     Source,
+    UnitConversion,
 )
 
-# Source: every other row here needs one, and a new name can have a new source.
-admin.site.register([ReferenceRange, OptimalRange, SafetyThreshold, Source])
+REVIEWED_MODELS = (UnitConversion, ReferenceRange, OptimalRange, SafetyThreshold)
+
+
+@admin.register(*REVIEWED_MODELS)
+class ReviewedRowAdmin(admin.ModelAdmin):  # type: ignore[type-arg]  # not generic at run time
+    """Shows a row with its quotation and review. A row changes only through its seed
+    file and a new review (MVP1 design 3), so nobody adds, edits or deletes one here."""
+
+    list_display = [
+        "__str__",
+        "source",
+        "review_verdict",
+        "resolved_by",
+        "active_since",
+    ]
+    list_select_related = ["source"]
+
+    def has_add_permission(self, request: HttpRequest) -> bool:
+        return False
+
+    def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+    def has_delete_permission(self, request: HttpRequest, obj: Any = None) -> bool:
+        return False
+
+
+def _cited_by_a_reviewed_table(source: Source) -> bool:
+    return any(m.objects.filter(source=source).exists() for m in REVIEWED_MODELS)
+
+
+@admin.register(Source)
+class SourceAdmin(admin.ModelAdmin):  # type: ignore[type-arg]  # not generic at run time
+    """A new name can have a new source. One that a reviewed table cites is evidence of
+    that row, also when the row is not in use: it is not edited or deleted."""
+
+    def has_change_permission(
+        self, request: HttpRequest, obj: Source | None = None
+    ) -> bool:
+        if obj is not None and _cited_by_a_reviewed_table(obj):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(
+        self, request: HttpRequest, obj: Source | None = None
+    ) -> bool:
+        if obj is not None and _cited_by_a_reviewed_table(obj):
+            return False
+        return super().has_delete_permission(request, obj)
 
 
 class BiomarkerChoice(forms.ModelChoiceField):  # type: ignore[type-arg]  # not generic at run time

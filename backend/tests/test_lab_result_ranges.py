@@ -20,6 +20,7 @@ from terminology.models import (
     Unit,
     UnitConversion,
 )
+from tests.reviewed import allow_two_in_use, in_use
 
 
 @pytest.fixture
@@ -75,7 +76,8 @@ def get(user, result):
 
 
 def reference(analyte, units, source, low, high, **extra):
-    return ReferenceRange.objects.create(
+    return in_use(
+        ReferenceRange,
         biomarker=analyte,
         unit=units["xa/L"],
         low=low,
@@ -93,7 +95,8 @@ def optimal(analyte, units, source, low, high, **extra):
         "last_reviewed": date(2026, 11, 1),
     }
     fields.update(extra)
-    return OptimalRange.objects.create(
+    return in_use(
+        OptimalRange,
         biomarker=analyte,
         unit=units["xa/L"],
         low=low,
@@ -132,8 +135,8 @@ def test_incomplete_optimal_range_is_not_returned(
 
 
 def test_three_ranges_are_separate_and_safety_alone(user, analyte, units, source):
-    SafetyThreshold.objects.create(
-        biomarker=analyte, unit=units["xa/L"], high="8", source=source
+    in_use(
+        SafetyThreshold, biomarker=analyte, unit=units["xa/L"], high="8", source=source
     )
     data = get(user, make_result(user, analyte, "9")).json()
     assert data["reference_range"] == {"status": "no_range"}
@@ -144,17 +147,26 @@ def test_three_ranges_are_separate_and_safety_alone(user, analyte, units, source
 
 
 def test_several_safety_thresholds_give_no_range(user, analyte, units, source):
+    allow_two_in_use(SafetyThreshold)
     for high in ("8", "9"):
-        SafetyThreshold.objects.create(
-            biomarker=analyte, unit=units["xa/L"], high=high, source=source
+        in_use(
+            SafetyThreshold,
+            biomarker=analyte,
+            unit=units["xa/L"],
+            high=high,
+            source=source,
         )
     data = get(user, make_result(user, analyte)).json()
     assert data["safety_threshold"]["status"] == "no_range"
 
 
 def test_stored_conversion_uses_normalised_value(user, analyte, units, source):
-    UnitConversion.objects.create(
-        from_unit=units["xb/L"], to_unit=units["xa/L"], factor="2", source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["xb/L"],
+        to_unit=units["xa/L"],
+        factor="2",
+        source=source,
     )
     reference(analyte, units, source, "1", "10")
     data = get(user, make_result(user, analyte, "3", "xb/L")).json()
@@ -219,11 +231,10 @@ def test_generic_row_is_fallback(user, analyte, units, source):
 
 
 def test_equally_specific_reference_rows_give_no_range(user, analyte, units, source):
-    reference(analyte, units, source, "1", "10")
-    reference(analyte, units, source, "2", "9")
-    assert get(user, make_result(user, analyte)).json()["reference_range"] == {
-        "status": "no_range"
-    }
+    reference(analyte, units, source, "1", "10", lab="My Lab")
+    reference(analyte, units, source, "2", "9", method="Assay X")
+    result = make_result(user, analyte, laboratory="My Lab", method="Assay X")
+    assert get(user, result).json()["reference_range"] == {"status": "no_range"}
 
 
 def test_bounds_inclusive_and_open(user, analyte, units, source):
@@ -232,8 +243,8 @@ def test_bounds_inclusive_and_open(user, analyte, units, source):
         get(user, make_result(user, analyte, "5")).json()["reference_range"]["status"]
         == "inside"
     )
-    SafetyThreshold.objects.create(
-        biomarker=analyte, unit=units["xa/L"], low="6", source=source
+    in_use(
+        SafetyThreshold, biomarker=analyte, unit=units["xa/L"], low="6", source=source
     )
     data = get(user, make_result(user, analyte, "1000")).json()
     assert data["safety_threshold"]["status"] == "inside"

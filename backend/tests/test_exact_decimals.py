@@ -23,6 +23,7 @@ from substances.models import Product, ProductIngredient, Substance
 from substances.products import add_ingredient
 from substances.services import SubstanceError
 from terminology.models import ReferenceRange, Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 sqlite_only = pytest.mark.skipif(
     connection.vendor != "sqlite", reason="PostgreSQL keeps the full column width"
@@ -84,7 +85,8 @@ def test_ingredient_amount_refused_not_rounded(db):
 def test_conversion_factor_refused_not_rounded(units, source):
     # scenario: self-contained-runtime::decimals-are-never-stored-rounded
     with pytest.raises(ValidationError) as caught:
-        UnitConversion.objects.create(
+        in_use(
+            UnitConversion,
             from_unit=units["xa/L"],
             to_unit=units["xb/L"],
             factor=Decimal(WIDE),
@@ -100,8 +102,12 @@ def test_range_bound_refused_not_rounded(analyte, units, source, bound):
     # scenario: self-contained-runtime::decimals-are-never-stored-rounded
     fields = {bound: Decimal(WIDE)}
     with pytest.raises(ValidationError) as caught:
-        ReferenceRange.objects.create(
-            biomarker=analyte, unit=units["xa/L"], source=source, **fields
+        in_use(
+            ReferenceRange,
+            biomarker=analyte,
+            unit=units["xa/L"],
+            source=source,
+            **fields,
         )
     assert bound in caught.value.message_dict
     assert ReferenceRange.objects.count() == 0
@@ -110,7 +116,8 @@ def test_range_bound_refused_not_rounded(analyte, units, source, bound):
 @sqlite_only
 def test_wide_normalised_value_is_left_empty(analyte, units, source):
     # scenario: self-contained-runtime::decimals-are-never-stored-rounded
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=units["xb/L"],
         to_unit=units["xa/L"],
         factor=Decimal("1.000000000001"),

@@ -10,6 +10,7 @@ from django.core.exceptions import ValidationError
 
 from terminology.models import Source, Unit, UnitConversion
 from terminology.services import normalize_value, range_status
+from tests.reviewed import in_use
 
 
 @pytest.fixture
@@ -27,9 +28,7 @@ def src(db):
 def units(src):
     a = Unit.objects.create(ucum_code="mg/dL", display="mg/dL", source=src)
     b = Unit.objects.create(ucum_code="g/L", display="g/L", source=src)
-    UnitConversion.objects.create(
-        from_unit=a, to_unit=b, factor=Decimal("0.01"), source=src
-    )
+    in_use(UnitConversion, from_unit=a, to_unit=b, factor=Decimal("0.01"), source=src)
     return a, b
 
 
@@ -75,8 +74,13 @@ def test_analyte_specific_conversion_preferred(units, src):
     bm = Biomarker.objects.create(
         name="X", role="efficacy", loinc_code="TEST-1", unit=a, source=src
     )
-    UnitConversion.objects.create(
-        from_unit=a, to_unit=b, factor=Decimal("0.5"), source=src, biomarker=bm
+    in_use(
+        UnitConversion,
+        from_unit=a,
+        to_unit=b,
+        factor=Decimal("0.5"),
+        source=src,
+        biomarker=bm,
     )
     assert normalize_value("10", "mg/dL", "g/L", bm).value == Decimal("5.0")
     assert normalize_value("10", "mg/dL", "g/L").value == Decimal("0.10")
@@ -96,8 +100,8 @@ def test_conversion_selected_by_source_unit(units, src):
     )
     mmol = Unit.objects.create(ucum_code="mmol/L", display="mmol/L", source=src)
     # Synthetic test-only factors, not reference data.
-    UnitConversion.objects.create(
-        from_unit=mmol, to_unit=g_l, factor=Decimal("2"), source=other
+    in_use(
+        UnitConversion, from_unit=mmol, to_unit=g_l, factor=Decimal("2"), source=other
     )
     generic = UnitConversion.objects.get(from_unit=mg_dl)
 
@@ -111,8 +115,13 @@ def test_conversion_selected_by_source_unit(units, src):
     bm = Biomarker.objects.create(
         name="Y", role="efficacy", loinc_code="TEST-2", unit=g_l, source=src
     )
-    UnitConversion.objects.create(
-        from_unit=mmol, to_unit=g_l, factor=Decimal("3"), source=other, biomarker=bm
+    in_use(
+        UnitConversion,
+        from_unit=mmol,
+        to_unit=g_l,
+        factor=Decimal("3"),
+        source=other,
+        biomarker=bm,
     )
     assert normalize_value("10", "mmol/L", "g/L", bm).value == Decimal("30")
     assert normalize_value("10", "mg/dL", "g/L", bm).value == Decimal("0.10")

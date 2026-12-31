@@ -19,6 +19,7 @@ from terminology.models import (
     Source,
     Unit,
 )
+from tests.reviewed import in_use
 
 URL = "/api/terminology/biomarkers/TEST-1/ranges/"
 SOURCE_KEYS = {"name", "version", "licence", "url", "retrieved_at"}
@@ -61,7 +62,8 @@ def client(db):
 
 
 def make(model, biomarker, unit, source, low, high, **kw):
-    return model.objects.create(
+    return in_use(
+        model,
         biomarker=biomarker,
         unit=unit,
         source=source,

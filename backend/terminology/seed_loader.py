@@ -16,6 +16,7 @@ from typing import Any
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import DatabaseError, transaction
+from django.utils import timezone
 
 from core.decimal_storage import stored_exactly
 from core.models import (
@@ -26,12 +27,19 @@ from core.models import (
     GetbasedMarkerMapping,
 )
 from terminology.models import Source, Unit, UnitConversion
+from terminology.seed_review import (
+    REVIEW_FIELDS,
+    number_in_quotation,
+    review_problem,
+    review_values,
+    usable,
+)
 
 SEED_DIR = Path(__file__).resolve().parent / "seed"
 REQUIRED_SOURCE = ("name", "licence", "url", "retrieved_at")
 FIELDS = {
     "unit": {"ucum_code", "display"},
-    "unit_conversion": {"from_unit", "to_unit", "factor", "biomarker"},
+    "unit_conversion": {"from_unit", "to_unit", "factor", "biomarker"} | REVIEW_FIELDS,
     "getbased_marker_mapping": {
         "getbased_key",
         "kind",
@@ -173,6 +181,19 @@ def _source_values(src: dict[str, Any]) -> dict[str, Any] | str:
     return values
 
 
+def _parse_conversion(fields: dict[str, Any]) -> dict[str, Any] | str:
+    """The factor as a Decimal, after the checks on its quotation and its review."""
+    factor = _parse_factor(fields["factor"])
+    if factor is None:
+        return "factor must be a finite decimal string"
+    problem = review_problem(fields)
+    if problem:
+        return problem
+    if not number_in_quotation(fields["factor"], fields["quote"]):
+        return f"factor {fields['factor']} is not in the quotation as a whole number"
+    return {**fields, "factor": factor}
+
+
 def _parse_row(raw: Any) -> SeedRow | str:
     """Return a SeedRow, or a message describing the first problem."""
     if not isinstance(raw, dict):
@@ -201,10 +222,10 @@ def _parse_row(raw: Any) -> SeedRow | str:
         if problem:
             return problem
     if model == "unit_conversion":
-        factor = _parse_factor(fields["factor"])
-        if factor is None:
-            return "factor must be a finite decimal string"
-        fields = {**fields, "factor": factor}
+        conversion = _parse_conversion(fields)
+        if isinstance(conversion, str):
+            return conversion
+        fields = conversion
     return SeedRow(model, source, fields)
 
 
@@ -283,8 +304,33 @@ def _apply_mapping(f: dict[str, Any], source: Source, where: str) -> bool:
     return created
 
 
+def _apply_conversion(f: dict[str, Any], source: Source, where: str) -> bool:
+    """Store a new conversion; a stored one is never changed (versions: MVP1 0.0 part 2).
+
+    A row that is not usable is stored without `active_since`."""
+    identity = {
+        "from_unit": _unit(f["from_unit"], where, "from"),
+        "to_unit": _unit(f["to_unit"], where, "to"),
+        "biomarker": _biomarker(f["biomarker"], where),
+    }
+    values = {"factor": f["factor"], "source": source, **review_values(f)}
+    stored = list(UnitConversion.objects.filter(**identity))
+    for row in stored:
+        same = all(getattr(row, key) == value for key, value in values.items())
+        if same and (row.active_since is not None) == usable(f):
+            return False
+    if stored:
+        raise SeedError(
+            f"{where}: a different conversion {f['from_unit']} -> {f['to_unit']} is "
+            "already stored for this analyte; new versions are not supported yet"
+        )
+    today = timezone.now().date() if usable(f) else None
+    UnitConversion.objects.create(**identity, **values, active_since=today)
+    return True
+
+
 def _apply_row(row: SeedRow, where: str) -> bool:
-    """Upsert one row; return True when it was created."""
+    """Store one row; return True when it was created."""
     source = _upsert_source(row.source, where)
     f = row.fields
     if row.model == "unit":
@@ -294,12 +340,7 @@ def _apply_row(row: SeedRow, where: str) -> bool:
         )[1]
     if row.model == "getbased_marker_mapping":
         return _apply_mapping(f, source, where)
-    return UnitConversion.objects.update_or_create(
-        from_unit=_unit(f["from_unit"], where, "from"),
-        to_unit=_unit(f["to_unit"], where, "to"),
-        biomarker=_biomarker(f["biomarker"], where),
-        defaults={"factor": f["factor"], "source": source},
-    )[1]
+    return _apply_conversion(f, source, where)
 
 
 def _load_file(path: Path, counts: dict[str, list[int]]) -> None:

@@ -1308,3 +1308,25 @@ Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, section 7.
 **Q3499** · Which substance does a name of the demo file mean when the registry holds several? Default taken: **the one whose own name it is, the oldest if there are several; a synonym never counts, and a missing one is created with the name only. So a linked catalog holds, for example, both "Metformin" (from the review) and "Metformin hydrochloride" (from the label)**. They are not merged.
 
 **Q3500** · The kind of the entries `metformin`, `creatine` and `vitamin_d` in the staging catalog was not read: the public pages do not show the category that decides it. An entry whose kind is not `substance` gets no substance. Default taken: **nothing is assumed: `load_demo` prints how many links are missing, and the operator reads it in the container log after the deploy**.
+
+## MVP1 0.0 part 1: reviewed reference rows (2026-12-31)
+
+**Q3447** · Conversions and ranges stored before the review columns have no quotation. What happens to them? Default taken: **they stay stored with empty review columns and are not used; the loader refuses a file row for the same units and analyte until versions exist (part 2)**.
+
+**Q3448** · Results converted earlier with a factor that has no review keep their converted value, and a range in use is still compared with it. Default taken: **left as they are in part 1; part 2 computes them again or clears them (Q2869)**. No conversion file is in the repository, so this concerns only an installation that added its own factor.
+
+**Q3449** · Is `resolved_by` an account or a name? Default taken: **a name as text, as written in the file: the person of the team may have no account on that installation**.
+
+**Q3450** · The design keeps a dropped contested row with `resolved_by` and without `active_since`, but the file needs a way to say it. Default taken: **a key `resolution`, `kept` or `dropped`; it is not a column, `active_since` shows the result**.
+
+**Q3451** · Is `active_since` a day or a time? Default taken: **a day (UTC), because M05 design 3.5 compares it with days**.
+
+**Q3452** · Which source is locked in the admin? Default taken: **one cited by any row of the four tables, also a row not in use, because it is the evidence of that row; a source cited only by units, names or LOINC rows can still be edited**.
+
+**Q3453** · Who resolved a row, and why, must be readable. Where, before a page exists? Default taken: **in the admin, which now also shows unit conversions, read-only; no route changes in part 1**.
+
+**Q3454** · When is a factor "in the quotation as a whole number"? Default taken: **written with the same digits, not joined to other digits, a letter before it, a sign, a fraction, a ratio, a power, a percentage or a group of thousands; a doubtful case is refused (`table 2: 18` is a label, `1: 18` may be a ratio)**. A source that writes `0,01` with a decimal comma is refused too. Should the file hold the number as quoted beside the factor?
+
+**Q3455** · Two active ranges whose laboratory or ancestry differ only in capital letters: are they the same identity? Default taken: **no: the constraint compares the text as stored. The selectors ignore capitals, so they see a tie and answer "no range"; the check of ties at loading (part 2) will refuse the pair**.
+
+**Q3456** · The M01 contract cites lines of `backend/terminology/models.py`, and this part adds about 170 lines above them, so those line numbers now point to other code. Default taken: **contracts are not touched in part 1; task 0.0a, which edits the M01 contract, corrects them**.

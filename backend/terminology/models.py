@@ -5,12 +5,13 @@
 """Terminology & reference data (M01 TG2). Every row carries a Source; no invented values."""
 
 from decimal import Decimal
-from typing import Any
+from typing import Any, ClassVar, Self
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models.functions import Upper
+from django.db.models.functions import Coalesce, Upper
+from django.db.models.lookups import Exact
 
 from accounts.models import Sex
 from core.decimal_storage import SQLITE_SIGNIFICANT_DIGITS, stored_exactly
@@ -70,8 +71,162 @@ class Unit(SourcedModel):
         return self.ucum_code
 
 
-class UnitConversion(SourcedModel):
+class RowOrigin(models.TextChoices):
+    PERSON = "person", "A person"
+    AI = "ai", "AI"
+
+
+class ReviewVerdict(models.TextChoices):
+    CONFIRMED = "confirmed", "Confirmed"
+    CONTESTED = "contested", "Contested"
+
+
+# Field of an identity -> the value an empty one counts as; None: it is never empty.
+type Identity = dict[str, int | str | None]
+
+CONVERSION_IDENTITY: Identity = {"from_unit": None, "to_unit": None, "biomarker": 0}
+STRATIFIED_IDENTITY: Identity = {
+    "biomarker": None,
+    "age_min_years": -1,
+    "age_max_years": -1,
+    "sex": "",
+    "ancestry": "",
+}
+REFERENCE_IDENTITY: Identity = {**STRATIFIED_IDENTITY, "lab": None, "method": None}
+THRESHOLD_IDENTITY: Identity = {"biomarker": None}
+
+
+def _identity_value(ref: models.F, when_empty: int | str | None) -> Any:
+    if when_empty is None:
+        return ref
+    output: models.Field[Any, Any] = (
+        models.BigIntegerField()
+        if isinstance(when_empty, int)
+        else models.CharField(max_length=200)
+    )
+    return Coalesce(ref, models.Value(when_empty), output_field=output)
+
+
+def one_in_use(identity: Identity) -> models.UniqueConstraint:
+    """At most one active row for an identity. The empty value is written out because
+    two NULLs are never equal in a SQLite index, which has no `nulls_distinct`."""
+    return models.UniqueConstraint(
+        *(_identity_value(models.F(name), empty) for name, empty in identity.items()),
+        condition=models.Q(active_since__isnull=False),
+        name="%(app_label)s_%(class)s_one_in_use",
+    )
+
+
+class ReviewedQuerySet[M: ReviewedModel](models.QuerySet[M]):
+    """The two queries through which every read outside loader and admin goes."""
+
+    def in_use(self) -> Self:
+        return self.filter(active_since__isnull=False)
+
+    def awaiting_resolution(self) -> models.QuerySet[M, dict[str, Any]]:
+        """Only the identity of the contested rows that wait for a person: never a bound,
+        a factor or the quotation. A row with a later version does not wait."""
+        identity = self.model.IDENTITY
+        later = self.model._default_manager.filter(
+            *(
+                Exact(
+                    _identity_value(models.F(name), empty),
+                    _identity_value(models.OuterRef(name), empty),
+                )
+                for name, empty in identity.items()
+            ),
+            pk__gt=models.OuterRef("pk"),
+        )
+        return self.filter(
+            ~models.Exists(later),
+            review_verdict=ReviewVerdict.CONTESTED,
+            resolved_by="",
+            active_since__isnull=True,
+        ).values(*identity)
+
+
+class ReviewedModel(SourcedModel):
+    """Abstract: a row with the sentence of its source and its review (MVP1 design 3).
+
+    `active_since` empty = stored, not used. A row without a verdict was stored before
+    reviews existed, or still waits for one: it can never be active."""
+
+    IDENTITY: ClassVar[Identity]
+
+    quote = models.TextField(blank=True, default="")
+    text_sha256 = models.CharField(max_length=64, blank=True, default="")
+    quote_checked_on = models.DateField(null=True, blank=True)
+    origin = models.CharField(
+        max_length=16, choices=RowOrigin.choices, blank=True, default=""
+    )
+    origin_tool = models.CharField(max_length=200, blank=True, default="")
+    review_tool = models.CharField(max_length=200, blank=True, default="")
+    reviewed_on = models.DateField(null=True, blank=True)
+    review_verdict = models.CharField(
+        max_length=16, choices=ReviewVerdict.choices, blank=True, default=""
+    )
+    review_text = models.TextField(blank=True, default="")
+    resolved_by = models.CharField(max_length=200, blank=True, default="")
+    resolved_on = models.DateField(null=True, blank=True)
+    active_since = models.DateField(null=True, blank=True)
+
+    objects = ReviewedQuerySet.as_manager()
+
+    class Meta:
+        abstract = True
+        constraints = [
+            models.CheckConstraint(
+                condition=(models.Q(origin=RowOrigin.AI) & ~models.Q(origin_tool=""))
+                | models.Q(origin__in=["", RowOrigin.PERSON], origin_tool=""),
+                name="%(app_label)s_%(class)s_tool_only_for_ai",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    review_verdict="",
+                    review_tool="",
+                    review_text="",
+                    reviewed_on__isnull=True,
+                )
+                | (
+                    models.Q(
+                        review_verdict__in=ReviewVerdict.values,
+                        reviewed_on__isnull=False,
+                        quote_checked_on__isnull=False,
+                    )
+                    & ~models.Q(review_tool="")
+                    & ~models.Q(review_text="")
+                    & ~models.Q(quote="")
+                    & ~models.Q(text_sha256="")
+                    & ~models.Q(origin="")
+                ),
+                name="%(app_label)s_%(class)s_review_is_whole",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(resolved_by="", resolved_on__isnull=True)
+                | (
+                    models.Q(
+                        resolved_on__isnull=False,
+                        review_verdict=ReviewVerdict.CONTESTED,
+                    )
+                    & ~models.Q(resolved_by="")
+                ),
+                name="%(app_label)s_%(class)s_resolved_if_contested",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(active_since__isnull=True)
+                | models.Q(review_verdict=ReviewVerdict.CONFIRMED)
+                | models.Q(
+                    review_verdict=ReviewVerdict.CONTESTED, resolved_on__isnull=False
+                ),
+                name="%(app_label)s_%(class)s_active_if_reviewed",
+            ),
+        ]
+
+
+class UnitConversion(ReviewedModel):
     """normalised = as_reported * factor. `biomarker` null = applies to any analyte."""
+
+    IDENTITY = CONVERSION_IDENTITY
 
     from_unit = models.ForeignKey(
         Unit, on_delete=models.PROTECT, related_name="conversions_from"
@@ -84,13 +239,10 @@ class UnitConversion(SourcedModel):
         "core.Biomarker", null=True, blank=True, on_delete=models.CASCADE
     )
 
-    class Meta:
+    class Meta(ReviewedModel.Meta):
         constraints = [
-            models.UniqueConstraint(
-                fields=["from_unit", "to_unit", "biomarker"],
-                name="uniq_conversion",
-                nulls_distinct=False,
-            )
+            *ReviewedModel.Meta.constraints,
+            one_in_use(CONVERSION_IDENTITY),
         ]
 
     def save(self, *args: Any, **kwargs: Any) -> None:
@@ -98,7 +250,7 @@ class UnitConversion(SourcedModel):
         super().save(*args, **kwargs)
 
 
-class RangeBase(SourcedModel):
+class RangeBase(ReviewedModel):
     """Abstract: bounds are in the analyte's own unit (never converted); at least one
     bound is set and low <= high. Concrete rows are structure only: no value is seeded."""
 
@@ -109,9 +261,10 @@ class RangeBase(SourcedModel):
     high = models.DecimalField(max_digits=20, decimal_places=6, null=True, blank=True)
     unit = models.ForeignKey(Unit, on_delete=models.PROTECT, related_name="+")
 
-    class Meta:
+    class Meta(ReviewedModel.Meta):
         abstract = True
         constraints = [
+            *ReviewedModel.Meta.constraints,
             models.CheckConstraint(
                 condition=models.Q(low__isnull=False) | models.Q(high__isnull=False),
                 name="%(app_label)s_%(class)s_has_a_bound",
@@ -179,10 +332,18 @@ class StratifiedRange(RangeBase):
 
 
 class ReferenceRange(StratifiedRange):
+    IDENTITY = REFERENCE_IDENTITY
+
     lab = models.CharField(max_length=200, blank=True, default="")
     method = models.CharField(max_length=200, blank=True, default="")
     population = models.CharField(max_length=200, blank=True, default="")
     evidence_grade = models.CharField(max_length=100, null=True, blank=True)
+
+    class Meta(StratifiedRange.Meta):
+        constraints = [
+            *StratifiedRange.Meta.constraints,
+            one_in_use(REFERENCE_IDENTITY),
+        ]
 
 
 class OptimalRange(StratifiedRange):
@@ -190,14 +351,25 @@ class OptimalRange(StratifiedRange):
     `displayable_optimal_range` gates what is shown. evidence_grade is free text naming
     the grading system of the cited source (Q49)."""
 
+    IDENTITY = STRATIFIED_IDENTITY
+
     population = models.CharField(max_length=200, null=True, blank=True)
     endpoint = models.CharField(max_length=200, null=True, blank=True)
     evidence_grade = models.CharField(max_length=100, null=True, blank=True)
     last_reviewed = models.DateField(null=True, blank=True)
 
+    class Meta(StratifiedRange.Meta):
+        constraints = [
+            *StratifiedRange.Meta.constraints,
+            one_in_use(STRATIFIED_IDENTITY),
+        ]
+
 
 class SafetyThreshold(RangeBase):
-    pass
+    IDENTITY = THRESHOLD_IDENTITY
+
+    class Meta(RangeBase.Meta):
+        constraints = [*RangeBase.Meta.constraints, one_in_use(THRESHOLD_IDENTITY)]
 
 
 class BiomarkerSynonym(SourcedModel):

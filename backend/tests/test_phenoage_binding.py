@@ -28,6 +28,7 @@ from core.models import (
 from core.phenoage import PhenoAgeInputs, compute_phenoage
 from core.phenoage_binding import S2_UNITS
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 VALUES = {
     "albumin_g_per_l": "45",
@@ -150,7 +151,8 @@ def test_stored_conversion_is_used(user, report, analytes, units, source):
     for f in S2_UNITS:
         if f != "albumin_g_per_l":
             add(report, analytes, f)
-    UnitConversion.objects.create(  # synthetic factor, test only
+    in_use(
+        UnitConversion,  # synthetic factor, test only
         from_unit=units["g/dL"],
         to_unit=units["g/L"],
         factor=Decimal("10"),
@@ -173,7 +175,8 @@ def test_binder_converts_when_row_created_after_result(
         if f != "albumin_g_per_l":
             add(report, analytes, f)
     add(report, analytes, "albumin_g_per_l", "4.5", "g/dL")  # normalised stays NULL
-    UnitConversion.objects.create(  # synthetic factor, test only
+    in_use(
+        UnitConversion,  # synthetic factor, test only
         from_unit=units["g/dL"],
         to_unit=units["g/L"],
         factor=Decimal("10"),
@@ -194,7 +197,8 @@ def test_s2_unit_result_with_differing_biomarker_unit(
     albumin = analytes["albumin_g_per_l"]
     albumin.unit = units["g/dL"]  # Biomarker unit differs from the S2 unit
     albumin.save()
-    UnitConversion.objects.create(  # synthetic factor, test only
+    in_use(
+        UnitConversion,  # synthetic factor, test only
         from_unit=units["g/L"],
         to_unit=units["g/dL"],
         factor=Decimal("0.1"),

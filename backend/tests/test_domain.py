@@ -21,6 +21,7 @@ from core.models import (
     Measurement,
 )
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 migration_0003 = import_module("core.migrations.0004_coded_biomarker_data")
 
@@ -211,8 +212,12 @@ def test_measurement_without_stored_conversion_fails(user, biomarker, source):
 def test_measurement_in_convertible_unit_keeps_as_reported(user, biomarker, source):
     g_l = Unit.objects.create(ucum_code="g/L", display="g/L", source=source)
     # Synthetic test-only factor, not reference data.
-    UnitConversion.objects.create(
-        from_unit=g_l, to_unit=biomarker.unit, factor=Decimal("2"), source=source
+    in_use(
+        UnitConversion,
+        from_unit=g_l,
+        to_unit=biomarker.unit,
+        factor=Decimal("2"),
+        source=source,
     )
     _unsaved_measurement(user, biomarker, "g/L").save()
     m = Measurement.objects.get()

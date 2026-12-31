@@ -68,6 +68,7 @@ from tests.contracts import (
     check,
     load_contract,
 )
+from tests.reviewed import allow_two_in_use, in_use
 
 CONTRACT_PATH = check.DEFAULT_ROOT / "m02" / "api.json"
 CONTRACT = load_contract(CONTRACT_PATH)
@@ -745,7 +746,8 @@ def test_completeness_of_a_panel_follows_the_contract(
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_created_report_follows_the_contract(client, num, den, source):
-    ReferenceRange.objects.create(
+    in_use(
+        ReferenceRange,
         biomarker=num,
         unit=num.unit,
         source=source,
@@ -793,8 +795,13 @@ def test_created_report_follows_the_contract(client, num, den, source):
 def test_value_outside_the_range_is_stored_and_follows_the_contract(
     client, num, source
 ):
-    ReferenceRange.objects.create(
-        biomarker=num, unit=num.unit, source=source, low=None, high=Decimal("2")
+    in_use(
+        ReferenceRange,
+        biomarker=num,
+        unit=num.unit,
+        source=source,
+        low=None,
+        high=Decimal("2"),
     )
     made = matches("POST", REPORTS, post(client, {"results": [item()]}), 201)
     assert made["laboratory"] is None
@@ -1118,8 +1125,12 @@ def test_calculated_without_definitions_follows_the_contract(client, report):
 def test_computed_ratio_follows_the_contract(
     client, report, definition, num, den, units, source
 ):
-    UnitConversion.objects.create(
-        from_unit=units["u3"], to_unit=units["u2"], factor=Decimal("2"), source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["u3"],
+        to_unit=units["u2"],
+        factor=Decimal("2"),
+        source=source,
     )
     add(report, num, "6", "u1", collected_at="2026-11-01T08:00:00Z")
     add(report, den, "1", "u3", reported_at="2026-11-02T08:00:00Z")
@@ -1390,7 +1401,8 @@ def test_convert_follows_the_contract(client, report, num, units, source):
     assert (unknown["reason"], unknown["converted"]) == ("no_conversion_known", False)
     assert unknown["conversion_source"] is None
 
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=units["u1"],
         to_unit=units["u2"],
         factor=Decimal("2"),
@@ -1454,10 +1466,16 @@ def test_ranges_without_any_range_follow_the_contract(client, report, num):
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_the_three_ranges_follow_the_contract(client, report, num, source):
     unit = num.unit
-    ReferenceRange.objects.create(
-        biomarker=num, unit=unit, source=source, low=Decimal("1"), high=Decimal("4")
+    in_use(
+        ReferenceRange,
+        biomarker=num,
+        unit=unit,
+        source=source,
+        low=Decimal("1"),
+        high=Decimal("4"),
     )
-    OptimalRange.objects.create(
+    in_use(
+        OptimalRange,
         biomarker=num,
         unit=unit,
         source=source,
@@ -1468,8 +1486,13 @@ def test_the_three_ranges_follow_the_contract(client, report, num, source):
         evidence_grade="synthetic grade",
         last_reviewed=date(2026, 1, 1),
     )
-    SafetyThreshold.objects.create(
-        biomarker=num, unit=unit, source=source, low=Decimal("5.5"), high=None
+    in_use(
+        SafetyThreshold,
+        biomarker=num,
+        unit=unit,
+        source=source,
+        low=Decimal("5.5"),
+        high=None,
     )
     over = add(report, num, "5", "u1")
     body = matches("GET", RANGES, ranges(client, over.pk), 200)
@@ -1499,11 +1522,22 @@ def test_the_three_ranges_follow_the_contract(client, report, num, source):
 def test_converted_comparison_and_ambiguous_thresholds_follow_the_contract(
     client, report, num, units, source
 ):
-    SafetyThreshold.objects.create(
-        biomarker=num, unit=num.unit, source=source, low=Decimal("1"), high=None
+    allow_two_in_use(SafetyThreshold)
+    in_use(
+        SafetyThreshold,
+        biomarker=num,
+        unit=num.unit,
+        source=source,
+        low=Decimal("1"),
+        high=None,
     )
-    SafetyThreshold.objects.create(
-        biomarker=num, unit=num.unit, source=source, low=Decimal("2"), high=None
+    in_use(
+        SafetyThreshold,
+        biomarker=num,
+        unit=num.unit,
+        source=source,
+        low=Decimal("2"),
+        high=None,
     )
     stored = add(report, num, "5", "u1")
     body = matches("GET", RANGES, ranges(client, stored.pk), 200)
@@ -1512,8 +1546,12 @@ def test_converted_comparison_and_ambiguous_thresholds_follow_the_contract(
         "reason": "ambiguous_several_thresholds",
     }
     # A result typed in another unit and normalised by a stored conversion.
-    UnitConversion.objects.create(
-        from_unit=units["u2"], to_unit=units["u1"], factor=Decimal("3"), source=source
+    in_use(
+        UnitConversion,
+        from_unit=units["u2"],
+        to_unit=units["u1"],
+        factor=Decimal("3"),
+        source=source,
     )
     converted = add(report, num, "5", "u2")
     body = matches("GET", RANGES, ranges(client, converted.pk), 200)
@@ -1679,8 +1717,13 @@ def stored_counts() -> tuple[int, int]:
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_csv_preview_follows_the_contract_and_stores_nothing(client, num, den, source):
-    ReferenceRange.objects.create(
-        biomarker=num, unit=num.unit, source=source, low=Decimal("1"), high=Decimal("9")
+    in_use(
+        ReferenceRange,
+        biomarker=num,
+        unit=num.unit,
+        source=source,
+        low=Decimal("1"),
+        high=Decimal("9"),
     )
     text = (
         "loinc_code,value,unit,laboratory,method\n"

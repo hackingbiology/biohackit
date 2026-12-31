@@ -87,7 +87,7 @@ def displayable_optimal_range(
 ) -> OptimalRange | None:
     """The most specific complete optimal range applying to the subject; None if none
     applies or several tie at the top specificity (we never guess, Q49)."""
-    rows = OptimalRange.objects.filter(biomarker=biomarker)
+    rows = OptimalRange.objects.in_use().filter(biomarker=biomarker)
     complete = [r for r in rows if _complete(r, biomarker)]
     return _most_specific(complete, subject or Subject())
 
@@ -96,6 +96,6 @@ def applicable_reference_range(
     biomarker: "Biomarker", subject: Subject | None = None
 ) -> ReferenceRange | None:
     """Same rule for reference ranges (a Source is present by construction)."""
-    rows = ReferenceRange.objects.filter(biomarker=biomarker)
+    rows = ReferenceRange.objects.in_use().filter(biomarker=biomarker)
     same_unit = [r for r in rows if r.unit_id == biomarker.unit_id]
     return _most_specific(same_unit, subject or Subject())

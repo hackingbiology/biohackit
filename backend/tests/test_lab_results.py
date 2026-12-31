@@ -22,6 +22,7 @@ from core.models import (
     LabResultValidation,
 )
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 
 @pytest.fixture
@@ -119,7 +120,8 @@ def test_laboratory_inherited_only_when_report_states_it(user, analyte):
 
 def test_reported_value_kept(report, analyte, unit_b):
     # scenario: biomarkers-and-labs::a-stored-result-keeps-the-reported-value
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=unit_b,
         to_unit=analyte.unit,
         factor=Decimal("3"),
@@ -142,7 +144,8 @@ def test_same_unit_is_identity(report, analyte):
 
 def test_stored_factor_normalises(report, analyte, unit_b):
     # scenario: biomarkers-and-labs::a-stored-factor-yields-the-normalised-value
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=unit_b,
         to_unit=analyte.unit,
         factor=Decimal("3"),
@@ -235,7 +238,8 @@ def test_non_finite_value_is_rejected(report, analyte, bad):
 
 def test_six_decimals_round_trip_exactly(report, analyte, unit_b):
     # scenario: biomarkers-and-labs::a-stored-result-keeps-the-reported-value
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=unit_b,
         to_unit=analyte.unit,
         factor=Decimal("3"),

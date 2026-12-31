@@ -72,8 +72,8 @@ class LoincSearchView(ListAPIView):  # type: ignore[misc]  # base is Any: DRF un
 
 class BiomarkerRangesView(APIView):  # type: ignore[misc]  # base is Any: DRF untyped
     """Read-only (GET) reference, optimal and safety ranges of one analyte, kept as three
-    separate keys, each with its Source. `optimal` comes only from
-    `displayable_optimal_range`, so a row with incomplete provenance never appears.
+    separate keys, each with its Source. Only rows in use are listed. `optimal` is null
+    when `displayable_optimal_range` finds none, so incomplete provenance never appears.
 
     With `?value=<decimal>` each range gets its own `status` from `range_status`. The
     value is assumed to be in the analyte's unit: no unit conversion is done here.
@@ -87,8 +87,8 @@ class BiomarkerRangesView(APIView):  # type: ignore[misc]  # base is Any: DRF un
         )
         value = _parse_value(request.query_params.get("value"))
         ctx: dict[str, Any] = {"value": value}
-        reference = ReferenceRange.objects.filter(biomarker=biomarker)
-        safety = SafetyThreshold.objects.filter(biomarker=biomarker)
+        reference = ReferenceRange.objects.in_use().filter(biomarker=biomarker)
+        safety = SafetyThreshold.objects.in_use().filter(biomarker=biomarker)
         optimal = displayable_optimal_range(biomarker)
         return Response(
             {

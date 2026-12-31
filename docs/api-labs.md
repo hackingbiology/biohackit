@@ -112,6 +112,8 @@ Places one of your results against three separate ranges, never merged:
 comparison_value, comparison_unit, converted, conversion_source}`. Each range object has `status` and, when a range applies,
 `low`, `high` (decimal strings, `null` = open), `unit` and `source` (`name, version, url`).
 
+- Only ranges and thresholds in use count: rows without a review, or contested, are left out
+  (`docs/api-terminology.md`, "Reviewed rows").
 - Comparison value: `reported_value` if reported in the analyte's unit, else the stored
   `normalised_value` (only when it is in that unit), else none. Nothing is converted on the fly. `converted` is `true` when the stored normalised
   value was used; `conversion_source` is then that stored Source (`name, version, url`), else `null`.

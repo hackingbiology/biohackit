@@ -15,6 +15,7 @@ from accounts.models import User
 from core.models import Biomarker, BiomarkerRole, LabReport, LabReportOrigin, LabResult
 from core.omop import MEASUREMENT_COLUMNS, lab_result_to_omop_measurement
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 DOC = Path(__file__).resolve().parents[2] / "docs" / "omop" / "measurement-mapping.md"
 SOURCE_COLUMNS = {
@@ -112,7 +113,8 @@ def test_converted_value_is_paired_with_its_normalised_unit(base):
     # scenario: biomarkers-and-labs::a-result-maps-to-omop-measurement
     report, bm = base
     other = Unit.objects.create(ucum_code="xb/L", display="xb/L", source=bm.source)
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=other,
         to_unit=bm.unit,
         factor=Decimal("2"),

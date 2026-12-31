@@ -21,6 +21,7 @@ from terminology.models import (
     Unit,
 )
 from terminology.selectors import displayable_optimal_range
+from tests.reviewed import allow_two_in_use, in_use
 
 
 @pytest.fixture
@@ -59,7 +60,8 @@ COMPLETE = {
 
 def optimal(biomarker, unit, source, **kw):
     fields = {**COMPLETE, **kw}
-    return OptimalRange.objects.create(
+    return in_use(
+        OptimalRange,
         biomarker=biomarker,
         unit=unit,
         source=source,
@@ -189,12 +191,14 @@ def test_no_optimal_range_is_none(biomarker):
 
 
 def test_several_complete_rows_return_none(biomarker, unit, source):
+    allow_two_in_use(OptimalRange)
     optimal(biomarker, unit, source)
     optimal(biomarker, unit, source, population="another synthetic population")
     assert displayable_optimal_range(biomarker) is None
 
 
 def test_one_complete_among_incomplete_rows_is_returned(biomarker, unit, source):
+    allow_two_in_use(OptimalRange)
     row = optimal(biomarker, unit, source)
     optimal(biomarker, unit, source, endpoint=None)
     assert displayable_optimal_range(biomarker) == row

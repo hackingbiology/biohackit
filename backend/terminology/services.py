@@ -36,12 +36,12 @@ def normalize_value(
     target_unit: str,
     biomarker: "Biomarker | None" = None,
 ) -> Normalized:
-    """Deterministic: stored factors only. Prefers an analyte-specific conversion."""
+    """Deterministic: only stored factors in use. Prefers an analyte-specific conversion."""
     amount = Decimal(str(value))
     src, dst = _unit(unit), _unit(target_unit)
     if src == dst:
         return Normalized(amount, unit, amount, target_unit, None)
-    qs = UnitConversion.objects.filter(from_unit=src, to_unit=dst)
+    qs = UnitConversion.objects.in_use().filter(from_unit=src, to_unit=dst)
     conv = None
     if biomarker is not None:
         conv = qs.filter(biomarker=biomarker).first()

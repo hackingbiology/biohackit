@@ -18,6 +18,7 @@ from terminology.selectors import (
     applicable_reference_range,
     displayable_optimal_range,
 )
+from tests.reviewed import allow_two_in_use, in_use
 
 COMPLETE = {
     "population": "synthetic test population",
@@ -58,7 +59,8 @@ def make(biomarker, unit, source):
     def _make(model=OptimalRange, **kw):
         fields = dict(COMPLETE) if model is OptimalRange else {}
         fields.update(kw)
-        return model.objects.create(
+        return in_use(
+            model,
             biomarker=biomarker,
             unit=unit,
             source=source,
@@ -135,6 +137,7 @@ def test_unknown_age_and_ancestry_match_only_null_strata(biomarker, make):
 
 # scenario: terminology-reference-data::tie-between-equally-specific-strata
 def test_tie_at_top_specificity_returns_none(biomarker, make):
+    allow_two_in_use(OptimalRange)
     make(sex="F", population="synthetic one")
     make(sex="F", population="synthetic two")
     assert displayable_optimal_range(biomarker, Subject(sex="F")) is None

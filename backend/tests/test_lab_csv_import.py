@@ -14,6 +14,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from core.models import Biomarker, BiomarkerRole, LabReport, LabReportOrigin, LabResult
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 PREVIEW = "/api/labs/imports/csv/preview/"
 CONFIRM = "/api/labs/imports/csv/confirm/"
@@ -143,8 +144,12 @@ def test_confirm_stores_one_import_report_with_shared_save_rules(
     client, user, analyte, source
 ):
     other_unit = Unit.objects.create(ucum_code="xb/L", display="xb/L", source=source)
-    UnitConversion.objects.create(
-        from_unit=other_unit, to_unit=analyte.unit, factor=Decimal("2"), source=source
+    in_use(
+        UnitConversion,
+        from_unit=other_unit,
+        to_unit=analyte.unit,
+        factor=Decimal("2"),
+        source=source,
     )
     csv_text = (
         HEAD

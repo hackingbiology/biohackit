@@ -25,6 +25,7 @@ from core.models import (
     LabResultValidation,
 )
 from terminology.models import Source, Unit, UnitConversion
+from tests.reviewed import in_use
 
 
 @pytest.fixture
@@ -134,7 +135,8 @@ def test_computed_with_exact_unit_match(user, report, definition, num, den):
 def test_computed_through_stored_conversion(
     user, report, definition, num, den, units, source
 ):
-    UnitConversion.objects.create(
+    in_use(
+        UnitConversion,
         from_unit=units["u3"],
         to_unit=units["u2"],
         factor=Decimal("2"),

@@ -13,7 +13,13 @@ once the UCUM licence (Q9) is verified from the source.
    "fields": {"ucum_code": "...", "display": "..."}},
   {"model": "unit_conversion",
    "source": {"...": "..."},
-   "fields": {"from_unit": "<ucum_code>", "to_unit": "<ucum_code>", "factor": "0.01", "biomarker": null}}
+   "fields": {"from_unit": "<ucum_code>", "to_unit": "<ucum_code>", "factor": "0.01", "biomarker": null,
+              "quote": "<the sentence of the source that states 0.01>",
+              "text_sha256": "<64 hex>", "quote_checked_on": "2026-11-25",
+              "origin": "ai", "origin_tool": "<name of the tool>",
+              "review_tool": "<name of the tool>", "reviewed_on": "2026-11-26",
+              "review_verdict": "confirmed", "review_text": "<one sentence>",
+              "resolved_by": null, "resolved_on": null, "resolution": null}}
 ]}
 ```
 
@@ -26,6 +32,27 @@ once the UCUM licence (Q9) is verified from the source.
   strings within the column length limits. `source.version` must be a string if present.
 - `from_unit`/`to_unit` must already exist (earlier row or earlier file); `biomarker` is a
   `loinc_code` that must already exist, or `null`. Nothing is auto-created.
+
+## Quotation and review of a conversion
+
+A conversion is refused without the sentence of its source and its review (design:
+`openspec/changes/mvp1-first-release/design.md`, sections 3 to 5). All the keys above are present.
+
+- `quote`: the sentence, as the source writes it. `text_sha256` is the hash of the source text in
+  which code found it, `quote_checked_on` the day of that check. The loader does not have the text:
+  it does not repeat that check.
+- `factor` is written in the quotation in the same way, as a whole number. It is refused when it is
+  part of a longer number (`18` in `180`, `18.5`, `18·5`, `18 000`; `9.806` in `9.806 65`), of
+  a fraction or mixed number (`18½`, `18 1/2`), a ratio (`1:18`), a power or a percentage, also
+  with the full-width signs (`1／18`, `18％`), or when the quotation holds only its inverse. A factor quoted with a decimal comma is refused too.
+- `origin`: `person` or `ai`. `origin_tool`: the name of the tool for `ai`, `null` for `person`.
+- `review_tool`, `reviewed_on`, `review_verdict` (`confirmed` or `contested`), `review_text`: the
+  second, separate review.
+- `resolved_by`, `resolved_on`, `resolution`: all `null`, or all set and only for a contested row.
+  `resolution` is `kept` (the row is used) or `dropped`.
+- A confirmed or kept row is used from the day of loading. A contested one is stored and not used.
+- A row that differs from the stored one with the same units and analyte is refused, also when only
+  its review differs: new versions come with part 2 of task 0.0. Nothing is overwritten.
 
 ## get-based marker mapping rows
 
@@ -57,8 +84,9 @@ cite the get-based catalogue file at a pinned commit (see
 
 ## Behaviour
 
-- Upsert by natural key: Source `(name, version)`, Unit `ucum_code`, UnitConversion
-  `(from_unit, to_unit, biomarker)`. Running twice changes nothing.
+- Natural keys: Source `(name, version)`, Unit `ucum_code`, UnitConversion
+  `(from_unit, to_unit, biomarker)`. A Unit is updated; a stored conversion never is. Running
+  twice changes nothing: the summary counts an unchanged row as "updated".
 - A file is validated completely before writing, then written in one transaction: a bad
   row means nothing from that file is committed. Files processed earlier in the same run
   stay committed. A database error is reported with the file and row too.

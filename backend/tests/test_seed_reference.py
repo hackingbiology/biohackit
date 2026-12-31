@@ -11,6 +11,7 @@ from django.core.management.base import CommandError
 
 from terminology.models import Source, Unit, UnitConversion
 from terminology.seed_loader import SEED_DIR, inspect_seed_dir
+from tests.reviewed import reviewed_conversion_fields
 
 SRC = {
     "name": "TEST FIXTURE",
@@ -28,11 +29,18 @@ def unit(code, source=SRC):
     return row
 
 
-def conv(a, b, factor="1.5"):
+def conv(a, b, factor="1.5", **review):
+    review.setdefault("quote", f"INVENTED: multiply {a} by {factor} to obtain {b}.")
     return {
         "model": "unit_conversion",
         "source": SRC,
-        "fields": {"from_unit": a, "to_unit": b, "factor": factor, "biomarker": None},
+        "fields": {
+            "from_unit": a,
+            "to_unit": b,
+            "factor": factor,
+            "biomarker": None,
+            **reviewed_conversion_fields(**review),
+        },
     }
 
 
