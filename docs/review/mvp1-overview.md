@@ -34,7 +34,7 @@ Vogliamo imparare tre cose:
 - **40 indicatori di salute**: che cosa sono, perché contano, intervalli con fonte. Il secondo gruppo, altri 20, viene dopo.
 - **51 sostanze** fra le più usate: 18 farmaci e ormoni, 10 peptidi, 23 integratori, con le regole su che cosa controllare. Le altre del catalogo si possono registrare, ma il piano dice che per loro le regole mancano.
 - **Il piano**, calcolato con regole fisse: stessi dati, stesso risultato.
-- **La propria AI collegata** (MCP e skill file): legge il piano, prepara le bozze, risponde alle domande.
+- **La propria AI collegata** ([analisi](ai-chat-analysis.md) e [design](ai-chat-design.md); MCP e skill file): legge il piano, prepara le bozze, risponde alle domande.
 - **Video, foto, PDF e voce**: la persona mostra o racconta, l'AI prepara, la persona conferma.
 - **Il video guidato**: la persona prende in mano i prodotti uno per uno, fronte e retro, e la sua AI le dice che cosa fare. Se la sua AI non accetta video, la guida con le foto. Il video non arriva a biohack.it.
 - **I bisogni**: la propria AI può segnalare che cosa manca e collegarlo alla roadmap. La squadra decide.
