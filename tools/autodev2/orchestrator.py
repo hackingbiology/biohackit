@@ -20,6 +20,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -62,6 +63,9 @@ VERIFY_TOOLS = READ_TOOLS + ",WebFetch"
 
 
 # ----------------------------------------------------------------------------- utils
+LOGS = ("docs/tickets/", "docs/digest/")  # written by programs, read by no test
+CI_RUNS = "https://api.github.com/repos/hackingbiology/biohackit/actions/workflows/ci.yml/runs"
+GATED: dict[str, str] = {}  # worktree -> tree of files that passed every gate
 GIT_LOCK = threading.RLock()   # serialises git operations in ROOT and pushes to main
 HIST_LOCK = threading.Lock()
 _tls = threading.local()
@@ -321,7 +325,18 @@ def _gates(wt: Path) -> tuple[bool, str]:
     except subprocess.TimeoutExpired:
         return False, "gates timed out after 4h (host busy); rerun them"
     tail = "\n".join(out.splitlines()[-120:])
+    if rc == 0 and not sh("git status --porcelain --untracked-files=no", cwd=wt)[1].strip():
+        GATED[str(wt)] = sh("git rev-parse HEAD^{tree}", cwd=wt)[1].strip()
     return rc == 0, tail
+
+
+def already_gated(wt: Path) -> bool:
+    """The files are those that passed the gates, apart from automatic logs."""
+    tree = GATED.get(str(wt))
+    if not tree:
+        return False
+    rc, names = sh(f"git diff --name-only {tree} HEAD", cwd=wt)
+    return rc == 0 and all(n.startswith(LOGS) for n in names.split())
 
 
 def make_worktree(slug: str) -> Path:
@@ -345,6 +360,7 @@ def make_worktree(slug: str) -> Path:
 
 
 def drop_worktree(slug: str) -> None:
+    GATED.pop(str(WT_BASE / slug), None)
     with GIT_LOCK:
         sh(f"git worktree remove --force {WT_BASE / slug}")
         sh(f"git branch -D autodev/{slug}")
@@ -366,7 +382,7 @@ def merge(wt: Path, task: dict) -> tuple[bool, str]:
                 sh("git rebase --abort", cwd=wt)
                 return False, "rebase conflict: " + out[-2000:]
             _, gated = sh("git rev-parse origin/main", cwd=wt)
-        ok, g = gates(wt)  # long; runs in parallel with other lanes
+        ok, g = (True, "") if already_gated(wt) else gates(wt)  # long; runs in parallel with other lanes
         if not ok:
             return False, "gates failed after rebase:\n" + g
         with GIT_LOCK:
@@ -423,15 +439,44 @@ def plan(history: list[dict], in_flight: list[dict] | None = None, k: int = 1, k
 _main_gate_cache: dict = {}
 
 
+def last_real_commit() -> str:
+    """The newest commit of main that changed more than automatic logs (those carry [skip ci] or no code)."""
+    _, out = sh("git log -30 --format=%H")
+    for sha in out.split():
+        _, names = sh(f"git show --name-only --format= {sha}")
+        if any(n and not n.startswith(LOGS) for n in names.splitlines()):
+            return sha
+    return out.split()[0]
+
+
+def ci_passed(sha: str) -> bool:
+    """True only when the CI of GitHub ran the same tests on this commit, or a later one, and all passed."""
+    _, newer = sh(f"git log --format=%H {sha}~1..HEAD")
+    for commit in newer.split():
+        try:
+            with urllib.request.urlopen(f"{CI_RUNS}?head_sha={commit}&per_page=1", timeout=30) as answer:
+                runs = json.load(answer).get("workflow_runs", [])
+        except (OSError, ValueError):
+            return False
+        if runs and runs[0].get("conclusion") == "success":
+            return True
+    return False
+
+
 def gates_on_main() -> tuple[bool, str]:
-    rc, head = sh("git rev-parse HEAD")
-    head = head.strip()
-    if _main_gate_cache.get("head") != head and time.time() - _main_gate_cache.get("ts", 0) > 1200:
+    head = last_real_commit()
+    if _main_gate_cache.get("head") == head:
+        return _main_gate_cache["ok"], _main_gate_cache["tail"]
+    if ci_passed(head):
+        _main_gate_cache.update(head=head, ok=True, tail="")
+        log(f"main {head[:7]}: CI of GitHub passed")
+    elif time.time() - _main_gate_cache.get("ts", 0) > 1200:
         _main_gate_cache["ts"] = time.time()
         wt = make_worktree("main-check")
         ok, tail = gates(wt)
         drop_worktree("main-check")
         _main_gate_cache.update(head=head, ok=ok, tail=tail)
+        log(f"main {head[:7]}: local gates {'passed' if ok else 'FAILED'}")
     return _main_gate_cache["ok"], _main_gate_cache["tail"]
 
 
