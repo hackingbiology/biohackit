@@ -1360,3 +1360,17 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3529** · Is "Prefer not to say" a known sex? Default taken: **no: it counts as not known, so rules that depend on the sex are not applied and the plan says that the sex is missing. "Intersex" and "Other" are known, and match only a rule for them**.
 
 **Q3530** · An intervention or a measure can be marked as genomic, and such an item is never published. The panel of this task is the owner's and does not carry the mark. Default taken: **the public plan (b14) must leave out these items before it computes the panel**.
+
+## M05 b4 part 1: due dates and statuses (2026-12-31)
+
+**Q3597** · When is a declared measure the same across the versions of a protocol? Design 3.1 says it only for a substance. Default taken: **when it has the same analyte code; a change of its purpose, its interval or its optional mark does not move its start, as a change of dose does not for a substance**. Consequence: a test declared first for efficacy and later for safety counts from the first day it was declared.
+
+**Q3598** · Do the active days of a protocol that is now completed count for the overdue days of the Safety Core? Default taken: **yes: design 3.5 says "days with at least one active protocol", and the person was taking something on those days. The start of the Safety Core still looks only at the protocols that are active or paused on the stated day, as 3.5 says**.
+
+**Q3599** · A test never measured whose reason has no interval: "To do now" or "No date"? Design 3.5 says both that a reason without a result is to do now and that a reason without an interval gives no date. Default taken: **no date ("To measure. We do not know when."), as in the scenario "No stored interval, no due date"; a baseline is asked once, so it is to do now**. Consequence: a safety test whose rule states no interval is not among the tests to do first, although it was never done. Should it be?
+
+**Q3600** · Which reason comes first when several give the same status? Design 3.5 says it only for `overdue`: the one with the most days. Default taken: **the same for every status: most days past the date, then the earliest date, then the order of the panel (Safety Core, safety rule, declared safety, efficacy, baseline). The date of the analyte is that of the first reason**.
+
+**Q3601** · Two valid results of one day: which is the last one? Design 3.5 puts first the one the owner confirmed. Default taken: **then one verified against its source, then one that comes from a get-based import, so that a doubt is named and not hidden, then the higher report number. The date is the same in every case**.
+
+**Q3602** · A person changes to another product that holds the same substance, with another name and no catalog link in common between the two items. Default taken: **the rule of design 3.1 is applied as written, so it counts as a new entry and the start of the reason moves to that day**. Consequence: an overdue test can become not overdue after a change of brand. Should the ingredients of the product be compared too?

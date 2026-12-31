@@ -10,7 +10,7 @@ gives them; `since` is its `in_effect_since`. A Draft has no version, so nothing
 effect. Days are UTC dates (Q2633).
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from datetime import UTC, date, timedelta
 from typing import Any
 
@@ -50,16 +50,42 @@ def is_active_day(versions: Versions, since: date | None, day: date) -> bool:
     return version is not None and _is_active(version)
 
 
-def active_days(versions: Versions, since: date | None, first: date, last: date) -> int:
-    """How many days from `first` to `last`, both included, are active days."""
-    total = 0
+def _active_spans(
+    versions: Versions, since: date | None, first: date, last: date
+) -> Iterator[tuple[date, date]]:
+    """The stretches of active days from `first` to `last`, each with both its ends."""
     end = last
     for version in reversed(versions):
         start = max(effective_day(version, since), first)
         if start <= end:
             if _is_active(version):
-                total += (end - start).days + 1
+                yield start, end
             end = start - timedelta(days=1)
+
+
+def active_days(versions: Versions, since: date | None, first: date, last: date) -> int:
+    """How many days from `first` to `last`, both included, are active days."""
+    spans = _active_spans(versions, since, first, last)
+    return sum((end - start).days + 1 for start, end in spans)
+
+
+def days_with_any_active(
+    protocols: Iterable[tuple[Versions, date | None]], first: date, last: date
+) -> int:
+    """How many days from `first` to `last`, both included, are active days of at least
+    one protocol, each given as its versions and its `in_effect_since`."""
+    spans = [
+        span
+        for versions, since in protocols
+        for span in _active_spans(versions, since, first, last)
+    ]
+    total = 0
+    uncounted = first
+    for start, end in sorted(spans):
+        start = max(start, uncounted)
+        if start <= end:
+            total += (end - start).days + 1
+            uncounted = end + timedelta(days=1)
     return total
 
 
@@ -78,6 +104,30 @@ def same_substance(a: dict[str, Any], b: dict[str, Any]) -> bool:
     return linked or normalise_name(a["name"]) == normalise_name(b["name"])
 
 
+def _newest_first(
+    versions: Versions, since: date | None, day: date
+) -> Iterator[ProtocolVersion]:
+    """The version in effect on `day`, then each one before it."""
+    current = version_on(versions, since, day)
+    if current is not None:
+        yield from (v for v in reversed(versions) if v.number <= current.number)
+
+
+def measure_entry_day(
+    versions: Versions, since: date | None, loinc_code: str, day: date
+) -> date | None:
+    """The effective day of the first version of the unbroken stretch, up to the version in
+    effect on `day`, that declares a measure of the analyte; None when that version does
+    not. The purpose, the interval and the optional mark do not count (Q3597)."""
+    first = None
+    for version in _newest_first(versions, since, day):
+        codes = {measure["loinc_code"] for measure in version.snapshot["measures"]}
+        if loinc_code not in codes:
+            break
+        first = version
+    return None if first is None else effective_day(first, since)
+
+
 def entry_day(
     versions: Versions, since: date | None, item: dict[str, Any], day: date
 ) -> date | None:
@@ -86,14 +136,9 @@ def entry_day(
 
     Each version is compared with the next one, so an item that was first linked and then
     renamed is still the same substance (Q2923)."""
-    current = version_on(versions, since, day)
-    if current is None:
-        return None
     first = None
     held = [item]
-    for version in reversed(versions):
-        if version.number > current.number:
-            continue
+    for version in _newest_first(versions, since, day):
         held = [
             other
             for other in version.snapshot["interventions"]

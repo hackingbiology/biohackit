@@ -44,7 +44,7 @@ ADULT_BAND = AppliesTo(age_min_years=30, age_max_years=40)
 def _rule(id_: int, substance: Substance | None, analyte: Analyte, **over: Any) -> Rule:
     texts = {"reason": f"Reason {id_}", "quote": f"Quotation {id_}"}
     given = {"source": SOURCE, "review": REVIEW, "active_since": DAY}
-    fields = {**texts, "origin": "person", **given, **over}
+    fields = {**texts, "origin": "person", "first_active_on": DAY, **given, **over}
     return Rule(id=id_, substance=substance, analyte=analyte, **fields)
 
 

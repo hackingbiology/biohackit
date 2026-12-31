@@ -156,3 +156,47 @@ def test_a_link_added_before_a_rename_keeps_the_entry_day():
     assert timeline.entry_day(versions, None, renamed, _day(6)) == DAY
     unlinked = _versions((0, "active", [A]), (6, "active", [renamed]))
     assert timeline.entry_day(unlinked, None, renamed, _day(6)) == _day(6)
+
+
+def test_days_with_any_active_counts_each_day_once():
+    first = _versions((0, "active", [A]), (5, "paused", [A]), (9, "active", [A]))
+    second = _versions((3, "active", [B]), (7, "completed", [B]))
+    third = _versions((4, "active", [B]), (5, "completed", [B]))
+    protocols = [(first, None), (second, _day(2)), (third, None), ([], None)]
+    active = {
+        i
+        for i in range(-2, 13)
+        for versions, since in protocols
+        if timeline.is_active_day(versions, since, _day(i))
+    }
+    assert active == {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12}
+    for start in range(-2, 13):
+        for end in range(-2, 13):
+            expected = sum(start <= i <= end for i in active)
+            for rows in (protocols, protocols[::-1]):
+                counted = timeline.days_with_any_active(rows, _day(start), _day(end))
+                assert counted == expected, (start, end)
+
+
+def test_the_entry_day_of_a_measure_moves_only_when_it_was_removed():
+    def measure(code: str, **over: Any) -> dict[str, Any]:
+        return {"loinc_code": code, "purpose": "safety", **over}
+
+    versions = _versions(*((offset, "active", [A]) for offset in (0, 3, 6, 9)))
+    declared = [
+        [measure("0000-A"), measure("0000-B")],
+        [measure("0000-B", interval_days=9)],
+        [measure("0000-B", purpose="efficacy", optional=True), measure("0000-A")],
+        [measure("0000-A", interval_days=5), measure("0000-B")],
+    ]
+    for version, measures in zip(versions, declared, strict=True):
+        version.snapshot["measures"] = measures
+
+    def entry(code: str, offset: int) -> date | None:
+        return timeline.measure_entry_day(versions, _day(-4), code, _day(offset))
+
+    assert [entry("0000-B", i) for i in (0, 4, 7, 20)] == [_day(-4)] * 4
+    assert entry("0000-A", 2) == _day(-4)
+    assert entry("0000-A", 4) is None
+    assert (entry("0000-A", 7), entry("0000-A", 20)) == (_day(6), _day(6))
+    assert (entry("0000-C", 20), entry("0000-B", -9)) == (None, None)

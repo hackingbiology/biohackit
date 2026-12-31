@@ -2,9 +2,9 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""What the panel is computed from (M05 design 2 and 3.4, MVP 1 design 6): plain, frozen
-data. Nothing here reads the database; whoever has the stored rows fills these in (b3
-part 2).
+"""What the panel and its dates are computed from (M05 design 2, 3.4 and 3.5, MVP 1 design
+3 and 6): plain, frozen data. Nothing here reads the database; whoever has the stored rows
+fills these in (b3 part 2).
 """
 
 from collections.abc import Mapping
@@ -105,7 +105,9 @@ class Review:
 class Rule:
     """A rule in use. Without a substance it is a Safety Core item. `active_since` is
     None on a stored row that is not in use, such as a contested one that a person
-    dropped: such a row is refused here (MVP 1 design 6)."""
+    dropped: such a row is refused here (MVP 1 design 6). `first_active_on` is the day
+    its identity first came into use: a new version of a rule does not restart a due date
+    (MVP 1 design 3)."""
 
     id: int
     substance: Substance | None
@@ -116,6 +118,7 @@ class Rule:
     source: Source
     review: Review
     active_since: date | None
+    first_active_on: date
     origin_tool: str = ""
     interval_days_start: int | None = None
     interval_days: int | None = None
@@ -148,6 +151,46 @@ class PlanInputs:
     rules: tuple[Rule, ...] = ()
     contested: tuple[ContestedRule, ...] = ()
     person: Person = Person()
+
+
+@dataclass(frozen=True)
+class ProtocolHistory:
+    """All the versions of one protocol, ordered by number, with its two dates."""
+
+    id: int
+    versions: Versions
+    in_effect_since: date | None
+    tracked_since: date
+
+
+@dataclass(frozen=True)
+class Result:
+    """One lab result of the owner, without its value. `getbased_flag` is None for a
+    result that has no get-based provenance row."""
+
+    loinc_code: str
+    report_id: int
+    validation_state: str
+    collected_on: date | None = None
+    entry_date: date | None = None
+    reported_on: date | None = None
+    getbased_flag: str | None = None
+
+    @property
+    def day(self) -> date | None:
+        """Collection, else the entry date of a get-based import, else the report."""
+        return self.collected_on or self.entry_date or self.reported_on
+
+
+@dataclass(frozen=True)
+class DueInputs:
+    """What the dates are computed from, for the stated day `day`. `histories` holds every
+    protocol of the owner, completed ones included (Q3598)."""
+
+    day: date
+    histories: tuple[ProtocolHistory, ...]
+    results: tuple[Result, ...] = ()
+    window_days: int = 0
 
 
 @dataclass(frozen=True)
