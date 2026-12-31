@@ -7,6 +7,7 @@
 import json
 
 import pytest
+from guide import CLIENTS, MUST, MUST_MCP, verdict
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from server import CARD, create_app
@@ -96,7 +97,7 @@ def test_page_paste_confirm_and_erase(web, store):
         + json.dumps({"format": "biohackit-draft/1", "intakes": [PRODUCT]})
         + "\n```"
     )
-    assert "1 drafts ready" in web.post("/t/tok-a/paste", data={"raw": raw}).text
+    assert "da controllare: 1" in web.post("/t/tok-a/paste", data={"raw": raw}).text
     assert "Copy it again" in web.post("/t/tok-a/paste", data={"raw": raw[:60]}).text
     draft = store.all("ann")[0]
     web.post(
@@ -106,7 +107,7 @@ def test_page_paste_confirm_and_erase(web, store):
     assert store.all("ann")[0]["state"] == "confirmed" and store.all("bob") == []
     web.post("/t/tok-a/erase", data={"sure": "no"})
     assert store.all("ann")
-    web.post("/t/tok-a/erase", data={"sure": "DELETE"})
+    web.post("/t/tok-a/erase", data={"sure": "cancella"})
     assert store.all("ann") == []
 
 
@@ -118,6 +119,23 @@ def test_page_escapes_what_the_ai_sends(web, store):
         {"rows": clean_intakes([{**PRODUCT, "product": "<script>x</script>"}])},
     )
     assert "<script>x" not in web.get("/t/tok-a/").text
+
+
+def test_every_ai_has_its_process_and_the_result_is_strict(web, store):
+    page = web.get("/t/tok-a/").text
+    for client in CLIENTS:
+        assert f"<summary>{client[1]}</summary>" in page
+    good = {
+        "client": "claude",
+        "round": "A",
+        **dict.fromkeys((*MUST, *MUST_MCP), "yes"),
+    }
+    assert verdict("claude", good) == "validata"
+    assert verdict("claude", {**good, "hidden": "no"}) == "non validata"
+    assert verdict("claude", {**good, "self": ""}) == "prova da completare"
+    assert verdict("gemini", {k: "yes" for k in MUST}) == "validata"
+    assert "Esito salvato: validata" in web.post("/t/tok-a/answer", data=good).text
+    assert "Scegli" in web.post("/t/tok-a/answer", data={"client": "x"}).text
 
 
 @pytest.mark.anyio

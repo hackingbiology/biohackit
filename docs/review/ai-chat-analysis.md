@@ -141,6 +141,24 @@ Consigliare che cosa prendere, dare un voto unico alla salute, stimare valori da
 | I dati passano per il fornitore dell'AI | detto prima del collegamento; permessi separati; revoca |
 | Rifiuto dall'elenco di Claude | il link diretto resta, come per Dr Brad con ChatGPT |
 
+## 9. Un'altra strada: il sito usa l'AI pagata dalla persona
+Domanda di Fabio del 31 dicembre 2026. È il contrario della chat: la persona resta **dentro biohack.it**, tocca «Leggi queste foto», e il costo va sul **suo** conto. get-based fa così: la persona sceglie un fornitore (OpenRouter, Venice, PPQ, Routstr o un'AI sul proprio computer) e il browser lo chiama [37].
+
+| Strada | Chi paga | Si può usare da noi oggi? |
+|---|---|---|
+| **OpenRouter, accesso con un tocco** | il credito OpenRouter della persona | **sì**: la persona autorizza il sito e riceviamo una chiave legata al suo conto [38]. Deve avere un conto OpenRouter con credito |
+| **Abbonamento ChatGPT** | il piano ChatGPT della persona | **non per il sito**: OpenAI lo apre alle app open source che girano sul computer o sul server della persona. Per le app ospitate c'è un modulo di richiesta. Legge testo, immagini e file; niente audio e video [39] |
+| **Conto Claude della persona** | l'organizzazione API della persona | **non per chi ha solo l'abbonamento** Claude: serve un conto API. In beta [40] |
+| **AI sul proprio computer** | nessuno | solo per esperti; non dal telefono |
+
+**A noi serve?** Sì, come seconda porta, non al posto della chat.
+- **Vantaggi:** una sola app, funziona dal telefono, il percorso lo guidiamo noi, stesso comportamento per tutti, nessun elenco che ci può rifiutare, nessun costo per il progetto.
+- **Limiti:** chi paga già ChatGPT o Claude dovrebbe pagare anche OpenRouter. Per la maggior parte delle persone è un conto in più.
+- **Dati:** foto e referti passano da OpenRouter e dal fornitore del modello. Va detto prima, e si sceglie un fornitore che non conserva i dati.
+- **Chiave:** resta nel browser della persona, mai sul nostro server. Con un tetto di spesa, che la persona può togliere quando vuole.
+
+**Proposta:** dopo la prova #718. Se copia e incolla o collegamento si rivelano difficili, questa diventa la prima porta per il telefono. Le bozze e la conferma sono le stesse, quindi non si butta niente. Intanto si può compilare il modulo di OpenAI per le app ospitate: se accettano, chi ha ChatGPT userebbe il proprio piano dentro biohack.it. Lo invia Fabio.
+
 ## Fonti
 1. [Claude, connettori personalizzati](https://support.claude.com/en/articles/11175166)
 2. [ChatGPT, prezzi e funzioni](https://chatgpt.com/pricing) (tabella Free, Go, Plus, Pro)
@@ -178,3 +196,7 @@ Consigliare che cosa prendere, dare un voto unico alla salute, stimare valori da
 34. [Thrive AI Health](https://www.thriveaihealth.com/)
 35. [Superpower](https://superpower.com/)
 36. [STapp](https://apps.apple.com/us/app/stapp-supplement-tracker/id6773789726)
+37. [get-based](https://github.com/elkimek/get-based) (AGPL-3.0)
+38. [OpenRouter, accesso con PKCE](https://openrouter.ai/docs/use-cases/oauth-pkce)
+39. [OpenAI, uso del piano ChatGPT nelle app open source](https://developers.openai.com/siwc/token-sharing-open-source) e [limiti](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations)
+40. [Anthropic, Linked billing](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing)
