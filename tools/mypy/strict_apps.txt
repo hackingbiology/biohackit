@@ -3,3 +3,4 @@ backend/substances
 backend/jobs
 backend/catalog
 backend/drafts
+backend/planning

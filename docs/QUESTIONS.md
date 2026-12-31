@@ -1339,3 +1339,24 @@ Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, section 7.
 **Q3424** · Should these pages say who can read the saved results? Default taken: **not before task 1.0 sets the visibility rule**.
 
 **Q3425** · What left part 1 to keep the diff under 70,000 bytes (Q2864)? Default taken: **`missing`, the text first sent and the report of a duplicate: they stop nothing; they are in 4.2c2**. `same_day` came back after the review: without it a second value entered the record without notice. The fixes of the review took the diff over 70,000 bytes. Default taken: **keep them with their tests; the limit that stops a run is 131,072 bytes**.
+## M05 b3 part 1: the panel and what could not be checked (2026-12-31)
+
+The first two add a code that M05 design 4 does not list; design 4 and the words of 6.6 need them before the plan page (b10).
+
+**Q3522** · Which code says that the date of birth or the sex is missing? MVP 1 design 6 asks for it and gives no code. Default taken: **`missing_profile_field` with the field, `date_of_birth` or `sex`, once for each. Only when a rule for something the person takes, or a Safety Core item, depends on it and nothing known already excludes the person**.
+
+**Q3523** · What does the plan say when rules exist for a substance (or for the Safety Core) but none applies to the person's age or sex? "No safety rule is stored" would be false, and silence would look like a check that was made. Default taken: **a code of its own, `no_rule_for_person`, like `no_range_for_person` of MVP 1 design 8. It is also given when the age or the sex is unknown, next to Q3522**.
+
+**Q3524** · The table holds only contested rules: is it "empty" for `no_safety_rules`? Default taken: **yes, because no rule is in use and the plan is not a safety check; each contested rule is still listed**. The sentence of 6.6, "No safety rule is stored yet", should then say "in use".
+
+**Q3525** · When is `rule_contested` shown? M05 lists every one, MVP 1 design 8 says "the only rule is contested". Default taken: **always, also when another rule of the same substance is used, except when the known age or sex shows that the rule is not for this person. For that substance it takes the place of `no_rule_for_substance` and `no_rule_for_person`**.
+
+**Q3526** · Do the interventions of a paused protocol appear among the gaps? The specification says "an active intervention". Default taken: **yes: paused protocols count for the panel, so what could not be checked in them is named too**.
+
+**Q3527** · Is `no_interval` given for a marker or for a reason? Default taken: **once for a marker and a kind of reason (and substance), also when another reason has an interval: a test the owner repeats by choice does not tell how often the safety rule wants it. Never for a baseline**. When no phase is declared and the rule states no interval, `no_phase` is given too, so its sentence "We use the shorter interval" needs a second wording.
+
+**Q3528** · Two equally specific rules that both apply are refused at loading. What if the plan meets them anyway? Default taken: **the shorter interval is used, then the lower row id, so the answer never depends on the order**.
+
+**Q3529** · Is "Prefer not to say" a known sex? Default taken: **no: it counts as not known, so rules that depend on the sex are not applied and the plan says that the sex is missing. "Intersex" and "Other" are known, and match only a rule for them**.
+
+**Q3530** · An intervention or a measure can be marked as genomic, and such an item is never published. The panel of this task is the owner's and does not carry the mark. Default taken: **the public plan (b14) must leave out these items before it computes the panel**.
