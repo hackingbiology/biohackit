@@ -68,6 +68,7 @@ Build order change (criteria unchanged): after x04 up to c1/c2, every module sti
 ## Research programmes (cross-module)
 
 ### R1 — Optimal ranges by age, sex, ancestry (Fabio 2026-11-24: a macro research theme)
+- **Started 2026-12-31 as its own project: [biomarkers-range](https://github.com/hackingbiology/biomarkers-range)** (#719, #33). It widens the goal below: also reference intervals, decision limits, values with a disease or a medicine, for the United States, Europe and China. The site uses it at a fixed version: change `openspec/changes/r1-optimal-ranges/`. The rules below still hold, above all the check by a person.
 - **Goal:** for each analyte, give optimal ranges (distinct from lab reference ranges and safety thresholds), stratified by age, sex and, where the evidence supports it, ancestry.
 - **Method:**
   1. Run a multi-LLM literature search with AI4L audit-based prompting, using Forever Healthy's Evipedia as the primary knowledgebase.
