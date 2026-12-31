@@ -1183,6 +1183,44 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 
 **Q2871** · Does a new version of a monitoring rule restart the due date? Default taken: **no; the first day on which the rule came into use is kept, so an overdue test stays overdue** (review of c1a, #720).
 
+## MVP1 c1 part 1, drafts (2026-12-31)
+
+Asked by `openspec/changes/mvp1-first-release/design-drafts.md`, where `docs/review/ai-chat-design.md` does not decide.
+
+**Q2897** · Which record checks belong to a draft before it is confirmed? Default taken: **only those that need the block alone (missing, unknown, unreadable, not matched); impossible values and "you already have this report or product" are checked in part 2, against the record**.
+
+**Q2898** · What does the person send? Default taken: **the block as text in one field, `block`, so that a number is never read as a decimal and a key written twice is seen; the later tools of the AI use the same service**.
+
+**Q2899** · Largest block? The design asks for a limit and gives no number. Default taken: **65,536 bytes, a parameter of the code; to be compared with real blocks in c13**.
+
+**Q2900** · How many items and how long a text, besides the 50 results of a report? Default taken: **50 items in any other list; 200 characters for a text, 1,000 for a note, a printed range and an item of `missing`; over that the block is refused, never cut**.
+
+**Q2901** · When is a block "the same"? Default taken: **same person and same values in the same order, whatever the spaces and the order of the keys; the answer is the open draft with its corrections, and a discarded or expired one does not count**.
+
+**Q2902** · A block says `unreadable` and still gives a value. Default taken: **the value is emptied, with a warning; what was sent stays visible as the text first sent**. An AI that could not read a number should not suggest one.
+
+**Q2903** · `birth_year` as a number (`1900`) instead of text? The instructions do not say. Default taken: **both are accepted, because a whole number loses nothing; every other number that is not text is refused**.
+
+**Q2904** · The format has no `origin` for the profile and for the date of a report. Default taken: **the origin is shown as not stated; the format is not changed here**. Should `biohackit-draft/2` add it?
+
+**Q2905** · A name that is not matched normally enters the staff review queue, where it has no owner and outlives the account. Default taken: **names of a draft do not enter it, because drafts are never sent out; part 2 decides what happens after the confirmation**.
+
+**Q2906** · Is the unit of "how much I take" checked? Default taken: **only that it is there; "capsule" or "drop" is a good answer and is not a unit of the catalog**.
+
+**Q2907** · Origin after a correction? Default taken: **`told` when the person changes the value or its unit; otherwise it stays; the text first sent never changes**.
+
+**Q2908** · Is a discarded draft kept? Default taken: **no, its rows are deleted at once, because they hold health data nobody wants**.
+
+**Q2909** · People may paste the block with the marks of the chat around it (three backticks). Default taken: **the server refuses them; the paste page (c3) may remove them before sending**.
+
+**Q2910** · When are expired drafts deleted? The design says only that they expire. Default taken: **they can be read and discarded, and go when the same block is sent again or with the account; no automatic deletion yet**. Proposal: delete them some days after expiry, with the jobs of `backend/jobs`; how many days?
+
+**Q2911** · Rate limit of the drafts? Default taken: **60 requests a minute for each person, as the other personal routes (`DRAFTS_THROTTLE_RATE`)**.
+
+**Q3197** · How many drafts can a person have? The design gives no number, and expired drafts are kept (Q2910). Default taken: **20, open and expired together: a parameter of the code (`MAX_DRAFTS`), not a cited limit; over it a new draft is refused until the person discards one, and none is deleted to make room**.
+
+**Q3198** · How many lines can a whole block have? With 50 items in each list, a block within the size limit could still make about 2,500 lines. Default taken: **500: a parameter of the code (`MAX_LINES`), not a cited limit; over it the block is refused, never cut**. To be compared with real blocks in c13, with Q2899.
+
 ## E01 t9 entry page (2026-12-30)
 
 **Q2795** · What does "Add to a protocol" put in the draft? An intervention holds a free-text name and no link to a substance. Default taken: **only the name is prefilled, the intervention holds no substance link; amount, unit and schedule stay empty and nothing is saved until the person submits**. The catalog link of an intervention is planned in M05 (`openspec/changes/m05-daily-log-measurement-planning/proposal.md`).

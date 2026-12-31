@@ -126,8 +126,9 @@ def _substance_ids(rows: Any) -> list[int]:
     return sorted(set(rows.values_list("substance_id", flat=True)))
 
 
-def _classify(normalised: str) -> tuple[str, list[int]]:
-    """Return (reason, candidate substance ids); reason "resolved" has one candidate."""
+def _classify(normalised: str, *, near: bool) -> tuple[str, list[int]]:
+    """Return (reason, candidate substance ids); reason "resolved" has one candidate.
+    `near` looks for similar names too: only the review queue uses them."""
     exact = SubstanceSynonym.objects.filter(normalised_name=normalised)
     resolvable = _substance_ids(exact.filter(RESOLVABLE))
     if len(resolvable) == 1:
@@ -137,6 +138,8 @@ def _classify(normalised: str) -> tuple[str, list[int]]:
     unreviewed = _substance_ids(exact)
     if unreviewed:
         return ReviewReason.UNREVIEWED_SYNONYM, unreviewed
+    if not near:
+        return ReviewReason.NO_MATCH, []
     known = SubstanceSynonym.objects.filter(RESOLVABLE)
     close = get_close_matches(
         normalised,
@@ -173,21 +176,24 @@ def _queue(
     return item
 
 
-def resolve_name(name: str, language: str | None = None) -> Resolution:
+def resolve_name(
+    name: str, language: str | None = None, *, queue: bool = True
+) -> Resolution:
     """Resolve a name to one substance, or queue it as ambiguous.
 
     `language` is recorded on a queued item only; it does not filter the match (Q118).
+    `queue=False` writes nothing: the name belongs to a private draft (Q2905).
     """
     submitted = _text({"name": name}, "name", NAME_MAX, required=True)
     lang = _text({"language": language or ""}, "language", LANGUAGE_MAX, required=False)
     normalised = _normalised(submitted)
-    reason, ids = _classify(normalised)
+    reason, ids = _classify(normalised, near=queue)
     if reason == "resolved":
         substance = Substance.objects.get(pk=ids[0])
         if substance.codes.exists():
             return Resolution("resolved", None, substance, ids, None)
         reason = ReviewReason.NO_CODE
-    item = _queue(submitted, normalised, lang, reason, ids)
+    item = _queue(submitted, normalised, lang, reason, ids) if queue else None
     return Resolution("ambiguous", reason, None, ids, item)
 
 

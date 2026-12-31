@@ -49,6 +49,12 @@
       "purpose": "Substances with external identifiers stored as cited code strings only"
     },
     {
+      "component": "drafts app",
+      "layer": "backend",
+      "path": "backend/drafts",
+      "purpose": "What a person's own AI prepared, checked by fixed rules and kept apart from the record"
+    },
+    {
       "component": "Measurement hypertable",
       "layer": "backend",
       "path": "backend/core/migrations/0002_measurement_hypertable.py",

@@ -1,0 +1,919 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it drafts API",
+    "version": "1",
+    "description": "Written before the code (MVP1 c1 part 1). Rules: openspec/changes/mvp1-first-release/design-drafts.md. The API sends codes, never sentences. A draft is not in the record of the person; confirming it is part 2. All text in a draft is untrusted data: show it as plain text."
+  },
+  "paths": {
+    "/api/drafts/": {
+      "get": {
+        "summary": "The drafts of the signed-in person, the newest first, at most 20.",
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DraftSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "post": {
+        "summary": "Check a block and keep it as a draft.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The same block has an open draft: this one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused, or a request body that is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Refused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "409": {
+            "description": "The person already has the largest number of drafts, open and expired together. Nothing was stored; discarding one makes room.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoRoom"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/drafts/{draft_id}/": {
+      "get": {
+        "summary": "One draft with its lines.",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Discard a draft, open or expired. Its rows are deleted.",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Discarded."
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/drafts/{draft_id}/lines/{line_id}/": {
+      "patch": {
+        "summary": "Correct a line. It is checked and matched again; the answer is the whole draft.",
+        "parameters": [
+          {
+            "name": "draft_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "line_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Correction"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Draft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Refused, or a request body that is not JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Refused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "description": "Expired, or changed in the meantime.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conflict"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "No valid sign-in.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthError"
+            }
+          }
+        }
+      },
+      "CsrfRefused": {
+        "description": "Signed in by browser session without a CSRF token.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such draft or line for this person; another person's gets the same answer.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Throttled": {
+        "description": "Over the rate limit of the route.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "One message of the framework.",
+        "x-mapping": "none",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthError": {
+        "type": "object",
+        "description": "No valid sign-in. Other keys may be present.",
+        "x-mapping": "none",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "Refused": {
+        "type": "object",
+        "description": "The first problem found. Nothing was stored.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "path"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "not_an_object",
+              "unknown_key",
+              "not_text",
+              "bad_text",
+              "too_long",
+              "not_json",
+              "repeated_key",
+              "unknown_format",
+              "empty",
+              "not_a_list",
+              "too_many",
+              "too_many_lines",
+              "bad_date",
+              "not_in_list",
+              "not_yes_no",
+              "not_a_version"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "The place, for example `lab_reports[0].results[3].value`; empty for the whole body or block. For `repeated_key`, the key."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Conflict": {
+        "type": "object",
+        "description": "The draft cannot be corrected.",
+        "x-mapping": "none",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "expired",
+              "version_changed"
+            ],
+            "description": "`version_changed`: read the draft again, then correct it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "NoRoom": {
+        "type": "object",
+        "description": "A new draft was not made.",
+        "x-mapping": "none",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "too_many_drafts"
+            ],
+            "description": "Discard a draft first. A block that already has an open draft is still answered with it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "DraftRequest": {
+        "type": "object",
+        "description": "What the person pastes or their AI sends.",
+        "x-mapping": "none",
+        "required": [
+          "block"
+        ],
+        "properties": {
+          "block": {
+            "type": "string",
+            "description": "The `biohackit-draft/1` block, as JSON text (skills/biohackit/SKILL.md). At most 65536 bytes, 50 results in a report, 50 items in any other list, 500 lines in all."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Correction": {
+        "type": "object",
+        "description": "Changes to one line.",
+        "x-mapping": "none",
+        "required": [
+          "version",
+          "values"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "The version the person has read."
+          },
+          "values": {
+            "type": "object",
+            "description": "Only the fields to change, among those of the kind of the line.",
+            "x-mapping": "none",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileValues": {
+        "type": "object",
+        "description": "Line of kind `profile`. All text, as sent.",
+        "x-mapping": "none",
+        "required": [
+          "sex",
+          "birth_year",
+          "height",
+          "height_unit",
+          "weight",
+          "weight_unit"
+        ],
+        "properties": {
+          "sex": {
+            "type": "string"
+          },
+          "birth_year": {
+            "type": "string"
+          },
+          "height": {
+            "type": "string"
+          },
+          "height_unit": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "string"
+          },
+          "weight_unit": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntakeValues": {
+        "type": "object",
+        "description": "Line of kind `intake`: a product and how it is taken.",
+        "x-mapping": "none",
+        "required": [
+          "action",
+          "brand",
+          "product",
+          "barcode",
+          "note",
+          "amount",
+          "unit",
+          "times",
+          "since",
+          "until",
+          "still_taking"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "change",
+              "stop"
+            ]
+          },
+          "brand": {
+            "type": "string"
+          },
+          "product": {
+            "type": "string"
+          },
+          "barcode": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "description": "How much is taken, as said. Text, never a number."
+          },
+          "unit": {
+            "type": "string",
+            "description": "As said, for example a capsule. Not checked against the known units."
+          },
+          "times": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "description": "YYYY-MM-DD, or YYYY-MM when only the month is known. Empty: not known."
+          },
+          "until": {
+            "type": "string",
+            "description": "YYYY-MM-DD, or YYYY-MM when only the month is known. Empty: not known."
+          },
+          "still_taking": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "IngredientValues": {
+        "type": "object",
+        "description": "Line of kind `ingredient`; its parent is an `intake`.",
+        "x-mapping": "none",
+        "required": [
+          "name",
+          "amount",
+          "unit",
+          "per"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "description": "As printed."
+          },
+          "unit": {
+            "type": "string",
+            "description": "As printed."
+          },
+          "per": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LabReportValues": {
+        "type": "object",
+        "description": "Line of kind `lab_report`.",
+        "x-mapping": "none",
+        "required": [
+          "sample_date",
+          "laboratory"
+        ],
+        "properties": {
+          "sample_date": {
+            "type": "string",
+            "description": "YYYY-MM-DD, or YYYY-MM when only the month is known. Empty: not known."
+          },
+          "laboratory": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LabResultValues": {
+        "type": "object",
+        "description": "Line of kind `lab_result`; its parent is a `lab_report`.",
+        "x-mapping": "none",
+        "required": [
+          "name",
+          "value",
+          "unit",
+          "range_as_printed"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "As printed."
+          },
+          "value": {
+            "type": "string",
+            "description": "As printed, with signs such as < or >."
+          },
+          "unit": {
+            "type": "string",
+            "description": "As printed."
+          },
+          "range_as_printed": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SubstanceFound": {
+        "type": "object",
+        "description": "The substance whose accepted name is exactly the name on the line.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BiomarkerFound": {
+        "type": "object",
+        "description": "The indicator whose reviewed name is exactly the name on the line.",
+        "x-mapping": "none",
+        "required": [
+          "loinc_code",
+          "name"
+        ],
+        "properties": {
+          "loinc_code": {
+            "type": "string",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Warning": {
+        "type": "object",
+        "description": "Something the person should look at. It never stops a draft.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "field"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "name_missing",
+              "name_not_matched",
+              "value_missing",
+              "value_unreadable",
+              "unit_missing",
+              "unit_unknown",
+              "date_missing",
+              "ingredients_missing"
+            ]
+          },
+          "field": {
+            "type": "string",
+            "description": "The field of the line it speaks of."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Line": {
+        "type": "object",
+        "description": "One line of a draft.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "kind",
+          "parent",
+          "values",
+          "original",
+          "origin",
+          "substance",
+          "biomarker",
+          "warnings",
+          "corrected_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "profile",
+              "intake",
+              "ingredient",
+              "lab_report",
+              "lab_result"
+            ]
+          },
+          "parent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Id of the parent line."
+          },
+          "values": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProfileValues"
+              },
+              {
+                "$ref": "#/components/schemas/IntakeValues"
+              },
+              {
+                "$ref": "#/components/schemas/IngredientValues"
+              },
+              {
+                "$ref": "#/components/schemas/LabReportValues"
+              },
+              {
+                "$ref": "#/components/schemas/LabResultValues"
+              }
+            ]
+          },
+          "original": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProfileValues"
+              },
+              {
+                "$ref": "#/components/schemas/IntakeValues"
+              },
+              {
+                "$ref": "#/components/schemas/IngredientValues"
+              },
+              {
+                "$ref": "#/components/schemas/LabReportValues"
+              },
+              {
+                "$ref": "#/components/schemas/LabResultValues"
+              }
+            ],
+            "description": "The values as first sent."
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "read",
+              "told",
+              "unreadable",
+              null
+            ],
+            "description": "null: the format states no origin for this line."
+          },
+          "substance": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SubstanceFound"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "biomarker": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BiomarkerFound"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Warning"
+            }
+          },
+          "corrected_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DraftSummary": {
+        "type": "object",
+        "description": "A draft without its lines.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "state",
+          "version",
+          "created_at",
+          "expires_at",
+          "line_count",
+          "warning_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "expired"
+            ],
+            "description": "An expired draft can be read and discarded, not corrected."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Grows by one at each correction."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "7 days after `created_at`."
+          },
+          "line_count": {
+            "type": "integer"
+          },
+          "warning_count": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Draft": {
+        "type": "object",
+        "description": "A draft: what an AI prepared, kept apart from the record of the person.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "state",
+          "version",
+          "created_at",
+          "expires_at",
+          "line_count",
+          "warning_count",
+          "missing",
+          "lines"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "expired"
+            ],
+            "description": "An expired draft can be read and discarded, not corrected."
+          },
+          "version": {
+            "type": "integer",
+            "description": "Grows by one at each correction."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "7 days after `created_at`."
+          },
+          "line_count": {
+            "type": "integer"
+          },
+          "warning_count": {
+            "type": "integer"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the AI says is still to be completed. Untrusted text."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "description": "In the order of the block; a parent comes before its children."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

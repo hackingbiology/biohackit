@@ -72,6 +72,7 @@ INSTALLED_APPS = [
     "demo",
     "jobs",
     "dashboards",
+    "drafts",
 ]
 
 MIDDLEWARE = [
@@ -267,6 +268,7 @@ REST_FRAMEWORK = {
         "nutrition": env("NUTRITION_THROTTLE_RATE", default="60/min"),
         "exercise": env("EXERCISE_THROTTLE_RATE", default="60/min"),
         "dashboard": env("DASHBOARD_THROTTLE_RATE", default="60/min"),
+        "drafts": env("DRAFTS_THROTTLE_RATE", default="60/min"),
     },
 }
 

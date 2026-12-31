@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M02 biomarkers and labs API",
     "version": "1",
-    "description": "Contract of the fourteen routes of backend/core/urls.py (lines 7 to 20), mounted under /api/labs/ (backend/biohackit/api_urls.py:14): the seven lab report routes, the three result routes (convert, ranges, validation) and the four import routes (CSV and get-based, preview and confirm). Written by hand from backend/core/views.py, backend/core/lab_import.py, backend/core/getbased_views.py and the responses the tests in backend/tests/test_contract_m02.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m02.md. Every route needs a signed-in user (backend/biohackit/settings.py:242) and only ever returns the caller's own data. Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:22) and http://unitsofmeasure.org (backend/core/fhir.py:23). FHIR and OMOP mappings are the ones written in docs/fhir/lab-report-mapping.md and docs/omop/measurement-mapping.md; every other schema states x-mapping: none (Q1695, Q1696, Q1746). The FHIR export is served as application/fhir+json, not application/json (Q1698)."
+    "description": "Contract of the fourteen routes of backend/core/urls.py (lines 7 to 20), mounted under /api/labs/ (backend/biohackit/api_urls.py:14): the seven lab report routes, the three result routes (convert, ranges, validation) and the four import routes (CSV and get-based, preview and confirm). Written by hand from backend/core/views.py, backend/core/lab_import.py, backend/core/getbased_views.py and the responses the tests in backend/tests/test_contract_m02.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m02.md. Every route needs a signed-in user (backend/biohackit/settings.py:249) and only ever returns the caller's own data. Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:22) and http://unitsofmeasure.org (backend/core/fhir.py:23). FHIR and OMOP mappings are the ones written in docs/fhir/lab-report-mapping.md and docs/omop/measurement-mapping.md; every other schema states x-mapping: none (Q1695, Q1696, Q1746). The FHIR export is served as application/fhir+json, not application/json (Q1698)."
   },
   "paths": {
     "/api/labs/completeness/": {
@@ -501,7 +501,7 @@
         }
       },
       "CsrfRefused": {
-        "description": "A request signed in by browser session that changes data was sent without a CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:240). A request signed in with a Bearer token never gets this.",
+        "description": "A request signed in by browser session that changes data was sent without a CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:247). A request signed in with a Bearer token never gets this.",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" }

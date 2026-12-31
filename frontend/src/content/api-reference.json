@@ -313,6 +313,56 @@
       "title": "Dashboard API"
     },
     {
+      "file": "docs/api-drafts.md",
+      "sections": [
+        {
+          "anchor": "api-drafts-get-post-api-drafts",
+          "body": "`GET` lists your drafts, the newest first, without their lines: at most 20.\n\n`POST` takes `{\"block\": \"<text>\"}`: the `biohackit-draft/1` block as JSON text, in the format of `skills/biohackit/SKILL.md`. `201` with the new draft, or `200` with the open one when the same block was already sent. The parser is strict and stores nothing of a refused block. `400` is `{code, path}`, for example `{\"code\": \"not_text\", \"path\": \"lab_reports[0].results[3].value\"}`.\n\nYou can have 20 drafts, open and expired together. One more is `409` with `{\"code\": \"too_many_drafts\"}`: discard one first, nothing is removed for you.\n\nLimits of a block: 65,536 bytes; 500 lines in all, or `too_many_lines` (the profile, each product, ingredient, report and result is a line); 50 results in a report and 50 items in any other list; 200 characters for a text, 1,000 for a note, a printed range and an item of `missing`.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/drafts/"
+            },
+            {
+              "method": "POST",
+              "path": "/api/drafts/"
+            }
+          ],
+          "heading": "`GET|POST /api/drafts/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-drafts-get-delete-api-drafts-id",
+          "body": "`GET` returns `{id, state, version, created_at, expires_at, line_count, warning_count, missing, lines}`. `state` is `open`, or `expired` 7 days after `created_at`.\n\nA line is `{id, kind, parent, values, original, origin, substance, biomarker, warnings, corrected_at}`:\n\n- `kind`: `profile`, `intake` (a product and how it is taken), `ingredient` (parent: its product), `lab_report`, `lab_result` (parent: its report).\n- `values`: text, as sent; an empty text means \"not known\". `original`: the values as first sent, never changed.\n- `origin`: `read`, `told`, `unreadable`, or `null` where the format states none.\n- `substance`, `biomarker`: the catalog item, only for an exact match on an accepted name; otherwise `null`.\n- `warnings`: `{code, field}`, with the codes `name_missing`, `name_not_matched`, `value_missing`, `value_unreadable`, `unit_missing`, `unit_unknown`, `date_missing`, `ingredients_missing`. Nothing is guessed or converted. A value with the origin `unreadable` is emptied.\n\n`DELETE` discards the draft, open or expired: its rows are deleted (`204`).",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/drafts/<id>/"
+            },
+            {
+              "method": "DELETE",
+              "path": "/api/drafts/<id>/"
+            }
+          ],
+          "heading": "`GET|DELETE /api/drafts/<id>/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-drafts-patch-api-drafts-id-lines-line-id",
+          "body": "Body `{\"version\": 1, \"values\": {\"unit\": \"...\"}}`: the version you read and only the fields to change. The line is checked and matched again, and the whole draft comes back with its new version. If the value or its unit changes, `origin` becomes `told`. `409` is `{\"code\": \"expired\"}` or `{\"code\": \"version_changed\"}`: in the second case read the draft again first.",
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/api/drafts/<id>/lines/<line_id>/"
+            }
+          ],
+          "heading": "`PATCH /api/drafts/<id>/lines/<line_id>/`",
+          "level": 2
+        }
+      ],
+      "title": "Drafts API"
+    },
+    {
       "file": "docs/api-labs.md",
       "sections": [
         {
@@ -1306,6 +1356,31 @@
       "anchor": "api-accounts-get-api-demo-personas",
       "method": "GET",
       "path": "/api/demo/personas"
+    },
+    {
+      "anchor": "api-drafts-get-post-api-drafts",
+      "method": "GET",
+      "path": "/api/drafts/"
+    },
+    {
+      "anchor": "api-drafts-get-post-api-drafts",
+      "method": "POST",
+      "path": "/api/drafts/"
+    },
+    {
+      "anchor": "api-drafts-get-delete-api-drafts-id",
+      "method": "DELETE",
+      "path": "/api/drafts/<id>/"
+    },
+    {
+      "anchor": "api-drafts-get-delete-api-drafts-id",
+      "method": "GET",
+      "path": "/api/drafts/<id>/"
+    },
+    {
+      "anchor": "api-drafts-patch-api-drafts-id-lines-line-id",
+      "method": "PATCH",
+      "path": "/api/drafts/<id>/lines/<line_id>/"
     },
     {
       "anchor": "api-labs-get-api-labs-completeness",

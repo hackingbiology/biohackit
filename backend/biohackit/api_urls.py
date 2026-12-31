@@ -21,4 +21,5 @@ urlpatterns: list = [
     path("public/protocols/", include("protocols.public_urls")),
     path("substances/", include("substances.urls")),
     path("catalog/", include("catalog.urls")),
+    path("drafts/", include("drafts.urls")),
 ]

@@ -149,7 +149,8 @@ Si costruisce per primo: prova le bozze senza bisogno di MCP, e copre tutte le A
 ## 12. Lavori
 Ordine di costruzione. Sostituiscono i punti 4.1–4.8, 6.3, 7.1–7.3 e 8.1–8.3 di #714 e #715, che dicevano le stesse cose in più posti.
 
-- [ ] c1 Bozze: tabella, controlli, conferma, annullamento, scadenza. Usate anche dal PDF
+- [x] c1 parte 1 Bozze: tabella, lettura del formato, controlli, voci del catalogo, correzione, scarto, scadenza ([design-drafts.md](../../openspec/changes/mvp1-first-release/design-drafts.md)). Usate anche dal PDF
+- [ ] c1 parte 2 Conferma di tutta la bozza o di una parte nei dati veri, doppioni con ciò che c'è già, annullamento entro 24 ore
 - [ ] c2 Pagina «Controlla e conferma» nel sito
 - [ ] c3 Formato pubblico, testo guida, pagina «Incolla dalla tua AI»
 - [ ] c4 Prova tecnica: `mcp` dentro Django e accesso con allauth, con Claude vero su indirizzo https

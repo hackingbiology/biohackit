@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M03 API: substance registry and protocols",
     "version": "1",
-    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:242). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723). Part 3 adds the eleven protocol routes (backend/protocols/urls.py:28-37 and backend/protocols/public_urls.py): nine owner routes, where another user's protocol is a 404, and two anonymous public routes. Only an intervention states a mapping, OMOP DRUG_EXPOSURE as written in docs/omop/drug-exposure-mapping.md (Q1795). The M04 routes of backend/protocols/urls.py and the daily-log routes are in openspec/contracts/m04/api.json."
+    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:249). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723). Part 3 adds the eleven protocol routes (backend/protocols/urls.py:28-37 and backend/protocols/public_urls.py): nine owner routes, where another user's protocol is a 404, and two anonymous public routes. Only an intervention states a mapping, OMOP DRUG_EXPOSURE as written in docs/omop/drug-exposure-mapping.md (Q1795). The M04 routes of backend/protocols/urls.py and the daily-log routes are in openspec/contracts/m04/api.json."
   },
   "paths": {
     "/api/substances/": {
@@ -209,7 +209,7 @@
     },
     "/api/substances/resolve/": {
       "post": {
-        "summary": "Resolve a name to one substance, or queue it for review (backend/substances/views.py:211, backend/substances/synonyms.py:176). Any signed-in user. Limited per user by the throttle scope substance_resolve (backend/substances/views.py:209).",
+        "summary": "Resolve a name to one substance, or queue it for review (backend/substances/views.py:211, backend/substances/synonyms.py:179). Any signed-in user. Limited per user by the throttle scope substance_resolve (backend/substances/views.py:209).",
         "requestBody": {
           "required": true,
           "content": {
@@ -245,7 +245,7 @@
             }
           },
           "429": {
-            "description": "The signed-in user sent more requests than the rate allows (60 per minute by default, SUBSTANCE_RESOLVE_THROTTLE_RATE, backend/biohackit/settings.py:249). A refused 400 request counts too. The `Retry-After` header gives the seconds to wait; headers are not checked by the contract tests.",
+            "description": "The signed-in user sent more requests than the rate allows (60 per minute by default, SUBSTANCE_RESOLVE_THROTTLE_RATE, backend/biohackit/settings.py:256). A refused 400 request counts too. The `Retry-After` header gives the seconds to wait; headers are not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -392,7 +392,7 @@
         }
       ],
       "post": {
-        "summary": "Close an open item by naming its substance (backend/substances/views.py:192, backend/substances/synonyms.py:194). Staff only. No synonym is created.",
+        "summary": "Close an open item by naming its substance (backend/substances/views.py:192, backend/substances/synonyms.py:200). Staff only. No synonym is created.",
         "requestBody": {
           "required": true,
           "content": {
@@ -435,7 +435,7 @@
         }
       ],
       "post": {
-        "summary": "Close an open item without a substance (backend/substances/views.py:200, backend/substances/synonyms.py:209). Staff only. The request body is not read.",
+        "summary": "Close an open item without a substance (backend/substances/views.py:200, backend/substances/synonyms.py:215). Staff only. The request body is not read.",
         "responses": {
           "200": {
             "description": "The item, now `rejected`, with who rejected it.",
@@ -446,7 +446,7 @@
             }
           },
           "400": {
-            "description": "The item is already closed (backend/substances/synonyms.py:217).",
+            "description": "The item is already closed (backend/substances/synonyms.py:223).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -702,7 +702,7 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/CsrfRefused" },
           "429": {
-            "description": "The user sent more entries than the rate allows (60 per minute by default, SUBSTANCE_EXTRACTION_THROTTLE_RATE, backend/biohackit/settings.py:251). The `Retry-After` header is not checked by the contract tests.",
+            "description": "The user sent more entries than the rate allows (60 per minute by default, SUBSTANCE_EXTRACTION_THROTTLE_RATE, backend/biohackit/settings.py:259). The `Retry-After` header is not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1232,7 +1232,7 @@
             }
           },
           "429": {
-            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:250). The `Retry-After` header is not checked by the contract tests.",
+            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:257). The `Retry-After` header is not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1274,7 +1274,7 @@
             }
           },
           "429": {
-            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:250). The `Retry-After` header is not checked by the contract tests.",
+            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:257). The `Retry-After` header is not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1728,7 +1728,7 @@
       "ReviewItemRefusal": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why a review item was not resolved: one message, as text, under `substance`, or under `detail` when the item is already closed (backend/substances/synonyms.py:217), the body is not a JSON object or is not parseable JSON.",
+        "description": "Why a review item was not resolved: one message, as text, under `substance`, or under `detail` when the item is already closed (backend/substances/synonyms.py:223), the body is not a JSON object or is not parseable JSON.",
         "properties": {
           "detail": { "type": "string" },
           "substance": { "type": "string" }
@@ -1768,7 +1768,7 @@
       "NameResolution": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of ResolveNameView.post (backend/substances/views.py:222). A name resolves only by exact match, after case folding and whitespace collapsing, on a synonym of exactly one substance that has a stored code; the synonym is reviewed or accepted by rule (backend/substances/synonyms.py:176). No FHIR or OMOP mapping is stated in the repository (Q1720).",
+        "description": "The body of ResolveNameView.post (backend/substances/views.py:222). A name resolves only by exact match, after case folding and whitespace collapsing, on a synonym of exactly one substance that has a stored code; the synonym is reviewed or accepted by rule (backend/substances/synonyms.py:179). No FHIR or OMOP mapping is stated in the repository (Q1720).",
         "required": [
           "status",
           "reason",

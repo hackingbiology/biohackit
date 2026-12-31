@@ -22,6 +22,7 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 | M04 therapies, daily log, nutrition and exercise | `openspec/contracts/m04/api.json` | the twelve routes of `backend/protocols/urls.py:7-27` (five therapy, seven nutrition and exercise) and the four routes of `backend/protocols/daily_log_urls.py` | `backend/tests/test_contract_m04.py`, `backend/tests/test_contract_m04_nutrition_exercise.py` |
 | E01 evidence catalog | `openspec/contracts/e01/api.json` | the eight routes of `backend/catalog/urls.py` (public, read only) | `backend/tests/test_contract_e01.py` |
 | M09 dashboards and doctor view | `openspec/contracts/m09/api.json` | twelve paths, written before the code (m09 s2) | `backend/tests/test_contract_m09.py`; each route adds its own |
+| MVP1 drafts of the person's own AI | `openspec/contracts/drafts/api.json` | the three routes of `backend/drafts/urls.py`, written before the code; named by its app because drafts belong to no module | `backend/tests/test_drafts.py` |
 
 The other contracts are written by tasks d03 and d05 to d13.
 A module directory is named with the module id in lower case: `m00`, `m01`, ...

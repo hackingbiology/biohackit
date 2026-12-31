@@ -3,12 +3,12 @@
   "info": {
     "title": "biohack.it M01 terminology and reference data API",
     "version": "1",
-    "description": "Contract of the two routes of backend/terminology/urls.py, mounted under /api/terminology/. Written by hand from backend/terminology/views.py, backend/terminology/serializers.py and the responses the tests in backend/tests/test_contract_m01.py receive. Format and keys: docs/CONTRACTS.md. Both routes are read-only and need a signed-in user (backend/biohackit/settings.py:242). Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:22) and http://unitsofmeasure.org (backend/core/fhir.py:23). The only mapping written is the OMOP one the repository states for a LOINC term (backend/terminology/models.py:204); every other schema states x-mapping: none (Q1620, Q1621)."
+    "description": "Contract of the two routes of backend/terminology/urls.py, mounted under /api/terminology/. Written by hand from backend/terminology/views.py, backend/terminology/serializers.py and the responses the tests in backend/tests/test_contract_m01.py receive. Format and keys: docs/CONTRACTS.md. Both routes are read-only and need a signed-in user (backend/biohackit/settings.py:249). Code systems are the two the repository states: http://loinc.org (backend/core/fhir.py:22) and http://unitsofmeasure.org (backend/core/fhir.py:23). The only mapping written is the OMOP one the repository states for a LOINC term (backend/terminology/models.py:204); every other schema states x-mapping: none (Q1620, Q1621)."
   },
   "paths": {
     "/api/terminology/loinc/": {
       "get": {
-        "summary": "Search the imported LOINC terms by name words or by LOINC code (backend/terminology/views.py:52). Order: exact code first, then relevance, then loinc_num. Limited per user by the throttle scope loinc_search (backend/biohackit/settings.py:248).",
+        "summary": "Search the imported LOINC terms by name words or by LOINC code (backend/terminology/views.py:52). Order: exact code first, then relevance, then loinc_num. Limited per user by the throttle scope loinc_search (backend/biohackit/settings.py:255).",
         "parameters": [
           {
             "name": "q",
@@ -59,7 +59,7 @@
             }
           },
           "429": {
-            "description": "The signed-in user sent more searches than the rate allows (60 per minute by default, LOINC_SEARCH_THROTTLE_RATE, backend/biohackit/settings.py:248). A refused 400 search counts too. The `Retry-After` header gives the seconds to wait; headers are not checked by the contract tests.",
+            "description": "The signed-in user sent more searches than the rate allows (60 per minute by default, LOINC_SEARCH_THROTTLE_RATE, backend/biohackit/settings.py:255). A refused 400 search counts too. The `Retry-After` header gives the seconds to wait; headers are not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
