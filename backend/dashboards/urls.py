@@ -8,4 +8,5 @@ from . import views
 
 urlpatterns = [
     path("", views.DashboardView.as_view()),
+    path("biomarkers/<str:loinc_code>/", views.BiomarkerView.as_view()),
 ]

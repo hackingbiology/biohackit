@@ -35,8 +35,11 @@ PREFIX = "/api/dashboard/"
 DASHBOARD = PREFIX
 # Routes of the dashboard URL file that a later part of M09 will add.
 PENDING: dict[str, set[str]] = {
-    "/api/dashboard/biomarkers/{loinc_code}/": {"get"},
     "/api/dashboard/clocks/": {"get"},
+}
+SERVED = {
+    DASHBOARD,
+    "/api/dashboard/biomarkers/{loinc_code}/",
 }
 
 pytestmark = pytest.mark.django_db
@@ -169,9 +172,9 @@ def route_differences(contract: dict[str, Any]) -> list[str]:
 def test_every_dashboard_route_is_in_the_contract_or_pending():
     assert route_differences(CONTRACT) == []
     scoped = {path for path in CONTRACT["paths"] if path.startswith(PREFIX)}
-    assert scoped == {DASHBOARD, *PENDING}
-    assert len(dashboard_urls.urlpatterns) == 1
-    assert set(_routed()) == {DASHBOARD}
+    assert scoped == {*SERVED, *PENDING}
+    assert len(dashboard_urls.urlpatterns) == len(SERVED)
+    assert set(_routed()) == SERVED
 
 
 def make_user(email: str = "owner@example.com", name: str = "owner-person") -> User:
