@@ -317,6 +317,10 @@ def gates(wt: Path) -> tuple[bool, str]:
         else:
             _gate_busy[0] += 1
     try:
+        with GIT_LOCK:  # after the wait: a branch older than main fails for what others merged meanwhile (coverage)
+            sh("git fetch -q origin", cwd=wt)
+            if sh("git rebase -q origin/main", cwd=wt)[0]:
+                sh("git rebase --abort", cwd=wt)
         return _gates(wt, far)
     finally:
         with _gate_cv:
@@ -554,12 +558,8 @@ def run_task(task: dict) -> dict:
                 if not (adopted and rnd == 0 and g == 0):
                     agent("implementer", prompt("implementer", task=task, feedback=feedback or "none"), wt, WRITE_TOOLS, 80, slug)
                 sh("git add -A && git commit -qm 'autodev: wip' || true", cwd=wt)  # never lose work
-                with GIT_LOCK:  # on the main of now: an older one fails for what others merged (coverage), and is gated twice
-                    sh("git fetch -q origin", cwd=wt)
-                    if sh("git rebase -q origin/main", cwd=wt)[0]:
-                        sh("git rebase --abort", cwd=wt)
-                    base = sh("git merge-base HEAD origin/main", cwd=wt)[1].strip()
                 ok, tail = gates(wt)
+                base = sh("git merge-base HEAD origin/main", cwd=wt)[1].strip()  # gates() brought the branch to the present main
                 if ok:
                     break
                 feedback = "Deterministic gates FAILED. Fix all of these, then rerun bash tools/autodev2/gates.sh origin/main:\n" + tail
