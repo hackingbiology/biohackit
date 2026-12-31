@@ -554,6 +554,11 @@ def run_task(task: dict) -> dict:
                 if not (adopted and rnd == 0 and g == 0):
                     agent("implementer", prompt("implementer", task=task, feedback=feedback or "none"), wt, WRITE_TOOLS, 80, slug)
                 sh("git add -A && git commit -qm 'autodev: wip' || true", cwd=wt)  # never lose work
+                with GIT_LOCK:  # on the main of now: an older one fails for what others merged (coverage), and is gated twice
+                    sh("git fetch -q origin", cwd=wt)
+                    if sh("git rebase -q origin/main", cwd=wt)[0]:
+                        sh("git rebase --abort", cwd=wt)
+                    base = sh("git merge-base HEAD origin/main", cwd=wt)[1].strip()
                 ok, tail = gates(wt)
                 if ok:
                     break
