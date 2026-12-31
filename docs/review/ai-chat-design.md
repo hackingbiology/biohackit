@@ -175,9 +175,92 @@ Ordine di costruzione. Sostituiscono i punti 4.1–4.8, 6.3, 7.1–7.3 e 8.1–8
 - Con 10 confezioni e 3 referti di prova si conoscono errori di lettura e minuti. L'errore non notato dalla persona conta più di quello corretto.
 - Revocato il collegamento, la richiesta successiva è rifiutata.
 
-## 14. Domande per Fabio
-1. **Conferma con un pulsante nella chat?** Proposta: sì, più il sito.
-2. **Claude per primo, ChatGPT Plus subito dopo?** Proposta: sì.
-3. **Dati sul nostro server?** Proposta: sì per la prima versione, con esportazione completa.
-4. **Chi possiede la scheda nell'elenco di Claude?** Va inviata da un account a pagamento e resta legata a quello. Proposta: un account dell'associazione, non personale.
-5. **Scrivere a Dr Brad Stanfield?** Il progetto è molto vicino al nostro. Il contatto lo decidi tu.
+## 14. Decisioni di Fabio (31 dicembre 2026)
+1. Conferma con un pulsante nella chat, oltre che nel sito: **sì**.
+2. Prima Claude, poi ChatGPT Plus; la pagina di inizio copre **Claude, ChatGPT e Gemini**.
+3. I dati stanno **solo sul nostro server**.
+4. L'account per l'elenco di Claude si decide più avanti.
+5. Agli autori dei progetti si scrive più avanti. Intanto l'elenco è in [open-health-mcp.md](../research/open-health-mcp.md).
+6. Se l'MCP è troppo difficile per le persone, la strada è il file di istruzioni (skill). L'esperienza parte comunque dalla chat e si ripete nel tempo.
+
+## 15. MCP o skill? Servono a due cose diverse
+La **skill** insegna all'AI come accompagnare la persona. L'**MCP** è il filo che porta i dati a biohack.it. Si comincia dalla skill, il filo si aggiunge.
+
+| | Istruzioni copiate | Skill caricata | Skill più MCP |
+|---|---|---|---|
+| Che cosa fa la persona la prima volta | copia e incolla un testo | carica un file, dal computer | collega un servizio, dal computer |
+| Intervista guidata, foto, referti | sì | sì | sì |
+| Come arrivano i dati a noi | incolla il risultato nel sito | incolla il risultato nel sito | da soli, poi conferma |
+| La volta dopo | copia dal sito il testo con lo stato | come a sinistra, ma senza ripetere le istruzioni | dice «aggiorna biohack.it» |
+| Vedere piano e quadro nella chat | solo se li incolla | solo se li incolla | sì, con le schede |
+| Funziona se la piattaforma ci rifiuta | sì | sì | sì, se collegato a mano |
+
+**Dove si può usare** (pagine ufficiali del 31/12/2026)
+| AI | Istruzioni copiate | Skill caricata | MCP |
+|---|---|---|---|
+| Claude Free | sì | [sì](https://support.claude.com/en/articles/12512180) | sì, uno |
+| Claude a pagamento | sì | sì | sì |
+| ChatGPT Free, Go | sì | **da provare**: la [tabella dei prezzi](https://chatgpt.com/pricing) dice sì, la [guida](https://help.openai.com/en/articles/20001066) parla solo di piani aziendali | no |
+| ChatGPT Plus, Pro | sì | da provare, come sopra | sì, «Developer mode» |
+| Gemini | sì | [sì, 18+](https://support.google.com/gemini/answer/17094296), dal web o da Mac; non dal telefono | solo Stati Uniti |
+
+**Una skill che chiama da sola il nostro server?** Esclusa. In Claude la persona dovrebbe aprire l'accesso a Internet nelle impostazioni, e la chiave personale starebbe scritta in un file. È più difficile e meno sicuro dell'MCP.
+
+**Scelta:** un solo testo, [`skills/biohackit/SKILL.md`](../../skills/biohackit/SKILL.md), che usa l'MCP se c'è e altrimenti scrive il blocco da incollare. La persona comincia dal livello più facile e sale quando vuole. La prima volta le si propone **«prova subito»** (istruzioni copiate); il collegamento si propone **dopo il primo piano**, quando ha visto che serve.
+
+## 16. La sessione che si ripete
+1. **Quando.** Qualcosa cambia, arrivano analisi nuove, o il piano dice che un controllo è vicino.
+2. **Chi ricorda.** Il sito, con una e-mail o un evento di calendario, calcolato dal piano e solo se la persona lo chiede. Funziona con ogni AI. Le attività programmate dell'AI sono un di più.
+3. **Come riparte.** Con MCP: `get_status`. Senza: il sito ha il pulsante «Continua con la tua AI», che copia istruzioni e stato (`BIOHACKIT STATUS`): che cosa risulta preso, data delle ultime analisi, che cosa manca. **Prima di copiare si vede il testo**, perché contiene dati di salute.
+4. **Quanto dura.** Solo le novità: obiettivo sotto i 2 minuti.
+
+## 17. La pagina «Inizia con la tua AI»
+Indirizzo `/start`. Sostituisce `/onboarding`, che oggi dice «il profilo è pubblico» e «puoi rendere privato»: entrambe le frasi non valgono più.
+
+1. **Quale AI usi?** Claude, ChatGPT, Gemini, un'altra, nessuna.
+2. **Prova subito:** «Copia le istruzioni», «Apri la chat», incolla, e che cosa succederà. Sul telefono è l'unica strada proposta.
+3. **Rendilo più comodo**, dal computer: carica la skill oppure collega il servizio, con i passi di quella AI e la data in cui sono stati controllati.
+4. **Che cosa vede la tua AI:** una frase chiara, prima di copiare.
+5. **Preferisco senza AI:** porta ai moduli del sito.
+
+Stati: istruzioni copiate, copia non riuscita (testo selezionabile), AI non disponibile nel Paese. Tre lingue. Prototipo collegato in #716.
+
+## 18. Che cosa espongono gli altri, e che cosa abbiamo già
+| Funzione | Nutrition MCP | Kalori | Dr Brad | Nel nostro codice |
+|---|---|---|---|---|
+| Aggiungere un dato | `log_meal`, `log_weight`, `log_sleep`… | `log_meals`, `analyze_and_log_meal` | `add_measurement` | referti, prodotti, protocolli, terapie, esercizio |
+| Molti dati insieme | `start_meal_import`, `bulk_import_meals` con prova e totale atteso | fino a 10 pasti | `add_lab_values`, `file_results`, fino a 50 | elenco di nomi fino a 50 con decisione riga per riga (`/api/substances/extractions/`); CSV e getbased con anteprima e conferma |
+| Correggere | `update_meal` | `update_meal`, annulla per 24 ore | `correct_value`, il vecchio resta | versioni dei protocolli; correzione dei valori **da verificare** |
+| Leggere e riassumere | `get_digest`, `get_trends`, `get_goal_progress` | `get_nutrition_summary` | `read_record` | referti, intervalli, completezza; andamenti in arrivo con M09 a2–a5 |
+| Il piano | – | `suggest_meal_set` | `get_plan` | **manca**: è il centro dell'MVP |
+| Cercare nel riferimento | `search_foods`, `lookup_barcode` | `search_foods` | `search_knowledge` | catalogo e ricerca di sostanze; codice a barre **manca** |
+| Conferma | la chiede l'AI | la scheda, per ciò che non si annulla | due chiamate con ricevuta | da fare: c1 |
+| Segnalare un bisogno | – | – | `report_feedback`, su GitHub | da fare |
+| Esportare e cancellare | `export_all_data`, `delete_account` | dal sito | file della persona | cancellazione dell'account; esportazione completa **da verificare** |
+
+**Che cosa prendiamo**
+- da **Nutrition MCP**: la prova prima di importare con il numero di righe attese, la chiave contro i doppi invii, l'elenco corto di strumenti
+- da **Kalori**: l'annullamento sulla scheda, la conferma obbligatoria per ciò che non si annulla, i permessi per tipo di dato
+- da **Dr Brad**: la ricevuta fra anteprima e conferma, il nome come stampato sul referto, il dubbio sull'unità posto come domanda
+
+**Che cosa non prendiamo:** decine di strumenti. Nutrition MCP ne dichiara 61; noi restiamo sotto i 15.
+
+**c1 non parte da zero:** le bozze estendono il meccanismo di `backend/substances/extraction.py`, che ha già invio, decisione per riga e conferma finale.
+
+## 19. È utile e fattibile? La prova prima di costruire
+Le istruzioni si possono provare **oggi**, senza server: l'AI fa l'intervista e scrive il blocco. Niente viene salvato.
+
+**Prova:** 3 AI, 5 prodotti e un referto, almeno 2 persone. Si annota: minuti, domande inutili, numeri sbagliati, quanti sbagli la persona non ha visto, se il blocco è valido, dove si è fermata.
+
+| Esito | Che cosa facciamo |
+|---|---|
+| meno di 10 minuti e nessun numero sbagliato non notato | avanti come da progetto |
+| lento, ma giusto | foto d'insieme più ricerca nel catalogo; meno domande |
+| numeri sbagliati non notati | doppia lettura e confronto con la scheda del prodotto prima della conferma |
+| la persona si ferma al copia e incolla | l'MCP passa davanti, e i moduli del sito restano la prima porta |
+
+## 20. Lavori aggiunti
+- [ ] c0 Prova delle istruzioni con le tre AI (sezione 19). Prima di tutto il resto
+- [ ] c15 Pagina `/start` e pulsante «Continua con la tua AI»; toglie `/onboarding`. Con c3
+- [ ] c16 Controllo automatico del formato `biohackit-draft/1`: schema pubblico ed esempi inventati. Con c3
+- [ ] c17 Promemoria dal piano: e-mail o calendario, solo su richiesta. Dopo il piano

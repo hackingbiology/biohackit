@@ -22,6 +22,7 @@ Ticket [#716](https://github.com/hackingbiology/biohackit/issues/716), parte di 
 | Si usa dal telefono dopo il collegamento | sì [5] | sì [5] | – | da provare | sì [3] |
 | Servizi dell'elenco ufficiale | sì | sì | sì [2] | sì [2] | non verificato |
 | Schede grafiche nella chat | sì, web e telefono [6]; piano da provare | sì [6] | sì per i servizi in elenco [7]; da provare | sì [7]; da provare con il nostro | non risulta nella tabella ufficiale [7] |
+| Caricare a mano un file di istruzioni (skill) | sì, dal web | sì, dal web | da provare | da provare | sì, 18+, web e Mac |
 | Istruzioni guidate dal nostro server (skill) | no [8] | sì [8] | supporto parziale [7] | supporto parziale [7] | non risulta [7] |
 | Leggere foto e PDF | sì, con limiti d'uso | sì | sì, limitato [2] | sì [2] | sì |
 | Video registrato | non elencato fra i formati [9] | non elencato [9] | non verificato | non verificato | sì: 5 minuti in totale gratis, 1 ora a pagamento [10] |
