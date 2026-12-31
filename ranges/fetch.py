@@ -28,7 +28,7 @@ SAME = {"creatinine-serum": "creatinine", "apolipoprotein-b": "apob", "vitamin-d
 
 def get(url: str) -> bytes:
     request = urllib.request.Request(url, headers={"User-Agent": "open-ranges-import"})
-    with urllib.request.urlopen(request, timeout=60) as answer:  # noqa: S310 — https addresses of imports.json
+    with urllib.request.urlopen(request, timeout=60) as answer:
         return answer.read()
 
 

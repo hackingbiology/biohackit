@@ -84,7 +84,7 @@ def check(answer: dict) -> tuple[list[dict], list[str]]:
 def page(url: str) -> str | None:
     try:
         request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (open-ranges check)"})
-        with urllib.request.urlopen(request, timeout=20) as answer:  # noqa: S310 — addresses are checked to be http(s)
+        with urllib.request.urlopen(request, timeout=20) as answer:
             raw = answer.read(4_000_000)
     except OSError:
         return None
