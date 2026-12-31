@@ -260,7 +260,7 @@ Le istruzioni si possono provare **oggi**, senza server: l'AI fa l'intervista e 
 | la persona si ferma al copia e incolla | l'MCP passa davanti, e i moduli del sito restano la prima porta |
 
 ## 20. Lavori aggiunti
-- [ ] c0 Prova delle istruzioni con le tre AI (sezione 19). Prima di tutto il resto
-- [ ] c15 Pagina `/start` e pulsante «Continua con la tua AI»; toglie `/onboarding`. Con c3
+- [ ] c0 Prova con le AI vere (sezione 19), con il banco di prova di [#718](https://github.com/hackingbiology/biohackit/issues/718). Prima di tutto il resto
+- [ ] c15 Pagina `/start` in tre lingue per sei AI: fatta ([#717](https://github.com/hackingbiology/biohackit/issues/717)); `/onboarding` mostra la stessa pagina. Resta il pulsante «Continua con la tua AI». [Usabilità AI per AI](ai-clients-usability.md)
 - [ ] c16 Controllo automatico del formato `biohackit-draft/1`: schema pubblico ed esempi inventati. Con c3
 - [ ] c17 Promemoria dal piano: e-mail o calendario, solo su richiesta. Dopo il piano
