@@ -13,6 +13,18 @@ Facets (all optional while the protocol is `draft`; unknown keys are a `400`):
 - `measures`: `[{loinc_code, purpose}]`, `purpose` is `efficacy`, `safety` or `baseline`. The code is stored as typed, not looked up yet.
 - `goals`: `[text]`.
 
+Planning keys (M05 design 2), all optional. They are stored and returned only when set; `null`, or `false` for a flag, means not set. A protocol stored without them reads as before.
+
+- On an intervention:
+  - `cadence`: the typed schedule, `{mode, times_per_day, days_of_week, interval_days}` with `mode` one of `daily`, `days_of_week`, `interval`. Only `mode` is required in a request; the answer always has the four keys. `interval_days` is 1 to 366 (Q2922). Nothing is read from the free-text `schedule`, which stays as you wrote it.
+  - `cadence_start`: the first day, `YYYY-MM-DD`, only together with `cadence`. With `mode: interval` a `draft` may lack it; every version needs it (`400`, `interventions[0].cadence_start`), so that no later change shifts the days.
+  - `as_needed`: `true` for something taken only when needed; refused together with `cadence`.
+  - `substance_id`: the id of a substance of the catalog (`GET /api/substances/`); an unknown id is `400`. It is never matched from the name.
+  - `phase`: `initiation`, `titration` or `maintenance`, as you declare it.
+- On a measure: `interval_days`, a whole number from 1 to 366, your own choice of how often to repeat the test; `optional`: `true` for an optional test. No value is suggested.
+
+A refused key is a `400` under its path, for example `interventions[0].cadence` or `measures[1].interval_days`. Adding or changing a planning key makes a new version like any other change, but does not move the start date of the exposure in the OMOP export. All of them are public when the protocol is published (Q2608). Which version was in effect on a day is answered by `backend/protocols/timeline.py`; no route serves it yet.
+
 Other fields: `title`, `level` (`medical` or `research`, chosen by the user, never inferred), `state` (`draft`, `active`, `paused`, `completed`).
 
 ## `GET|POST /api/protocols/`
@@ -41,7 +53,7 @@ Owner-only. For the protocol as it stands now (Draft, or the latest version), th
 
 ## `GET /api/protocols/<id>/diff/?from=<n>&to=<m>`
 
-Deterministic field-level diff of two versions (stdlib `difflib`, no AI). Returns `facets` (`interventions` = name and schedule, `doses` = amount and unit per intervention, `cycles`, `measures`), each `{changed, unified}` with unified diff lines over the canonical JSON, and `changes`: `[{field, old, new}]`, for example `{"field": "doses[0].amount", "old": "6", "new": "8"}`. Missing or non-numeric `from`/`to` is `400`; an unknown version is `404`.
+Deterministic field-level diff of two versions (stdlib `difflib`, no AI). Returns `facets` (`interventions` = name, schedule, route, formulation, product and planning keys, `doses` = amount and unit per intervention, `cycles`, `measures`), each `{changed, unified}` with unified diff lines over the canonical JSON, and `changes`: `[{field, old, new}]`, for example `{"field": "doses[0].amount", "old": "6", "new": "8"}`. Missing or non-numeric `from`/`to` is `400`; an unknown version is `404`.
 
 ## `POST /api/protocols/<id>/publish/` and `POST /api/protocols/<id>/unpublish/`
 
@@ -57,7 +69,7 @@ The throttle is keyed by `REMOTE_ADDR`. Set `DRF_NUM_PROXIES` to the number of r
 
 ## `POST /api/protocols/<id>/fork/`
 
-Logged-in users only (`401` anonymous). Copies a published protocol into a new `draft` owned by the caller, with `origin: community` (also for a curated source) and the source's `level`. Only a protocol with an active publication can be forked; a draft, an unpublished, an unpublished-again or an unknown protocol is `404`, with no sign that it exists. A user may fork their own published protocol. The copy takes `interventions` and `measures` from the **pinned published version**, minus the items the owner withheld and minus genomic items; each copied item keeps `basis`, `provenance`, `provenance_source`, `route`, `formulation` and substance links. `product_id` (and `units_per_day`) is kept only if the product belongs to the caller, otherwise cleared. Cycles and goals are not copied. Returns `201` with the new protocol. Later edits version the copy only; the source, its versions, publication and change events never change (Q136-Q139).
+Logged-in users only (`401` anonymous). Copies a published protocol into a new `draft` owned by the caller, with `origin: community` (also for a curated source) and the source's `level`. Only a protocol with an active publication can be forked; a draft, an unpublished, an unpublished-again or an unknown protocol is `404`, with no sign that it exists. A user may fork their own published protocol. The copy takes `interventions` and `measures` from the **pinned published version**, minus the items the owner withheld and minus genomic items; each copied item keeps `basis`, `provenance`, `provenance_source`, `route`, `formulation`, `cadence`, `as_needed` and `substance_id`; the first day (`cadence_start`) and the `phase` belong to the other person and are left out, so a copied schedule by interval needs your own first day before you start. A measure keeps `interval_days` and `optional`. `product_id` (and `units_per_day`) is kept only if the product belongs to the caller, otherwise cleared. Cycles and goals are not copied. Returns `201` with the new protocol. Later edits version the copy only; the source, its versions, publication and change events never change (Q136-Q139).
 
 Owner serializers carry `forked_from`: `null`, or `{protocol, version, version_id}` (source protocol id, pinned version number and id). It does not change when the source publishes a newer version. If the source's owner erases their account, the lineage becomes `null` and the fork stays.
 

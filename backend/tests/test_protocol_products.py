@@ -98,6 +98,7 @@ def test_topical_item_is_recorded_apart_from_oral(client):
         ({"formulation": 5}, "interventions[0].formulation"),
         ({"product_id": 0}, "interventions[0].product_id"),
         ({"product_id": True}, "interventions[0].product_id"),
+        ({"product_id": 2**63}, "interventions[0].product_id"),
         ({"units_per_day": "2"}, "interventions[0].product_id"),
         ({"product_id": 1, "units_per_day": "0"}, "interventions[0].units_per_day"),
         ({"product_id": 1, "units_per_day": "-1"}, "interventions[0].units_per_day"),

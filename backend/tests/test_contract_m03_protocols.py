@@ -256,7 +256,8 @@ def test_only_the_stored_intervention_states_a_mapping():
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_enums_are_the_choices_of_the_models_and_the_facets():
-    from protocols.facets import BASES, PROVENANCES, PURPOSES, ROUTES
+    from core.cadence import MODES
+    from protocols.facets import BASES, PHASES, PROVENANCES, PURPOSES, ROUTES
     from protocols.models import History, Level, Origin, State
 
     schemas = CONTRACT["components"]["schemas"]
@@ -269,6 +270,9 @@ def test_enums_are_the_choices_of_the_models_and_the_facets():
     assert item["basis"]["enum"] == list(BASES)
     assert item["provenance"]["enum"] == ["", *PROVENANCES]
     assert item["route"]["enum"] == ["", *ROUTES]
+    assert schemas["Cadence"]["properties"]["mode"]["enum"] == list(MODES)
+    for name in ("Intervention", "StoredIntervention", "PublicIntervention"):
+        assert schemas[name]["properties"]["phase"]["enum"] == list(PHASES), name
     assert schemas["Measure"]["properties"]["purpose"]["enum"] == list(PURPOSES)
     assert schemas["ProtocolCreate"]["properties"]["level"]["enum"] == Level.values
 
@@ -600,6 +604,52 @@ def test_protocol_create_with_a_product_link_follows_the_contract(owner, owner_u
     assert made["interventions"][0]["units_per_day"] == "2"
 
 
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_the_planning_keys_follow_the_contract_in_every_view(owner, other):
+    """The owner's view, the version, the diff, the public view and the copy (M05 a2)."""
+    substance = Substance.objects.create(name="Test substance")
+    interval = {"mode": "interval", "interval_days": 2}
+    weekly = {"mode": "days_of_week", "days_of_week": [1, 4], "times_per_day": 2}
+    pid = active(owner)
+    target = url(DETAIL, pk=pid)
+    items = [
+        {
+            "name": "Test planned",
+            "cadence": interval,
+            "cadence_start": "2026-03-02",
+            "substance_id": substance.pk,
+            "phase": "titration",
+        },
+        {"name": "Test weekly", "cadence": weekly},
+        {"name": "Test when needed", "as_needed": True},
+    ]
+    measures = [
+        {
+            "loinc_code": "TEST-1",
+            "purpose": "safety",
+            "interval_days": 30,
+            "optional": True,
+        }
+    ]
+    body = {"interventions": items, "measures": measures, "reason": "plan"}
+    changed = matches("PATCH", target, patch(owner, target, body), 200)
+    keys = {"cadence", "cadence_start", "substance_id", "phase"}
+    assert keys <= set(changed["interventions"][0])
+    assert keys <= set(changed["version"]["snapshot"]["interventions"][0])
+    diff = url(DIFF, pk=pid)
+    matches("GET", diff, owner.get(diff, {"from": 1, "to": 2}), 200)
+    share = url(PUBLISH, pk=pid)
+    matches("POST", share, post(owner, share, {"reason": "share"}), 200)
+    shown = url(PUBLIC_DETAIL, pk=pid)
+    public = matches("GET", shown, APIClient().get(shown), 200)
+    assert keys <= set(public["interventions"][0])
+    assert public["interventions"][2]["as_needed"] is True
+    assert public["measures"] == measures
+    fork = url(FORK, pk=pid)
+    copied = matches("POST", fork, post(other, fork), 201)
+    assert keys & set(copied["interventions"][0]) == {"cadence", "substance_id"}
+
+
 RESEARCH_RUNNING = {
     "title": "Test",
     "level": "research",
@@ -638,7 +688,24 @@ BAD_CREATE = [
         {"title": "T", "interventions": [{"name": "A", "product_id": UNKNOWN}]},
         "interventions[0].product_id",
     ),
+    (
+        {"title": "T", "interventions": [{"name": "A", "cadence": {"mode": "x"}}]},
+        "interventions[0].cadence",
+    ),
+    (
+        {"title": "T", "interventions": [{"name": "A", "substance_id": UNKNOWN}]},
+        "interventions[0].substance_id",
+    ),
     ({"title": "T", "cycles": [{"label": "x"}]}, "cycles[0]"),
+    (
+        {
+            "title": "T",
+            "measures": [
+                {"loinc_code": "a", "purpose": "safety", "interval_days": 367}
+            ],
+        },
+        "measures[0].interval_days",
+    ),
     (
         {"title": "T", "measures": [{"loinc_code": "a", "purpose": "x"}]},
         "measures[0].purpose",
@@ -873,6 +940,15 @@ EDIT_ACTIVE = [
     ({"state": "bogus", "reason": "r"}, "state"),
     ({"level": "research"}, "reason"),
     ({"level": "research", "reason": "r"}, "acknowledge"),
+    (
+        {
+            "interventions": [
+                {"name": "A", "cadence": {"mode": "interval", "interval_days": 2}}
+            ],
+            "reason": "r",
+        },
+        "interventions[0].cadence_start",
+    ),
 ]
 
 

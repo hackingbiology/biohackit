@@ -9,10 +9,12 @@ v5.4.0 DDL; see docs/omop/drug-exposure-mapping.md for the source of every colum
 A column with no stored value is None: no concept id and no default is ever guessed.
 """
 
-from datetime import UTC, date
+from datetime import date
 from typing import Any
 
+from .facets import without_planning_keys
 from .models import ProtocolVersion, State
+from .timeline import effective_day
 
 OMOP_CDM_VERSION = "5.4"  # docs/omop/drug-exposure-mapping.md, tag v5.4.0
 
@@ -49,14 +51,16 @@ def _start_date(version: ProtocolVersion, item: dict[str, Any]) -> date:
     The run also ends where an active version follows a non-active one (a resume): the
     exposure is then dated from that resume. Consecutive non-active versions pass through.
 
-    The item is identified by equality of its stored fields. An item that is in version 1
-    starts at `in_effect_since` when set and not after v1's creation date; every other first version contributes its own
-    `created_at` (UTC date). A later version that merely repeats the item moves nothing.
+    The item is identified by equality of its stored fields without the planning keys, so
+    adding a schedule, a first day, a phase or a catalog link moves nothing, and neither does
+    a later version that merely repeats the item. The date is the effective day of the first
+    version of the run (`timeline.effective_day`).
     """
     first = version
+    same = without_planning_keys(item)
     earlier = version.protocol.versions.filter(number__lt=version.number)
     for prior in earlier.order_by("-number"):
-        if item not in prior.snapshot["interventions"]:
+        if same not in map(without_planning_keys, prior.snapshot["interventions"]):
             break
         resumed = (
             prior.snapshot.get("state") != State.ACTIVE
@@ -65,12 +69,7 @@ def _start_date(version: ProtocolVersion, item: dict[str, Any]) -> date:
         if resumed:
             break  # active after a pause: a resumed exposure starts at the resume
         first = prior
-    created = first.created_at.astimezone(UTC).date()
-    since = version.protocol.in_effect_since
-    # A Draft edit does not check the date, so a future one is never trusted.
-    if first.number == 1 and since is not None and since <= created:
-        return since
-    return created
+    return effective_day(first, version.protocol.in_effect_since)
 
 
 def intervention_to_omop_drug_exposure(

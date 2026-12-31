@@ -1186,3 +1186,11 @@ Code starts only after Fabio's approval of that page is recorded here. Q2620, Q2
 ## E01 t9 entry page (2026-12-30)
 
 **Q2795** · What does "Add to a protocol" put in the draft? An intervention holds a free-text name and no link to a substance. Default taken: **only the name is prefilled, the intervention holds no substance link; amount, unit and schedule stay empty and nothing is saved until the person submits**. The catalog link of an intervention is planned in M05 (`openspec/changes/m05-daily-log-measurement-planning/proposal.md`).
+
+## M05 a1 and a2: timeline and planning keys (2026-12-31)
+
+**Q2922** · Longest interval of a typed schedule of an intervention. `Cadence` sets no upper bound; design 6.1 gives one error text, "Give a whole number of days, 1 to 366". Default taken: **1 to 366 for the schedule of an intervention, as for a measure; therapies and exercise keep their rule**.
+
+**Q2923** · A person links an intervention to the catalog and later renames it. Is it the same substance as before the link? Default taken: **yes; each version is compared with the next one, so the entry day does not move. An intervention renamed without a link or a product in common is a new one**.
+
+**Q2924** · Does "active for n days" count the first day? Design 3.1 says "the active days from the entry day to the stated day". Default taken: **both days are counted, so the first day is day 1; days overdue start after the due date (design 3.5)**.

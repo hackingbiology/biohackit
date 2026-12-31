@@ -2112,10 +2112,35 @@
           "substance": { "type": "string" }
         }
       },
+      "Cadence": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "When an intervention is taken, as the owner typed it (backend/core/cadence.py:Cadence.to_dict); the same shape as Cadence of the M04 contract. No FHIR Timing mapping is stated (Q1821). `days_of_week` holds ISO weekdays 1 to 7 and is set only in the days_of_week mode; `interval_days`, 1 to 366 here (Q2922), only in the interval mode. In a request only `mode` is required.",
+        "required": ["mode", "times_per_day", "days_of_week", "interval_days"],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["daily", "days_of_week", "interval"]
+          },
+          "times_per_day": {
+            "type": "integer",
+            "description": "1 to 24 (backend/core/cadence.py:MAX_TIMES_PER_DAY)."
+          },
+          "days_of_week": {
+            "type": ["array", "null"],
+            "items": {
+              "type": "integer"
+            }
+          },
+          "interval_days": {
+            "type": ["integer", "null"]
+          }
+        }
+      },
       "Intervention": {
         "type": "object",
         "x-omop": "DRUG_EXPOSURE",
-        "description": "One intervention of a protocol as the owner routes return it (_intervention_data, backend/protocols/views.py:31): the stored item exactly as stored, with the posology keys always present. OMOP mapping as stated in docs/omop/drug-exposure-mapping.md: an intervention is an export target of DRUG_EXPOSURE through intervention_to_omop_drug_exposure (backend/protocols/omop.py); that function has no HTTP route and nothing is stored in that form. Name, unit and route go to drug_source_value, dose_unit_source_value and route_source_value as stored; the amount, the schedule, the formulation and the product link go to no column (lines 18-22 and the column table of that file) (Q1795).",
+        "description": "One intervention of a protocol as the owner routes return it (_intervention_data, backend/protocols/views.py:31): the stored item exactly as stored, with the posology keys always present. OMOP mapping as stated in docs/omop/drug-exposure-mapping.md: an intervention is an export target of DRUG_EXPOSURE through intervention_to_omop_drug_exposure (backend/protocols/omop.py); that function has no HTTP route and nothing is stored in that form. Name, unit and route go to drug_source_value, dose_unit_source_value and route_source_value as stored; the amount, the schedule, the formulation and the product link go to no column (lines 18-22 and the column table of that file) (Q1795). The planning keys (`cadence`, `cadence_start`, `as_needed`, `substance_id`, `phase`) are present only when set (M05 design 2). They go to no column of the export.",
         "required": [
           "name",
           "amount",
@@ -2189,13 +2214,34 @@
           "genomic": {
             "type": "boolean",
             "description": "Present, and true, only for a genomic item."
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/Cadence"
+          },
+          "cadence_start": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day the cadence counts from; only with `cadence`, and required for the interval mode outside Draft."
+          },
+          "as_needed": {
+            "type": "boolean",
+            "description": "Present, and true, only for an intervention taken only when needed; never together with `cadence`."
+          },
+          "substance_id": {
+            "type": "integer",
+            "description": "The id of the catalog substance the owner chose; never matched from the name."
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["initiation", "titration", "maintenance"],
+            "description": "As the owner declared it."
           }
         }
       },
       "StoredIntervention": {
         "type": "object",
         "x-omop": "DRUG_EXPOSURE",
-        "description": "One intervention exactly as stored in a version snapshot (backend/protocols/facets.py:_intervention): the optional keys are written only when set. Same OMOP export target as Intervention (docs/omop/drug-exposure-mapping.md); no export reads a snapshot through an HTTP route (Q1795).",
+        "description": "One intervention exactly as stored in a version snapshot (backend/protocols/facets.py:_intervention): the optional keys are written only when set. Same OMOP export target as Intervention (docs/omop/drug-exposure-mapping.md); no export reads a snapshot through an HTTP route (Q1795). The planning keys (`cadence`, `cadence_start`, `as_needed`, `substance_id`, `phase`) are present only when set (M05 design 2). They go to no column of the export.",
         "required": ["name", "amount", "unit", "schedule"],
         "properties": {
           "name": {
@@ -2252,13 +2298,34 @@
           "genomic": {
             "type": "boolean",
             "description": "Present, and true, only for a genomic item."
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/Cadence"
+          },
+          "cadence_start": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day the cadence counts from; only with `cadence`, and required for the interval mode outside Draft."
+          },
+          "as_needed": {
+            "type": "boolean",
+            "description": "Present, and true, only for an intervention taken only when needed; never together with `cadence`."
+          },
+          "substance_id": {
+            "type": "integer",
+            "description": "The id of the catalog substance the owner chose; never matched from the name."
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["initiation", "titration", "maintenance"],
+            "description": "As the owner declared it."
           }
         }
       },
       "PublicIntervention": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One intervention of the public view (backend/protocols/publication.py:_public_item): the stored item without product_id and units_per_day. A genomic item is never public. No mapping is stated for the public view; the repository maps only the stored intervention (Q1795).",
+        "description": "One intervention of the public view (backend/protocols/publication.py:_public_item): the stored item without product_id and units_per_day. A genomic item is never public. No mapping is stated for the public view; the repository maps only the stored intervention (Q1795). The planning keys (`cadence`, `cadence_start`, `as_needed`, `substance_id`, `phase`) are present only when set (M05 design 2). All of them are public (Q2608).",
         "required": ["name", "amount", "unit", "schedule"],
         "properties": {
           "name": {
@@ -2304,6 +2371,27 @@
           },
           "formulation": {
             "type": "string"
+          },
+          "cadence": {
+            "$ref": "#/components/schemas/Cadence"
+          },
+          "cadence_start": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day the cadence counts from; only with `cadence`, and required for the interval mode outside Draft."
+          },
+          "as_needed": {
+            "type": "boolean",
+            "description": "Present, and true, only for an intervention taken only when needed; never together with `cadence`."
+          },
+          "substance_id": {
+            "type": "integer",
+            "description": "The id of the catalog substance the owner chose; never matched from the name."
+          },
+          "phase": {
+            "type": "string",
+            "enum": ["initiation", "titration", "maintenance"],
+            "description": "As the owner declared it."
           }
         }
       },
@@ -2343,6 +2431,14 @@
           "genomic": {
             "type": "boolean",
             "description": "Present, and true, only for a genomic marker; the public view never lists one."
+          },
+          "interval_days": {
+            "type": "integer",
+            "description": "1 to 366: every how many days the owner wants to repeat the test. Present only when set."
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "Present, and true, only for a test the owner marked as optional."
           }
         }
       },

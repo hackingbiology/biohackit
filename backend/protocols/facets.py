@@ -6,10 +6,13 @@
 UCUM lookup until M03 TG-a/TG-b); amounts are exact decimal strings, never floats."""
 
 import re
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
 from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
+
+from core.cadence import MODE_INTERVAL, Cadence
 
 FACETS = ("interventions", "cycles", "measures", "goals")
 PURPOSES = ("efficacy", "safety", "baseline")
@@ -31,6 +34,13 @@ ROUTES = (
     "other",
 )
 MAX_FORMULATION = 100
+MAX_ID = 2**63 - 1  # the largest id a database column holds
+PHASES = ("initiation", "titration", "maintenance")
+MAX_INTERVAL_DAYS = 366
+INTERVAL_HINT = f"must be a whole number of days, 1 to {MAX_INTERVAL_DAYS}."
+# The planning keys of an intervention (M05 design 2): when it is taken and what it is
+# linked to, never what is taken. They do not move the start of an exposure.
+PLANNING_KEYS = ("cadence", "cadence_start", "as_needed", "substance_id", "phase")
 AMOUNT_HINT = (
     'must be a plain decimal string such as "6" or "0.5" '
     f"(ASCII digits only, at most {MAX_AMOUNT} characters)."
@@ -128,17 +138,19 @@ def _formulation(raw: Any, where: str) -> str:
     return text
 
 
+def _row_id(raw: Any, where: str, what: str) -> int:
+    if isinstance(raw, bool) or not isinstance(raw, int) or not 1 <= raw <= MAX_ID:
+        raise ValidationError({where: f"must be the id of {what}."})
+    return raw
+
+
 def _product_use(item: dict[str, Any], where: str) -> dict[str, Any]:
     """Optional `product_id` and `units_per_day`, written only when set. Neither sets or
     changes the amount: they only feed the label-contents total."""
     out: dict[str, Any] = {}
     raw = item.get("product_id")
     if raw is not None:
-        if isinstance(raw, bool) or not isinstance(raw, int) or raw < 1:
-            raise ValidationError(
-                {f"{where}.product_id": "must be the id of one of your products."}
-            )
-        out["product_id"] = raw
+        out["product_id"] = _row_id(raw, f"{where}.product_id", "one of your products")
     units = _amount(item.get("units_per_day"), f"{where}.units_per_day")
     if units:
         if Decimal(units) <= 0:
@@ -153,21 +165,95 @@ def _product_use(item: dict[str, Any], where: str) -> dict[str, Any]:
     return out
 
 
-def _genomic(item: dict[str, Any], where: str) -> dict[str, bool]:
-    """Optional `genomic` flag, written only when true. A genomic item is never published
-    (no genomics heightened consent exists yet)."""
-    raw = item.get("genomic")
+def _flag(item: dict[str, Any], key: str, where: str) -> dict[str, bool]:
+    """An optional flag, written only when true."""
+    raw = item.get(key)
     if raw is None or raw is False:
         return {}
     if raw is not True:
-        raise ValidationError({f"{where}.genomic": "must be true or false."})
-    return {"genomic": True}
+        raise ValidationError({f"{where}.{key}": "must be true or false."})
+    return {key: True}
+
+
+def _genomic(item: dict[str, Any], where: str) -> dict[str, bool]:
+    """A genomic item is never published (no genomics heightened consent exists yet)."""
+    return _flag(item, "genomic", where)
+
+
+def _cadence(raw: Any, where: str) -> dict[str, Any]:
+    try:
+        cadence = Cadence.from_dict(raw)
+    except ValueError as exc:
+        raise ValidationError({where: f"{exc}."}) from None
+    if (cadence.interval_days or 0) > MAX_INTERVAL_DAYS:
+        raise ValidationError({where: f"interval_days {INTERVAL_HINT}"})
+    return cadence.to_dict()
+
+
+def _day(raw: Any, where: str) -> str:
+    try:
+        day = date.fromisoformat(raw if isinstance(raw, str) else "").isoformat()
+    except ValueError:
+        day = ""
+    if not day or day != raw:
+        raise ValidationError({where: "must be a date as YYYY-MM-DD."})
+    return day
+
+
+def _when(item: dict[str, Any], where: str) -> dict[str, Any]:
+    """Optional `cadence` with its first day, or `as_needed`; the free text is never read."""
+    out: dict[str, Any] = {}
+    if item.get("cadence") is not None:
+        out["cadence"] = _cadence(item["cadence"], f"{where}.cadence")
+    if item.get("cadence_start") is not None:
+        if not out:
+            raise ValidationError(
+                {f"{where}.cadence_start": "is only accepted with a cadence."}
+            )
+        out["cadence_start"] = _day(item["cadence_start"], f"{where}.cadence_start")
+    as_needed = _flag(item, "as_needed", where)
+    if as_needed and out:
+        raise ValidationError(
+            {f"{where}.as_needed": "cannot be given together with a cadence."}
+        )
+    return {**out, **as_needed}
+
+
+def _planning(item: dict[str, Any], where: str) -> dict[str, Any]:
+    """The optional planning keys, written only when set, so a stored item without them
+    stays identical."""
+    out = _when(item, where)
+    raw = item.get("substance_id")
+    if raw is not None:
+        out["substance_id"] = _row_id(
+            raw, f"{where}.substance_id", "a catalog substance"
+        )
+    if item.get("phase") is not None:
+        out["phase"] = _enum(item["phase"], PHASES, f"{where}.phase")
+    return out
+
+
+def without_planning_keys(item: dict[str, Any]) -> dict[str, Any]:
+    return {k: v for k, v in item.items() if k not in PLANNING_KEYS}
+
+
+def check_first_days(interventions: list[Any]) -> None:
+    """Outside Draft an interval needs its first day, or a later change would shift it."""
+    for index, item in enumerate(interventions):
+        by_interval = item.get("cadence", {}).get("mode") == MODE_INTERVAL
+        if by_interval and "cadence_start" not in item:
+            raise ValidationError(
+                {
+                    f"interventions[{index}].cadence_start": "is required for a schedule "
+                    "by interval before the protocol leaves Draft."
+                }
+            )
 
 
 def _intervention(raw: Any, where: str) -> dict[str, Any]:
     keys = {"name", "amount", "unit", "schedule", "basis", "provenance"}
     extra = {"provenance_source", "route", "formulation", "product_id", "units_per_day"}
-    item = _object(raw, where, {*keys, *extra, "genomic"}, {"name"})
+    item = _object(raw, where, {*keys, *extra, *PLANNING_KEYS, "genomic"}, {"name"})
     out = {
         "name": _text(item["name"], f"{where}.name"),
         "amount": _amount(item.get("amount"), f"{where}.amount"),
@@ -185,6 +271,7 @@ def _intervention(raw: Any, where: str) -> dict[str, Any]:
         **out,
         **_posology(item, where),
         **_product_use(item, where),
+        **_planning(item, where),
         **_genomic(item, where),
     }
 
@@ -214,9 +301,24 @@ def _cycle(raw: Any, where: str) -> dict[str, Any]:
     }
 
 
-def _measure(raw: Any, where: str) -> dict[str, str]:
+def _interval(item: dict[str, Any], where: str) -> dict[str, int]:
+    """Optional `interval_days` of a measure, the owner's own choice, written when set."""
+    raw = item.get("interval_days")
+    if raw is None:
+        return {}
+    if (
+        isinstance(raw, bool)
+        or not isinstance(raw, int)
+        or not 1 <= raw <= MAX_INTERVAL_DAYS
+    ):
+        raise ValidationError({f"{where}.interval_days": INTERVAL_HINT})
+    return {"interval_days": raw}
+
+
+def _measure(raw: Any, where: str) -> dict[str, Any]:
     keys = {"loinc_code", "purpose"}
-    item = _object(raw, where, {*keys, "genomic"}, keys)
+    extra = {"interval_days", "optional", "genomic"}
+    item = _object(raw, where, {*keys, *extra}, keys)
     if item["purpose"] not in PURPOSES:
         raise ValidationError(
             {f"{where}.purpose": f"must be one of {', '.join(PURPOSES)}."}
@@ -224,6 +326,8 @@ def _measure(raw: Any, where: str) -> dict[str, str]:
     return {
         "loinc_code": _text(item["loinc_code"], f"{where}.loinc_code"),
         "purpose": item["purpose"],
+        **_interval(item, where),
+        **_flag(item, "optional", where),
         **_genomic(item, where),
     }
 

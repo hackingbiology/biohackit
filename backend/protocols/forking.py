@@ -4,7 +4,8 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Fork a published protocol (M03 TG-f part 2a). The copy is the caller's own Draft; it records
 the source protocol and the exact published version, and copies only what the public view of that
-version shows (no withheld item, no genomic item). The source is never changed."""
+version shows (no withheld item, no genomic item), without the first day and the phase, which
+belong to the person who wrote them. The source is never changed."""
 
 from typing import Any
 
@@ -17,10 +18,12 @@ from substances.models import Product
 from .models import Origin, Protocol, Publication
 from .publication import ITEM_FACETS
 
+NOT_COPIED = ("cadence_start", "phase")
+
 
 def _copied(facet: str, snapshot: dict[str, Any], withheld: list[str]) -> list[Any]:
     return [
-        dict(item)
+        {k: v for k, v in item.items() if k not in NOT_COPIED}
         for i, item in enumerate(snapshot[facet])
         if f"{facet}[{i}]" not in withheld and not item.get("genomic")
     ]

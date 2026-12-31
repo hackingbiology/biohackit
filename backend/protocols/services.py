@@ -17,10 +17,17 @@ from rest_framework.exceptions import (  # type: ignore[import-untyped]  # DRF s
     ValidationError,
 )
 
-from substances.models import Product
+from substances.models import Product, Substance
 
 from .diffing import changed_fields
-from .facets import FACETS, MAX_TEXT, animal_derived, clean_facet, untagged_per_weight
+from .facets import (
+    FACETS,
+    MAX_TEXT,
+    animal_derived,
+    check_first_days,
+    clean_facet,
+    untagged_per_weight,
+)
 from .models import (
     ActivationAcknowledgment,
     ChangeEvent,
@@ -182,6 +189,17 @@ def check_products(actor: AbstractBaseUser, interventions: list[Any]) -> None:
             )
 
 
+def check_substances(interventions: list[Any]) -> None:
+    """Every `substance_id` must be in the catalog; the 400 names the path."""
+    wanted = {i["substance_id"] for i in interventions if "substance_id" in i}
+    known = set(Substance.objects.filter(pk__in=wanted).values_list("pk", flat=True))
+    for index, item in enumerate(interventions):
+        if "substance_id" in item and item["substance_id"] not in known:
+            raise ValidationError(
+                {f"interventions[{index}].substance_id": "is not in the catalog."}
+            )
+
+
 def _check_doses(interventions: list[Any]) -> None:
     names = untagged_per_weight(interventions)
     if names:
@@ -242,6 +260,7 @@ def edit(
     new = {**snapshot(protocol), **{k: v for k, v in fields.items() if k in TRACKED}}
     if "interventions" in fields:
         check_products(actor, new["interventions"])
+        check_substances(new["interventions"])
     draft_only = {k: v for k, v in fields.items() if k in DRAFT_ONLY}
     if protocol.state == State.DRAFT:
         _check_lineage(
@@ -260,6 +279,7 @@ def edit(
             {"detail": f"{', '.join(draft_only)} can only change in Draft."}
         )
     _check_doses(new["interventions"])
+    check_first_days(new["interventions"])
     if not reason:
         raise ValidationError({"reason": "A reason is required for this change."})
     if (
@@ -317,6 +337,7 @@ def create(
             owner=actor, origin=origin, tracked_since=timezone.localdate()
         )
         check_products(actor, fields.get("interventions", []))
+        check_substances(fields.get("interventions", []))
         for key, value in fields.items():
             setattr(protocol, key, value)
         _check_lineage(protocol.history, protocol.lineage_note)

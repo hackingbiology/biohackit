@@ -8,6 +8,8 @@ import difflib
 import json
 from typing import Any
 
+from .facets import PLANNING_KEYS
+
 POSOLOGY_KEYS = ("basis", "provenance", "provenance_source")
 PRODUCT_KEYS = ("route", "formulation", "product_id", "units_per_day")
 DIFF_FACETS = ("interventions", "doses", "cycles", "measures")
@@ -41,7 +43,7 @@ def _facets_of(snapshot: dict[str, Any]) -> dict[str, Any]:
             {
                 "name": i["name"],
                 "schedule": i["schedule"],
-                **{k: i[k] for k in PRODUCT_KEYS if k in i},
+                **{k: i[k] for k in (*PRODUCT_KEYS, *PLANNING_KEYS) if k in i},
             }
             for i in interventions
         ],
