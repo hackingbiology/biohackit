@@ -337,8 +337,12 @@ def far_gates(wt: Path) -> tuple[int, str] | None:
     if rc:
         log(f"  gates of {wt.name}: second server not reachable, running here")
         return None
-    rc, out = sh(f"ssh {host} ./run-gates.sh {head} {base} {covered_on_main()}", cwd=wt, timeout=3 * 3600)
-    if "GATES PASSED" not in out and "GATES FAILED" not in out:
+    for _ in range(2):  # a run that was cut off says nothing on the code: once more
+        rc, out = sh(f"ssh {host} ./run-gates.sh {head} {base} {covered_on_main()}", cwd=wt, timeout=3 * 3600)
+        whole = ("GATES PASSED" in out or "GATES FAILED" in out) and re.search(r"\d+ passed.* in [\d.]+s", out)
+        if whole:
+            break
+    if not whole:
         log(f"  gates of {wt.name}: no outcome from the second server (exit {rc}), running here")
         return None
     return rc, out
