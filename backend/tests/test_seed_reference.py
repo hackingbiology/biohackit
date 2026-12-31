@@ -9,9 +9,14 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-from terminology.models import Source, Unit, UnitConversion
+from catalog.linking import link_entries
+from catalog.models import Entry
+from core.models import Biomarker
+from terminology.first_set import FIRST_SET_FILE, read_first_set
+from terminology.models import LoincTerm, Source, Unit, UnitConversion
 from terminology.seed_loader import SEED_DIR, inspect_seed_dir
 from tests.reviewed import reviewed_conversion_fields
+from tests.test_catalog import load, review
 
 SRC = {
     "name": "TEST FIXTURE",
@@ -181,16 +186,123 @@ def test_update_changes_existing_values(db, tmp_path):
 def test_output_summary(db, tmp_path, capsys):
     write(tmp_path, "a.json", [unit("tfx1")])
     run(tmp_path)
+    first = capsys.readouterr().out.splitlines()
     run(tmp_path)
-    out = capsys.readouterr().out.splitlines()
-    assert out == [
+    second = capsys.readouterr().out.splitlines()
+    assert first[:3] == [
         "getbased_marker_mapping: created 0, updated 0",
         "unit: created 1, updated 0",
         "unit_conversion: created 0, updated 0",
+    ]
+    assert second[:3] == [
         "getbased_marker_mapping: created 0, updated 0",
         "unit: created 0, updated 1",
         "unit_conversion: created 0, updated 0",
     ]
+    assert first[3] == "first set: 40 indicators, 51 substances"
+    assert first[3:] == second[3:]
+
+
+# --- the report on the first set (MVP1 0.1) --------------------------------- #
+
+
+def report(tmp_path, capsys):
+    run(tmp_path)
+    lines = capsys.readouterr().out.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("first set: "))
+    return dict(line.split(": ", 1) for line in lines[start:])
+
+
+def test_an_empty_catalog_names_every_substance(db, tmp_path, capsys):
+    found = report(tmp_path, capsys)
+    wanted = read_first_set(FIRST_SET_FILE).substances
+    without = "; ".join(s.name for s in wanted)
+    absent = "; ".join(s.name for s in wanted if s.slug)
+    no_slug = [s for s in wanted if s.slug is None]
+    assert found["substances without a rule"] == f"51 ({without})"
+    assert found["substances whose entry is not live in this catalog"] == (
+        f"{51 - len(no_slug)} ({absent})"
+    )
+    assert all(s.name in found["substances without a catalog entry"] for s in no_slug)
+
+
+@pytest.fixture
+def invented_set(tmp_path, monkeypatch):
+    names = {"alpha": "Substance A", "beta": "Substance D", "gamma": "Substance E"}
+    data = {
+        "source": "https://example.org/list",
+        "indicators": [
+            {"name": name, "area": "X", "analytes": [name], "reason": None}
+            for name in ("Marker B", "Marker C", "Marker F", "Marker G")
+        ],
+        "substances": [
+            {
+                "name": name,
+                "group": "X",
+                "slug": slug,
+                "address": f"https://example.org/{slug}",
+                "checked_on": "2026-01-01",
+                "reason": None,
+                "first_slice": False,
+            }
+            for slug, name in names.items()
+        ],
+    }
+    path = tmp_path / "set" / "invented.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps(data))
+    monkeypatch.setattr("terminology.first_set.FIRST_SET_FILE", path)
+    return path
+
+
+def test_the_report_reads_the_catalog(db, tmp_path, capsys, invented_set):
+    load(review("alpha"), review("beta"), review("gamma"))
+    link_entries()
+    Entry.objects.filter(slug="beta").update(substance=None)
+    Entry.objects.filter(slug="gamma").update(kind="procedure", substance=None)
+    before = list(Entry.objects.order_by("pk").values())
+    found = report(tmp_path, capsys)
+    assert found["substances whose entry is not linked"] == "1 (Substance D)"
+    kind = "substances whose entry is of another kind and cannot be linked"
+    assert found[kind] == "1 (Substance E: gamma is procedure)"
+    assert found["substances whose entry is not live in this catalog"] == "0"
+    Entry.objects.filter(slug="alpha").update(state="withdrawn")
+    withdrawn = report(tmp_path, capsys)
+    not_live = "substances whose entry is not live in this catalog"
+    assert withdrawn[not_live] == "1 (Substance A)"
+    Entry.objects.filter(slug="alpha").update(state="live")
+    assert list(Entry.objects.order_by("pk").values()) == before
+
+
+def test_a_code_counts_only_when_active_and_for_one_name(
+    db, tmp_path, capsys, invented_set
+):
+    source = Source.objects.create(**SRC)
+    tfx = Unit.objects.create(ucum_code="tfx1", display="TFX1", source=source)
+    for code, status in (("0000-A", "ACTIVE"), ("0000-B", "DEPRECATED")):
+        LoincTerm.objects.create(loinc_num=code, status=status, source=source)
+    LoincTerm.objects.create(loinc_num="0000-D", status="ACTIVE", source=source)
+    for name, code in (
+        ("marker b", "0000-A"),
+        ("Marker C", "0000-B"),
+        ("Marker F", "0000-C"),
+        ("Marker G", "0000-D"),
+        ("Marker G", "0000-E"),
+    ):
+        Biomarker.objects.create(
+            name=name, loinc_code=code, role="baseline", unit=tfx, source=source
+        )
+    found = report(tmp_path, capsys)
+    missing = "3 (Marker C; Marker F; Marker G)"
+    assert found["analytes without a verified code"] == missing
+
+
+def test_a_malformed_first_set_stops_before_any_row(db, tmp_path, invented_set):
+    write(tmp_path, "a.json", [unit("tfx1")])
+    invented_set.write_text("{")
+    with pytest.raises(CommandError, match="invented.json: cannot read JSON"):
+        run(tmp_path)
+    assert counts() == (0, 0, 0)
 
 
 # scenario: terminology-reference-data::seed-contents

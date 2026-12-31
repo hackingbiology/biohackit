@@ -96,6 +96,30 @@ cite the get-based catalogue file at a pinned commit (see
 - A restricted filename (see below) in the directory aborts the run before any write.
   Errors read like `units.json row 3: missing source.licence`.
 
+## The first set and its report
+
+`../data/mvp1_set.json` is not a seed file: nothing of it is stored in the database. It lists the 40
+indicators and 51 substances of the first release (design section 2, #715). After loading,
+`seed_reference` compares it with the database and prints what each name still lacks. The report
+changes no row. The last real one is in `docs/research/mvp1-reference-data.md`.
+
+- An indicator has `name`, `area`, `analytes`, and `reason`: why there are no analytes, else `null`.
+- A substance has `name`, `group`, `slug`, `address`, `checked_on`, `reason` and `first_slice`.
+  `slug` is written only after that live entry was found in an imported catalog; `address` is its
+  page and `checked_on` the day of the check. Without an entry the three are `null` and `reason`
+  says why. `first_slice` marks the 8 substances that the next batches start with.
+- No LOINC code, unit, range, dose or interval goes there. Another key, a missing one or a repeated
+  name is an error that names the file, and then no seed file is loaded.
+
+The report has one line for each gap, also when it is 0:
+
+- A substance is in one catalog line at most, the first that applies: without an entry; entry not
+  live in this catalog (absent or withdrawn); entry of another kind, which cannot be linked; entry
+  not linked. Whether it has a rule is a line of its own.
+- An analyte has a verified code when exactly one biomarker has its name and the code of that
+  biomarker is `ACTIVE` in the imported LOINC release (Q3552). Without that release no code counts.
+- No table holds rules yet (M05 task b1), so every substance is listed as without a rule.
+
 ## Licence rule
 
 Only openly licensed or explicitly permitted content, with the licence recorded in each

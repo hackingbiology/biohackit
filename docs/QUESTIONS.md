@@ -1374,3 +1374,18 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3601** · Two valid results of one day: which is the last one? Design 3.5 puts first the one the owner confirmed. Default taken: **then one verified against its source, then one that comes from a get-based import, so that a doubt is named and not hidden, then the higher report number. The date is the same in every case**.
 
 **Q3602** · A person changes to another product that holds the same substance, with another name and no catalog link in common between the two items. Default taken: **the rule of design 3.1 is applied as written, so it counts as a new entry and the start of the reason moves to that day**. Consequence: an overdue test can become not overdue after a change of brand. Should the ingredients of the product be compared too?
+## MVP1 0.1: the first set as a data file (2026-12-31)
+
+**Q3547** · Which analytes make the "blood count"? Design section 2 names none. Default taken: **the list stays empty with this reason, and the report names the indicator; task 0.2 adds the analytes once #715 or the design names them**.
+
+**Q3548** · Which analytes make the "blood pressure"? Design section 3 says that it may hold several and names none. Default taken: **as for Q3547: empty, with the reason, and named in the report**.
+
+**Q3549** · "Collagen" has no entry of its own in Evipedia (read on 2026-12-31). `collagen_hydrolysate`, `undenatured_type_ii_collagen` and `gelatin` are different products. Default taken: **no slug, and the report says why**. Is `collagen_hydrolysate` the one meant in #715? Until then no rule can reach it.
+
+**Q3550** · Some names of the list are in several entries: "Finasteride" is the main name of `finasteride` and of `finasteride_hair`; "TB-500" is also another name of `thymosin_beta_4`. Default taken: **the entry with that main name, and the general one rather than the one about a single use (`finasteride`)**. Consequence: a person whose product is linked to `finasteride_hair` is not reached by a rule on `finasteride`.
+
+**Q3551** · Some names of the list are written differently in the catalog: estrogens is `estrogen`, NR is `nicotinamide_riboside`, NAC is `n_acetylcysteine`, B12 is `vitamin_b12`, psyllium is `psyllium_seed_husks`. Default taken: **accepted, because the entry gives the name of the list as its main name or among its other names; for estrogens and B12 it gives only "Estrogen" and "Vitamin B12"**.
+
+**Q3552** · How is an analyte of the list tied to a stored biomarker? The file holds no code, and the design does not say it. Default taken: **by its name: exactly one biomarker with that name (capitals and spaces ignored), whose code is `ACTIVE` in the imported LOINC release; two of the same name count as none**. Two limits: on an installation without the LOINC release every analyte is reported as without a code; and a biomarker of the demo with the same name and an active code would count, although nobody reviewed it. Task 0.2, which loads the reviewed biomarkers, should replace this rule with an explicit tie.
+
+**Q3553** · A line of the list can be read as one analyte or more. Default taken: **"creatinine/eGFR", "TSH/T4/T3", "weight/waist", "ferritin and iron" and "insulin (HOMA-IR)" hold each name as an analyte; "urine albumin/creatinine" is one, the ratio. Total or free T4, T3 and testosterone is decided with the code (Q2853)**.
