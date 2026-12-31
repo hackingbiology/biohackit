@@ -300,6 +300,7 @@ def covered_on_main() -> int:
 
 _gate_cv = threading.Condition()
 _gate_busy = [0]
+_gate_far = [False]
 
 
 def gate_slots() -> int:
@@ -307,23 +308,50 @@ def gate_slots() -> int:
 
 
 def gates(wt: Path) -> tuple[bool, str]:
-    with _gate_cv:  # bound concurrent orchestrator gate runs (CPU: 8 cores)
-        _gate_cv.wait_for(lambda: _gate_busy[0] < gate_slots(), timeout=7200)
-        _gate_busy[0] += 1
+    """One run at a time on the second server, and ``gate_slots`` runs here (CPU: 8 cores, shared with other projects)."""
+    with _gate_cv:
+        _gate_cv.wait_for(lambda: not _gate_far[0] or _gate_busy[0] < gate_slots(), timeout=7200)
+        far = bool(runtime_cfg().get("gates_host")) and not _gate_far[0]
+        if far:
+            _gate_far[0] = True
+        else:
+            _gate_busy[0] += 1
     try:
-        return _gates(wt)
+        return _gates(wt, far)
     finally:
         with _gate_cv:
-            _gate_busy[0] -= 1
+            if far:
+                _gate_far[0] = False
+            else:
+                _gate_busy[0] -= 1
             _gate_cv.notify_all()
 
 
-def _gates(wt: Path) -> tuple[bool, str]:
+def far_gates(wt: Path) -> tuple[int, str] | None:
+    """The same gates.sh on the second server (#724). None when that server could not run them: then they run here."""
+    host = runtime_cfg()["gates_host"]
+    _, head = sh("git rev-parse HEAD", cwd=wt)
+    _, base = sh("git rev-parse origin/main", cwd=wt)
+    head, base = head.strip(), base.strip()
+    rc, out = sh(f"git push -q -f {host}:biohackit {head}:refs/gates/{wt.name} {base}:refs/gates/base", cwd=wt, timeout=600)
+    if rc:
+        log(f"  gates of {wt.name}: second server not reachable, running here")
+        return None
+    rc, out = sh(f"ssh {host} ./run-gates.sh {head} {base} {covered_on_main()}", cwd=wt, timeout=3 * 3600)
+    if "GATES PASSED" not in out and "GATES FAILED" not in out:
+        log(f"  gates of {wt.name}: no outcome from the second server (exit {rc}), running here")
+        return None
+    return rc, out
+
+
+def _gates(wt: Path, far: bool = False) -> tuple[bool, str]:
+    started = time.time()
     try:
-        rc, out = sh("bash tools/autodev2/gates.sh origin/main", cwd=wt, timeout=4 * 3600,
-                     env={"BASE_COVERED": str(covered_on_main())})
+        done = far_gates(wt) if far else None
+        rc, out = done or sh("bash tools/autodev2/gates.sh origin/main", cwd=wt, timeout=4 * 3600, env={"BASE_COVERED": str(covered_on_main())})
     except subprocess.TimeoutExpired:
-        return False, "gates timed out after 4h (host busy); rerun them"
+        return False, "gates timed out (host busy); rerun them"
+    log(f"  gates {'passed' if rc == 0 else 'FAILED'} for {wt.name} in {round((time.time() - started) / 60)} min{' on the second server' if done else ''}")
     tail = "\n".join(out.splitlines()[-120:])
     if rc == 0 and not sh("git status --porcelain --untracked-files=no", cwd=wt)[1].strip():
         GATED[str(wt)] = sh("git rev-parse HEAD^{tree}", cwd=wt)[1].strip()
@@ -507,15 +535,20 @@ def review(wt: Path, task: dict) -> list[dict]:
 def run_task(task: dict) -> dict:
     slug = task["slug"]
     log(f"TASK {slug}: {task.get('title')}")
-    wt = make_worktree(slug)
-    _, base = sh("git rev-parse HEAD", cwd=wt)
+    adopted = bool(task.pop("adopt", False)) and (WT_BASE / slug).exists()  # started before a restart: its commits are there
+    wt = WT_BASE / slug if adopted else make_worktree(slug)
+    if adopted:
+        sh("git add -A && git commit -qm 'autodev: wip' || true", cwd=wt)
+        log(f"  {slug}: taken up again after the restart")
+    _, base = sh("git merge-base HEAD origin/main" if adopted else "git rev-parse HEAD", cwd=wt)
     base = base.strip()
     result = {"slug": slug, "title": task.get("title"), "change": task.get("change"), "start": now().isoformat()}
     feedback, confirmed, ok, tail = "", [], False, ""
     try:
         for rnd in range(CFG["max_review_rounds"] + 1):
             for g in range(CFG["max_gate_rounds"]):
-                agent("implementer", prompt("implementer", task=task, feedback=feedback or "none"), wt, WRITE_TOOLS, 80, slug)
+                if not (adopted and rnd == 0 and g == 0):
+                    agent("implementer", prompt("implementer", task=task, feedback=feedback or "none"), wt, WRITE_TOOLS, 80, slug)
                 sh("git add -A && git commit -qm 'autodev: wip' || true", cwd=wt)  # never lose work
                 ok, tail = gates(wt)
                 if ok:
@@ -678,6 +711,9 @@ def main() -> None:
     running: dict = {}  # future -> (lane, task)
     fails_in_row = 0
     ex = cf.ThreadPoolExecutor(100)
+    for lane, task in enumerate(jload(STATE / "running.json", [])):  # what a restart interrupted
+        log(f"LANE {lane} <- {task['slug']} [{task.get('kind', 'code')}] (interrupted by a restart)")
+        running[ex.submit(lane_task, {**task, "adopt": True}, lane)] = (lane, task)
     while True:
         try:
             # collect finished lanes
@@ -699,6 +735,7 @@ def main() -> None:
                     write_digest(history)
             b = budget_status()
             jsave(STATE / "budget.json", {**b, "running": len(running)})
+            jsave(STATE / "running.json", [t for _, t in running.values()])
             if not b["ok"]:
                 log(f"budget pause: {b}")
                 time.sleep(900)
@@ -725,7 +762,8 @@ def main() -> None:
                 for task in tasks:
                     lane = min(set(range(100)) - {l for l, _ in running.values()})
                     log(f"LANE {lane} <- {task['slug']} [{kind}] ({len(running) + 1} running; code {want}, analysis {want_a})")
-                    running[ex.submit(lane_task, task, lane)] = (lane, task)
+                    running[ex.submit(lane_task, dict(task), lane)] = (lane, task)
+                jsave(STATE / "running.json", [t for _, t in running.values()])
                 continue  # plan the next lanes right away
             cf.wait(list(running), timeout=120, return_when=cf.FIRST_COMPLETED)
         except Exception as e:  # keep the loop alive, never die silently
