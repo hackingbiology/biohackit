@@ -974,6 +974,7 @@ export const moreZh: MoreStrings = {
   title: "更多",
   intro: "应用的所有部分。",
   sections: [
+    { href: "/start", label: "用你的 AI 开始" },
     {
       href: "/catalog",
       label: "证据目录",

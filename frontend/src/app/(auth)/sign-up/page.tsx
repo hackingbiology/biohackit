@@ -12,7 +12,7 @@ import { useDemoPersonas } from "@/lib/demo";
 import { demoStrings, pickLocale } from "@/lib/i18n";
 
 // Sign-up and sign-in are one flow (m00b): a verified email code or provider
-// login creates the account on first use, then onboarding explains sharing.
+// login creates the account on first use, then onboarding shows how to start with an AI.
 export default function SignUpPage() {
   const router = useRouter();
   const [lang, setLang] = useState<string>("en");

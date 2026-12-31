@@ -974,6 +974,7 @@ export const moreIt: MoreStrings = {
   title: "Altro",
   intro: "Tutte le sezioni dell'app.",
   sections: [
+    { href: "/start", label: "Inizia con la tua AI" },
     {
       href: "/catalog",
       label: "Catalogo delle evidenze",

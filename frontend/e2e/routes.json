@@ -128,6 +128,7 @@
   },
   { "route": "/sign-in", "path": "/sign-in" },
   { "route": "/sign-up", "path": "/sign-up" },
+  { "route": "/start", "path": "/start" },
   {
     "route": "/therapies",
     "path": "/therapies",

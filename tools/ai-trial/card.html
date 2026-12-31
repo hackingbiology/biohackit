@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#25292c,#e9eeed);--soft:light-dark(#59636a,#a5b0b0);--line:light-dark(#d5dcda,#38413f);--teal:light-dark(#0a6f64,#33c7b8);--on:light-dark(#fff,#0c2320);--warn:light-dark(#7d5710,#e9c27c);--bg:light-dark(#fff,#1f2526)}
+*{box-sizing:border-box}body{margin:0;padding:14px;font:16px/1.4 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1{font-size:18px;margin:0 0 8px}ul{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--line);padding:9px 0}
+b{overflow-wrap:anywhere}small{display:block;color:var(--soft);font-size:14px}.w{color:var(--warn)}
+.b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:none;color:inherit}
+.go{background:var(--teal);color:var(--on);border-color:var(--teal)}button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style></head><body><h1 id="t">biohack.it</h1><ul id="l"></ul><p id="s" role="status"></p><div class="b" id="b" hidden><button class="go" id="ok">Confirm</button><button id="no">Discard</button></div>
+<script>
+let n=0,draft=null;const wait=new Map(),$=i=>document.getElementById(i);
+const post=m=>parent.postMessage({jsonrpc:"2.0",...m},"*");
+const ask=(method,params)=>new Promise((ok,no)=>{const id=++n;wait.set(id,[ok,no]);post({id,method,params})});
+const size=()=>post({method:"ui/notifications/size-changed",params:{width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight}});
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+const how={read:"read from the label or report",told:"told by you",unreadable:"not readable"};
+function line(r){const li=el("li","");li.append(el("b",r.product||r.name));
+ if(r.product){const k=r.taken||{};li.append(el("small",[k.amount,k.unit,k.times,k.since&&"since "+k.since].filter(Boolean).join(" ")||"dose not given"));
+  for(const p of r.ingredients||[]){li.append(el("small",[p.name,p.amount,p.unit,p.per].filter(Boolean).join(" ")+" · "+how[p.origin]));for(const w of p.notes||[])li.append(el("small","To check: "+w,"w"))}}
+ else li.append(el("small",[r.value,r.unit,r.range_as_printed&&"range "+r.range_as_printed].filter(Boolean).join(" ")+" · "+how[r.origin]));
+ for(const w of r.notes||[])li.append(el("small","To check: "+w,"w"));return li}
+function show(res){const d=(res.structuredContent||{}).draft;if(!d)return;draft={...d,key:(res._meta||{})["biohackit/key"]||(draft&&draft.key)};
+ $("t").textContent=d.kind==="intakes"?"Draft: what you take":"Draft: blood tests "+(d.body.sample_date||"(date missing)");
+ $("l").replaceChildren(...d.body.rows.map(line));
+ $("s").textContent={open:"Nothing is saved until you confirm.",confirmed:"Confirmed by you.",discarded:"Discarded."}[d.state];
+ $("b").hidden=d.state!=="open"||!draft.key;if(d.state==="open"&&!draft.key)$("s").textContent="Open the page of the trial to confirm.";size()}
+async function act(name){$("ok").disabled=$("no").disabled=true;$("s").textContent="One moment…";
+ try{const r=await ask("tools/call",{name,arguments:{draft_id:draft.id,key:draft.key}});if(r.isError)throw 0;show(r)}
+ catch{$("s").textContent="It did not work here. Open the page of the trial to confirm.";}$("ok").disabled=$("no").disabled=false;size()}
+$("ok").onclick=()=>act("confirm_draft");$("no").onclick=()=>act("discard_draft");
+addEventListener("message",e=>{if(e.source!==parent)return;const m=e.data||{};if(m.id&&wait.has(m.id)&&!m.method){const[ok,no]=wait.get(m.id);wait.delete(m.id);m.error?no(m.error):ok(m.result);return}
+ if(m.method==="ui/notifications/tool-result")show(m.params);else if(m.id&&m.method)post({id:m.id,result:{}})});
+ask("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"biohack.it trial",version:"0.1"},appCapabilities:{}}).then(()=>{post({method:"ui/notifications/initialized"});size()});
+</script></body></html>

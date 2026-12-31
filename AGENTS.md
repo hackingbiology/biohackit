@@ -21,6 +21,14 @@ biohack.it is an AGPL-3.0 platform for structured self-experimentation. These ru
 - **Stack**: Django, SQLite, one process; Next.js static export. No new service, no PostgreSQL-only code, no new dependency without a yes in the issue.
 - **Reuse** maintained open-source code compatible with the AGPL before writing your own, and name it.
 
+## The person's own AI is a front door (core, always)
+Most people come in from a chat (#716, #717). Whoever adds, changes or removes a function that a person can use through an AI updates in the **same pull request**:
+1. the instructions file `skills/biohackit/SKILL.md` and, when it exists, the MCP tool and its card;
+2. the page `/start` and its words in three languages (`frontend/src/lib/start-strings.ts`);
+3. `python3 tools/docs/export_ai_start.py`, which copies facts and instructions to the page. A test fails when they differ.
+
+What each AI allows is in `skills/clients.json`, each fact with its official page and the day it was read. `unknown` is a good answer; a guess is not. Facts older than 45 days are read again: `python3 tools/docs/export_ai_start.py --age`. Every screen is thought for the phone first. If a change does not touch any of this, the pull request says "AI entry: not affected".
+
 ## Code
 - Follow the patterns that are there. Small functions, strict types, no dead code, no "to do later", no broad `except`, no secrets.
 - Decimals are `Decimal` in Python and text in JSON, never floating point.
