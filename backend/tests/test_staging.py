@@ -181,5 +181,9 @@ def test_staging_backend_uses_console_email_backend() -> None:
 # scenario: dev-process::staging-holds-only-demo-data
 def test_compose_passes_demo_password_setting_name() -> None:
     backend = _service(SERVICE)
-    expected = "BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-}}"
+    # Both names still override the public default.
+    expected = (
+        "BIOHACKIT_DEMO_PASSWORD: "
+        "${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-enter-the-demo}}"
+    )
     assert expected in backend

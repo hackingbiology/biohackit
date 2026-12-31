@@ -275,7 +275,7 @@ not sparse, with a null date.
 
 Owner-only (JWT). `GET` returns the plain-language notice (copies already cloned by others are outside the instance's control), what is deleted, and the two choices; `keep_for_research` is marked `available: false` with its reason.
 
-`POST` with `choice` = `delete_everything` and `confirm` = `true` deletes the user, profile, lab reports, results, measurements and the retained original files in one transaction (files are removed once it commits). Without `confirm` true, or with an unknown choice: 400, nothing deleted. `keep_for_research`: 409 "de-identification not implemented yet", nothing deleted. Unauthenticated: 401. Defaults: Q85.
+`POST` with `choice` = `delete_everything` and `confirm` = `true` deletes the user, profile, lab reports, results, measurements and the retained original files in one transaction (files are removed once it commits). Without `confirm` true, or with an unknown choice: 400, nothing deleted. `keep_for_research`: 409 "de-identification not implemented yet", nothing deleted. In demo mode a demo account cannot be erased, because all visitors share it: 403, nothing deleted. Unauthenticated: 401. Defaults: Q85.
 
 ## `POST /api/labs/imports/getbased/preview/` (get-based archive preview)
 

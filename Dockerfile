@@ -40,6 +40,10 @@ RUN uv sync --frozen --no-dev
 
 COPY backend ./
 COPY --from=frontend /app/frontend/out /app/frontend
+# What `manage.py load_demo` reads (x05 b3b): the invented personas and their check,
+# at the places backend/demo/load.py looks for them. Nothing else of data/ or tools/.
+COPY data/demo/personas.json /app/data/demo/
+COPY tools/demo/check_dataset.py /app/tools/demo/
 
 ENV PATH="/app/backend/.venv/bin:$PATH"
 ENV PYTHONUNBUFFERED=1

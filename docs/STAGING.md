@@ -3,7 +3,31 @@
 Public test instance of biohack.it at <http://51.158.36.151:18800>.
 
 **Policy:** demo data only, `X-Robots-Tag: noindex` on every response, no
-password wall. Never put real health data here.
+password wall. Never put real health data here: every visitor can enter as the
+same three invented people and read what others wrote there.
+
+## Enter as an invented person
+
+1. Open <http://51.158.36.151:18800/demo>.
+2. Choose one of the three people. The form fills itself.
+3. Sign in, then open the lab reports.
+
+The people and their lab results are invented (`docs/DEMO-DATA.md`). Their
+password is public on purpose: `/api/demo/personas` shows it to everybody
+(Q3297). Sign-up is closed, because staging runs with `BIOHACKIT_DEMO_MODE=true`.
+
+Every start of the container runs `load_demo`, which puts back the lab reports,
+protocols, products, intakes, password and username of the three people. It also
+prepares the intakes to mark for that day and the next 14 days; after that the
+container must start again to have new ones (Q2875). Until the next start, a
+change made by one visitor is what everybody sees: for example, a deleted lab
+report stays missing. A visitor cannot erase one of the three people, or change
+their username, password, e-mail or sign-in methods: in demo mode the server refuses
+it with `403`, so the password shown on `/demo` keeps working for everybody (Q3299).
+A person who is missing for another reason, for
+example because an operator deleted the account, stays missing for everybody until
+the next start creates it again. Other things a visitor added, such as a nutrition
+plan or an exercise session, stay.
 
 ## Run
 
@@ -11,20 +35,37 @@ Staging is one container with one volume (x04 e2). From a clone of the repositor
 
 ```bash
 export SECRET_KEY='<long random string>'        # required, no default
-export DEMO_USERNAME='demo@example.com'         # optional; the demo account's e-mail
-export BIOHACKIT_DEMO_PASSWORD='<password>'               # optional; set on the account, not used by the UI
+export DEMO_USERNAME='demo@example.com'         # optional; one more, empty demo account
+export BIOHACKIT_DEMO_PASSWORD='<password>'     # optional; shown to every visitor on /demo
 docker compose -p biohackit-staging -f docker-compose.staging.yml up -d --build
 ```
 
 `SECRET_KEY` is the only value you must give; a `.env` file next to the compose
 file that holds only `SECRET_KEY` is enough. Every other variable has a default.
 
-If `DEMO_USERNAME` or `BIOHACKIT_DEMO_PASSWORD` is unset, `seed_demo` skips and creates
-nothing. The seed creates only that one account; no measurements, ranges or
-doses (see `docs/QUESTIONS.md`).
+`load_demo` creates the three invented people. `seed_demo` adds one more demo
+account, without data, only when `DEMO_USERNAME` is set. If that account exists
+already, `seed_demo` keeps its old password, so it may differ from the one that
+`/demo` shows.
 
-## Signing in
+### Before the first deploy with demo mode
 
+Demo mode refuses to start when the database holds a user who is not a demo user.
+Sign-up was open on staging until now, so there may be some. The deploy timer runs
+by itself, so count them before the change is merged, while the old container runs:
+
+```bash
+docker compose -p biohackit-staging -f docker-compose.staging.yml exec -e BIOHACKIT_DEMO_MODE=false frontend \
+  python manage.py shell -c "from accounts.models import User; print(User.objects.filter(is_demo=False).count())"
+```
+
+`0` means that the change can be merged. With any other number the container would not
+start: a person decides what to do with those users (Q3298). Nothing in the
+repository deletes users or the volume.
+
+## Signing in with an e-mail
+
+The people of `/demo` do not need this. It is for the account of `DEMO_USERNAME`.
 The sign-in form is passwordless: it asks for an e-mail and sends a code. On
 staging the e-mail backend is the console, so the code is printed in the
 container log. Read it with:
@@ -33,25 +74,29 @@ container log. Read it with:
 docker compose -p biohackit-staging -f docker-compose.staging.yml logs frontend
 ```
 
-and enter it for the demo e-mail. `BIOHACKIT_DEMO_PASSWORD` is stored on the account but
-no page of the user interface accepts it, and the pages that Django renders
-itself are not routed on staging (see "What is reachable" below). Whether the
-sign-in API under `/_allauth` accepts a password was not checked (Q1552).
+and enter it for the demo e-mail. The page `/demo` is the only page that accepts
+`BIOHACKIT_DEMO_PASSWORD`: the pages that Django renders itself are not routed on
+staging (see "What is reachable" below). Whether the sign-in API under `/_allauth`
+accepts a password on staging was not checked (Q1552).
 
 ## What runs
 
 - One service, built by the `Dockerfile` at the repository root (build context:
-  the repository root, limited to `backend/` and `frontend/` by `.dockerignore`):
+  the repository root, limited by `.dockerignore` to `backend/`, `frontend/`,
+  `data/demo/personas.json` and `tools/demo/check_dataset.py`):
   1. a Node stage builds the user interface as static files
      (`BIOHACKIT_STATIC_EXPORT=1`, and `NEXT_PUBLIC_API_URL` empty so the
      browser calls the API on the same address as the pages);
   2. a Python stage installs the backend (`uv sync --frozen --no-dev`), copies
      those files and collects the admin styles.
-- On start the container runs `manage.py migrate`, `manage.py seed_demo`, then
+- On start the container runs `manage.py migrate`, `manage.py seed_demo`,
+  `manage.py load_demo --personas ../data/demo/personas.json`, then
   `python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser`: one
   process serves the pages, `/api` and `/_allauth` on the same address and runs
   the background jobs. `DEBUG=false`, `NOINDEX=true`,
-  `BIOHACKIT_HIDE_SERVER_PAGES=true`.
+  `BIOHACKIT_HIDE_SERVER_PAGES=true`, `BIOHACKIT_DEMO_MODE=true`.
+- If `migrate` or `seed_demo` fails, the container stops. If `load_demo` fails,
+  its error is in the container log and the site starts with the data it had.
 - The database is the SQLite file `/data/biohackit.sqlite3`; uploads go to
   `/data/private_media`. `/data` is the one named volume, `data-staging`. A backup
   is a copy of that folder taken while the container is stopped.
@@ -98,9 +143,11 @@ backend/.venv/bin/python tools/staging/smoke.py
 
 runs the same steps on your machine without a container: it copies `frontend/`
 to a temporary folder, installs it from the frozen lockfile, builds the static
-files, then runs `migrate`, `seed_demo` and `biohackit serve` on an empty
-temporary data folder and requests `/` and `/api/public/protocols/` (200) and
-`/admin/` and `/accounts/login/` (404). It never uses the database named in your
+files, then runs `migrate`, `seed_demo`, `load_demo` and `biohackit serve` on an
+empty temporary data folder and requests `/`, `/demo` and `/api/public/protocols/`
+(200) and `/admin/` and `/accounts/login/` (404). Then it enters as each of the
+three people and expects at least one lab report. A failed `load_demo` stops the
+smoke, unlike the container. It never uses the database named in your
 `backend/.env`: it sets `DATABASE_URL` to empty, with every setting of the
 compose file, and stops before `serve` when `biohackit.sqlite3` is not in the
 temporary folder after `migrate`. It also

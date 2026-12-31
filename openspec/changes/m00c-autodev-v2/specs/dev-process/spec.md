@@ -63,7 +63,23 @@ The process SHALL provide a public, password-less staging stack on port 18800 th
 
 #### Scenario: Staging holds only demo data
 - **WHEN** the staging seed runs, once or repeatedly
-- **THEN** it creates at most one demo account from DEMO_USERNAME and BIOHACKIT_DEMO_PASSWORD (DEMO_PASSWORD is still accepted in the compose file) and no measurements, ranges, doses or other health values
+- **THEN** `seed_demo` creates at most one demo account from DEMO_USERNAME and BIOHACKIT_DEMO_PASSWORD (DEMO_PASSWORD is still accepted in the compose file) and no health value, `load_demo` adds only the invented personas of `data/demo/personas.json`, marked synthetic (x05), and no account or datum of a real person is created
+
+#### Scenario: Staging opens on the demo personas
+- **WHEN** staging starts with a `.env` that holds only SECRET_KEY, for the first time or again
+- **THEN** demo mode is on, the image holds `data/demo/personas.json` and its check and no other file of `data/` or `tools/`, `/demo` lists the three personas, a visitor can enter as each of them and read at least one lab report, and a second start leaves the same number of users, reports and results
+
+#### Scenario: A visitor cannot erase a shared persona
+- **WHEN** a visitor who entered as a persona asks to erase the account while demo mode is on
+- **THEN** the server refuses with 403, nothing is deleted and `/demo` still lists the persona for everybody
+
+#### Scenario: A visitor cannot change how a shared persona signs in
+- **WHEN** a visitor who entered as a persona asks to change its username, password, e-mail, phone, linked providers or authenticators while demo mode is on, or comes back from a provider to link it
+- **THEN** the server refuses the request with 403, a return from a provider links nothing, nothing is changed, and everybody can still enter with the username and password that `/demo` lists
+
+#### Scenario: Failed demo load does not stop staging
+- **WHEN** `load_demo` fails while staging starts
+- **THEN** its error is printed, the rows that were there are unchanged and the site is served, while a failed `migrate` or `seed_demo` still stops the start
 
 #### Scenario: Staging single port
 - **WHEN** the staging stack is up

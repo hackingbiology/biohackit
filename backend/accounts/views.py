@@ -113,6 +113,11 @@ class UsernameView(APIView):
         )
 
     def patch(self, request):
+        if settings.BIOHACKIT_DEMO_MODE and request.user.is_demo:
+            return Response(
+                {"detail": "The demo accounts are shared and cannot be changed."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         value = request.data.get("username")
         value = value.strip() if isinstance(value, str) else ""
         problem = username_problem(value, user=request.user)
@@ -186,6 +191,11 @@ class EraseAccountView(APIView):
         )
 
     def post(self, request):
+        if settings.BIOHACKIT_DEMO_MODE and request.user.is_demo:
+            return Response(
+                {"detail": "The demo accounts are shared and cannot be deleted."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         choice = request.data.get("choice")
         if choice not in ERASE_CHOICES:
             return Response(

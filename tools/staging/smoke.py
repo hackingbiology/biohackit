@@ -7,9 +7,11 @@
 It runs, on this machine, the steps of the root Dockerfile and of
 docker-compose.staging.yml: copy frontend/ without installed or built files to a
 temporary folder, install it from the frozen lockfile and build the static export
-(BIOHACKIT_STATIC_EXPORT=1), then `migrate`, `seed_demo` and `biohackit serve` on an
-empty temporary data directory, and request one page, one API route and the
-server-rendered pages that staging does not route (/admin/, /accounts/login/).
+(BIOHACKIT_STATIC_EXPORT=1), then `migrate`, `seed_demo`, `load_demo` and
+`biohackit serve` on an empty temporary data directory, and request two pages, one API
+route and the server-rendered pages that staging does not route (/admin/,
+/accounts/login/). Then it enters as each demo persona and reads their lab reports.
+Unlike the container, the smoke stops when `load_demo` fails.
 Nothing is installed or built inside the repository, and the steps never use the
 database of backend/.env: DATABASE_URL is set to empty and the smoke stops when the
 SQLite file is not in the temporary data directory after `migrate`.
@@ -18,14 +20,16 @@ It does not build or start a container: the image itself stays unchecked.
 
 Usage: backend/.venv/bin/python tools/staging/smoke.py
 
-Standard library only. Exit codes: 0 when the page and the API route returned 200,
-the unrouted pages returned 404 and no exported file names http://localhost:8000
-(the API fallback origin), 1 otherwise.
+Standard library only. Exit codes: 0 when the pages and the API route returned 200,
+the unrouted pages returned 404, each of the three personas has a lab report and no
+exported file names http://localhost:8000 (the API fallback origin), 1 otherwise.
 """
 
 from __future__ import annotations
 
+import http.cookiejar
 import importlib.util
+import json
 import os
 import shutil
 import signal
@@ -37,6 +41,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
@@ -57,12 +62,21 @@ API_ROUTE = "/api/public/protocols/"
 # (BIOHACKIT_HIDE_SERVER_PAGES in the compose file).
 EXPECTED_STATUS = {
     PAGE: 200,
+    "/demo": 200,
     API_ROUTE: 200,
     "/admin/": 404,
     "/admin/login/": 404,
     "/accounts/login/": 404,
     "/accounts/signup/": 404,
 }
+# The personas of data/demo/personas.json (a test keeps the two equal).
+PERSONAS = ["self-tracker", "clinician-guided-protocol", "n-of-1-researcher"]
+# The `manage.py` steps of the compose command (a test keeps the two equal).
+START_STEPS = (
+    ["migrate", "--noinput"],
+    ["seed_demo"],
+    ["load_demo", "--personas", "../data/demo/personas.json"],
+)
 # The file of backend/biohackit/dboptions.py (a test keeps the two equal).
 SQLITE_FILE_NAME = "biohackit.sqlite3"
 # The `environment:` of docker-compose.staging.yml with its defaults (a test keeps
@@ -77,8 +91,9 @@ COMPOSE_ENV = {
     "CSRF_TRUSTED_ORIGINS": "http://127.0.0.1",
     "CORS_ALLOWED_ORIGINS": "http://127.0.0.1",
     "FRONTEND_URL": "http://127.0.0.1",
+    "BIOHACKIT_DEMO_MODE": "true",
     "DEMO_USERNAME": "",
-    "BIOHACKIT_DEMO_PASSWORD": "",
+    "BIOHACKIT_DEMO_PASSWORD": "enter-the-demo",
     "DRF_NUM_PROXIES": "0",
 }
 START_TIMEOUT_SECONDS = 300
@@ -134,7 +149,6 @@ def container_environment(data_dir: Path, export: Path) -> dict[str, str]:
         **os.environ,
         **COMPOSE_ENV,
         "DATABASE_URL": "",
-        "BIOHACKIT_DEMO_MODE": "false",
         "BIOHACKIT_FRONTEND_DIR": str(export),
         "BIOHACKIT_DATA_DIR": str(data_dir),
         "PRIVATE_MEDIA_ROOT": str(data_dir / "private_media"),
@@ -142,9 +156,9 @@ def container_environment(data_dir: Path, export: Path) -> dict[str, str]:
     }
 
 
-def migrate_and_seed(data_dir: Path, env: dict[str, str]) -> bool:
-    """`migrate` then `seed_demo`; False when the database file is not in `data_dir`."""
-    for step in (["migrate", "--noinput"], ["seed_demo"]):
+def prepare_database(data_dir: Path, env: dict[str, str]) -> bool:
+    """Run START_STEPS; False when the database file is not in `data_dir`."""
+    for step in START_STEPS:
         subprocess.run(
             [sys.executable, "manage.py", *step], cwd=BACKEND, env=env, check=True
         )
@@ -191,6 +205,38 @@ def fetch(url: str) -> int:
             time.sleep(0.5)
 
 
+def read_json(
+    opener: urllib.request.OpenerDirector, url: str, body: dict[str, str] | None = None
+) -> Any:
+    """JSON answer to GET `url`, or to POST when there is a body."""
+    data = None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(
+        url, data=data, headers={"Content-Type": "application/json"}
+    )
+    with opener.open(request, timeout=30) as response:
+        return json.load(response)
+
+
+def reports_by_persona(origin: str) -> dict[str, int]:
+    """Enter as every persona the demo page lists; how many lab reports each one has."""
+    found: dict[str, int] = {}
+    for persona in read_json(
+        urllib.request.build_opener(), f"{origin}/api/demo/personas"
+    ):
+        cookies = urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+        visitor = urllib.request.build_opener(cookies)
+        name = persona["username"]
+        login = {"username": name, "password": persona["password"]}
+        read_json(visitor, f"{origin}/api/demo/login", login)
+        found[name] = read_json(visitor, f"{origin}/api/labs/reports/")["count"]
+    print(f"lab reports read as each persona: {found}")
+    return found
+
+
+def personas_have_reports(found: dict[str, int]) -> bool:
+    return sorted(found) == sorted(PERSONAS) and all(found.values())
+
+
 def stop(server: subprocess.Popen[bytes]) -> int:
     """Send SIGINT (the STOPSIGNAL of the image) until the server exits.
 
@@ -210,18 +256,18 @@ def stop(server: subprocess.Popen[bytes]) -> int:
 
 def smoke(data_dir: Path, export: Path) -> bool:
     env = container_environment(data_dir, export)
-    if not migrate_and_seed(data_dir, env):
+    if not prepare_database(data_dir, env):
         return False
     port = free_port()
+    origin = f"http://127.0.0.1:{port}"
     server = subprocess.Popen(serve_command(port), cwd=BACKEND, env=env)
     try:
-        statuses = {
-            path: fetch(f"http://127.0.0.1:{port}{path}") for path in EXPECTED_STATUS
-        }
+        statuses = {path: fetch(f"{origin}{path}") for path in EXPECTED_STATUS}
+        reports = reports_by_persona(origin)
     finally:
         print(f"serve exit code after SIGINT: {stop(server)}")
     print("data directory:", sorted(p.name for p in data_dir.iterdir()))
-    return statuses == EXPECTED_STATUS
+    return statuses == EXPECTED_STATUS and personas_have_reports(reports)
 
 
 def main() -> int:

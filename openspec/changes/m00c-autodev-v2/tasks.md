@@ -36,3 +36,4 @@
     - [x] C: user guide (`docs/user-guide.md` -> `/docs/user-guide`)
     - [x] D: API reference (`docs/api-*.md` -> `/docs/api`), checked against the URL resolver; machine-readable OpenAPI via drf-spectacular waits on Q104
     - [x] E: changelog
+- [x] x05 b3b part 1: staging starts in demo mode and loads the three invented personas (`docker-compose.staging.yml`, `Dockerfile`, `.dockerignore`, `tools/staging/smoke.py`, `docs/STAGING.md`; Q3297-Q3299). In demo mode the erasure and username routes refuse a demo account with 403 (`backend/accounts/views.py`, contract m00), and so does every allauth route that changes password, e-mail or sign-in methods, or links a third-party login (`backend/accounts/middleware.py`, `backend/accounts/adapters.py`). The image build is unchecked until the deploy. The same command also loads the protocols, products and intakes of x05 b3c2a. AI entry: not affected

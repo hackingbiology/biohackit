@@ -255,6 +255,14 @@ def test_erase_follows_the_contract():
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
+def test_refused_erasure_of_a_demo_account_follows_the_contract(settings):
+    settings.BIOHACKIT_DEMO_MODE = True
+    user = make_user(is_demo=True)
+    matches("POST", ERASE, post(signed_in(user), ERASE, DELETE), 403)
+    assert User.objects.filter(pk=user.pk).exists()
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
 def test_session_write_without_csrf_token_follows_the_contract():
     user = make_user()
     client = session_client(user)
@@ -298,6 +306,16 @@ def test_refused_username_follows_the_contract(value, code):
     client = signed_in(make_user())
     refused = client.patch(USERNAME, {"username": value}, format="json")
     assert matches("PATCH", USERNAME, refused, 400)["code"] == code
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_refused_username_of_a_demo_account_follows_the_contract(settings):
+    settings.BIOHACKIT_DEMO_MODE = True
+    user = make_user(username="persona1", is_demo=True)
+    refused = signed_in(user).patch(USERNAME, {"username": "other1"}, format="json")
+    matches("PATCH", USERNAME, refused, 403)
+    user.refresh_from_db()
+    assert user.username == "persona1"
 
 
 # --- GET /api/demo/personas and POST /api/demo/login --------------------------------

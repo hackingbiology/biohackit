@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import json
 import os
 import re
 import shlex
@@ -25,11 +26,14 @@ from types import ModuleType
 import allauth.urls
 import environ
 import pytest
+from django.conf import LazySettings
+from django.core.management import CommandError, call_command
 from django.test import Client, override_settings
 from django.urls import clear_url_caches, resolve
 
 import biohackit.urls
 from biohackit import cli, dboptions
+from core.models import LabResult
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPOSE = ROOT / "docker-compose.staging.yml"
@@ -39,6 +43,8 @@ DATA_DIR = "/data"
 HOST_PORT = 18800
 ANY_ADDRESS = "0.0.0.0"
 SERVE_MODULE = "biohackit.cli"
+# The only files of data/ and tools/ in the image.
+DEMO_FILES = ("data/demo/personas.json", "tools/demo/check_dataset.py")
 
 _spec = importlib.util.spec_from_file_location(
     "staging_smoke", ROOT / "tools/staging/smoke.py"
@@ -101,11 +107,16 @@ def _compose_environment() -> dict[str, str]:
     return found
 
 
-def _compose_command() -> list[str]:
-    """The shell steps of the service `command:`, in order."""
+def _compose_script() -> str:
+    """What the service `command:` gives to `sh -c`."""
     match = re.search(r'sh -c "(.*?)"', _compose_code(), re.S)
     assert match, "the service command must be one `sh -c` line"
-    return [" ".join(step.split()) for step in match.group(1).split("&&")]
+    return match.group(1)
+
+
+def _compose_command() -> list[str]:
+    """The shell steps of the service `command:`, in order."""
+    return [" ".join(step.split()) for step in _compose_script().split("&&")]
 
 
 def _instructions() -> list[Instruction]:
@@ -234,19 +245,16 @@ def test_only_secret_key_has_no_default() -> None:
 # scenario: self-contained-runtime::container-start-needs-only-secret-key
 def test_compose_start_migrates_seeds_then_serves() -> None:
     steps = _compose_command()
-    assert steps[:-1] == [
-        "python manage.py migrate --noinput",
-        "python manage.py seed_demo",
-    ]
+    assert len(steps) == 4
+    assert steps[2].startswith("{ python manage.py load_demo ")
+    # The smoke runs the same `manage.py` steps, in the same order.
+    commands = re.findall(r"python manage\.py ([^&|]+)", _compose_script())
+    assert [c.split() for c in commands] == list(smoke.START_STEPS)
     assert steps[-1].startswith(f"exec python -m {SERVE_MODULE} serve ")
     args = cli.build_parser().parse_args(_serve_arguments(steps[-1]))
     assert args.host == ANY_ADDRESS
     assert args.no_browser
     assert not args.no_jobs
-    # Demo mode and the demo dataset are a later task (x05 b3b).
-    code = _compose_code()
-    assert "BIOHACKIT_DEMO_MODE" not in code
-    assert "load_demo" not in code
 
 
 # scenario: self-contained-runtime::container-start-needs-only-secret-key
@@ -357,7 +365,7 @@ def test_every_copied_path_is_in_the_repository_and_in_the_build_context() -> No
         words = arguments.split()
         if keyword == "COPY" and not words[0].startswith("--from="):
             sources += words[:-1]
-    assert {"backend", "frontend", "backend/uv.lock"} <= set(sources)
+    assert {"backend", "frontend", "backend/uv.lock", *DEMO_FILES} <= set(sources)
     for source in sources:
         assert (ROOT / source).exists(), f"{source} is missing"
         assert _tracked(source), f"{source} is not in git"
@@ -370,6 +378,11 @@ def test_build_context_leaves_out_local_settings_and_installed_files() -> None:
         ".env",
         ".git/config",
         "docs/STAGING.md",
+        "data/vendor/demo/personas.json",
+        "data/demo/other.json",
+        "data/landscape",
+        "tools/demo/stubs.py",
+        "tools/staging/smoke.py",
         "backend/.env",
         "backend/.venv/bin/python",
         "backend/private_media/original.pdf",
@@ -383,6 +396,7 @@ def test_build_context_leaves_out_local_settings_and_installed_files() -> None:
         "backend/manage.py",
         "backend/biohackit/cli.py",
         "backend/uv.lock",
+        *DEMO_FILES,
         "frontend/package.json",
         "frontend/pnpm-lock.yaml",
         "frontend/src/app/layout.tsx",
@@ -523,8 +537,147 @@ def test_smoke_stops_when_the_database_file_is_not_in_the_data_folder(
         ran.append(command[2])
 
     monkeypatch.setattr(smoke.subprocess, "run", record)
-    assert not smoke.migrate_and_seed(tmp_path, {})
+    assert not smoke.prepare_database(tmp_path, {})
     assert ran == ["migrate"]
     (tmp_path / smoke.SQLITE_FILE_NAME).write_bytes(b"")
-    assert smoke.migrate_and_seed(tmp_path, {})
-    assert ran == ["migrate", "migrate", "seed_demo"]
+    assert smoke.prepare_database(tmp_path, {})
+    assert ran == ["migrate", "migrate", "seed_demo", "load_demo"]
+
+
+# scenario: dev-process::staging-opens-on-the-demo-personas
+def test_image_holds_the_demo_files_where_load_demo_looks() -> None:
+    final = _stages()[-1]
+    # /app/backend is BASE_DIR, so load.py and the start command look under /app.
+    assert ("WORKDIR", "/app/backend") in final
+    copies = [a.split() for keyword, a in final if keyword == "COPY"]
+    outside = [c for c in copies if c[0].startswith(("data", "tools"))]
+    assert outside == [[path, f"/app/{Path(path).parent}/"] for path in DEMO_FILES]
+
+
+# scenario: dev-process::staging-opens-on-the-demo-personas
+def test_compose_turns_demo_mode_on_with_the_settings_of_the_smoke() -> None:
+    environment = _compose_environment()
+    assert environment["BIOHACKIT_DEMO_MODE"] == "true"
+    assert smoke.COMPOSE_ENV["BIOHACKIT_DEMO_MODE"] == "true"
+    # The innermost default of `${A:-${B:-value}}`: .env may hold only SECRET_KEY.
+    default = environment["BIOHACKIT_DEMO_PASSWORD"].rsplit(":-", 1)[1].rstrip("}")
+    assert default
+    assert smoke.COMPOSE_ENV["BIOHACKIT_DEMO_PASSWORD"] == default
+    dataset = json.loads((ROOT / DEMO_FILES[0]).read_text(encoding="utf-8"))
+    assert [p["id"] for p in dataset["personas"]] == smoke.PERSONAS
+
+
+COUNTS = """
+import json
+import django
+django.setup()
+from accounts.models import User
+from core.models import LabReport, LabResult
+print(json.dumps([User.objects.filter(is_demo=True).count(),
+                  User.objects.filter(is_demo=False).count(),
+                  LabReport.objects.count(), LabResult.objects.count()]))
+"""
+
+
+# scenario: dev-process::staging-opens-on-the-demo-personas
+# scenario: dev-process::staging-holds-only-demo-data
+def test_two_starts_on_an_empty_folder_give_the_same_personas(tmp_path: Path) -> None:
+    env = smoke.container_environment(tmp_path, tmp_path / "out")
+    env["DJANGO_SETTINGS_MODULE"] = "biohackit.settings"
+    counts: list[list[int]] = []
+    for _ in range(2):
+        assert smoke.prepare_database(tmp_path, env)
+        done = subprocess.run(
+            [sys.executable, "-c", COUNTS],
+            cwd=ROOT / "backend",
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        counts.append(json.loads(done.stdout))
+    demo_users, other_users, reports, results = counts[0]
+    assert (demo_users, other_users) == (len(smoke.PERSONAS), 0)
+    assert reports > 0 and results > 0
+    assert counts[1] == counts[0]
+
+
+# Stands for `python` in the start command: it writes down what it was asked to run
+# and fails when that contains $FAILING.
+FAKE_PYTHON = """#!/bin/sh
+echo "$*" >> "$CALLS"
+case "$*" in *"$FAILING"*) echo "boom: $FAILING" >&2; exit 1;; esac
+"""
+
+
+def _start(folder: Path, failing: str) -> tuple[list[str], int, str]:
+    """Run the start command of the compose file: its steps, exit code and errors."""
+    python = folder / "python"
+    python.write_text(FAKE_PYTHON, encoding="utf-8")
+    python.chmod(0o755)
+    calls = folder / "calls"
+    done = subprocess.run(
+        ["sh", "-c", _compose_script()],
+        env={
+            "PATH": f"{folder}:{os.environ['PATH']}",
+            "CALLS": str(calls),
+            "FAILING": failing,
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    prefixes = ("manage.py", "-m", SERVE_MODULE)
+    lines = calls.read_text(encoding="utf-8").splitlines()
+    steps = [next(w for w in x.split() if w not in prefixes) for x in lines]
+    return steps, done.returncode, done.stderr
+
+
+# scenario: dev-process::failed-demo-load-does-not-stop-staging
+def test_failed_demo_load_still_reaches_serve(tmp_path: Path) -> None:
+    steps, code, errors = _start(tmp_path, "load_demo")
+    assert steps == ["migrate", "seed_demo", "load_demo", "serve"]
+    assert code == 0
+    assert "boom: load_demo" in errors
+    assert "serving the data already in the database" in errors
+
+
+# scenario: dev-process::failed-demo-load-does-not-stop-staging
+@pytest.mark.parametrize(
+    ("failing", "reached"),
+    [("migrate", ["migrate"]), ("seed_demo", ["migrate", "seed_demo"])],
+)
+def test_failed_migrate_or_seed_stops_the_start(
+    tmp_path: Path, failing: str, reached: list[str]
+) -> None:
+    steps, code, _ = _start(tmp_path, failing)
+    assert steps == reached
+    assert code != 0
+
+
+# scenario: dev-process::failed-demo-load-does-not-stop-staging
+@pytest.mark.django_db
+def test_failed_demo_load_keeps_the_rows_it_had(
+    tmp_path: Path, settings: LazySettings
+) -> None:
+    settings.BIOHACKIT_DEMO_PASSWORD = "demo-pass"
+    call_command("load_demo", personas=str(ROOT / DEMO_FILES[0]))
+    before = list(LabResult.objects.order_by("pk").values_list("pk", "reported_value"))
+    assert before
+    dataset = json.loads((ROOT / DEMO_FILES[0]).read_text(encoding="utf-8"))
+    # Found only while the last persona is loaded, after the other two.
+    dataset["personas"][-1]["labs"][-1]["points"][-1]["value"] = "not-a-number"
+    broken = tmp_path / "personas.json"
+    broken.write_text(json.dumps(dataset), encoding="utf-8")
+    with pytest.raises(CommandError, match="is not a decimal"):
+        call_command("load_demo", personas=str(broken))
+    after = list(LabResult.objects.order_by("pk").values_list("pk", "reported_value"))
+    assert after == before
+
+
+# scenario: dev-process::staging-opens-on-the-demo-personas
+def test_smoke_needs_a_report_for_every_persona() -> None:
+    complete = dict.fromkeys(smoke.PERSONAS, 1)
+    assert smoke.personas_have_reports(complete)
+    assert not smoke.personas_have_reports({**complete, smoke.PERSONAS[0]: 0})
+    assert not smoke.personas_have_reports({smoke.PERSONAS[0]: 1})

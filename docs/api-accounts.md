@@ -35,7 +35,7 @@ Authenticated (JWT, or the browser session cookie). Returns `username` (null unt
 
 ## `PATCH /api/me/username`
 
-Authenticated. Send `username`; the answer is `200` with the saved `username`. Rules (`backend/accounts/usernames.py`): 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case (keeping your own name, in any case, is allowed). A refusal is `400` with `code` (`empty`, `email`, `length`, `characters` or `taken`) and a plain-English `detail`; the web app shows the translated text for the code. Social sign-in pre-fills the username from the provider handle, and this endpoint is how the user overrides it. Public profiles show the username, never the e-mail address.
+Authenticated. Send `username`; the answer is `200` with the saved `username`. Rules (`backend/accounts/usernames.py`): 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case (keeping your own name, in any case, is allowed). A refusal is `400` with `code` (`empty`, `email`, `length`, `characters` or `taken`) and a plain-English `detail`; the web app shows the translated text for the code. Social sign-in pre-fills the username from the provider handle, and this endpoint is how the user overrides it. Public profiles show the username, never the e-mail address. In demo mode a demo account cannot change its username, because all visitors share it: `403`, nothing changed.
 
 ## `GET /api/services/`
 
@@ -43,7 +43,7 @@ Authenticated (JWT, or the browser session cookie). Read-only status of the opti
 
 ## `GET /api/demo/personas`
 
-Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Returns the demo users (`is_demo`) as a list of `display_name`, `username` (the demo sign-in identifier) and `password` (the `BIOHACKIT_DEMO_PASSWORD` setting). There is no `email` field. In demo mode `POST /api/auth/register/` answers `403`, and the allauth account, social and headless sign-up paths are refused.
+Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Returns the demo users (`is_demo`) as a list of `display_name`, `username` (the demo sign-in identifier) and `password` (the `BIOHACKIT_DEMO_PASSWORD` setting). There is no `email` field. In demo mode `POST /api/auth/register/` answers `403`, and the allauth account, social and headless sign-up paths are refused. Every write under `/_allauth/<client>/v1/account/` (password, e-mail, phone, linked providers, authenticators) and on the matching HTML pages under `/accounts/` also answers `403` (`backend/accounts/middleware.py`), so the listed password keeps working. The same holds for a request to link a third-party login (`process=connect`) on `/_allauth/<client>/v1/auth/provider/redirect`, `/_allauth/<client>/v1/auth/provider/token` and `/accounts/<provider>/login/`; the return from the provider links nothing either, also when its e-mail address is that of a demo user (`backend/accounts/adapters.py`).
 
 ## `POST /api/demo/login`
 

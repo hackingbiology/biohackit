@@ -39,7 +39,8 @@ Notes on the M00 contract:
   are written in the `description` of the schema and are not tested (Q1599).
 - Statuses listed: the ones the tests receive. `403` on `POST /api/auth/me/erase/` and
   `PATCH /api/me/username` is the refusal of a browser-session request without a CSRF
-  token. `405` (method not allowed) and `415` (a content type the API does not read)
+  token; in demo mode it is also the refusal to delete or rename a shared demo
+  account. `405` (method not allowed) and `415` (a content type the API does not read)
   are not listed (Q1600, Q1602).
 - A `400` has two shapes on register, token and token refresh: messages per field, or
   one `detail` message when the body is not parseable JSON. It is written as `oneOf`.

@@ -113,7 +113,7 @@
     },
     "/api/auth/me/erase/": {
       "get": {
-        "summary": "What erasing the account deletes, and the choices (backend/accounts/views.py:174).",
+        "summary": "What erasing the account deletes, and the choices (backend/accounts/views.py:179).",
         "responses": {
           "200": {
             "description": "The notice, the list of what is deleted and the choices.",
@@ -127,7 +127,7 @@
         }
       },
       "post": {
-        "summary": "Erase the signed-in account (backend/accounts/views.py:188).",
+        "summary": "Erase the signed-in account (backend/accounts/views.py:193).",
         "requestBody": {
           "required": true,
           "content": {
@@ -154,7 +154,14 @@
             }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" },
+          "403": {
+            "description": "Demo mode is on and the account is a shared demo account (backend/accounts/views.py:194), or a browser-session request carries no valid CSRF token. Nothing is deleted.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
           "409": {
             "description": "The choice exists but is not available yet; nothing is deleted.",
             "content": {
@@ -214,7 +221,14 @@
             }
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" }
+          "403": {
+            "description": "Demo mode is on and the account is a shared demo account (backend/accounts/views.py:116), or a browser-session request carries no valid CSRF token. Nothing is changed.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
         }
       }
     },
@@ -271,7 +285,7 @@
     },
     "/api/profiles/{display_name}/": {
       "get": {
-        "summary": "A public profile by its slug, readable without signing in (backend/accounts/views.py:138).",
+        "summary": "A public profile by its slug, readable without signing in (backend/accounts/views.py:143).",
         "parameters": [
           {
             "name": "display_name",
@@ -507,7 +521,7 @@
       "EraseNotice": {
         "type": "object",
         "x-mapping": "none",
-        "description": "EraseAccountView.get (backend/accounts/views.py:174).",
+        "description": "EraseAccountView.get (backend/accounts/views.py:179).",
         "required": ["notice", "deletes", "choices"],
         "properties": {
           "notice": { "type": "string" },
@@ -525,7 +539,7 @@
       "EraseChoice": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One entry of ERASE_CHOICES (backend/accounts/views.py:145). `reason` and `consent` are present only on a choice that is not available.",
+        "description": "One entry of ERASE_CHOICES (backend/accounts/views.py:150). `reason` and `consent` are present only on a choice that is not available.",
         "required": ["available", "label", "description"],
         "properties": {
           "available": { "type": "boolean" },
@@ -538,7 +552,7 @@
       "EraseRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Both are needed to delete: a known choice and `confirm` exactly true (backend/accounts/views.py:189).",
+        "description": "Both are needed to delete: a known choice and `confirm` exactly true (backend/accounts/views.py:199).",
         "required": ["choice", "confirm"],
         "properties": {
           "choice": {

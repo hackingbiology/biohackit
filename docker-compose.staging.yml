@@ -9,9 +9,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    # A failed migrate or seed_demo stops the start. A failed load_demo does not: it
+    # prints its error, changes nothing, and the site serves the rows it had.
     command: >
       sh -c "python manage.py migrate --noinput &&
              python manage.py seed_demo &&
+             { python manage.py load_demo --personas ../data/demo/personas.json ||
+               echo 'load_demo failed: serving the data already in the database' >&2; } &&
              exec python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser"
     environment:
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY must be set}
@@ -25,8 +29,12 @@ services:
       CSRF_TRUSTED_ORIGINS: "http://51.158.36.151:18800"
       CORS_ALLOWED_ORIGINS: "http://51.158.36.151:18800"
       FRONTEND_URL: "http://51.158.36.151:18800"
+      # Demo users only: sign-up is closed, and the start stops on a database that
+      # holds a user who is not a demo user (docs/QUESTIONS.md Q3298).
+      BIOHACKIT_DEMO_MODE: "true"
       DEMO_USERNAME: ${DEMO_USERNAME:-}
-      BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-}}
+      # Not a secret: /api/demo/personas shows it to every visitor (Q3297).
+      BIOHACKIT_DEMO_PASSWORD: ${BIOHACKIT_DEMO_PASSWORD:-${DEMO_PASSWORD:-enter-the-demo}}
       # Reverse proxies in front of the process: none (docs/STAGING.md).
       DRF_NUM_PROXIES: ${DRF_NUM_PROXIES:-0}
     ports:
