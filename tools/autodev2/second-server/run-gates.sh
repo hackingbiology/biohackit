@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# biohack.it — open-source biohacking platform
+# Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
+# Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 # run-gates.sh <commit> <base commit> <covered on base>: the same gates.sh of the repository, on this machine, one run at a time.
 # Only the tests are spread over the four processors (pytest-xdist, pytest-cov, installed here and not in the project).
 set -u
