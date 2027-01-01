@@ -290,7 +290,7 @@ def test_another_identity_has_its_own_active_rule(
     assert SafetyRule.objects.in_use().count() == 2
 
 
-def test_a_contested_rule_waits_and_shows_only_its_identity(
+def test_a_contested_rule_waits_and_shows_only_its_identity_and_its_review(
     ids: dict[str, int],
 ) -> None:
     _rule(ids, **CONTESTED, age_min_years=8, interval_days=10)
@@ -303,6 +303,7 @@ def test_a_contested_rule_waits_and_shows_only_its_identity(
             "age_min_years": 8,
             "age_max_years": None,
             "sex": None,
+            "review_text": "INVENTED DOUBT, test only",
         }
     ]
 

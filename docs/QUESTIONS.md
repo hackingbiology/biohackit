@@ -1453,3 +1453,13 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3681** · Staff can read the rows in the administration pages, and the unknown substance names that people typed, without who typed them. "Visible to that person only" does not say whether this counts. Default taken: **kept for whoever runs the site; staging does not serve the administration pages. The trial text (c1e) should say it**.
 
 **Q3682** · s02 t3 refuses to store personal data without the acceptance. Which acceptance counts during the trial, when nobody can accept the public text yet? Default taken: **the one of the trial text; it lets the person record their data and never makes them public**. To settle in c1e.
+
+## M05 b3 part 2, b4 part 2 and b5 part 1: the plan route (2027-01-01)
+
+**Q3722** · Which title of a protocol does the plan show after it was renamed: the present one, or the one of the version in effect on the day of the plan? Design 5 does not say it. Default taken: **the present title, because the line leads to the protocol as the person knows it now. The names of what the person takes are those of the version in effect**. The two can differ only for a plan of the day before.
+
+**Q3723** · Design 3.7 repeats the interval of the reason that gives the due date. When a baseline that was never done gives the date, and a safety test of the same marker has an interval, no later date is shown until the first result. Default taken: **as written: a baseline has no interval, so nothing is projected, and the interval of the other reason is still shown among the reasons**. Should the dates then follow the next reason that has an interval?
+
+**Q3724** · Age in completed years is already computed in `backend/dashboards/subject.py`, but M05 design D7 does not list `dashboards` among the apps that `planning` may import. Default taken: **it is reused, not written again, so that the age is the same everywhere; that file imports only `accounts` and `terminology`, so there is no circle when the dashboard starts to read the plan**. Should it move to `accounts`, below both?
+
+**Q3725** · A preparation whose review raised a doubt: does the plan say that it exists? The contract has the gap `rule_contested` only for rules. Default taken: **it is not used and not named; an empty list already means "none is stored", and never "none is needed"**. Should b6 or b12 name it, as the plan does for a rule?

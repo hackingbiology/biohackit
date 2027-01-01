@@ -4,8 +4,9 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M05 contract, part 1: the plan and its setting (openspec/contracts/m05/api.json).
 
-Written before the routes (b5). Its closed lists and its keys are compared with the engine
-in backend/planning/, and the two invented answers in fixtures/m05/ with the contract.
+Its closed lists and its keys are compared with the engine in backend/planning/, and the
+two invented answers in fixtures/m05/ and the real answers of the plan route with the
+contract. The setting has no route yet (b5 part 2).
 """
 
 from __future__ import annotations
@@ -19,30 +20,55 @@ from typing import Any
 
 import pytest
 from django.urls import Resolver404, resolve
+from django.utils import timezone
+from rest_framework.test import APIClient
+from rest_framework.throttling import ScopedRateThrottle
 
-from accounts.models import Sex
+from accounts.models import Sex, User
 from core.models import GetbasedFlag
-from planning import due, inputs, panel
+from planning import due, inputs, panel, projection, selectors
+from planning.models import PreparationKind
 from protocols.facets import PHASES
 from terminology.models import ReviewVerdict, RowOrigin
-from tests.contracts import check, load_contract, response_drifts
+from tests.contracts import (
+    assert_matches_contract,
+    check,
+    load_contract,
+    response_drifts,
+)
+from tests.reviewed import CONTESTED, RESOLVED
+from tests.test_planning_inputs import (
+    NOON,
+    add_version,
+    from_getbased,
+    marker,
+    measure,
+    person,
+    preparation,
+    protocol,
+    result,
+    rule,
+    substance,
+    take,
+    waiting_rule,
+)
 
 CONTRACT = load_contract(check.DEFAULT_ROOT / "m05" / "api.json")
 SCHEMAS = CONTRACT["components"]["schemas"]
 EXAMPLES = Path(__file__).parent / "fixtures" / "m05"
 PLAN = "/api/planner/plan/"
 SETTING = "/api/planner/setting/"
-# Every path of the contract waits for its route (b5), which moves it out of here.
-PENDING = {PLAN: {"get"}, SETTING: {"get", "put"}}
+SERVED = {PLAN: {"get"}}
+# A path here waits for its route (b5 part 2), which moves it to SERVED.
+PENDING = {SETTING: {"get", "put"}}
 STATUSES = {
     (PLAN, "get"): {"200", "400", "401", "429"},
     (SETTING, "get"): {"200", "401", "429"},
     (SETTING, "put"): {"200", "400", "401", "403", "429"},
 }
 GAP_CODES = (*panel.GAPS, due.UNDATED_RESULT, due.UNCONFIRMED_RESULT)
-# Design 2 names the kinds of preparation and design 6.6 the types; no code on main does.
-KINDS = ("fasting", "not_fasting", "time_window", "washout", "instruction")
-TYPES = ("safety", "efficacy", "baseline", "optional")
+KINDS = tuple(PreparationKind.values)
+TYPES = projection.TYPES
 CLOSED_LISTS: dict[str, tuple[str, ...]] = {
     "GapCode": GAP_CODES,
     "ReasonCode": panel.REASONS,
@@ -115,12 +141,14 @@ def test_no_answer_can_hold_a_user_id_an_email_a_birth_date_or_a_result_value():
     assert not keys & (refused | {"date_of_birth", "birth_date"})
 
 
-def test_the_paths_are_pending_until_their_routes_exist():
+def test_each_path_is_served_or_pending():
     described = {
         path: set(operations) & check.METHODS
         for path, operations in CONTRACT["paths"].items()
     }
-    assert described == PENDING
+    assert described == SERVED | PENDING
+    for path in SERVED:
+        assert resolve(path)
     for path in PENDING:
         with pytest.raises(Resolver404):
             resolve(path)
@@ -175,6 +203,8 @@ ENGINE_KEYS = {
     "Item": _keys(due.DueItem)
     | {"status", "due_on", "days_overdue"}
     | {"types", "requirements", "projected_dates"},
+    "Requirement": _keys(selectors.Requirement),
+    "ProjectedDate": _keys(projection.ProjectedDate),
 }
 
 
@@ -269,3 +299,152 @@ def test_the_refusals_have_one_message_under_one_key():
     for (path, method), statuses in STATUSES.items():
         for status in statuses & {"401", "403", "429"}:
             assert drifts(method, path, int(status), "detail") == []
+
+
+# --- the real answers of the plan route -------------------------------------------------- #
+
+
+@pytest.fixture
+def server_day(db: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(timezone, "now", lambda: NOON)
+
+
+def answer(user: User | None, status: int = 200, **params: str) -> Any:
+    """The body of a real answer, after its comparison with the contract."""
+    client = APIClient()
+    if user is not None:
+        client.force_authenticate(user)
+    response = client.get(PLAN, params)
+    assert response.status_code == status, response.content
+    assert_matches_contract(CONTRACT, "GET", PLAN, status, response.json())
+    return response.json()
+
+
+def _gap_codes(body: Any) -> set[str]:
+    return {gap["code"] for gap in body["gaps"]}
+
+
+def _rule_reasons(body: Any) -> list[dict[str, Any]]:
+    return [r for item in body["items"] for r in item["reasons"] if r["rule"]]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_a_person_without_a_protocol_gets_the_empty_example(server_day: None):
+    assert answer(person()) == example("plan_empty")
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_declared_tests_without_any_rule(server_day: None):
+    owner, mark = person(), marker()
+    items = (
+        {"name": "Something"},
+        measure("A", "safety", interval_days=90),
+        measure("B", "efficacy"),
+        measure("C", "baseline"),
+        measure("C", "efficacy", interval_days=30, optional=True),
+        measure("Z", "safety"),
+    )
+    marker("B"), marker("C")
+    add_version(protocol(owner, *items), -9, "paused", *items)
+    protocol(owner, *items)
+    result(owner, mark, None)
+    from_getbased(
+        result(owner, mark, None, validation_state="entered"), "ai_read", -200
+    )
+    body = answer(owner)
+    assert _gap_codes(body) == {
+        *("no_safety_rules", "not_linked", "no_interval", "unknown_code"),
+        *("undated_result", "unconfirmed_result"),
+    }
+    assert [item["status"] for item in body["items"]] == [
+        *("overdue", "no_date", "to_do_now")
+    ]
+    assert body["items"][0]["projected_dates"]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_rules_that_are_confirmed_resolved_and_contested(server_day: None):
+    owner, sub_a, sub_b = person(), substance("A"), substance("B")
+    protocol(owner, take(sub_a), take(sub_b, phase=None))
+    rule(sub_a, marker("A"), interval_days=40)
+    rule(None, marker("A"), interval_days=50, origin="person", origin_tool="")
+    rule(sub_b, marker("B"), **RESOLVED, interval_days_start=10)
+    waiting_rule(sub_a, marker("C"), interval_days=60)
+    for kind in ("fasting", "not_fasting", "instruction"):
+        preparation(marker("A"), kind=kind)
+    window = {"window_start": NOON.time(), "window_end": NOON.time().replace(hour=13)}
+    preparation(marker("B"), kind="time_window", **window)
+    preparation(marker("B"), kind="washout", substance=sub_a)
+
+    body = answer(owner)
+
+    assert _gap_codes(body) == {"rule_contested", "no_phase"}
+    reviews = [r["rule"]["review"] for r in _rule_reasons(body)]
+    assert [review["verdict"] for review in reviews] == [
+        *("confirmed", "confirmed", "contested")
+    ]
+    assert reviews[-1]["resolved_by"] == "Test Person"
+    assert reviews[-1]["resolved_on"] == "2026-01-03"
+    assert [r["rule"]["origin_tool"] for r in _rule_reasons(body)].count(None) == 1
+    asked = [need for item in body["items"] for need in item["requirements"]]
+    assert {need["kind"] for need in asked} == set(KINDS)
+    assert asked[3]["window_start"] == "12:00"
+    assert asked[4]["substance"]["name"] == "Substance A"
+    assert CONTESTED["review_text"] in {gap["review_text"] for gap in body["gaps"]}
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_rules_by_age_and_sex_and_without_an_interval(server_day: None):
+    sub_a = substance()
+    rule(sub_a, marker("A"), age_min_years=30, age_max_years=40, interval_days=20)
+    rule(sub_a, marker("A"), sex="F")
+    known = person(date_of_birth=NOON.date().replace(year=1991), sex="F")
+    unknown = person("two")
+    excluded = person("three", date_of_birth=NOON.date().replace(year=2016), sex="M")
+    for owner in (known, unknown, excluded):
+        protocol(owner, take(sub_a))
+
+    body = answer(known)
+    assert _gap_codes(body) == {"no_safety_core"}
+    given = [(r["interval_days"], r["gives_interval"]) for r in _rule_reasons(body)]
+    assert given == [(20, True), (None, False)]
+    assert [r["rule"]["applies_to"]["sex"] for r in _rule_reasons(body)] == [None, "F"]
+
+    body = answer(unknown)
+    missing = {gap["profile_field"] for gap in body["gaps"]} - {None}
+    assert missing == {"date_of_birth", "sex"}
+    assert "no_rule_for_person" in _gap_codes(body)
+
+    body = answer(excluded)
+    assert _gap_codes(body) == {"no_safety_core", "no_rule_for_person"}
+    assert body["items"] == []
+
+
+def test_a_rule_without_an_interval_gives_no_date(server_day: None):
+    owner, sub_a = person(), substance()
+    protocol(owner, take(sub_a), take(substance("B")))
+    rule(sub_a, marker())
+    body = answer(owner)
+    assert _gap_codes(body) == {
+        *("no_safety_core", "no_rule_for_substance", "no_interval")
+    }
+    [item] = body["items"]
+    assert (item["status"], item["due_on"]) == ("no_date", None)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_the_real_refusals_match_the_contract(
+    server_day: None, monkeypatch: pytest.MonkeyPatch
+):
+    answer(None, 401)
+    bad = APIClient()
+    bad.credentials(HTTP_AUTHORIZATION="Bearer not-a-token")
+    refused = bad.get(PLAN)
+    assert refused.status_code == 401
+    assert_matches_contract(CONTRACT, "GET", PLAN, 401, refused.json())
+    owner = person()
+    answer(owner, 400, as_of="nope")
+    answer(owner, 400, as_of="2026-03-04")
+    rates = {**ScopedRateThrottle.THROTTLE_RATES, "planner": "1/min"}
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", rates)
+    answer(owner, 429)

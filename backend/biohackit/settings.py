@@ -273,6 +273,7 @@ REST_FRAMEWORK = {
         "exercise": env("EXERCISE_THROTTLE_RATE", default="60/min"),
         "dashboard": env("DASHBOARD_THROTTLE_RATE", default="60/min"),
         "drafts": env("DRAFTS_THROTTLE_RATE", default="60/min"),
+        "planner": env("PLANNER_THROTTLE_RATE", default="60/min"),
     },
 }
 

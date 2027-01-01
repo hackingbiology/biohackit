@@ -6,13 +6,20 @@
 MVP1 design 3). No row is seeded: a rule and a requirement enter through the loader, each
 with its source, the sentence it comes from and its review."""
 
+from typing import Any, ClassVar
+
 from django.conf import settings
 from django.db import models
 from django.db.models.functions import Length
 from django.db.models.lookups import Exact
 
 from accounts.models import Sex
-from terminology.models import Identity, ReviewedModel, one_in_use
+from terminology.models import (
+    Identity,
+    ReviewedModel,
+    ReviewedQuerySet,
+    one_in_use,
+)
 
 MAX_WINDOW_DAYS = 366
 SHA256_LENGTH = 64
@@ -76,6 +83,13 @@ class PlanningRow(ReviewedModel):
         ]
 
 
+class SafetyRuleQuerySet[M: ReviewedModel](ReviewedQuerySet[M]):
+    def awaiting_resolution(self) -> models.QuerySet[M, dict[str, Any]]:
+        """The identity and the text of the review, which the plan shows (Q3627)."""
+        waiting = super().awaiting_resolution()
+        return waiting.values(*self.model.IDENTITY, "review_text")
+
+
 class SafetyRule(PlanningRow):
     """Which analyte to measure with a substance, why, and how often. Without a substance
     it is a Safety Core item. Age band and sex mean what they mean in `StratifiedRange`:
@@ -98,6 +112,8 @@ class SafetyRule(PlanningRow):
         blank=True,
         help_text="The day its identity first came into use; a new version keeps it.",
     )
+
+    objects: ClassVar = SafetyRuleQuerySet.as_manager()
 
     class Meta(PlanningRow.Meta):
         constraints = [

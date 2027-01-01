@@ -22,4 +22,5 @@ urlpatterns: list = [
     path("substances/", include("substances.urls")),
     path("catalog/", include("catalog.urls")),
     path("drafts/", include("drafts.urls")),
+    path("planner/", include("planning.urls")),
 ]
