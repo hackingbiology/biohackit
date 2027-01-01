@@ -57,6 +57,42 @@
    "issues": [
     "biohackit#715"
    ]
+  },
+  {
+   "stream": "build",
+   "highlight": false,
+   "en": {
+    "title": "A register of everything we do",
+    "text": "On biohack.it/log you read, day by day and in plain words, what changed on the platform and on Biomarkers Range, with a link to the proof."
+   },
+   "commits": [
+    "biohackit@c894225"
+   ],
+   "issues": [
+    "biohackit#733"
+   ],
+   "it": {
+    "title": "Un registro di tutto ciò che facciamo",
+    "text": "Su biohack.it/log leggi, giorno per giorno e in parole semplici, che cosa è cambiato nella piattaforma e in Biomarkers Range, con il link alla prova."
+   }
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": false,
+   "en": {
+    "title": "Biomarkers Range and biohack.it tell one story",
+    "text": "Every page of the catalog says what it is for and leads to biohack.it and to the common register."
+   },
+   "commits": [
+    "biomarkers-range@5e118de"
+   ],
+   "issues": [
+    "biomarkers-range#733"
+   ],
+   "it": {
+    "title": "Biomarkers Range e biohack.it raccontano una sola storia",
+    "text": "Ogni pagina del catalogo dice a che cosa serve e porta a biohack.it e al registro comune."
+   }
   }
  ]
 }
