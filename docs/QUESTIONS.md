@@ -1530,3 +1530,31 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3822** · The last lab dates of the personas are in December 2026 and the plan is computed for today, so from February 2027 staging shows more and more tests as late or overdue. Default taken: **left so: it is what the page does for a person who stops testing, and `docs/DEMO-DATA.md` says it. The dates of the file are not moved by the loader**. Should new invented lab dates be added to the file from time to time?
 
 **Q3823** · Does a declared test need a provenance row of its own, as an intervention has? It would need a migration. Default taken: **no: the file marks each one as synthetic, and on screen the demo banner covers it. If the demo user edits the tests of the protocol, nothing says which ones came from the file, until the next load**.
+
+## M05 b2 part 1: the checks and the storing of rules and preparations (2027-01-01)
+
+**Q3797** · A source may say how often without a digit ("annually"). The designs look for a number in the quotation and do not say what to do here. Default taken: **a short closed list, each meaning one unit: weekly, monthly, yearly, annually, every week, every month, every year. With a count before it ("twice yearly", "3 monthly", "2x yearly", "two tests every year"), or as the end of a range ("every 6 months to yearly"), it is refused. Any other wording ("quarterly", "regularly") gives no interval: the rule can be stored without one**.
+
+**Q3798** · A source may write the number in words ("every three months"). Default taken: **refused as an interval, because the design asks for the number as quoted; the rule can be stored without an interval, or with another sentence of the source that has the digit**. Should r1 find this often, a closed list of number words can be added.
+
+**Q3799** · Q2852 says that 12 months count as one year, and not what 14 months are. Default taken: **whole years of 365 days, and 30 days for each month that is left: 14 months are 425 days**. So a longer interval never gives fewer days.
+
+**Q3800** · Of "every X to Y months" the shorter counts (Q2852). Which wordings are read as such a pair? Default taken: **"X to Y", "X-Y" and "X – Y" with one unit, and the file must give both numbers. "X or Y months" and "between X and Y months" are refused. With two units ("6 weeks to 3 months") the file gives the first; the second alone is refused**.
+
+**Q3801** · The text of a preparation is "as the source states it". Does code check it? Default taken: **yes: it must be in the quotation, word for word, so that no number or word is added to it**.
+
+**Q3802** · How is a time window quoted? Design 5 asks for each number in the quotation, and does not speak of times. Default taken: **hours and minutes on the 24-hour clock, as the source writes them ("7:00", "07:00"). A quotation with am or pm is refused for a window, because "7:00 to 9:00 pm" would be read wrongly. So is one that names a part of the day, in English or Chinese ("in the evening", "下午"), also when its hours are already on the 24-hour clock. It is stored as an `instruction`, with its words**.
+
+**Q3803** · The loader of the planner reads `catalog`, to find the substance of an entry. M05 design D7 does not list `catalog` among the apps that `planning` may import. Default taken: **it is read, as `seed_reference` already does; `catalog` does not import `planning`, so there is no circle**. D7 should name it.
+
+**Q3804** · A slug is unique only inside one catalog. Which catalog does a rule mean? Default taken: **Evipedia, the only one imported, as in the report of `seed_reference`**.
+
+**Q3805** · Two equally specific rules for one person are refused (MVP1 design 6). Also when one of them has no interval, or has it for another phase? Default taken: **yes, as written: the design makes no exception. So a rule for one sex and a rule from an age on, for the same substance and analyte, cannot both be in use**. Should the design say what to do in such a case?
+
+**Q3806** · In which languages are units read? Chinese sources are among the references. Default taken: **English only: day, week, month, year and their plurals. An interval in another language is refused until its words are in a reviewed list; the quotation itself may be in any language**.
+
+**Q3807** · A contested row is stored, then a person resolves it, so its file changes. Is the stored row updated? Default taken: **no: it is refused as a different row, as for a conversion, until versions exist (MVP1 0.0 part 2)**. Until then a contested row can be resolved only before it is loaded.
+
+**Q3808** · Does code compare the reason and the sex of a rule with the quotation? The design lists only numbers. Default taken: **no: the second review does, and `backend/planning/SEED-FORMAT.md` says so**.
+
+**Q3809** · "Twice every 6 months" is not one test every 6 months. How does code see a count before an interval, when any noun can follow it? Default taken: **a number above one with at most five words, and no comma or other break, between it and the interval is a count, and the interval is refused. A number before a unit, "older" or "younger", or after "type", "stage", "age" or "aged", is not a count. So "adults over 41 every 6 months" is refused too, although it is one test: a person sees a refusal, and may not see a wrong interval**.

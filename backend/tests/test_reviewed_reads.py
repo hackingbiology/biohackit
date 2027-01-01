@@ -19,7 +19,12 @@ from django.apps import apps
 from terminology.models import ReviewedModel
 
 BACKEND = Path(__file__).resolve().parents[1]
-EXEMPT = {"terminology/seed_loader.py", "terminology/admin.py", "planning/admin.py"}
+EXEMPT = {
+    "terminology/seed_loader.py",
+    "planning/seed_rules.py",  # a loader too: it looks for the row that is stored
+    "terminology/admin.py",
+    "planning/admin.py",
+}
 SKIPPED_DIRS = {"tests", "migrations", ".venv"}
 QUERIES = {"in_use", "awaiting_resolution"}
 MANAGERS = {"objects", "_default_manager", "_base_manager"}

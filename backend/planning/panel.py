@@ -171,7 +171,7 @@ def _applying(rules: Iterable[Rule], person: Person) -> list[Rule]:
     return [r for r in rules if _missing_fields(r.applies_to, person) == ()]
 
 
-def _specificity(who: AppliesTo) -> int:
+def specificity(who: AppliesTo) -> int:
     has_age_band = who.age_min_years is not None or who.age_max_years is not None
     return int(has_age_band) + int(who.sex is not None)
 
@@ -190,7 +190,7 @@ def _interval_giver(rules: Iterable[Rule], phase: str | None) -> int | None:
     """The id of the most specific rule with a usable interval. The loader refuses two
     equally specific ones; should they be met, the shorter interval is used (Q3528)."""
     ranked = [
-        (-_specificity(rule.applies_to), days, rule.id)
+        (-specificity(rule.applies_to), days, rule.id)
         for rule in rules
         if (days := _usable_interval(rule, phase)) is not None
     ]
