@@ -20,6 +20,7 @@ fixture contracts in `backend/tests/fixtures/contracts/` (tests:
 | M02 biomarkers and labs | `openspec/contracts/m02/api.json` | the fourteen routes of `backend/core/urls.py` (lab reports, results, imports) | `backend/tests/test_contract_m02.py` |
 | M03 substances and protocols | `openspec/contracts/m03/api.json` | the eighteen routes of `backend/substances/urls.py` and the eleven protocol routes of `backend/protocols/urls.py` and `public_urls.py` (the M04 routes of those files are in the M04 row) | `backend/tests/test_contract_m03.py`, `backend/tests/test_contract_m03_protocols.py` |
 | M04 therapies, daily log, nutrition and exercise | `openspec/contracts/m04/api.json` | the twelve routes of `backend/protocols/urls.py:7-27` (five therapy, seven nutrition and exercise) and the four routes of `backend/protocols/daily_log_urls.py` | `backend/tests/test_contract_m04.py`, `backend/tests/test_contract_m04_nutrition_exercise.py` |
+| M05 plan of tests | `openspec/contracts/m05/api.json` | `GET /api/planner/plan/`, and `GET` and `PUT /api/planner/setting/`, written before the routes (m05 s2 part 1); the other M05 routes are part 2 | `backend/tests/test_contract_m05.py` |
 | E01 evidence catalog | `openspec/contracts/e01/api.json` | the eight routes of `backend/catalog/urls.py` (public, read only) | `backend/tests/test_contract_e01.py` |
 | M09 dashboards and doctor view | `openspec/contracts/m09/api.json` | twelve paths, written before the code (m09 s2) | `backend/tests/test_contract_m09.py`; each route adds its own |
 | MVP1 drafts of the person's own AI | `openspec/contracts/drafts/api.json` | the five routes of `backend/drafts/urls.py`, written before the code; named by its app because drafts belong to no module | `backend/tests/test_drafts.py`, `backend/tests/test_drafts_confirm.py` |
@@ -104,6 +105,8 @@ Notes on the M01 contract (`GET /api/terminology/loinc/` and
   method and a contract path that does not resolve are each named.
 
 Notes on the M04 contract (therapies and the daily log): see `docs/contracts/m04.md`.
+
+Notes on the M05 contract (the plan of tests and its setting): see `docs/contracts/m05.md`.
 
 Notes on the M02 contract (all fourteen routes of `backend/core/urls.py`): see
 `docs/contracts/m02.md`.

@@ -8,6 +8,7 @@ only the slugs and names of the committed file are real."""
 import json
 import re
 from collections.abc import Callable
+from datetime import date
 from io import StringIO
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from typing import Any
 import pytest
 from django.core.management import call_command
 from django.db.models import Model
+from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import Entry
@@ -52,6 +54,13 @@ RECORDS: tuple[type[Model], ...] = (
 @pytest.fixture(autouse=True)
 def password(settings: Any) -> None:
     settings.BIOHACKIT_DEMO_PASSWORD = "demo-pass-phrase-9"
+
+
+@pytest.fixture
+def one_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One load day for the whole test. Each load reads the current day, so two loads on
+    the two sides of midnight UTC give different records."""
+    monkeypatch.setattr(timezone, "localdate", lambda: date(2026, 12, 31))
 
 
 def load_demo(path: Path = DATASET) -> str:
@@ -186,7 +195,9 @@ def test_an_entry_is_never_looked_for_by_name(db, tmp_path):
     ],
     ids=["link-load-accept", "load-link", "accept-before-load", "all"],
 )
-def test_the_demo_is_the_same_in_every_order(db, steps: tuple[Callable[[], Any], ...]):
+def test_the_demo_is_the_same_in_every_order(
+    db, one_day: None, steps: tuple[Callable[[], Any], ...]
+):
     seen = []
     for step in steps:
         step()

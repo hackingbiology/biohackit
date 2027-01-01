@@ -1389,3 +1389,17 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3552** · How is an analyte of the list tied to a stored biomarker? The file holds no code, and the design does not say it. Default taken: **by its name: exactly one biomarker with that name (capitals and spaces ignored), whose code is `ACTIVE` in the imported LOINC release; two of the same name count as none**. Two limits: on an installation without the LOINC release every analyte is reported as without a code; and a biomarker of the demo with the same name and an active code would count, although nobody reviewed it. Task 0.2, which loads the reviewed biomarkers, should replace this rule with an explicit tie.
 
 **Q3553** · A line of the list can be read as one analyte or more. Default taken: **"creatinine/eGFR", "TSH/T4/T3", "weight/waist", "ferritin and iron" and "insulin (HOMA-IR)" hold each name as an analyte; "urine albumin/creatinine" is one, the ratio. Total or free T4, T3 and testosterone is decided with the code (Q2853)**.
+
+## M05 s2 part 1: the contract of the plan and its setting (2027-01-01)
+
+**Q3647** · What does the setting answer when the person has chosen no number of days? Design 2 says that no row means zero, but the page must invite the person to choose (6.6), so it must know the difference. Default taken: **`window_days` is null when nothing was chosen, and the plan is computed as with zero; 0 means that the person chose zero**.
+
+**Q3648** · Which type has a test declared as optional: "Optional" only, or also "Efficacy" or "Safety"? Design 6.6 says "all that apply", and 3.4 says that an optional one is never a safety reason. Default taken: **`optional` only, so the filter "Safety" never shows a test that does not count as safety. The reason still says for what it was declared**.
+
+**Q3649** · Can a person go back to "not chosen" after choosing a number? Design 5 gives only GET and PUT. Default taken: **no: PUT takes a whole number from 0 to 366 and refuses null. Zero groups only the tests of the same day, which is also what "not chosen" does**.
+
+**Q3650** · What does the plan route answer without `as_of`? Design 5 shows the parameter and does not say whether it is needed. Default taken: **the plan for the server's date (UTC), and the answer always names its day**.
+
+**Q3651** · How does the page know that the person has no active protocol? Design 6.6 has one sentence for that and another for "active, but nothing to measure", and the answer of design 5 is an empty list in both cases. Default taken: **the contract adds no key; the page reads the list of protocols from its own route**. Should the plan say it itself?
+
+**Q3652** · A paused test: does it have projected dates, and which protocol does a paused Safety Core test name? Design 3.7 does not speak of pauses, and the sentence "Paused with ‹protocol›" needs one protocol, while the Safety Core rests on all of them. Default taken: **no projected dates while the test is paused, because nobody knows when the protocol goes on; `protocol` is null for the Safety Core, and b10 needs a second wording for it**. b4 part 2 applies the first point.

@@ -1,0 +1,1134 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "biohack.it M05 API: the plan of tests",
+    "version": "1",
+    "description": "Written before the routes (m05 s2 part 1), from the engine in backend/planning/. Rules: openspec/changes/m05-daily-log-measurement-planning/design.md, sections 3 to 5. The API sends codes, never sentences. A missing value is null, never a left-out key. Notes: docs/contracts/m05.md. Format: docs/CONTRACTS.md."
+  },
+  "paths": {
+    "/api/planner/plan/": {
+      "get": {
+        "summary": "Which tests belong in the plan of the signed-in person, why, when, and what could not be checked.",
+        "parameters": [
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Day of the plan, `YYYY-MM-DD`, within one day of the server's date (UTC). Without it: the server's date (Q3650).",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Plan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`as_of` is not a date, or is more than one day from the server's date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRefusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/planner/setting/": {
+      "get": {
+        "summary": "The setting of the signed-in person. Always 200, also when nothing was chosen.",
+        "responses": {
+          "200": {
+            "description": "The setting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Setting"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "put": {
+        "summary": "Choose within how many days tests are grouped.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored setting.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Setting"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`window_days` is missing or is not a whole number from 0 to 366; or, under `detail`, the body is not a JSON object, holds an unknown key or a NUL character.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SettingRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "Unauthorized": {
+        "description": "No valid sign-in.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthError"
+            }
+          }
+        }
+      },
+      "CsrfRefused": {
+        "description": "Signed in by browser session without a CSRF token.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Throttled": {
+        "description": "Over the rate limit of the route.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "description": "One message of the framework.",
+        "x-mapping": "none",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthError": {
+        "type": "object",
+        "description": "A 401 body. Without credentials only `detail` is present; a Bearer token that is not valid adds `code` and `messages`, as in the M04 contract.",
+        "x-mapping": "none",
+        "required": [
+          "detail"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "token_class",
+                "token_type",
+                "message"
+              ],
+              "properties": {
+                "token_class": {
+                  "type": "string"
+                },
+                "token_type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "PlanRefusal": {
+        "type": "object",
+        "description": "Why the plan was refused.",
+        "x-mapping": "none",
+        "required": [
+          "as_of"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "description": "One message for developers; the page shows its own words."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SettingRefusal": {
+        "type": "object",
+        "description": "Why the number of days was refused. Nothing was stored.",
+        "x-mapping": "none",
+        "required": [
+          "window_days"
+        ],
+        "properties": {
+          "window_days": {
+            "type": "string",
+            "description": "One message for developers; the page shows its own words."
+          }
+        },
+        "additionalProperties": false
+      },
+      "GapCode": {
+        "type": "string",
+        "description": "What could not be checked (design 4). The first ten come from the panel, the last two from the results.",
+        "x-mapping": "none",
+        "enum": [
+          "no_safety_rules",
+          "no_safety_core",
+          "missing_profile_field",
+          "no_rule_for_substance",
+          "no_rule_for_person",
+          "not_linked",
+          "rule_contested",
+          "no_phase",
+          "no_interval",
+          "unknown_code",
+          "undated_result",
+          "unconfirmed_result"
+        ]
+      },
+      "ReasonCode": {
+        "type": "string",
+        "description": "Why a test is in the plan (design 3.4).",
+        "x-mapping": "none",
+        "enum": [
+          "safety_core",
+          "safety_rule",
+          "declared_safety",
+          "declared_efficacy",
+          "baseline"
+        ]
+      },
+      "ReasonType": {
+        "type": "string",
+        "description": "The type shown and filtered by the page (design 6.6). A test declared as optional has the type `optional` only (Q3648).",
+        "x-mapping": "none",
+        "enum": [
+          "safety",
+          "efficacy",
+          "baseline",
+          "optional"
+        ]
+      },
+      "Status": {
+        "type": "string",
+        "description": "Status of a test, in the order in which the first that applies is taken (design 3.5).",
+        "x-mapping": "none",
+        "enum": [
+          "overdue",
+          "late",
+          "to_do_now",
+          "due",
+          "coming_up",
+          "planned",
+          "paused",
+          "no_date",
+          "done"
+        ]
+      },
+      "Phase": {
+        "type": "string",
+        "description": "Phase the owner declared for an intervention.",
+        "x-mapping": "none",
+        "enum": [
+          "initiation",
+          "titration",
+          "maintenance"
+        ]
+      },
+      "RequirementKind": {
+        "type": "string",
+        "description": "Kind of preparation (design 2).",
+        "x-mapping": "none",
+        "enum": [
+          "fasting",
+          "not_fasting",
+          "time_window",
+          "washout",
+          "instruction"
+        ]
+      },
+      "Origin": {
+        "type": "string",
+        "description": "Who proposed a stored row.",
+        "x-mapping": "none",
+        "enum": [
+          "person",
+          "ai"
+        ]
+      },
+      "Analyte": {
+        "type": "object",
+        "description": "A marker of the registry.",
+        "x-mapping": "none",
+        "required": [
+          "loinc_code",
+          "name"
+        ],
+        "properties": {
+          "loinc_code": {
+            "type": "string",
+            "description": "LOINC code of the marker.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Substance": {
+        "type": "object",
+        "description": "A substance of the catalog.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProtocolRef": {
+        "type": "object",
+        "description": "A protocol of the owner.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "title"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InterventionRef": {
+        "type": "object",
+        "description": "One thing the owner takes, in the version in effect on the day of the plan.",
+        "x-mapping": "none",
+        "required": [
+          "protocol_id",
+          "position",
+          "name"
+        ],
+        "properties": {
+          "protocol_id": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "integer",
+            "description": "Its index in the version, from 0."
+          },
+          "name": {
+            "type": "string",
+            "description": "As the owner wrote it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AppliesTo": {
+        "type": "object",
+        "description": "Who a rule is for; all null: everybody.",
+        "x-mapping": "none",
+        "required": [
+          "age_min_years",
+          "age_max_years",
+          "sex"
+        ],
+        "properties": {
+          "age_min_years": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole years, included."
+          },
+          "age_max_years": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Whole years, excluded."
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Local values of the profile (M00).",
+            "enum": [
+              "M",
+              "F",
+              "I",
+              "X",
+              "N",
+              null
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Source": {
+        "type": "object",
+        "description": "Where a stored row comes from.",
+        "x-mapping": "none",
+        "required": [
+          "name",
+          "version",
+          "licence",
+          "url",
+          "retrieved_on"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: the source states none."
+          },
+          "licence": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "retrieved_on": {
+            "type": "string",
+            "description": "Day it was read.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Review": {
+        "type": "object",
+        "description": "The review of a stored row by a second, separate AI run.",
+        "x-mapping": "none",
+        "required": [
+          "tool",
+          "reviewed_on",
+          "verdict",
+          "text",
+          "resolved_by",
+          "resolved_on"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string",
+            "description": "Model or tool that reviewed."
+          },
+          "reviewed_on": {
+            "type": "string",
+            "description": "Day of the review.",
+            "format": "date"
+          },
+          "verdict": {
+            "type": "string",
+            "description": "A `contested` row is in use only after a named person resolved it.",
+            "enum": [
+              "confirmed",
+              "contested"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Why, in one sentence."
+          },
+          "resolved_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The person of the core team who resolved the doubt."
+          },
+          "resolved_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null together with `resolved_by`.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Rule": {
+        "type": "object",
+        "description": "A stored rule in use. Its interval for the phase is `interval_days` of the reason.",
+        "x-mapping": "none",
+        "required": [
+          "id",
+          "reason",
+          "quote",
+          "origin",
+          "origin_tool",
+          "source",
+          "review",
+          "applies_to"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the test is asked, as stored."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The sentence of the source, unchanged."
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "origin_tool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Model or tool; null when a person proposed the rule."
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "applies_to": {
+            "$ref": "#/components/schemas/AppliesTo"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LastResult": {
+        "type": "object",
+        "description": "The result the dates rest on, without its value.",
+        "x-mapping": "none",
+        "required": [
+          "date",
+          "validation_state",
+          "flag",
+          "report"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Collection day, else the entry day of a get-based import, else the day of the report.",
+            "format": "date"
+          },
+          "validation_state": {
+            "type": "string",
+            "description": "A disputed or retracted result is never used.",
+            "enum": [
+              "entered",
+              "source_verified",
+              "user_confirmed"
+            ]
+          },
+          "flag": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How a value imported from get-based was read; null: not imported from there.",
+            "enum": [
+              "ai_read",
+              "may_be_ai_read",
+              "origin_not_shown",
+              "origin_unknown",
+              null
+            ]
+          },
+          "report": {
+            "type": "integer",
+            "description": "Id of the lab report, for the link to check it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Gap": {
+        "type": "object",
+        "description": "One thing that could not be checked. Every key is always there; the ones a code does not use are null, an empty list or false (table in docs/contracts/m05.md).",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "interventions",
+          "substance",
+          "as_ingredient",
+          "analyte",
+          "reason",
+          "loinc_code",
+          "profile_field",
+          "review_text",
+          "applies_to",
+          "result"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/GapCode"
+          },
+          "interventions": {
+            "type": "array",
+            "description": "What the owner takes that the gap is about.",
+            "items": {
+              "$ref": "#/components/schemas/InterventionRef"
+            }
+          },
+          "substance": {
+            "description": "In a gap about rules, null means the Safety Core.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Substance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "as_ingredient": {
+            "type": "boolean",
+            "description": "The substance is only an ingredient of a product."
+          },
+          "analyte": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Analyte"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "description": "Only for `no_interval`: the kind of reason that has none.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReasonCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loinc_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only for `unknown_code`: the code the owner declared, which the registry does not hold.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
+          },
+          "profile_field": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only for `missing_profile_field`: the name of the field, never its content.",
+            "enum": [
+              "date_of_birth",
+              "sex",
+              null
+            ]
+          },
+          "review_text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Only for `rule_contested`. The interval and the quotation of such a rule are never sent."
+          },
+          "applies_to": {
+            "description": "Only for `rule_contested`: who the rule would be for.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppliesTo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "description": "Only for `unconfirmed_result`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LastResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Reason": {
+        "type": "object",
+        "description": "One reason of a test, with its own dates and status.",
+        "x-mapping": "none",
+        "required": [
+          "code",
+          "type",
+          "protocol",
+          "measure_position",
+          "intervention",
+          "phase",
+          "substance",
+          "as_ingredient",
+          "rule",
+          "optional",
+          "interval_days",
+          "gives_interval",
+          "start",
+          "status",
+          "due_on",
+          "days_overdue",
+          "days_active"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReasonCode"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReasonType"
+          },
+          "protocol": {
+            "description": "Null for the Safety Core, which rests on all the protocols.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProtocolRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measure_position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Index of the measure the owner declared; null for a rule."
+          },
+          "intervention": {
+            "description": "Null unless `code` is `safety_rule`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InterventionRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phase": {
+            "description": "Null: not declared, or no intervention.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Phase"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "substance": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Substance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "as_ingredient": {
+            "type": "boolean",
+            "description": "The substance is an ingredient of the product named."
+          },
+          "rule": {
+            "description": "Null for a test the owner declared.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Rule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optional": {
+            "type": "boolean",
+            "description": "The owner declared the test as optional."
+          },
+          "interval_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "What this reason states for the phase; null: nothing."
+          },
+          "gives_interval": {
+            "type": "boolean",
+            "description": "Of several rules of one substance, true for the one whose interval is used."
+          },
+          "start": {
+            "type": "string",
+            "description": "Day from which the reason applies.",
+            "format": "date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: the reason gives no date.",
+            "format": "date"
+          },
+          "days_overdue": {
+            "type": "integer",
+            "description": "Active days after `due_on`; 0 when not past. Does not grow during a pause."
+          },
+          "days_active": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Active days of the intervention; null unless `code` is `safety_rule`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Requirement": {
+        "type": "object",
+        "description": "A stored preparation of a test. An empty list means that none is stored, not that none is needed.",
+        "x-mapping": "none",
+        "required": [
+          "kind",
+          "window_start",
+          "window_end",
+          "substance",
+          "text",
+          "quote",
+          "origin",
+          "origin_tool",
+          "source",
+          "review"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/RequirementKind"
+          },
+          "window_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`HH:MM`; only and always for `time_window`."
+          },
+          "window_end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`HH:MM`; only and always for `time_window`."
+          },
+          "substance": {
+            "description": "Only and always for `washout`.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Substance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "As the source states it."
+          },
+          "quote": {
+            "type": "string",
+            "description": "The sentence of the source, unchanged."
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Origin"
+          },
+          "origin_tool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Model or tool; null when a person proposed the row."
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProjectedDate": {
+        "type": "object",
+        "description": "A later date that assumes each test is done on its date, or on the day of the plan if that date has passed (design 3.7). It has no status.",
+        "x-mapping": "none",
+        "required": [
+          "date",
+          "type",
+          "reason"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Always after the day of the plan, at most 366 days after it.",
+            "format": "date"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ReasonType"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReasonCode"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Item": {
+        "type": "object",
+        "description": "One test of the plan.",
+        "x-mapping": "none",
+        "required": [
+          "analyte",
+          "types",
+          "status",
+          "due_on",
+          "days_overdue",
+          "reasons",
+          "last_result",
+          "requirements",
+          "projected_dates"
+        ],
+        "properties": {
+          "analyte": {
+            "$ref": "#/components/schemas/Analyte"
+          },
+          "types": {
+            "type": "array",
+            "description": "The types of its reasons, each once.",
+            "items": {
+              "$ref": "#/components/schemas/ReasonType"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "due_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: no date.",
+            "format": "date"
+          },
+          "days_overdue": {
+            "type": "integer",
+            "description": "0 when not past its date."
+          },
+          "reasons": {
+            "type": "array",
+            "description": "Never empty. The first one gives `status`, `due_on` and `days_overdue` of the test.",
+            "items": {
+              "$ref": "#/components/schemas/Reason"
+            }
+          },
+          "last_result": {
+            "description": "Null: no valid result with a date.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LastResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            }
+          },
+          "projected_dates": {
+            "type": "array",
+            "description": "In order of date; they follow the first reason.",
+            "items": {
+              "$ref": "#/components/schemas/ProjectedDate"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Plan": {
+        "type": "object",
+        "description": "The plan of the signed-in person for one day. Nothing of it is stored.",
+        "x-mapping": "none",
+        "required": [
+          "as_of",
+          "gaps",
+          "items"
+        ],
+        "properties": {
+          "as_of": {
+            "type": "string",
+            "description": "The day the plan is computed for.",
+            "format": "date"
+          },
+          "gaps": {
+            "type": "array",
+            "description": "What could not be checked, in the order of `GapCode`. While it is not empty, nobody may say that everything is on time.",
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            }
+          },
+          "items": {
+            "type": "array",
+            "description": "One for each marker, in the order of the LOINC codes.",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "Setting": {
+        "type": "object",
+        "description": "How the person groups tests.",
+        "x-mapping": "none",
+        "required": [
+          "window_days"
+        ],
+        "properties": {
+          "window_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Days, 0 to 366. Null: the person has chosen nothing; the plan then counts zero days (Q3647)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "SettingRequest": {
+        "type": "object",
+        "description": "The whole setting. Any other key is refused.",
+        "x-mapping": "none",
+        "required": [
+          "window_days"
+        ],
+        "properties": {
+          "window_days": {
+            "type": "integer",
+            "description": "Whole number of days, 0 to 366; null is refused (Q3649)."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

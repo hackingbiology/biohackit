@@ -1,0 +1,1119 @@
+{
+  "as_of": "2026-03-02",
+  "gaps": [
+    {
+      "code": "no_safety_rules",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "no_safety_core",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "missing_profile_field",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": "date_of_birth",
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "missing_profile_field",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": "sex",
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "no_rule_for_substance",
+      "interventions": [
+        {
+          "protocol_id": 1,
+          "position": 4,
+          "name": "Substance E"
+        }
+      ],
+      "substance": {
+        "id": 5,
+        "name": "Substance E"
+      },
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "no_rule_for_person",
+      "interventions": [
+        {
+          "protocol_id": 1,
+          "position": 5,
+          "name": "Substance F"
+        }
+      ],
+      "substance": {
+        "id": 6,
+        "name": "Substance F"
+      },
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "not_linked",
+      "interventions": [
+        {
+          "protocol_id": 1,
+          "position": 3,
+          "name": "Substance D"
+        }
+      ],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "rule_contested",
+      "interventions": [
+        {
+          "protocol_id": 1,
+          "position": 6,
+          "name": "Substance G"
+        }
+      ],
+      "substance": {
+        "id": 7,
+        "name": "Substance G"
+      },
+      "as_ingredient": false,
+      "analyte": {
+        "loinc_code": "0000-A",
+        "name": "Marker A"
+      },
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": "Invented doubt.",
+      "applies_to": {
+        "age_min_years": null,
+        "age_max_years": null,
+        "sex": "F"
+      },
+      "result": null
+    },
+    {
+      "code": "no_phase",
+      "interventions": [
+        {
+          "protocol_id": 1,
+          "position": 2,
+          "name": "Product of Substance C"
+        }
+      ],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "no_interval",
+      "interventions": [
+        {
+          "protocol_id": 1,
+          "position": 0,
+          "name": "Substance A"
+        }
+      ],
+      "substance": {
+        "id": 1,
+        "name": "Substance A"
+      },
+      "as_ingredient": false,
+      "analyte": {
+        "loinc_code": "0000-H",
+        "name": "Marker H"
+      },
+      "reason": "safety_rule",
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "unknown_code",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": "0000-Z",
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "undated_result",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": {
+        "loinc_code": "0000-H",
+        "name": "Marker H"
+      },
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    },
+    {
+      "code": "unconfirmed_result",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": {
+        "loinc_code": "0000-F",
+        "name": "Marker F"
+      },
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": {
+        "date": "2026-02-20",
+        "validation_state": "entered",
+        "flag": "ai_read",
+        "report": 3
+      }
+    }
+  ],
+  "items": [
+    {
+      "analyte": {
+        "loinc_code": "0000-A",
+        "name": "Marker A"
+      },
+      "types": [
+        "safety"
+      ],
+      "status": "overdue",
+      "due_on": "2026-02-09",
+      "days_overdue": 21,
+      "reasons": [
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 1,
+            "position": 0,
+            "name": "Substance A"
+          },
+          "phase": "maintenance",
+          "substance": {
+            "id": 1,
+            "name": "Substance A"
+          },
+          "as_ingredient": false,
+          "rule": {
+            "id": 1,
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": 100,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "overdue",
+          "due_on": "2026-02-09",
+          "days_overdue": 21,
+          "days_active": 92
+        },
+        {
+          "code": "safety_core",
+          "type": "safety",
+          "protocol": null,
+          "measure_position": null,
+          "intervention": null,
+          "phase": null,
+          "substance": null,
+          "as_ingredient": false,
+          "rule": {
+            "id": 2,
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": 125,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "coming_up",
+          "due_on": "2026-03-06",
+          "days_overdue": 0,
+          "days_active": null
+        }
+      ],
+      "last_result": {
+        "date": "2025-11-01",
+        "validation_state": "user_confirmed",
+        "flag": null,
+        "report": 1
+      },
+      "requirements": [
+        {
+          "kind": "fasting",
+          "window_start": null,
+          "window_end": null,
+          "substance": null,
+          "text": "Invented preparation.",
+          "quote": "Invented quotation.",
+          "origin": "person",
+          "origin_tool": null,
+          "source": {
+            "name": "Invented source",
+            "version": null,
+            "licence": "Invented licence",
+            "url": "https://example.org/invented",
+            "retrieved_on": "2026-01-01"
+          },
+          "review": {
+            "tool": "invented-tool",
+            "reviewed_on": "2026-01-02",
+            "verdict": "confirmed",
+            "text": "Invented review.",
+            "resolved_by": null,
+            "resolved_on": null
+          }
+        }
+      ],
+      "projected_dates": [
+        {
+          "date": "2026-06-10",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-09-18",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-12-27",
+          "type": "safety",
+          "reason": "safety_rule"
+        }
+      ]
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-B",
+        "name": "Marker B"
+      },
+      "types": [
+        "efficacy"
+      ],
+      "status": "late",
+      "due_on": "2026-02-25",
+      "days_overdue": 5,
+      "reasons": [
+        {
+          "code": "declared_efficacy",
+          "type": "efficacy",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": 0,
+          "intervention": null,
+          "phase": null,
+          "substance": null,
+          "as_ingredient": false,
+          "rule": null,
+          "optional": false,
+          "interval_days": 70,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "late",
+          "due_on": "2026-02-25",
+          "days_overdue": 5,
+          "days_active": null
+        }
+      ],
+      "last_result": {
+        "date": "2025-12-17",
+        "validation_state": "source_verified",
+        "flag": null,
+        "report": 1
+      },
+      "requirements": [],
+      "projected_dates": [
+        {
+          "date": "2026-05-11",
+          "type": "efficacy",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2026-07-20",
+          "type": "efficacy",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2026-09-28",
+          "type": "efficacy",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2026-12-07",
+          "type": "efficacy",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2027-02-15",
+          "type": "efficacy",
+          "reason": "declared_efficacy"
+        }
+      ]
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-C",
+        "name": "Marker C"
+      },
+      "types": [
+        "safety"
+      ],
+      "status": "to_do_now",
+      "due_on": "2026-01-15",
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 1,
+            "position": 2,
+            "name": "Product of Substance C"
+          },
+          "phase": null,
+          "substance": {
+            "id": 3,
+            "name": "Substance C"
+          },
+          "as_ingredient": true,
+          "rule": {
+            "id": 3,
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "ai",
+            "origin_tool": "invented-model",
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "contested",
+              "text": "Invented doubt.",
+              "resolved_by": "Person X",
+              "resolved_on": "2026-01-03"
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": 100,
+          "gives_interval": true,
+          "start": "2026-01-15",
+          "status": "to_do_now",
+          "due_on": "2026-01-15",
+          "days_overdue": 0,
+          "days_active": 92
+        }
+      ],
+      "last_result": null,
+      "requirements": [],
+      "projected_dates": [
+        {
+          "date": "2026-06-10",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-09-18",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-12-27",
+          "type": "safety",
+          "reason": "safety_rule"
+        }
+      ]
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-D",
+        "name": "Marker D"
+      },
+      "types": [
+        "safety"
+      ],
+      "status": "due",
+      "due_on": "2026-03-02",
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "declared_safety",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": 1,
+          "intervention": null,
+          "phase": null,
+          "substance": null,
+          "as_ingredient": false,
+          "rule": null,
+          "optional": false,
+          "interval_days": 70,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "due",
+          "due_on": "2026-03-02",
+          "days_overdue": 0,
+          "days_active": null
+        }
+      ],
+      "last_result": {
+        "date": "2025-12-22",
+        "validation_state": "user_confirmed",
+        "flag": null,
+        "report": 2
+      },
+      "requirements": [
+        {
+          "kind": "time_window",
+          "window_start": "07:00",
+          "window_end": "10:00",
+          "substance": null,
+          "text": "Invented preparation.",
+          "quote": "Invented quotation.",
+          "origin": "person",
+          "origin_tool": null,
+          "source": {
+            "name": "Invented source",
+            "version": null,
+            "licence": "Invented licence",
+            "url": "https://example.org/invented",
+            "retrieved_on": "2026-01-01"
+          },
+          "review": {
+            "tool": "invented-tool",
+            "reviewed_on": "2026-01-02",
+            "verdict": "confirmed",
+            "text": "Invented review.",
+            "resolved_by": null,
+            "resolved_on": null
+          }
+        }
+      ],
+      "projected_dates": [
+        {
+          "date": "2026-05-11",
+          "type": "safety",
+          "reason": "declared_safety"
+        },
+        {
+          "date": "2026-07-20",
+          "type": "safety",
+          "reason": "declared_safety"
+        },
+        {
+          "date": "2026-09-28",
+          "type": "safety",
+          "reason": "declared_safety"
+        },
+        {
+          "date": "2026-12-07",
+          "type": "safety",
+          "reason": "declared_safety"
+        },
+        {
+          "date": "2027-02-15",
+          "type": "safety",
+          "reason": "declared_safety"
+        }
+      ]
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-E",
+        "name": "Marker E"
+      },
+      "types": [
+        "optional"
+      ],
+      "status": "coming_up",
+      "due_on": "2026-03-07",
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "declared_efficacy",
+          "type": "optional",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": 2,
+          "intervention": null,
+          "phase": null,
+          "substance": null,
+          "as_ingredient": false,
+          "rule": null,
+          "optional": true,
+          "interval_days": 70,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "coming_up",
+          "due_on": "2026-03-07",
+          "days_overdue": 0,
+          "days_active": null
+        }
+      ],
+      "last_result": {
+        "date": "2025-12-27",
+        "validation_state": "user_confirmed",
+        "flag": null,
+        "report": 2
+      },
+      "requirements": [],
+      "projected_dates": [
+        {
+          "date": "2026-05-16",
+          "type": "optional",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2026-07-25",
+          "type": "optional",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2026-10-03",
+          "type": "optional",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2026-12-12",
+          "type": "optional",
+          "reason": "declared_efficacy"
+        },
+        {
+          "date": "2027-02-20",
+          "type": "optional",
+          "reason": "declared_efficacy"
+        }
+      ]
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-F",
+        "name": "Marker F"
+      },
+      "types": [
+        "safety"
+      ],
+      "status": "planned",
+      "due_on": "2026-04-01",
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 1,
+            "position": 1,
+            "name": "Substance B"
+          },
+          "phase": "titration",
+          "substance": {
+            "id": 2,
+            "name": "Substance B"
+          },
+          "as_ingredient": false,
+          "rule": {
+            "id": 4,
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": 40,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "planned",
+          "due_on": "2026-04-01",
+          "days_overdue": 0,
+          "days_active": 92
+        }
+      ],
+      "last_result": {
+        "date": "2026-02-20",
+        "validation_state": "entered",
+        "flag": "ai_read",
+        "report": 3
+      },
+      "requirements": [
+        {
+          "kind": "washout",
+          "window_start": null,
+          "window_end": null,
+          "substance": {
+            "id": 2,
+            "name": "Substance B"
+          },
+          "text": "Invented preparation.",
+          "quote": "Invented quotation.",
+          "origin": "person",
+          "origin_tool": null,
+          "source": {
+            "name": "Invented source",
+            "version": null,
+            "licence": "Invented licence",
+            "url": "https://example.org/invented",
+            "retrieved_on": "2026-01-01"
+          },
+          "review": {
+            "tool": "invented-tool",
+            "reviewed_on": "2026-01-02",
+            "verdict": "confirmed",
+            "text": "Invented review.",
+            "resolved_by": null,
+            "resolved_on": null
+          }
+        },
+        {
+          "kind": "instruction",
+          "window_start": null,
+          "window_end": null,
+          "substance": null,
+          "text": "Invented preparation.",
+          "quote": "Invented quotation.",
+          "origin": "person",
+          "origin_tool": null,
+          "source": {
+            "name": "Invented source",
+            "version": null,
+            "licence": "Invented licence",
+            "url": "https://example.org/invented",
+            "retrieved_on": "2026-01-01"
+          },
+          "review": {
+            "tool": "invented-tool",
+            "reviewed_on": "2026-01-02",
+            "verdict": "confirmed",
+            "text": "Invented review.",
+            "resolved_by": null,
+            "resolved_on": null
+          }
+        }
+      ],
+      "projected_dates": [
+        {
+          "date": "2026-05-11",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-06-20",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-07-30",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-09-08",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-10-18",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2026-11-27",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2027-01-06",
+          "type": "safety",
+          "reason": "safety_rule"
+        },
+        {
+          "date": "2027-02-15",
+          "type": "safety",
+          "reason": "safety_rule"
+        }
+      ]
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-G",
+        "name": "Marker G"
+      },
+      "types": [
+        "safety"
+      ],
+      "status": "paused",
+      "due_on": "2025-12-01",
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 2,
+            "title": "Protocol Q"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 2,
+            "position": 0,
+            "name": "Substance H"
+          },
+          "phase": "initiation",
+          "substance": {
+            "id": 8,
+            "name": "Substance H"
+          },
+          "as_ingredient": false,
+          "rule": {
+            "id": 5,
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": 40,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "paused",
+          "due_on": "2025-12-01",
+          "days_overdue": 0,
+          "days_active": 62
+        }
+      ],
+      "last_result": null,
+      "requirements": [],
+      "projected_dates": []
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-H",
+        "name": "Marker H"
+      },
+      "types": [
+        "safety"
+      ],
+      "status": "no_date",
+      "due_on": null,
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 1,
+            "position": 0,
+            "name": "Substance A"
+          },
+          "phase": "maintenance",
+          "substance": {
+            "id": 1,
+            "name": "Substance A"
+          },
+          "as_ingredient": false,
+          "rule": {
+            "id": 6,
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": null,
+          "gives_interval": false,
+          "start": "2025-12-01",
+          "status": "no_date",
+          "due_on": null,
+          "days_overdue": 0,
+          "days_active": 92
+        }
+      ],
+      "last_result": null,
+      "requirements": [
+        {
+          "kind": "not_fasting",
+          "window_start": null,
+          "window_end": null,
+          "substance": null,
+          "text": "Invented preparation.",
+          "quote": "Invented quotation.",
+          "origin": "person",
+          "origin_tool": null,
+          "source": {
+            "name": "Invented source",
+            "version": null,
+            "licence": "Invented licence",
+            "url": "https://example.org/invented",
+            "retrieved_on": "2026-01-01"
+          },
+          "review": {
+            "tool": "invented-tool",
+            "reviewed_on": "2026-01-02",
+            "verdict": "confirmed",
+            "text": "Invented review.",
+            "resolved_by": null,
+            "resolved_on": null
+          }
+        }
+      ],
+      "projected_dates": []
+    },
+    {
+      "analyte": {
+        "loinc_code": "0000-I",
+        "name": "Marker I"
+      },
+      "types": [
+        "baseline"
+      ],
+      "status": "done",
+      "due_on": null,
+      "days_overdue": 0,
+      "reasons": [
+        {
+          "code": "baseline",
+          "type": "baseline",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": 3,
+          "intervention": null,
+          "phase": null,
+          "substance": null,
+          "as_ingredient": false,
+          "rule": null,
+          "optional": false,
+          "interval_days": null,
+          "gives_interval": false,
+          "start": "2025-12-01",
+          "status": "done",
+          "due_on": null,
+          "days_overdue": 0,
+          "days_active": null
+        }
+      ],
+      "last_result": {
+        "date": "2025-12-12",
+        "validation_state": "user_confirmed",
+        "flag": null,
+        "report": 1
+      },
+      "requirements": [],
+      "projected_dates": []
+    }
+  ]
+}

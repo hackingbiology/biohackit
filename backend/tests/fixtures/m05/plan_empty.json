@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-03-02",
+  "gaps": [
+    {
+      "code": "no_safety_rules",
+      "interventions": [],
+      "substance": null,
+      "as_ingredient": false,
+      "analyte": null,
+      "reason": null,
+      "loinc_code": null,
+      "profile_field": null,
+      "review_text": null,
+      "applies_to": null,
+      "result": null
+    }
+  ],
+  "items": []
+}
