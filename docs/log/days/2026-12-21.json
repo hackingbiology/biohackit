@@ -8,10 +8,6 @@
     "title": "Write and publish a protocol from the site",
     "text": "You can create a protocol, edit its draft and publish it, without tools for developers."
    },
-   "it": {
-    "title": "Scrivere e pubblicare un protocollo dal sito",
-    "text": "Puoi creare un protocollo, modificarne la bozza e pubblicarlo, senza strumenti da sviluppatori."
-   },
    "commits": [
     "biohackit@d516812",
     "biohackit@10d9e72",

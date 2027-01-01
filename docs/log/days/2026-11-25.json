@@ -8,10 +8,6 @@
     "title": "Reference, optimal, safety: three different ranges",
     "text": "A test can carry the laboratory range, a longevity range and a safety limit. They stay separate, each with its source, by age, sex and ancestry."
    },
-   "it": {
-    "title": "Riferimento, ottimale, sicurezza: tre intervalli diversi",
-    "text": "Un esame può avere l'intervallo del laboratorio, quello per la longevità e un limite di sicurezza. Restano separati, ognuno con la sua fonte, per età, sesso e origine."
-   },
    "commits": [
     "biohackit@f9eb0f2",
     "biohackit@b621f39",
@@ -27,10 +23,6 @@
     "title": "The world list of laboratory tests",
     "text": "The platform reads LOINC, the international list of tests, and searches it also by common names, in Italian and Chinese too."
    },
-   "it": {
-    "title": "L'elenco mondiale degli esami",
-    "text": "La piattaforma legge LOINC, l'elenco internazionale degli esami, e cerca anche con i nomi comuni, pure in italiano e cinese."
-   },
    "commits": [
     "biohackit@0b694be",
     "biohackit@5ac39f0",
@@ -45,10 +37,6 @@
    "en": {
     "title": "Documents that cannot go stale",
     "text": "User guide, architecture, list of changes and the page on what we build on are taken from the project itself, with a test that fails when they no longer match."
-   },
-   "it": {
-    "title": "Documenti che non invecchiano",
-    "text": "Guida, architettura, elenco delle modifiche e pagina su ciò che riusiamo sono presi dal progetto stesso, con una prova che fallisce quando non corrispondono più."
    },
    "commits": [
     "biohackit@e07566e",

@@ -2,7 +2,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""The public register of activity (tools/register/register.py)."""
+"""The public dev log (tools/register/register.py)."""
 
 import importlib.util
 import json
@@ -18,12 +18,11 @@ register = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(register)
 
 
-def test_entry_in_two_languages_with_its_proof():
-    message = "[E01] Import (#703)\n\nNews: Catalog — It opens.\nNews-it: Catalogo — Apre.\nRefs #4"
+def test_entry_with_its_proof():
+    message = "[E01] Import (#703)\n\nNews: Catalog — It opens.\nRefs #4"
     found = register.entry("biohackit", "abc1234", message)
     assert found["stream"] == "evidence"
     assert found["en"] == {"title": "Catalog", "text": "It opens."}
-    assert found["it"] == {"title": "Catalogo", "text": "Apre."}
     assert found["commits"] == ["biohackit@abc1234"]
     assert found["issues"] == ["biohackit#703", "biohackit#4"]
 
@@ -95,12 +94,12 @@ def test_new_commits_are_added_once_and_shown(tmp_path, monkeypatch):
     assert "biomarkers-range &lt;b&gt;" in shown
 
 
-def test_an_entry_without_proof_or_english_is_a_problem():
+def test_an_entry_without_proof_or_text_is_a_problem():
     item = {
         "stream": "other",
         "commits": [],
         "issues": [],
-        "it": {"title": "a", "text": ""},
+        "en": {"title": "a", "text": ""},
     }
     found = register.problems({"date": "2027-01-01", "entries": [item]})
-    assert len(found) == 4
+    assert len(found) == 3

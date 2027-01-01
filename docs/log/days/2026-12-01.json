@@ -8,10 +8,6 @@
     "title": "One program, one file",
     "text": "The platform moves towards running from a single program with a single data file, so that anyone can host it. Every number is stored exactly."
    },
-   "it": {
-    "title": "Un programma, un file",
-    "text": "La piattaforma va verso un solo programma con un solo file di dati, così chiunque può ospitarla. Ogni numero è conservato esatto."
-   },
    "commits": [
     "biohackit@9f0e1e6",
     "biohackit@8b14660",

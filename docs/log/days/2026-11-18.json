@@ -8,10 +8,6 @@
     "title": "The first code",
     "text": "The skeleton of the application: the server, the pages and the checks that run at every change."
    },
-   "it": {
-    "title": "Il primo codice",
-    "text": "Lo scheletro dell'applicazione: il server, le pagine e i controlli che partono a ogni modifica."
-   },
    "commits": [
     "biohackit@2dc283d"
    ],

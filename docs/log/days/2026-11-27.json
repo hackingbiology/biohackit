@@ -8,10 +8,6 @@
     "title": "Protocols and substances",
     "text": "A protocol has versions, like software. Each substance has its international codes, and each dose says what it is based on."
    },
-   "it": {
-    "title": "Protocolli e sostanze",
-    "text": "Un protocollo ha versioni, come un software. Ogni sostanza ha i suoi codici internazionali e ogni dose dice su che cosa si basa."
-   },
    "commits": [
     "biohackit@fad54f1",
     "biohackit@52bf749",
@@ -27,10 +23,6 @@
    "en": {
     "title": "Coming from get-based",
     "text": "Those who already use get-based, an open tool for lab results, can bring their data here."
-   },
-   "it": {
-    "title": "Arrivare da get-based",
-    "text": "Chi usa già get-based, uno strumento aperto per gli esami, può portare qui i suoi dati."
    },
    "commits": [
     "biohackit@8a882b0",

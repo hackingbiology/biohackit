@@ -8,10 +8,6 @@
     "title": "The site goes online",
     "text": "biohack.it gets its home page, its logo and its rules of style: what the project is, the plan, who is behind it."
    },
-   "it": {
-    "title": "Il sito va online",
-    "text": "biohack.it ha la sua pagina iniziale, il logo e le regole di stile: che cos'è il progetto, il piano, chi c'è dietro."
-   },
    "commits": [
     "biohackit@3623f61",
     "biohackit@2773309",
@@ -26,10 +22,6 @@
    "en": {
     "title": "What the platform must cover",
     "text": "Supplements and medicines, therapies, exercise, nutrition, biological clocks. Each dose says whether it comes from studies on humans or on animals, and a person can work with a mentor or a doctor."
-   },
-   "it": {
-    "title": "Che cosa deve coprire la piattaforma",
-    "text": "Integratori e medicine, terapie, esercizio, nutrizione, orologi biologici. Ogni dose dice se viene da studi sull'uomo o sugli animali, e si può lavorare con un mentore o un medico."
    },
    "commits": [
     "biohackit@ed5de0e",

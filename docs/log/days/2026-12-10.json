@@ -8,10 +8,6 @@
     "title": "Example values that look real",
     "text": "A strict program recognises lab values and therapies in public posts, to learn which values are usual in an example."
    },
-   "it": {
-    "title": "Valori di esempio che sembrano veri",
-    "text": "Un programma severo riconosce esami e terapie nei messaggi pubblici, per capire quali valori sono usuali in un esempio."
-   },
    "commits": [
     "biohackit@ddfb5e9",
     "biohackit@ccf66d1",

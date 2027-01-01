@@ -8,10 +8,6 @@
     "title": "The evidence catalog opens",
     "text": "The reviews of Evipedia enter the site as a catalog to browse. Substances are tied to their codes, with names in Italian and Chinese when two sources agree."
    },
-   "it": {
-    "title": "Apre il catalogo delle prove",
-    "text": "Le schede di Evipedia entrano nel sito come catalogo da sfogliare. Le sostanze sono legate ai loro codici, con i nomi in italiano e cinese quando due fonti concordano."
-   },
    "commits": [
     "biohackit@89d8520",
     "biohackit@152b8f8",
@@ -28,10 +24,6 @@
     "title": "The whole site in three languages",
     "text": "Every page is in English, Italian and Chinese, and a test keeps it so. You can download your reports in the formats used by hospitals and by research."
    },
-   "it": {
-    "title": "Tutto il sito in tre lingue",
-    "text": "Ogni pagina è in inglese, italiano e cinese, e una prova fa in modo che resti così. Puoi scaricare i referti nei formati di ospedali e ricerca."
-   },
    "commits": [
     "biohackit@97601a6",
     "biohackit@651cc0a"
@@ -46,10 +38,6 @@
    "en": {
     "title": "The plan of tests is designed",
     "text": "What to measure, when and why, starting from what a person takes: the description is approved. Each rule must have a source."
-   },
-   "it": {
-    "title": "Progettato il piano degli esami",
-    "text": "Che cosa misurare, quando e perché, partendo da ciò che una persona prende: la descrizione è approvata. Ogni regola deve avere una fonte."
    },
    "commits": [
     "biohackit@e33c3cd",
@@ -66,10 +54,6 @@
    "en": {
     "title": "A kit for those who contribute",
     "text": "People who write code, with or without AI, find instructions and ready tasks. Every day the public Telegram group receives what changed."
-   },
-   "it": {
-    "title": "Un pacchetto per chi contribuisce",
-    "text": "Chi scrive codice, con o senza AI, trova istruzioni e compiti pronti. Ogni giorno il gruppo pubblico su Telegram riceve ciò che è cambiato."
    },
    "commits": [
     "biohackit@0cb9132",

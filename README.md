@@ -1,12 +1,12 @@
 # Hacking Biology Foundation / biohack.it
 
-**biohack.it is where a person writes down what they take and do, measures the effect, and shares it.** To measure, one question comes first: which value is normal or optimal, for whom, and who says so? **Biomarkers Range** answers it. One project, two repositories, one register.
+**biohack.it is where a person writes down what they take and do, measures the effect, and shares it.** To measure, one question comes first: which value is normal or optimal, for whom, and who says so? **Biomarkers Range** answers it. One project, two repositories, one dev log.
 
 | Part | What it does | Where |
 |---|---|---|
 | **biohack.it** | document, measure, share; the plan of your tests | this repository · [site](https://biohack.it) |
 | **Biomarkers Range** | reference and optimal values, each with who says it and for whom; biohack.it uses it at a fixed version | [repository](https://github.com/hackingbiology/biomarkers-range) · [site](https://hackingbiology.github.io/biomarkers-range/) |
-| **Register of activity** | what is done in both, day by day, in plain words (English, Italian) | [biohack.it/log](https://biohack.it/log/) |
+| **Dev log** | what is done in both, day by day, in plain words | [biohack.it/log](https://biohack.it/log/) |
 
 **Hacking Biology Foundation** è l'**organizzazione** (non-profit; denominazione legale nelle note di copyright: **Associazione Hacking Biology**). **biohack.it** è il **software** e l'**iniziativa**.
 

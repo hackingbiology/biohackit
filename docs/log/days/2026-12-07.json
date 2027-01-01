@@ -8,10 +8,6 @@
     "title": "A part is done only if you can see it",
     "text": "A function counts as finished only when realistic example data show it. To make them, we study what people write in public forums."
    },
-   "it": {
-    "title": "Una parte è finita solo se si vede",
-    "text": "Una funzione conta come finita solo quando dati di esempio realistici la mostrano. Per prepararli studiamo che cosa si scrive nei forum pubblici."
-   },
    "commits": [
     "biohackit@d5d7d5b",
     "biohackit@b361bd5"

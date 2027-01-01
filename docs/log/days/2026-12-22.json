@@ -8,10 +8,6 @@
     "title": "The list of substances",
     "text": "You can browse the substances with their codes and sources. A reviewer sees the names that wait for a decision."
    },
-   "it": {
-    "title": "L'elenco delle sostanze",
-    "text": "Puoi sfogliare le sostanze con codici e fonti. Chi revisiona vede i nomi in attesa di una decisione."
-   },
    "commits": [
     "biohackit@8f0e423",
     "biohackit@831f8e2",

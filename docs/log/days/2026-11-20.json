@@ -8,10 +8,6 @@
     "title": "Sign in with what you already have",
     "text": "The server accepts a code by e-mail, passkeys and existing accounts, including the one of Rapamycin News once it is connected."
    },
-   "it": {
-    "title": "Entrare con ciò che hai già",
-    "text": "Il server accetta un codice per e-mail, le passkey e account che si hanno già, compreso quello di Rapamycin News quando sarà collegato."
-   },
    "commits": [
     "biohackit@c093177"
    ],

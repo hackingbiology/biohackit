@@ -3,7 +3,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-# Every day: add the new commits of both repositories to the public register and publish it
+# Every day: add the new commits of both repositories to the public dev log and publish it
 # (#733). Works in its own clones, so the checkout used by the build system is never touched.
 set -euo pipefail
 base="${REGISTER_DIR:-$HOME/.cache/biohackit-register}"
@@ -21,8 +21,8 @@ for attempt in 1 2 3; do
   python3 tools/register/register.py --add "$base/biomarkers-range"
   git add docs/log
   git diff --cached --quiet && exit 0
-  git commit -q -m "register: new entries (#733)"
+  git commit -q -m "dev log: new entries (#733)"
   git push -q origin HEAD:main && exit 0
-  echo "register: main moved, attempt $attempt"
+  echo "dev log: main moved, attempt $attempt"
 done
 exit 1

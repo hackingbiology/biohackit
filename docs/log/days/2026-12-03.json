@@ -8,10 +8,6 @@
     "title": "One address for site and data",
     "text": "The same program serves the pages and the data."
    },
-   "it": {
-    "title": "Un solo indirizzo per sito e dati",
-    "text": "Lo stesso programma serve le pagine e i dati."
-   },
    "commits": [
     "biohackit@1241d98"
    ],

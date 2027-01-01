@@ -8,10 +8,6 @@
     "title": "Find your reports, mark what you took",
     "text": "Your lab reports are listed from the newest. A page shows what to take today and lets you mark it."
    },
-   "it": {
-    "title": "Ritrovare i referti, segnare ciò che hai preso",
-    "text": "I tuoi referti sono elencati dal più recente. Una pagina mostra che cosa prendere oggi e ti permette di segnarlo."
-   },
    "commits": [
     "biohackit@cf43407",
     "biohackit@b0f8a47"

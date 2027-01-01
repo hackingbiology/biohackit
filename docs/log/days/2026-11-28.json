@@ -8,10 +8,6 @@
     "title": "Publish a protocol, copy a protocol",
     "text": "A protocol can be published and copied. The copy remembers which version it comes from."
    },
-   "it": {
-    "title": "Pubblicare e copiare un protocollo",
-    "text": "Un protocollo si può pubblicare e copiare. La copia ricorda da quale versione viene."
-   },
    "commits": [
     "biohackit@4edac9c",
     "biohackit@d0cc522"
@@ -24,10 +20,6 @@
    "en": {
     "title": "The day, organised",
     "text": "From how often you take each thing, the program works out what is due today and at which moment."
-   },
-   "it": {
-    "title": "La giornata, organizzata",
-    "text": "Da quanto spesso prendi ogni cosa, il programma ricava che cosa c'è da prendere oggi e in quale momento."
    },
    "commits": [
     "biohackit@5351c73",

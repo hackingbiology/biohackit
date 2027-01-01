@@ -8,10 +8,6 @@
     "title": "A critique taken seriously",
     "text": "An outside critique led to a narrower first version, an honest page on the limits and a chapter on statistics and on who decides an optimal range."
    },
-   "it": {
-    "title": "Una critica presa sul serio",
-    "text": "Una critica esterna ha portato a una prima versione più stretta, a dire con onestà i limiti e a un capitolo su statistica e su chi decide un intervallo ottimale."
-   },
    "commits": [
     "biohackit@bb4e7a2",
     "biohackit@1e8f5fe",
@@ -25,10 +21,6 @@
    "en": {
     "title": "Ways to join",
     "text": "The site has a section for those who want to take part, with the Telegram and WeChat groups and texts in English and Chinese."
-   },
-   "it": {
-    "title": "Come partecipare",
-    "text": "Il sito ha una sezione per chi vuole partecipare, con i gruppi Telegram e WeChat e testi in inglese e cinese."
    },
    "commits": [
     "biohackit@7705dc1",

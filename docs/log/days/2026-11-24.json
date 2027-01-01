@@ -8,10 +8,6 @@
     "title": "Units are converted by rule",
     "text": "Each conversion between units has a source and is done by the program, always in the same way."
    },
-   "it": {
-    "title": "Le unità si convertono con una regola",
-    "text": "Ogni conversione tra unità ha una fonte e la fa il programma, sempre nello stesso modo."
-   },
    "commits": [
     "biohackit@889c0cb"
    ],
@@ -23,10 +19,6 @@
    "en": {
     "title": "Code written by agents, checked by others",
     "text": "One agent writes, another looks for defects, a third checks them. Nothing is merged if tests, security checks or licences fail."
-   },
-   "it": {
-    "title": "Codice scritto da agenti e controllato da altri",
-    "text": "Un agente scrive, un altro cerca i difetti, un terzo li verifica. Niente viene unito se falliscono prove, sicurezza o licenze."
    },
    "commits": [
     "biohackit@f825b98",
@@ -42,10 +34,6 @@
    "en": {
     "title": "Reuse first, then give back",
     "text": "Before each part we look for open projects that already do it, and we keep a list of what we return to them."
-   },
-   "it": {
-    "title": "Prima riusare, poi restituire",
-    "text": "Prima di ogni parte cerchiamo i progetti aperti che la fanno già, e teniamo un elenco di ciò che restituiamo."
    },
    "commits": [
     "biohackit@c52c418",

@@ -8,10 +8,6 @@
     "title": "Three example people",
     "text": "Three profiles with lab results and therapies, built by a program, to show the site full instead of empty."
    },
-   "it": {
-    "title": "Tre persone di esempio",
-    "text": "Tre profili con analisi e terapie, costruiti da un programma, per mostrare il sito pieno invece che vuoto."
-   },
    "commits": [
     "biohackit@00ab6db",
     "biohackit@812ed7b",

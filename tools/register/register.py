@@ -3,15 +3,15 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""The public register of activity, https://biohack.it/log/, for biohackit and biomarkers-range (#733).
+"""The public dev log, https://biohack.it/log/, for biohackit and biomarkers-range (#733).
 
 Usage: register.py                 build docs/log/index.html from docs/log/days/*.json
        register.py --check         fail when an entry is not valid or the page is not up to date
        register.py --add DIR       add the new commits of both repositories (DIR: clone of
                                    biomarkers-range), then build. No AI call.
 
-A new entry is the line "News: Title — sentence" of a commit message, with the optional line
-"News-it: Titolo — frase". A commit without "News:" is not in the register. The last commit read
+A new entry is the line "News: Title — sentence" of a commit message. A commit without it is
+not in the dev log. The last commit read
 in each repository is in docs/log/state.json, so a missed day is not lost.
 """
 
@@ -28,13 +28,13 @@ ROOT = Path(__file__).resolve().parents[2]
 LOG = ROOT / "docs/log"
 GITHUB = "https://github.com/hackingbiology/"
 STREAMS = {
-    "platform": ("The platform", "La piattaforma"),
-    "biomarkers": ("Biomarkers Range", "Biomarkers Range"),
-    "evidence": ("Evidence catalog", "Catalogo delle prove"),
-    "ai": ("Your own AI", "La tua AI"),
-    "project": ("Project and design", "Progetto e disegno"),
-    "build": ("How we build", "Come costruiamo"),
-    "community": ("Community", "Comunità"),
+    "platform": "The platform",
+    "biomarkers": "Biomarkers Range",
+    "evidence": "Evidence catalog",
+    "ai": "Your own AI",
+    "project": "Project and design",
+    "build": "How we build",
+    "community": "Community",
 }
 # First match wins, on the subject of a commit of biohackit.
 SORT = [
@@ -44,14 +44,6 @@ SORT = [
     ("build", r"^\[(M00\w?|Tools|X01)\]"),
     ("project", r"^\[X02\]|OpenSpec change"),
 ]
-MONTHS = (
-    ("January February March April May June July August September October November December").split(),
-    ("gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre").split(),
-)
-DAYS = (
-    "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(),
-    "lunedì martedì mercoledì giovedì venerdì sabato domenica".split(),
-)
 
 
 def forbidden() -> re.Pattern[str]:
@@ -73,25 +65,20 @@ def entry(repo: str, sha: str, message: str) -> dict | None:
     news = re.search(r"^News: (.+ — .+)$", message, re.MULTILINE)
     if not news:
         return None
-    italian = re.search(r"^News-it: (.+ — .+)$", message, re.MULTILINE)
-    lines = [news[1]] + ([italian[1]] if italian else [])
-    if any(forbidden().search(line) for line in lines):
+    if forbidden().search(news[1]):
         return None
     stream = "biomarkers"
     if repo == "biohackit":
         stream = next((name for name, rule in SORT if re.search(rule, subject)), "platform")
     named = re.findall(r"(?:hackingbiology/([\w-]+))?#(\d+)", message)
     issues = list(dict.fromkeys(f"{other or repo}#{n}" for other, n in named))[:3]
-    found = {
+    return {
         "stream": stream,
         "highlight": False,
         "en": split(news[1]),
         "commits": [f"{repo}@{sha}"],
         "issues": issues,
     }
-    if italian:
-        found["it"] = split(italian[1])
-    return found
 
 
 def problems(day: dict) -> list[str]:
@@ -102,14 +89,11 @@ def problems(day: dict) -> list[str]:
             bad.append(f"{where}: unknown work stream {item['stream']}")
         if not item["commits"]:
             bad.append(f"{where}: no commit as proof")
-        for lang in ("en", "it"):
-            words = item.get(lang)
-            if lang == "en" and not words:
-                bad.append(f"{where}: no English text")
-            if words and not (words["title"] and words["text"]):
-                bad.append(f"{where}: empty text")
-            if words and forbidden().search(f"{words['title']} {words['text']}"):
-                bad.append(f"{where}: words that are never published")
+        words = item["en"]
+        if not (words["title"] and words["text"]):
+            bad.append(f"{where}: empty text")
+        if forbidden().search(f"{words['title']} {words['text']}"):
+            bad.append(f"{where}: words that are never published")
     return bad
 
 
@@ -119,12 +103,8 @@ def days() -> list[dict]:
     return [json.loads(f.read_text(encoding="utf-8")) for f in files]
 
 
-def both(english: str, italian: str | None, tag: str = "span") -> str:
-    """The same words twice; the page shows one language. Without Italian, English stays."""
-    first = html.escape(english, quote=False)
-    if italian is None:
-        return f'<{tag} lang="en">{first}</{tag}>'
-    return f'<{tag} lang="en" class="en">{first}</{tag}><{tag} lang="it" class="it">{html.escape(italian, quote=False)}</{tag}>'
+def safe(words: str) -> str:
+    return html.escape(words, quote=False)
 
 
 def links(item: dict) -> str:
@@ -140,13 +120,13 @@ def links(item: dict) -> str:
 
 
 def article(item: dict, anchor: str) -> str:
-    en, it = item["en"], item.get("it")
-    mark = both("highlight", "in evidenza").replace("<span", '<span data-mark=""') if item["highlight"] else ""
+    words = item["en"]
+    mark = "<span data-mark>highlight</span>" if item["highlight"] else ""
     return (
         f'<article id="{anchor}" data-stream="{item["stream"]}" data-highlight="{str(item["highlight"]).lower()}">'
-        f'<p class="kind">{both(*STREAMS[item["stream"]])}{mark}</p>'
-        f'<h3>{both(en["title"], it and it["title"])}</h3>'
-        f'<p>{both(en["text"], it and it["text"])}</p>'
+        f'<p class="kind">{STREAMS[item["stream"]]}{mark}</p>'
+        f'<h3>{safe(words["title"])}</h3>'
+        f'<p>{safe(words["text"])}</p>'
         f'<p class="proof">{links(item)}</p></article>'
     )
 
@@ -157,19 +137,19 @@ def page() -> str:
     blocks = []
     for day in everything:
         date = dt.date.fromisoformat(day["date"])
-        names = [f"{DAYS[i][date.weekday()]} {date.day} {MONTHS[i][date.month - 1]} {date.year}" for i in (0, 1)]
+        name = f"{date:%A} {date.day} {date:%B} {date.year}"
         items = []
         for number, item in enumerate(day["entries"], 1):
             count[item["stream"]] += 1
             items.append(article(item, f"{day['date']}-{number}"))
-        blocks.append(f'<section class="day" id="{day["date"]}"><h2>{both(*names)}</h2>\n' + "\n".join(items) + "</section>")
+        blocks.append(f'<section class="day" id="{day["date"]}"><h2>{name}</h2>\n' + "\n".join(items) + "</section>")
     filters = "\n".join(
-        f'<button type="button" data-filter="{name}" aria-pressed="false">{both(*STREAMS[name])} <span class="n">{count[name]}</span></button>'
+        f'<button type="button" data-filter="{name}" aria-pressed="false">{STREAMS[name]} <span class="n">{count[name]}</span></button>'
         for name in STREAMS
         if count[name]
     )
     total = sum(count.values())
-    sums = both(f"{total} entries over {len(everything)} days of work.", f"{total} voci in {len(everything)} giorni di lavoro.")
+    sums = f"{total} entries over {len(everything)} days of work."
     template = (Path(__file__).parent / "page.template.html").read_text(encoding="utf-8")
     for key, value in {"filters": filters, "days": "\n".join(blocks), "sums": sums}.items():
         template = template.replace("{{" + key + "}}", value)
@@ -205,7 +185,7 @@ def save(path: Path, data: dict) -> None:
 
 def main() -> int:
     if "--add" in sys.argv:
-        print(f"register: {add(Path(sys.argv[sys.argv.index('--add') + 1]))} new entries")
+        print(f"dev log: {add(Path(sys.argv[sys.argv.index('--add') + 1]))} new entries")
     bad = [line for day in days() for line in problems(day)]
     for line in bad:
         print(line)
@@ -214,7 +194,7 @@ def main() -> int:
     path = LOG / "index.html"
     if "--check" in sys.argv:
         fine = path.exists() and path.read_text(encoding="utf-8") == page()
-        print("register: up to date" if fine else "register: page not up to date")
+        print("dev log: up to date" if fine else "dev log: page not up to date")
         return 0 if fine else 1
     path.write_text(page(), encoding="utf-8")
     return 0

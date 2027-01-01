@@ -8,10 +8,6 @@
     "title": "Demo mode and user names",
     "text": "The site can run as a demonstration, with sign-up closed. Each person has a user name, never their e-mail address."
    },
-   "it": {
-    "title": "Modalità demo e nomi utente",
-    "text": "Il sito può funzionare come dimostrazione, con le iscrizioni chiuse. Ogni persona ha un nome utente, mai il suo indirizzo e-mail."
-   },
    "commits": [
     "biohackit@079c1b8",
     "biohackit@610c923",

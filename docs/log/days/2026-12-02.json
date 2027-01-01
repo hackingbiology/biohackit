@@ -8,10 +8,6 @@
     "title": "The full list of tests in minutes",
     "text": "The whole international list of laboratory tests loads in minutes also in the simple version, and the site can be built as plain files."
    },
-   "it": {
-    "title": "L'elenco completo degli esami in pochi minuti",
-    "text": "Tutto l'elenco internazionale degli esami si carica in pochi minuti anche nella versione semplice, e il sito si può costruire come semplici file."
-   },
    "commits": [
     "biohackit@c5e37b2",
     "biohackit@3edb27b"
