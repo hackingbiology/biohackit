@@ -1,0 +1,23 @@
+{
+ "date": "2026-11-23",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "One name for each test",
+    "text": "We described how a laboratory test gets one standard name and one unit, so that reports of different laboratories can be compared."
+   },
+   "it": {
+    "title": "Un nome solo per ogni esame",
+    "text": "Abbiamo descritto come un esame riceve un nome standard e un'unità, così i referti di laboratori diversi si possono confrontare."
+   },
+   "commits": [
+    "biohackit@65563fe"
+   ],
+   "issues": [
+    "biohackit#4"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "date": "2026-11-29",
+ "entries": [
+  {
+   "stream": "project",
+   "highlight": false,
+   "en": {
+    "title": "A public map of similar software",
+    "text": "Platforms for self-experimentation, health records, commercial laboratories and protocol trackers, each with its sources, as open data."
+   },
+   "it": {
+    "title": "Una mappa pubblica dei software simili",
+    "text": "Piattaforme per la sperimentazione su di sé, cartelle sanitarie, laboratori commerciali e diari di protocolli, ognuno con le sue fonti, come dati aperti."
+   },
+   "commits": [
+    "biohackit@c17455d",
+    "biohackit@c0c5108",
+    "biohackit@e43edbd",
+    "biohackit@c51f9d5",
+    "biohackit@d311c13",
+    "biohackit@c95130f"
+   ],
+   "issues": []
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Food, exercise, therapies; phone first",
+    "text": "The server keeps an eating pattern, an exercise profile and any therapy with its own parameters. From now on every page is tested at phone width."
+   },
+   "it": {
+    "title": "Cibo, esercizio, terapie; prima il telefono",
+    "text": "Il server conserva lo schema alimentare, il profilo di esercizio e qualsiasi terapia con i suoi parametri. Da ora ogni pagina è provata alla larghezza di un telefono."
+   },
+   "commits": [
+    "biohackit@67fcbec",
+    "biohackit@47b3b04",
+    "biohackit@3ea32d5",
+    "biohackit@1cddd8d"
+   ],
+   "issues": []
+  }
+ ]
+}

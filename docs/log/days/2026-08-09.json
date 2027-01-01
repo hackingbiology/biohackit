@@ -1,0 +1,24 @@
+{
+ "date": "2026-08-09",
+ "entries": [
+  {
+   "stream": "project",
+   "highlight": false,
+   "en": {
+    "title": "How people compare with others",
+    "text": "We decided how a person compares with a group: by sex and age, against published distributions. The whole description can now be read and reviewed as a page."
+   },
+   "it": {
+    "title": "Come ci si confronta con gli altri",
+    "text": "Abbiamo deciso come una persona si confronta con un gruppo: per sesso ed età, rispetto a distribuzioni pubblicate. L'intera descrizione si può ora leggere e commentare come una pagina."
+   },
+   "commits": [
+    "biohackit@fd1eb14",
+    "biohackit@3fdf4f0",
+    "biohackit@21772a2",
+    "biohackit@2860339"
+   ],
+   "issues": []
+  }
+ ]
+}

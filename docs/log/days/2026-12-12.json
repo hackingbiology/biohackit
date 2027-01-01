@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-12",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": true,
+   "en": {
+    "title": "The whole platform starts with one command",
+    "text": "One program holds the site, the data and the work in the background. The test site now runs this way."
+   },
+   "it": {
+    "title": "Tutta la piattaforma parte con un comando",
+    "text": "Un solo programma contiene il sito, i dati e i lavori in secondo piano. Il sito di prova ora funziona così."
+   },
+   "commits": [
+    "biohackit@bc27eee",
+    "biohackit@3e65277",
+    "biohackit@1116c3d"
+   ],
+   "issues": []
+  }
+ ]
+}

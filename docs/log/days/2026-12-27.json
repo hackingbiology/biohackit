@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-27",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Works also without outside services",
+    "text": "With no e-mail or AI service set up, the platform still does its main work. Data from get-based can be uploaded from a page."
+   },
+   "it": {
+    "title": "Funziona anche senza servizi esterni",
+    "text": "Senza servizi di posta o di AI configurati, la piattaforma fa comunque il suo lavoro principale. I dati di get-based si caricano da una pagina."
+   },
+   "commits": [
+    "biohackit@79d7ca9",
+    "biohackit@893faca"
+   ],
+   "issues": []
+  }
+ ]
+}

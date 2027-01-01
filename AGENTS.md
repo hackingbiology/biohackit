@@ -3,7 +3,7 @@
 biohack.it is an AGPL-3.0 platform for structured self-experimentation. These rules hold for every contributor, human or AI, with any tool and any model. Most coding agents read this file by themselves; if yours does not, give it to the agent first.
 
 ## How work is done
-1. **One GitHub issue for each piece of work**, opened before starting: what, why, plan with checkboxes, done when. Commits and pull requests name it. If a reader would notice the change, the commit message has a line `News: Short title — one plain sentence`: it is posted in the project's public group.
+1. **One GitHub issue for each piece of work**, opened before starting: what, why, plan with checkboxes, done when. Commits and pull requests name it. If a reader would notice the change, the commit message has a line `News: Short title — one plain sentence`: it is posted in the project's public group and enters the public register, https://biohack.it/log/. Add the same in Italian: `News-it: Titolo — una frase semplice`. A commit without the line is not in the register.
 2. **Specification first.** No code without a requirement in `openspec/specs/` or an open change in `openspec/changes/`. The `design.md` of the change decides; if it does not say something, stop and ask in the issue. Do not choose.
 3. **One task at a time**, on its own branch, in one pull request.
 4. **Every scenario has a test** with the comment `scenario: <capability>::<slug>`. A test that cannot fail does not count.

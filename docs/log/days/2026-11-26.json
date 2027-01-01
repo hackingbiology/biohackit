@@ -1,0 +1,79 @@
+{
+ "date": "2026-11-26",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": true,
+   "en": {
+    "title": "Your lab reports, in",
+    "text": "You can type a report, or upload a CSV file and check each row before saving. The server also learns to read PDF reports."
+   },
+   "it": {
+    "title": "I tuoi referti, dentro",
+    "text": "Puoi scrivere un referto a mano, oppure caricare un file CSV e controllare ogni riga prima di salvare. Il server impara anche a leggere i referti in PDF."
+   },
+   "commits": [
+    "biohackit@1b1cebf",
+    "biohackit@e165e4b",
+    "biohackit@744e2e9",
+    "biohackit@77f6eb3",
+    "biohackit@915e07a"
+   ],
+   "issues": []
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Biological age from blood",
+    "text": "PhenoAge, a published formula on nine blood values, is computed from your results. Its constants are compared with the original study."
+   },
+   "it": {
+    "title": "L'età biologica dal sangue",
+    "text": "PhenoAge, una formula pubblicata su nove valori del sangue, si calcola dai tuoi risultati. Le sue costanti sono confrontate con lo studio originale."
+   },
+   "commits": [
+    "biohackit@281b7b4",
+    "biohackit@43b21ea",
+    "biohackit@9573910"
+   ],
+   "issues": []
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Your data remain yours",
+    "text": "You can remove your name from a file, take your reports out in the formats used by hospitals and by research, and delete everything."
+   },
+   "it": {
+    "title": "I tuoi dati restano tuoi",
+    "text": "Puoi togliere il tuo nome da un file, portare via i referti nei formati di ospedali e ricerca, e cancellare tutto."
+   },
+   "commits": [
+    "biohackit@6e2ae5f",
+    "biohackit@33aa8ad",
+    "biohackit@4d670dc",
+    "biohackit@714657e"
+   ],
+   "issues": []
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Each result against its three ranges",
+    "text": "The page of a report shows where each value stands, with the source of each range."
+   },
+   "it": {
+    "title": "Ogni risultato davanti ai suoi tre intervalli",
+    "text": "La pagina di un referto mostra dove si trova ogni valore, con la fonte di ogni intervallo."
+   },
+   "commits": [
+    "biohackit@3a43dda",
+    "biohackit@1856c56"
+   ],
+   "issues": []
+  }
+ ]
+}

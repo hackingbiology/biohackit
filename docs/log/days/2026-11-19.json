@@ -1,0 +1,23 @@
+{
+ "date": "2026-11-19",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Accounts and measurements",
+    "text": "The first accounts, and the place where a measurement is stored. We chose how people will sign in with an account they already have."
+   },
+   "it": {
+    "title": "Account e misurazioni",
+    "text": "I primi account e il posto dove si conserva una misurazione. Abbiamo scelto come si entrerà con un account che si ha già."
+   },
+   "commits": [
+    "biohackit@7d32241",
+    "biohackit@12b2031",
+    "biohackit@7ed7857"
+   ],
+   "issues": []
+  }
+ ]
+}

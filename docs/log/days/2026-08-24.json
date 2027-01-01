@@ -1,0 +1,22 @@
+{
+ "date": "2026-08-24",
+ "entries": [
+  {
+   "stream": "project",
+   "highlight": true,
+   "en": {
+    "title": "White paper and full specification",
+    "text": "The white paper and the numbered description of every function are published as pages and as PDF, with a version."
+   },
+   "it": {
+    "title": "White paper e specifica completa",
+    "text": "Il white paper e la descrizione numerata di ogni funzione sono pubblicati come pagine e come PDF, con una versione."
+   },
+   "commits": [
+    "biohackit@b3e4a55",
+    "biohackit@75a1a4c"
+   ],
+   "issues": []
+  }
+ ]
+}

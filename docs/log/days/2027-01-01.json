@@ -1,0 +1,62 @@
+{
+ "date": "2027-01-01",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": true,
+   "en": {
+    "title": "The first version of your test plan",
+    "text": "From what you take and your past results, the site works out which tests are due, when and why, and says what it could not check. The page that shows it is ready; the rules with their sources come next."
+   },
+   "it": {
+    "title": "La prima versione del tuo piano di esami",
+    "text": "Da ciò che prendi e dai risultati passati, il sito ricava quali esami fare, quando e perché, e dice che cosa non ha potuto controllare. La pagina che lo mostra è pronta; ora servono le regole con le loro fonti."
+   },
+   "commits": [
+    "biohackit@6a15641",
+    "biohackit@a7f1aeb",
+    "biohackit@9fa83d6"
+   ],
+   "issues": [
+    "biohackit#8"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "During the trial only you see your data",
+    "text": "While the first release is being tried, nobody else can see your profile and protocols. Nothing becomes public afterwards unless you agree."
+   },
+   "it": {
+    "title": "Durante la prova i tuoi dati li vedi solo tu",
+    "text": "Mentre si prova la prima versione, nessun altro vede il tuo profilo e i tuoi protocolli. Dopo, niente diventa pubblico se non lo vuoi."
+   },
+   "commits": [
+    "biohackit@772c9a0"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Say when you take each thing",
+    "text": "In a protocol you set days and times and how often to repeat a test. We fixed the first 40 indicators and 51 substances, with a list of what each still lacks."
+   },
+   "it": {
+    "title": "Dire quando prendi ogni cosa",
+    "text": "In un protocollo indichi giorni, orari e ogni quanto ripetere un esame. Abbiamo fissato i primi 40 indicatori e 51 sostanze, con l'elenco di ciò che manca a ognuno."
+   },
+   "commits": [
+    "biohackit@928ad30",
+    "biohackit@281dfc0"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  }
+ ]
+}

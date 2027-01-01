@@ -22,9 +22,9 @@ Output ONLY a fenced json block:
  "tasks": ["exact task lines from tasks.md or new ones"],
  "scenarios": ["capability::scenario-slug that this task must cover with tests"],
  "acceptance": ["verifiable checks"],
- "refs": "Refs #4\nNews: Import of lab codes — Lab results are now matched to standard codes by themselves."}
+ "refs": "Refs #4\nNews: Import of lab codes — Lab results are now matched to standard codes by themselves.\nNews-it: Importazione dei codici di laboratorio — I risultati delle analisi sono ora abbinati da soli ai codici standard."}
 ```
-`refs` always ends with a `News:` line (#707): it goes into the commit message and from there, unchanged, to the public Telegram group. One line, plain English, "News: Short title — one sentence on what a person can do now and why it matters". No plan codes, file names or routes, no usage figures, addresses or names of people. For work nobody can see yet, say what it prepares.
+`refs` always ends with a `News:` line (#707): it goes into the commit message and from there, unchanged, to the public Telegram group. One line, plain English, "News: Short title — one sentence on what a person can do now and why it matters". No plan codes, file names or routes, no usage figures, addresses or names of people. For work nobody can see yet, say what it prepares. Right after it, the same line in plain Italian, `News-it: Titolo — frase` (#733): both enter the public register of the site.
 
 Ecosystem rule (Fabio 2026-11-24, change x01-ecosystem-reuse): biohack.it must be part of an ecosystem. Before WRITING any module's OpenSpec change, schedule its ecosystem scan task (`docs/ecosystem/<module>.md`) if missing. Retroactive scans for M00/M01 and the x01 tasks have high priority (right after fix-main and m00c TG2 tagging/staging).
 

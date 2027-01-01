@@ -1,0 +1,25 @@
+{
+ "date": "2026-11-09",
+ "entries": [
+  {
+   "stream": "build",
+   "highlight": true,
+   "en": {
+    "title": "The construction starts",
+    "text": "A roadmap with fixed criteria for when each part is done, and a rule: every piece of work has a public ticket. The AI agents that write the code follow it too."
+   },
+   "it": {
+    "title": "Comincia la costruzione",
+    "text": "Una tabella di marcia con criteri fissi per dire quando una parte è finita, e una regola: ogni lavoro ha un ticket pubblico. La seguono anche gli agenti AI che scrivono il codice."
+   },
+   "commits": [
+    "biohackit@084222e",
+    "biohackit@aec797d",
+    "biohackit@d92b3f2"
+   ],
+   "issues": [
+    "biohackit#2"
+   ]
+  }
+ ]
+}

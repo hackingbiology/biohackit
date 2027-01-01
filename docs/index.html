@@ -63,7 +63,7 @@
   nav .links a.ghlink:hover{color:var(--accent-ink)}
   nav .links a.ghlink::after{content:none}
   
-  @media(max-width:640px){nav .links a:not(.ext){display:none}}
+  @media(max-width:640px){nav .links a:not(.keep){display:none}}
 
   section{padding:clamp(34px,4.5vw,60px) 0}
   .eyebrow{font-family:var(--ff-display);font-weight:500;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 12px;display:flex;align-items:center;gap:12px}
@@ -156,7 +156,7 @@
 
   footer{border-top:1px solid var(--line);background:var(--surface-2)}
   footer .wrap{padding-top:44px;padding-bottom:52px}
-  footer .lockup{margin-top:0}
+  footer .lockup{margin-top:0;flex-wrap:wrap}footer .lockup .tag{white-space:normal}
   footer .flinks{margin-top:22px;display:flex;flex-wrap:wrap;gap:22px;font-family:var(--ff-display);font-weight:400;letter-spacing:.02em;text-transform:uppercase;font-size:13px}
   footer a{color:var(--ink);text-decoration:none}footer a:hover{color:var(--accent-ink)}
   footer .lic{margin-top:16px;font-size:12.5px;color:var(--faint)}
@@ -172,6 +172,7 @@
     <a href="#join">Join</a>
     <a href="/specs/" target="_blank" rel="noopener">Specs</a>
     <a href="#about">About</a>
+    <a class="keep" href="/log/">Register</a>
     <a class="ext" href="https://hackingbiology.com" target="_blank" rel="noopener">HackingBiology</a>
     <a class="ghlink" href="https://github.com/hackingbiology/biohackit" target="_blank" rel="noopener" aria-label="Source code on GitHub" title="Source on GitHub"><svg viewBox="0 0 16 16" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
     </span>
@@ -210,6 +211,7 @@
       <div class="card"><span class="tag">02 — Measure</span><h3>Efficacy &amp; safety</h3><p>Biomarkers with reference, optimal and safety ranges — plus biological clocks (PhenoAge, epigenetic, glycation). Upload your past lab reports and get your history in graphs, free.</p></div>
       <div class="card"><span class="tag">03 — Share</span><h3>Open by default</h3><p>Publish your protocol and its outcomes. Follow and copy the people who get results, seeing their public biomarkers. Quality comes from three layers: <strong>deterministic validation, community review, expert oversight</strong>.</p></div>
     </div>
+    <p class="lead"><strong>Which value is normal, and which is optimal?</strong> It depends on who says it and for whom. To measure, biohack.it needs that answer with its source: this is the work of <a href="https://hackingbiology.github.io/biomarkers-range/" target="_blank" rel="noopener">Biomarkers Range</a>, the open catalog we build as part of the same project.</p>
   </div></section>
 
   <section id="how"><div class="wrap">
@@ -255,6 +257,7 @@
       <div class="ph"><div class="dot"></div><div class="k">DESTINATION</div><div class="t">Distributed trials</div><div class="d">Shared protocols with endpoints declared in advance, meeting a published bar.</div></div>
     </div>
     <p class="lead" style="margin-top:20px">Deliberately deferred until those land: procurement, advanced nutrition, therapeutics scheduling, genomics beyond import, agent access. <strong>Breadth in thinking, discipline in shipping.</strong></p>
+    <div class="cta-row"><a class="btn ghost" href="/log/">What we have done, day by day →</a></div>
     <ul class="clean" style="margin-top:26px">
       <li><strong>Rigor is a design decision, not a disclaimer.</strong> <span>The platform describes, never prescribes; every claim is graded to its evidence.</span></li>
       <li><strong>The LLM writes words, never numbers.</strong> <span>Extraction, thresholds and indices are deterministic and reproducible.</span></li>
@@ -317,6 +320,8 @@
   <div class="mark" style="font-size:34px">BIOHACK.IT</div>
   <div class="lockup"><span class="bar" style="width:120px"></span><span class="tag">An open laboratory for longevity</span></div>
   <div class="flinks">
+    <a href="/log/">Register</a>
+    <a href="https://hackingbiology.github.io/biomarkers-range/" target="_blank" rel="noopener">Biomarkers Range</a>
     <a href="/specs/" target="_blank" rel="noopener">Specs</a>
     <a href="/whitepaper/" target="_blank" rel="noopener">White paper</a>
     <a href="/brand/guidelines.html" target="_blank" rel="noopener">Communication guide</a>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register of activity — BIOHACK.IT</title>
+<meta name="description" content="What is done on biohack.it and on Biomarkers Range, day by day, in plain words, with the commits as proof.">
+<meta property="og:title" content="Register of activity — BIOHACK.IT">
+<meta property="og:description" content="What is done on biohack.it and on Biomarkers Range, day by day, in plain words.">
+<meta property="og:url" content="https://biohack.it/log/">
+<meta property="og:image" content="https://biohack.it/og/og-en.png">
+<link rel="canonical" href="https://biohack.it/log/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Jost;font-weight:300 600;font-display:swap;src:url(/fonts/jost.woff2) format("woff2")}
+:root{--bg:#fff;--band:#f1f4f3;--ink:#25292c;--soft:#59636a;--line:#d5dcda;--teal:#0a6f64;--mark:#0c877a;--ff:Jost,system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+html[lang=en] .it,html[lang=it] .en{display:none}
+a{color:var(--teal)}:is(a,button,input):focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+header{border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;min-height:62px;font-family:var(--ff)}
+nav a{color:var(--ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}nav a:hover{color:var(--teal)}
+nav .brand{font-weight:300;font-size:21px;letter-spacing:.04em;gap:9px;margin-right:auto}nav svg{width:23px;height:23px}
+nav [aria-current]{color:var(--teal);font-weight:500}
+h1,h2,h3{font-family:var(--ff);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-weight:400;font-size:clamp(32px,6vw,46px);margin:40px 0 12px}
+.lead{margin:0 0 12px;max-width:62ch}.soft{color:var(--soft);font-size:16px}
+button{font:500 16px/1.2 var(--ff);min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.n{opacity:.8;font-weight:400;margin-left:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+label{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--teal)}
+.day{margin-top:36px}.day h2{font-weight:500;font-size:22px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+article{padding:18px 0;border-bottom:1px solid var(--line)}article:target{background:var(--band)}
+article h3{font-weight:500;font-size:20px;margin:2px 0 4px}article p{margin:0;max-width:66ch}
+.kind{font:500 15px/1.5 var(--ff);color:var(--teal)}[data-mark]{color:var(--ink);background:var(--band);border-radius:4px;padding:1px 8px;margin-left:10px}
+.proof{font-size:15px}.proof a{display:inline-block;padding:4px 10px 4px 0}code{font-size:14px}
+footer{background:var(--band);border-top:1px solid var(--line);margin-top:56px;padding:28px 0;font-size:15px}footer p{margin:0 0 8px}
+</style>
+<body>
+<header><div class="wrap"><nav>
+<a class="brand" href="/"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="42" r="26" fill="none" stroke="#25292c" stroke-width="8"/><rect x="20" y="80" width="60" height="8" rx="1.5" fill="#0c877a"/></svg>BIOHACK.IT</a>
+<a href="/log/" aria-current="page"><span class="en">Register</span><span class="it" lang="it">Registro</span></a>
+<a href="https://hackingbiology.github.io/biomarkers-range/">Biomarkers Range</a>
+<a href="https://github.com/hackingbiology">GitHub</a>
+<button type="button" id="lang"><span class="en" lang="it">Italiano</span><span class="it" lang="en">English</span></button>
+</nav></div></header>
+<main class="wrap">
+<h1><span class="en">Register of activity</span><span class="it" lang="it">Registro delle attività</span></h1>
+<p class="lead"><span class="en">What is done, day by day, in plain words. biohack.it is where a person writes down what they take, measures the effect and shares it. Biomarkers Range is the part that answers one question for it: which value is normal or optimal, for whom, and who says so. One project, one register.</span><span class="it" lang="it">Che cosa è stato fatto, giorno per giorno, in parole semplici. biohack.it è il posto dove una persona scrive che cosa prende, ne misura l'effetto e lo condivide. Biomarkers Range è la parte che risponde a una domanda: quale valore è normale o ottimale, per chi, e chi lo dice. Un solo progetto, un solo registro.</span></p>
+<p class="lead soft"><span class="en">Each entry links to the commits that prove it. The days until 1 January 2027 were written back from the commits by Claude, an AI; since then an entry is the sentence its author writes with the change. The platform is still being built: an entry can describe a part that only the test site shows.</span><span class="it" lang="it">Ogni voce rimanda ai commit che la provano. I giorni fino al 1° gennaio 2027 sono stati ricostruiti dai commit da Claude, un'AI; da allora una voce è la frase che l'autore scrive insieme alla modifica. La piattaforma è ancora in costruzione: una voce può descrivere una parte visibile solo nel sito di prova.</span></p>
+<p class="lead"><a href="https://t.me/+0qg9-HC4Nx45OTI8"><span class="en">Follow it on Telegram</span><span class="it" lang="it">Seguilo su Telegram</span></a></p>
+<p class="soft">{{sums}}</p>
+<div class="filters" id="filters">
+{{filters}}
+</div>
+<label><input type="checkbox" id="only"><span><span class="en">Only highlights</span><span class="it" lang="it">Solo le voci in evidenza</span></span></label>
+<div id="days">
+{{days}}
+</div>
+</main>
+<footer><div class="wrap"><p>© 2026 Associazione Hacking Biology · AGPL-3.0-or-later</p><p><a href="https://github.com/hackingbiology/biohackit/tree/main/docs/log/days"><span class="en">The register as data</span><span class="it" lang="it">Il registro come dati</span></a></p></div></footer>
+<script>
+const root=document.documentElement,keep=(v)=>{try{return v===undefined?localStorage.getItem('log-lang'):localStorage.setItem('log-lang',v)}catch(e){return null}};
+const say=(l)=>{root.lang=l;keep(l)};
+if((keep()||navigator.language||'en').startsWith('it'))root.lang='it';
+document.getElementById('lang').onclick=()=>say(root.lang==='it'?'en':'it');
+const buttons=[...document.querySelectorAll('[data-filter]')],only=document.getElementById('only');
+function show(){
+  const on=buttons.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.filter);
+  document.querySelectorAll('article').forEach(a=>{a.hidden=(on.length>0&&!on.includes(a.dataset.stream))||(only.checked&&a.dataset.highlight!=='true')});
+  document.querySelectorAll('.day').forEach(d=>{d.hidden=!d.querySelector('article:not([hidden])')});
+}
+buttons.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');show()});
+only.onchange=show;
+const wanted=location.hash.slice(1),first=buttons.find(b=>b.dataset.filter===wanted);if(first)first.click();
+</script>
+</body>
+</html>

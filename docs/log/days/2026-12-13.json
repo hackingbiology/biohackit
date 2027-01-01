@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-13",
+ "entries": [
+  {
+   "stream": "build",
+   "highlight": false,
+   "en": {
+    "title": "Written agreements between server and pages",
+    "text": "What the server answers is written in a file before the code, so that several people can work at the same time. Tests, lab reports and substances come first."
+   },
+   "it": {
+    "title": "Accordi scritti tra server e pagine",
+    "text": "Ciò che il server risponde è scritto in un file prima del codice, così più persone lavorano insieme. Si comincia da esami, referti e sostanze."
+   },
+   "commits": [
+    "biohackit@9823220",
+    "biohackit@13af1fa",
+    "biohackit@7aa0291"
+   ],
+   "issues": []
+  }
+ ]
+}

@@ -1,0 +1,231 @@
+{
+ "date": "2026-12-31",
+ "entries": [
+  {
+   "stream": "biomarkers",
+   "highlight": true,
+   "en": {
+    "title": "Biomarkers Range is born",
+    "text": "Which value is normal, and which is optimal? The answer needed a project of its own, open to everybody. biohack.it will take its ranges from there, at a fixed version. The method is declared before looking at the numbers."
+   },
+   "it": {
+    "title": "Nasce Biomarkers Range",
+    "text": "Quale valore è normale, e quale ottimale? La risposta meritava un progetto suo, aperto a tutti. biohack.it prenderà da lì i suoi intervalli, a una versione fissata. Il metodo è dichiarato prima di guardare i numeri."
+   },
+   "commits": [
+    "biohackit@a73a7f0",
+    "biohackit@f56f057",
+    "biomarkers-range@89b33c8",
+    "biomarkers-range@cc91fab"
+   ],
+   "issues": [
+    "biohackit#719",
+    "biomarkers-range#1"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": false,
+   "en": {
+    "title": "912 values from open projects and sources",
+    "text": "The catalog starts from the work of others, Biokub and LifeFrom, and from official sources. A program takes the numbers from the documents again, so anyone can check."
+   },
+   "it": {
+    "title": "912 valori da progetti aperti e fonti",
+    "text": "Il catalogo parte dal lavoro di altri, Biokub e LifeFrom, e da fonti ufficiali. Un programma riprende i numeri dai documenti, così chiunque può controllare."
+   },
+   "commits": [
+    "biomarkers-range@2a195d6",
+    "biomarkers-range@80b70a2"
+   ],
+   "issues": [
+    "biomarkers-range#1"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": false,
+   "en": {
+    "title": "Europe, country by country",
+    "text": "Who has national reference values, where they come from and how much they differ. We searched all 27 countries: 6 have a national list, in 5 we found nothing."
+   },
+   "it": {
+    "title": "L'Europa, paese per paese",
+    "text": "Chi ha valori di riferimento nazionali, da dove vengono e quanto sono diversi. Abbiamo cercato in tutti i 27 paesi: 6 hanno un elenco nazionale, in 5 non abbiamo trovato niente."
+   },
+   "commits": [
+    "biomarkers-range@4373c42",
+    "biomarkers-range@daed338",
+    "biomarkers-range@04fda79",
+    "biomarkers-range@a1fdb73"
+   ],
+   "issues": [
+    "biomarkers-range#4",
+    "biomarkers-range#5"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": true,
+   "en": {
+    "title": "An AI reviews one test at a time",
+    "text": "One AI writes the review of a test, a program checks that each number is really in the source, another AI audits it. The method follows AI4L of Forever Healthy. No review has passed every point yet, and no person has read them."
+   },
+   "it": {
+    "title": "Un'AI esamina un esame alla volta",
+    "text": "Un'AI scrive la scheda di un esame, un programma controlla che ogni numero sia davvero nella fonte, un'altra AI la revisiona. Il metodo segue AI4L di Forever Healthy. Nessuna scheda ha ancora superato tutti i punti e nessuna persona le ha lette."
+   },
+   "commits": [
+    "biomarkers-range@71f5f9f",
+    "biomarkers-range@a5c5a94",
+    "biomarkers-range@8e29bfa",
+    "biomarkers-range@68892a3"
+   ],
+   "issues": [
+    "biomarkers-range#8"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": true,
+   "en": {
+    "title": "Every value beside who says it",
+    "text": "A table puts 2,215 values for 27 tests side by side: who says it, for whom, what it rests on, with the exact words. Different units are also shown in one."
+   },
+   "it": {
+    "title": "Ogni valore accanto a chi lo dice",
+    "text": "Una tabella mette fianco a fianco 2.215 valori per 27 esami: chi lo dice, per chi, su che cosa si basa, con le parole esatte. Le unità diverse sono mostrate anche in una sola."
+   },
+   "commits": [
+    "biomarkers-range@be3063f",
+    "biomarkers-range@9fbbabf",
+    "biomarkers-range@866b53f"
+   ],
+   "issues": [
+    "biomarkers-range#2"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": false,
+   "en": {
+    "title": "From the test to the disease, mild steps included",
+    "text": "Which disease a limit belongs to, and which body set it. Steps in between, such as prediabetes, have their place. 125 of 181 links rest on a document that was read."
+   },
+   "it": {
+    "title": "Dall'esame alla malattia, anche le forme lievi",
+    "text": "A quale malattia appartiene un limite, e quale ente lo ha fissato. Anche i passi intermedi, come il prediabete, hanno il loro posto. 125 collegamenti su 181 poggiano su un documento letto."
+   },
+   "commits": [
+    "biomarkers-range@40bf3a7",
+    "biomarkers-range@d68fbc6",
+    "biomarkers-range@9e4eca1"
+   ],
+   "issues": [
+    "biomarkers-range#9",
+    "biomarkers-range#10"
+   ]
+  },
+  {
+   "stream": "ai",
+   "highlight": true,
+   "en": {
+    "title": "Use biohack.it from the AI you already have",
+    "text": "You show your boxes and your lab report to your own AI, which prepares a text for biohack.it. We wrote its instructions and a starting page in three languages."
+   },
+   "it": {
+    "title": "Usare biohack.it dall'AI che hai già",
+    "text": "Mostri le scatole e il referto alla tua AI, che prepara un testo per biohack.it. Abbiamo scritto le sue istruzioni e una pagina di partenza in tre lingue."
+   },
+   "commits": [
+    "biohackit@de9a63a",
+    "biohackit@0858a63",
+    "biohackit@9fe22ea"
+   ],
+   "issues": [
+    "biohackit#716",
+    "biohackit#717"
+   ]
+  },
+  {
+   "stream": "ai",
+   "highlight": false,
+   "en": {
+    "title": "Nothing is saved without your yes",
+    "text": "You paste the text from your AI, see each line and where it comes from, and confirm the lab results you want. You can undo for 24 hours."
+   },
+   "it": {
+    "title": "Niente si salva senza il tuo sì",
+    "text": "Incolli il testo della tua AI, vedi ogni riga e da dove viene, e confermi i risultati che vuoi. Puoi annullare per 24 ore."
+   },
+   "commits": [
+    "biohackit@b1cb790",
+    "biohackit@b3991ec",
+    "biohackit@202bdbb"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Enter as an example person",
+    "text": "On the test site you can enter as one of three invented people and see their tests, what they take, food, exercise and therapies on the same timeline."
+   },
+   "it": {
+    "title": "Entrare come persona di esempio",
+    "text": "Nel sito di prova puoi entrare come una di tre persone inventate e vedere esami, cosa prendono, cibo, esercizio e terapie sulla stessa linea del tempo."
+   },
+   "commits": [
+    "biohackit@68b4177",
+    "biohackit@e694d6d",
+    "biohackit@6c9cf21"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Only ranges with a quotation",
+    "text": "The site uses a range only if it carries the words of its source and a review. The reference bodies are those of the United States, the European Union and China."
+   },
+   "it": {
+    "title": "Solo intervalli con una citazione",
+    "text": "Il sito usa un intervallo solo se porta le parole della sua fonte e una revisione. Gli enti di riferimento sono quelli di Stati Uniti, Unione Europea e Cina."
+   },
+   "commits": [
+    "biohackit@7c785ea",
+    "biohackit@e208ee5"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "build",
+   "highlight": false,
+   "en": {
+    "title": "Checks run faster",
+    "text": "The checks of each change now run on two machines, without doing the same work twice."
+   },
+   "it": {
+    "title": "Controlli più veloci",
+    "text": "I controlli di ogni modifica girano ora su due macchine, senza rifare due volte lo stesso lavoro."
+   },
+   "commits": [
+    "biohackit@681e493",
+    "biohackit@86b2629",
+    "biohackit@7372e86"
+   ],
+   "issues": [
+    "biohackit#722",
+    "biohackit#724"
+   ]
+  }
+ ]
+}

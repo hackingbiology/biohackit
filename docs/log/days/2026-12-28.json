@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-28",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "The public library of protocols",
+    "text": "Anyone can browse the published protocols: title, origin, medical or research level."
+   },
+   "it": {
+    "title": "La biblioteca pubblica dei protocolli",
+    "text": "Chiunque può sfogliare i protocolli pubblicati: titolo, origine, livello medico o di ricerca."
+   },
+   "commits": [
+    "biohackit@8cfa9c0"
+   ],
+   "issues": []
+  },
+  {
+   "stream": "project",
+   "highlight": false,
+   "en": {
+    "title": "Charts and a page for the doctor",
+    "text": "We described the dashboards and the view that a person can show to their doctor."
+   },
+   "it": {
+    "title": "Grafici e una pagina per il medico",
+    "text": "Abbiamo descritto i cruscotti e la vista che una persona può mostrare al suo medico."
+   },
+   "commits": [
+    "biohackit@6e386ce"
+   ],
+   "issues": [
+    "biohackit#12"
+   ]
+  }
+ ]
+}

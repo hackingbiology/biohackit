@@ -1,0 +1,23 @@
+{
+ "date": "2026-08-04",
+ "entries": [
+  {
+   "stream": "project",
+   "highlight": true,
+   "en": {
+    "title": "The project is written down",
+    "text": "The first documents, the presentation made for the Rapamycin News community and a broad description of every function enter a public repository: what biohack.it is, before any code."
+   },
+   "it": {
+    "title": "Il progetto messo per iscritto",
+    "text": "I primi documenti, la presentazione fatta per la comunità di Rapamycin News e una descrizione ampia di ogni funzione entrano in un archivio pubblico: che cos'è biohack.it, prima di qualsiasi codice."
+   },
+   "commits": [
+    "biohackit@eef1af8",
+    "biohackit@88c7a3b",
+    "biohackit@f9d0835"
+   ],
+   "issues": []
+  }
+ ]
+}

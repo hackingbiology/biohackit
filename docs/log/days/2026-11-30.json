@@ -1,0 +1,23 @@
+{
+ "date": "2026-11-30",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": true,
+   "en": {
+    "title": "The Today page",
+    "text": "One page lists everything due today: what you take, therapies, exercise. The site can be installed on the phone as an app."
+   },
+   "it": {
+    "title": "La pagina Oggi",
+    "text": "Una sola pagina elenca tutto ciò che c'è da fare oggi: cosa prendi, terapie, esercizio. Il sito si può installare sul telefono come un'app."
+   },
+   "commits": [
+    "biohackit@613d96f",
+    "biohackit@37f8199",
+    "biohackit@4e7f794"
+   ],
+   "issues": []
+  }
+ ]
+}

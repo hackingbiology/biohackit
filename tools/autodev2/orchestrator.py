@@ -63,7 +63,7 @@ VERIFY_TOOLS = READ_TOOLS + ",WebFetch"
 
 
 # ----------------------------------------------------------------------------- utils
-LOGS = ("docs/tickets/", "docs/digest/", "tools/autodev2/orchestrator.py", "tools/autodev2/prompts/", "tools/autodev2/second-server/")  # written by programs or by the operator, read by no test
+LOGS = ("docs/tickets/", "docs/digest/", "docs/log/", "tools/autodev2/orchestrator.py", "tools/autodev2/prompts/", "tools/autodev2/second-server/")  # written by programs or by the operator, read by no test
 CI_RUNS = "https://api.github.com/repos/hackingbiology/biohackit/actions/workflows/ci.yml/runs"
 GATED: dict[str, str] = {}  # worktree -> tree of files that passed every gate
 GIT_LOCK = threading.RLock()   # serialises git operations in ROOT and pushes to main

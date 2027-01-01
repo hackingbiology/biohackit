@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-14",
+ "entries": [
+  {
+   "stream": "build",
+   "highlight": false,
+   "en": {
+    "title": "The same for protocols, therapies and food",
+    "text": "The written agreements now cover protocols, therapies, nutrition and exercise."
+   },
+   "it": {
+    "title": "Lo stesso per protocolli, terapie e cibo",
+    "text": "Gli accordi scritti coprono ora protocolli, terapie, nutrizione ed esercizio."
+   },
+   "commits": [
+    "biohackit@efaf310",
+    "biohackit@6b2c8f6",
+    "biohackit@38c1e98",
+    "biohackit@ced3ef3"
+   ],
+   "issues": []
+  }
+ ]
+}

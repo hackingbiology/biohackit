@@ -1,0 +1,21 @@
+{
+ "date": "2026-09-06",
+ "entries": [
+  {
+   "stream": "community",
+   "highlight": false,
+   "en": {
+    "title": "The presentation for the conference",
+    "text": "The final slides are published, and the white paper moves to version 0.2."
+   },
+   "it": {
+    "title": "La presentazione per la conferenza",
+    "text": "Le diapositive finali sono pubblicate e il white paper passa alla versione 0.2."
+   },
+   "commits": [
+    "biohackit@3bd378e"
+   ],
+   "issues": []
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "date": "2026-11-22",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "The first pages",
+    "text": "The frame of the site, joined to the sign-in and covered by tests."
+   },
+   "it": {
+    "title": "Le prime pagine",
+    "text": "La struttura del sito, unita all'accesso e coperta da prove automatiche."
+   },
+   "commits": [
+    "biohackit@63ffe49",
+    "biohackit@b18ba77"
+   ],
+   "issues": []
+  }
+ ]
+}

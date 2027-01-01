@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-15",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Your protocols on a page",
+    "text": "You can read your protocols and their versions in the browser. Links to biohack.it now show a proper preview when shared."
+   },
+   "it": {
+    "title": "I tuoi protocolli in una pagina",
+    "text": "Puoi leggere i tuoi protocolli e le loro versioni nel browser. I link a biohack.it mostrano un'anteprima curata quando li condividi."
+   },
+   "commits": [
+    "biohackit@150e993",
+    "biohackit@314ca77"
+   ],
+   "issues": []
+  }
+ ]
+}

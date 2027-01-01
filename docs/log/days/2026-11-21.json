@@ -1,0 +1,22 @@
+{
+ "date": "2026-11-21",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "The sign-in page",
+    "text": "The page to enter the site, built on the new sign-in."
+   },
+   "it": {
+    "title": "La pagina di ingresso",
+    "text": "La pagina per entrare nel sito, costruita sul nuovo accesso."
+   },
+   "commits": [
+    "biohackit@b722798",
+    "biohackit@897d3fb"
+   ],
+   "issues": []
+  }
+ ]
+}

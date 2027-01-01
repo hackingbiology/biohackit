@@ -1,0 +1,24 @@
+{
+ "date": "2026-12-24",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Products, lists and units",
+    "text": "You can record the products you own, paste a list of substances to see which are recognised, and read a result in another unit."
+   },
+   "it": {
+    "title": "Prodotti, elenchi e unità",
+    "text": "Puoi registrare i prodotti che hai, incollare un elenco di sostanze per vedere quali sono riconosciute e leggere un risultato in un'altra unità."
+   },
+   "commits": [
+    "biohackit@180eeb8",
+    "biohackit@a07ba38",
+    "biohackit@ba94263",
+    "biohackit@31c9d7e"
+   ],
+   "issues": []
+  }
+ ]
+}

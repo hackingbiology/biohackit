@@ -1,0 +1,64 @@
+{
+ "date": "2026-12-30",
+ "entries": [
+  {
+   "stream": "project",
+   "highlight": true,
+   "en": {
+    "title": "One first release, before everything else",
+    "text": "Everything goes towards one small, useful release: what I take, my tests, my plan. The person's own AI is part of it from the start."
+   },
+   "it": {
+    "title": "Una prima versione, prima di tutto il resto",
+    "text": "Tutto il lavoro va verso una versione piccola e utile: che cosa prendo, i miei esami, il mio piano. L'AI che la persona usa già ne fa parte da subito."
+   },
+   "commits": [
+    "biohackit@0ee1399",
+    "biohackit@d3f6438",
+    "biohackit@8608e9d"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "The first charts",
+    "text": "Charts and tables that anyone can read, also with a screen reader, and the first empty dashboard."
+   },
+   "it": {
+    "title": "I primi grafici",
+    "text": "Grafici e tabelle che chiunque può leggere, anche con un lettore di schermo, e il primo cruscotto ancora vuoto."
+   },
+   "commits": [
+    "biohackit@74ea1d2",
+    "biohackit@c37a550",
+    "biohackit@9220da0"
+   ],
+   "issues": [
+    "biohackit#692",
+    "biohackit#689",
+    "biohackit#711"
+   ]
+  },
+  {
+   "stream": "evidence",
+   "highlight": false,
+   "en": {
+    "title": "From a review to a protocol",
+    "text": "The page of a substance shows its codes and its earlier versions, and adds it to a protocol."
+   },
+   "it": {
+    "title": "Da una scheda a un protocollo",
+    "text": "La pagina di una sostanza mostra i codici e le versioni precedenti, e la aggiunge a un protocollo."
+   },
+   "commits": [
+    "biohackit@0230b91",
+    "biohackit@e661ef5"
+   ],
+   "issues": []
+  }
+ ]
+}

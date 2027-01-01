@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-25",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "What is missing in your tests",
+    "text": "A page says, for each group of tests, how many you have and how old they are."
+   },
+   "it": {
+    "title": "Che cosa manca nelle tue analisi",
+    "text": "Una pagina dice, per ogni gruppo di esami, quanti ne hai e quanto sono vecchi."
+   },
+   "commits": [
+    "biohackit@3cd11ca"
+   ],
+   "issues": []
+  }
+ ]
+}
