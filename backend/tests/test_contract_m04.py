@@ -630,6 +630,35 @@ def test_daily_intakes_follow_the_contract(owner, other):
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
+def test_both_lists_name_what_has_no_schedule(owner, other):
+    day = {"date": DAY.isoformat()}
+    pid = started(
+        owner,
+        [
+            {"name": "TEST free", "schedule": "TEST words"},
+            {"name": "TEST due", "cadence": DAILY},
+        ],
+    )
+    expected = [
+        {
+            "protocol": pid,
+            "protocol_title": "TEST protocol",
+            "intervention_key": "0",
+            "intervention": "TEST free",
+            "schedule": "TEST words",
+        }
+    ]
+    intakes = matches("GET", INTAKES, owner.get(INTAKES, day), 200)
+    assert (intakes["no_schedule"], intakes["has_schedule"]) == (expected, True)
+    today = matches("GET", TODAY, owner.get(TODAY, day), 200)
+    assert today["no_schedule"] == expected
+    assert [item["name"] for item in today["items"]] == ["TEST due"]
+    nothing = matches("GET", INTAKES, other.get(INTAKES, day), 200)
+    assert (nothing["no_schedule"], nothing["has_schedule"]) == ([], False)
+    assert matches("GET", TODAY, other.get(TODAY, day), 200)["no_schedule"] == []
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
 def test_a_per_body_weight_dose_has_a_null_absolute_dose(owner):
     weight = {
         "name": "TEST weight",

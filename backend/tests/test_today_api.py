@@ -165,6 +165,30 @@ def test_every_item_is_marked_with_its_own_method_and_address(owner) -> None:
     assert [i["state"] for i in _today(owner)] == ["done", "done", "done"]
 
 
+# scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+def test_what_has_no_schedule_is_beside_the_items(owner) -> None:
+    client = _client(owner)
+    items = [{"name": "Alpha", "schedule": "some evenings"}]
+    body = {"title": "Synthetic", "level": "medical", "interventions": items}
+    pid = client.post("/api/protocols/", body, format="json").json()["id"]
+    started = {"state": "active", "reason": "go"}
+    assert client.patch(f"/api/protocols/{pid}/", started, format="json").json()
+    Protocol.objects.filter(pk=pid).update(in_effect_since=DAY, tracked_since=DAY)
+    assert client.get(URL, {"date": DAY.isoformat()}).json() == {
+        "date": DAY.isoformat(),
+        "items": [],
+        "no_schedule": [
+            {
+                "protocol": pid,
+                "protocol_title": "Synthetic",
+                "intervention_key": "0",
+                "intervention": "Alpha",
+                "schedule": "some evenings",
+            }
+        ],
+    }
+
+
 def test_an_empty_day_lists_nothing(owner) -> None:
     assert _today(owner) == []
 

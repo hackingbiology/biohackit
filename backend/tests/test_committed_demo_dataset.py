@@ -208,8 +208,34 @@ def test_each_committed_persona_has_a_routine_and_something_due_today(db):
         assert items
         assert "intake" in {i["kind"] for i in items}
         assert {i["state"] for i in items} == {None}
-    states = IntakeEvent.objects.filter(due_date__lt=today).values_list("state")
-    assert set(states) == {("done",), ("partial",), ("skipped",), ("missed",), (None,)}
+    states = IntakeEvent.objects.values_list("state", flat=True)
+    assert set(states) == {"done", "partial", "skipped", "missed"}
+    assert not IntakeEvent.objects.filter(due_date__gte=today).exists()
+
+
+# scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+def test_the_self_tracker_has_an_intervention_without_a_schedule(db):
+    load_committed()
+    day = {"date": timezone.localdate().isoformat()}
+    client = APIClient()
+    named = {}
+    for user in User.objects.all():
+        client.force_authenticate(user)
+        today = client.get("/api/daily-log/today/", day).json()
+        rows = client.get("/api/daily-log/intakes/", day).json()["no_schedule"]
+        assert today["no_schedule"] == rows
+        named[user.username] = [(r["intervention"], r["schedule"]) for r in rows]
+        assert not {r["intervention"] for r in rows} & {
+            i["name"] for i in today["items"]
+        }
+        gaps = client.get("/api/planner/plan/").json()["gaps"]
+        unlinked = [g for g in gaps if g["code"] == "not_linked"]
+        assert sum("Herbal tea" in json.dumps(gap) for gap in unlinked) == len(rows)
+    assert named == {
+        "self-tracker": [("Herbal tea", "some evenings, before bed")],
+        "clinician-guided-protocol": [],
+        "n-of-1-researcher": [],
+    }
 
 
 # scenario: product-walkthrough::demo-today-list-is-not-empty
@@ -262,6 +288,8 @@ def test_committed_doses_agree_with_the_contents_of_the_label():
     for persona in read_dataset(DATASET).personas:
         products = {p["id"]: p for p in persona["products"]}
         for item in persona["protocol"]["interventions"]:
+            if "dose" not in item:  # only words: nothing to compare with a label
+                continue
             assert item["timing"]["period"] == 1 and item["timing"]["periodUnit"] == "d"
             (content,) = (
                 i

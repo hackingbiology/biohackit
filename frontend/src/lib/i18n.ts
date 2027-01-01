@@ -1282,6 +1282,10 @@ export interface TodayStrings {
   done: string;
   markDone: string;
   markError: string;
+  /** The notice for one intervention without a schedule, and for {n} of them. */
+  noScheduleOne: string;
+  noScheduleMany: string;
+  addSchedule: string;
   groups: { intake: string; therapy_session: string; exercise_session: string };
   states: Record<string, string>;
   exerciseKinds: Record<string, string>;
@@ -1299,6 +1303,9 @@ const todayEn: TodayStrings = {
   done: "Done",
   markDone: "Mark as done",
   markError: "We could not save that. Please try again.",
+  noScheduleOne: "1 of your interventions has no schedule to tick off.",
+  noScheduleMany: "{n} of your interventions have no schedule to tick off.",
+  addSchedule: "Add a schedule",
   groups: {
     intake: "Intakes",
     therapy_session: "Therapy sessions",
@@ -1331,6 +1338,10 @@ export interface IntakesStrings {
   loading: string;
   loadError: string;
   empty: string;
+  /** Instead of `empty`, when no active protocol has a schedule. */
+  emptyNoSchedule: string;
+  noSchedule: string;
+  addSchedule: string;
   dateLabel: string;
   unscheduled: string;
   slotLabel: string;
@@ -1370,6 +1381,9 @@ const intakesEn: IntakesStrings = {
   loading: "Loading…",
   loadError: "We could not load the intakes. Please try again.",
   empty: "No intakes are due on this day.",
+  emptyNoSchedule: "Your protocol has no schedule to tick off. Add one to see your intakes here.",
+  noSchedule: "No schedule to tick off",
+  addSchedule: "Add a schedule",
   dateLabel: "Day",
   unscheduled: "No set time of day",
   slotLabel: "Slot",

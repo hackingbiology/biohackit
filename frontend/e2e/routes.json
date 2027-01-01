@@ -44,7 +44,7 @@
     "route": "/intakes",
     "path": "/intakes",
     "fixture": "intakes.json",
-    "expect": "main ul li button[aria-label^='Clear']"
+    "expect": "main:has(li button[aria-label^='Clear']) li a[href='/protocols/2']"
   },
   {
     "route": "/labs",
@@ -143,7 +143,12 @@
     "fixture": "therapies.json",
     "expect": "select#therapy-type"
   },
-  { "route": "/today", "path": "/today" },
+  {
+    "route": "/today",
+    "path": "/today",
+    "fixture": "today.json",
+    "expect": "main li a[href='/protocols/2']"
+  },
   {
     "route": "/welcome/username",
     "path": "/welcome/username",

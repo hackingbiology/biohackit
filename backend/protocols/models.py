@@ -205,7 +205,8 @@ class IntakeState(models.TextChoices):
 
 
 class IntakeEvent(models.Model):
-    """One due intake. `state` is null while pending; only `set_intake_state` writes it."""
+    """One marked intake; only `set_intake_state` writes `state`. An older row can have a
+    null state: it is not a mark, and the lists leave it out."""
 
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+"
@@ -239,6 +240,11 @@ class IntakeEvent(models.Model):
 
     class Meta:
         ordering = ["due_date", "occurrence_index", "id"]
+        indexes = [
+            models.Index(
+                fields=["owner", "due_date"], name="intake_event_owner_due_date"
+            )
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["version", "intervention_key", "due_date", "occurrence_index"],

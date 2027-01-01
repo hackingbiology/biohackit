@@ -1,5 +1,5 @@
 {
-  "description": "One item due twice in the day, one marked intake and one marked before the plan changed, for /intakes, so the mobile gate renders the check-off list and the Clear button instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
+  "description": "One item due twice in the day, one marked intake and one marked before the plan changed, and two items without a schedule, for /intakes, so the mobile gate renders the check-off list, the Clear button and the links to add a schedule instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
   "responses": [
     {
       "pathname": "/api/daily-log/intakes/",
@@ -74,7 +74,24 @@
             "slot": "morning",
             "message": "Example item is due and not marked yet."
           }
-        ]
+        ],
+        "no_schedule": [
+          {
+            "protocol": 1,
+            "protocol_title": "Example protocol",
+            "intervention_key": "3",
+            "intervention": "Example item without a schedule",
+            "schedule": "some days of the month"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Second example protocol",
+            "intervention_key": "0",
+            "intervention": "Second example item without a schedule",
+            "schedule": ""
+          }
+        ],
+        "has_schedule": true
       }
     }
   ]

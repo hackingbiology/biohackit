@@ -41,6 +41,11 @@ Observation, and `"synthetic": true` with the note at the top of the OMOP file.
 `partial`, `skipped`, `missed`) or `null`, an intake nobody marked. Every day from the
 start of the protocol to the last lab date is in one run.
 
+`self-tracker` also has one intervention without a schedule to tick off: "Herbal tea",
+"some evenings, before bed". It is invented and holds only these words: no product, dose,
+catalog entry or intakes, because no source was read for one. It shows how `/today` and
+`/intakes` name what has no schedule, and `/planner` says that it is not linked to the catalog.
+
 That a persona takes a product is invented. The name, contents and dose of a product are
 not: they were read on its label. The label address is the only link the file may hold.
 
@@ -209,12 +214,15 @@ invented too: it is why this person says they do the test.
 8. For a declared test (`measures`), use a code that the persona already has in `labs`, and as
    `interval_days` a distance between two of its own lab dates, never a number from a
    guideline. Leave the key out when there is no rhythm. Change the table in "Declared tests".
-9. Run `python3 tools/demo/check_dataset.py` and the tests
-   `backend/tests/test_committed_demo_dataset.py`,
-   `backend/tests/test_demo_catalog_links.py`,
-   `backend/tests/test_demo_declared_tests.py`,
-   `backend/tests/test_synthetic_demo_data.py` and
-   `backend/tests/test_synthetic_demo_habits.py`.
+9. An intervention without a schedule to tick off holds only `name`, `schedule` and
+   `provenance`. Write both texts in plain words: letters, spaces and commas, no digit. The
+   check refuses a run of intakes on it.
+10. Run `python3 tools/demo/check_dataset.py` and the tests
+    `backend/tests/test_committed_demo_dataset.py`,
+    `backend/tests/test_demo_catalog_links.py`,
+    `backend/tests/test_demo_declared_tests.py`,
+    `backend/tests/test_synthetic_demo_data.py` and
+    `backend/tests/test_synthetic_demo_habits.py`.
 
 ## How it is loaded
 
@@ -248,9 +256,9 @@ the protocol is tracked since its start; its version 1 keeps the load date, beca
 version cannot be changed. Each intervention carries its typed schedule, counted from that
 start, so the site works out the due intakes of every day: the Today page does not empty
 some days after a load, and the days between the last date in the file and the load day are
-shown as due and unmarked (Q3779). The command also stores rows without a mark for the load
-day and the next 14 days; no list reads them (Q3779). The intakes in the file must end
-before the load day.
+shown as due and unmarked. Only the intakes to which the file gives a state are stored: a
+`null` run, the load day and the days after it have no row (Q3779, closed). The intakes in
+the file must end before the load day.
 
 Nutrition, exercise and therapy records go through the same services as the site
 (`backend/demo/habits.py`). Marks are dated at noon (UTC) of their day. Therapy sessions of

@@ -133,7 +133,7 @@ def test_each_intervention_with_a_slug_gets_the_substance_of_its_entry(db):
     for persona, items in file_items().items():
         protocol = Protocol.objects.get(owner__username=persona)
         for item, stored in zip(items, protocol.interventions, strict=True):
-            assert stored["name"] == item["substance_name"]
+            assert stored["name"] == item.get("substance_name", item.get("name"))
             if "catalog_entry" in item:
                 entry = Entry.objects.get(slug=item["catalog_entry"])
                 assert stored["substance_id"] == entry.substance_id is not None
@@ -329,6 +329,7 @@ def test_the_docs_list_each_slug_and_each_name_without_one():
         item["substance_name"]: item.get("catalog_entry")
         for items in file_items().values()
         for item in items
+        if "substance_name" in item
     }
     assert set(listed) == NAMES
     for name, (_, slug, address, day, reason) in listed.items():

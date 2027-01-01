@@ -2,7 +2,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Intakes computed from the protocol versions, and their marks (M05 a4 part 1, a5). Every name,
+"""Intakes computed from the protocol versions, and their marks (M05 a4, a5). Every name,
 dose and schedule is invented. The clock is set by the tests, so that a protocol starts and
 changes on known days."""
 
@@ -16,8 +16,6 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from core.cadence import Cadence
-from protocols.intake import generate_intake_events
 from protocols.intake_export import export_owner_intake_events
 from protocols.models import IntakeEvent, ProtocolVersion
 
@@ -107,6 +105,18 @@ def address(pk: int, day: date, version: int = 1, key: int = 0, nth: int = 1) ->
 
 def put(client: APIClient, url: str, state: str = "done", **extra: Any) -> Any:
     return client.put(url, {"state": state, **extra}, format="json")
+
+
+def row_without_state(version: ProtocolVersion, day: date) -> IntakeEvent:
+    """A row as an earlier version of the site stored it."""
+    return IntakeEvent.objects.create(
+        owner=version.actor,
+        protocol_id=version.protocol_id,
+        version=version,
+        intervention_key="0",
+        due_date=day,
+        occurrence_index=1,
+    )
 
 
 # --- what is due ------------------------------------------------------------------------
@@ -232,6 +242,117 @@ def test_the_number_of_queries_does_not_grow(
     assert len(body["reminders"]) == 110
 
 
+# --- what has no schedule -----------------------------------------------------------------
+
+
+def unscheduled(client: APIClient, day: date = START) -> list[tuple[Any, ...]]:
+    """Protocol, position, name and free text of what the day names without a schedule;
+    both routes must give the same list, in the same order."""
+    asked = {"date": day.isoformat()}
+    rows = client.get(INTAKES, asked).json()["no_schedule"]
+    assert client.get(TODAY, asked).json()["no_schedule"] == rows
+    return [
+        (r["protocol"], r["intervention_key"], r["intervention"], r["schedule"])
+        for r in rows
+    ]
+
+
+def any_schedule(client: APIClient, day: date = START) -> bool:
+    return bool(client.get(INTAKES, {"date": day.isoformat()}).json()["has_schedule"])
+
+
+# scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+def test_what_has_no_schedule_is_named_and_is_never_due_reminded_or_marked(
+    owner: APIClient,
+) -> None:
+    pk = started(
+        owner,
+        item(cadence=DAILY),
+        item("Substance B", schedule="some evenings"),
+        item("Substance C", as_needed=True),
+        item("Substance D"),
+    )
+    assert unscheduled(owner) == [
+        (pk, "1", "Substance B", "some evenings"),
+        (pk, "3", "Substance D", ""),
+    ]
+    assert [r["intervention"] for r in listed(owner, START)] == ["Substance A"]
+    body = owner.get(INTAKES, {"date": START.isoformat()}).json()
+    assert [r["intervention"] for r in body["reminders"]] == ["Substance A"]
+    assert {r["protocol_title"] for r in body["no_schedule"]} == {"Synthetic"}
+    for key in (1, 2, 3):
+        assert put(owner, address(pk, START, key=key)).status_code == 404
+    assert IntakeEvent.objects.count() == 0
+
+
+# scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+def test_it_is_named_only_on_the_active_days_of_the_protocol(
+    owner: APIClient, clock: Clock
+) -> None:
+    draft(owner, item("Draft", schedule="some evenings"))
+    assert unscheduled(owner) == []
+    pk = started(owner, item(schedule="some evenings"))
+    for day, state in ((3, "paused"), (5, "active"), (8, "completed")):
+        clock(START + timedelta(days=day))
+        change(owner, pk, state=state)
+    named = [n for n in range(-7, 14) if unscheduled(owner, START + timedelta(days=n))]
+    assert named == [0, 1, 2, 5, 6, 7]
+
+
+def test_a_schedule_added_later_ends_the_notice_from_that_day(
+    owner: APIClient, clock: Clock
+) -> None:
+    pk = started(owner, item(schedule="some evenings"))
+    clock(START + timedelta(days=2))
+    change(owner, pk, interventions=[item(schedule="some evenings", cadence=DAILY)])
+    days = [START + timedelta(days=n) for n in range(4)]
+    assert [len(unscheduled(owner, day)) for day in days] == [1, 1, 0, 0]
+    assert [len(listed(owner, day)) for day in days] == [0, 0, 1, 1]
+    assert [any_schedule(owner, day) for day in days] == [False, False, True, True]
+
+
+def test_two_protocols_are_named_in_a_stable_order(owner: APIClient) -> None:
+    first = started(owner, item("Substance B"), item("Substance A"))
+    second = started(owner, item("Substance A"))
+    expected = [
+        (first, "0", "Substance B", ""),
+        (first, "1", "Substance A", ""),
+        (second, "0", "Substance A", ""),
+    ]
+    assert unscheduled(owner) == expected
+    change(owner, first, goals=["Changed"])
+    assert unscheduled(owner) == expected
+
+
+def test_another_person_never_sees_what_has_no_schedule(owner: APIClient) -> None:
+    started(owner, item())
+    other = client_of("p@example.com")
+    assert (unscheduled(other), any_schedule(other)) == ([], False)
+
+
+def test_a_schedule_counts_also_on_a_day_without_intakes(owner: APIClient) -> None:
+    assert any_schedule(owner) is False
+    started(owner, item(as_needed=True), item("Substance B"))
+    assert any_schedule(owner) is False
+    tuesdays = {"mode": "days_of_week", "days_of_week": [2]}
+    pk = started(owner, item(cadence=tuesdays))
+    assert listed(owner, START) == []
+    assert any_schedule(owner) is True
+    change(owner, pk, state="paused")
+    assert any_schedule(owner) is False
+
+
+def test_naming_many_items_adds_no_query(
+    owner: APIClient, django_assert_num_queries: Any
+) -> None:
+    for _ in range(5):
+        started(owner, *(item(f"Substance {n}") for n in range(20)))
+    asked = {"date": START.isoformat()}
+    with django_assert_num_queries(3):
+        body = owner.get(INTAKES, asked).json()
+    assert len(body["no_schedule"]) == 100
+
+
 # --- marks --------------------------------------------------------------------------------
 
 
@@ -344,18 +465,8 @@ def test_a_stored_row_without_a_state_is_ignored_and_used_by_the_mark(
     pk = started(owner, item(cadence=DAILY))
     version = ProtocolVersion.objects.get()
 
-    def row_without_state(day: date) -> IntakeEvent:
-        return IntakeEvent.objects.create(
-            owner=version.actor,
-            protocol_id=pk,
-            version=version,
-            intervention_key="0",
-            due_date=day,
-            occurrence_index=1,
-        )
-
-    stored = row_without_state(START)
-    row_without_state(START - timedelta(days=1))  # not due: not listed either
+    stored = row_without_state(version, START)
+    row_without_state(version, START - timedelta(days=1))  # not due: not listed either
     assert listed(owner, START)[0]["id"] is None
     assert listed(owner, START - timedelta(days=1)) == []
     assert put(owner, address(pk, START)).json()["id"] == stored.pk
@@ -608,8 +719,7 @@ def test_a_row_without_a_state_cannot_get_a_first_mark_by_its_id(
 ) -> None:
     pk = started(owner, dosed("1"))
     version = ProtocolVersion.objects.get(protocol_id=pk, number=1)
-    cadence = Cadence.from_dict(DAILY)
-    (row,) = generate_intake_events(version, "0", cadence, START, START, START)
+    row = row_without_state(version, START)
     change(owner, pk, interventions=[dosed("2")])
     marked = put(owner, address(pk, START, version=2))
     assert marked.status_code == 200

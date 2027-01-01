@@ -539,6 +539,62 @@ def test_malformed_routine_refused(tmp_path, change, message):
     assert "Traceback" not in result.stderr
 
 
+def words_only(**changes: Any) -> Data:
+    """The invented persona, with a third intervention that holds only words."""
+    data = routine_dataset()
+    words = {"name": "Substance C", "schedule": "some evenings, before bed"}
+    item = {**words, "provenance": dict(SYNTHETIC), **changes}
+    routine(data)["protocol"]["interventions"].append(item)
+    return data
+
+
+# scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+def test_an_intervention_of_words_only_is_loaded_with_its_words(db, tmp_path):
+    run(write(tmp_path, words_only()))
+    protocol = Protocol.objects.get()
+    words = {key: value for key, value in protocol.interventions[2].items() if value}
+    assert words == {"name": "Substance C", "schedule": "some evenings, before bed"}
+    assert current_provenance(protocol)[2].kind == "synthetic"
+    assert not IntakeEvent.objects.filter(intervention_key="2").exists()
+    assert not Substance.objects.filter(name="Substance C").exists()
+
+
+def _without(key: str) -> Data:
+    data = words_only()
+    del routine(data)["protocol"]["interventions"][2][key]
+    return data
+
+
+def _with_intakes() -> Data:
+    data = words_only()
+    routine(data)["intakes"][5]["intervention"] = 2
+    return data
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (words_only(dose="1"), "has an unknown key: dose"),
+        (words_only(product="0000-a"), "has an unknown key: product"),
+        (words_only(catalog_entry="alpha"), "has an unknown key: catalog_entry"),
+        (words_only(provenance=SAMPLED), "a value of another origin"),
+        (words_only(name="Substance C 5 mg"), "the name must be plain words"),
+        (words_only(name=None), "the name must be plain words"),
+        (words_only(schedule="2 a day"), "the schedule must be plain words"),
+        (words_only(schedule=""), "the schedule must be plain words"),
+        (words_only(schedule=["x"]), "the schedule must be plain words"),
+        (_without("schedule"), "lacks the key schedule"),
+        (_without("provenance"), "no provenance block"),
+        (_with_intakes(), "names an intervention without a schedule: 2"),
+    ],
+)
+def test_a_wrong_intervention_of_words_only_is_refused(tmp_path, data, message):
+    result = check(write(tmp_path, data))
+    assert result.returncode == 1
+    assert message in result.stdout
+    assert "Traceback" not in result.stderr
+
+
 # scenario: product-walkthrough::synthetic-protocol-products-and-intakes-loaded
 def test_products_and_protocol_loaded_from_the_file(db, tmp_path):
     out = run(write(tmp_path, routine_dataset()))
@@ -595,11 +651,10 @@ def test_intakes_have_the_state_and_the_day_of_the_file(db, tmp_path):
         **dict.fromkeys((11, 12), "partial"),
         13: "skipped",
         14: "missed",
-        **dict.fromkeys((15, 16), None),
-    }
+    }  # nobody marked the intakes of 15 and 16 January, so they are not stored
     other = past.filter(intervention_key="1").values_list("due_date__day", "state")
     assert dict(other) == {5: "done", 7: "done", 9: "done"}
-    for event in past.exclude(state=None):
+    for event in past:
         noon = datetime(2026, 1, event.due_date.day, 12, tzinfo=UTC)
         assert (event.state_set_at, event.state_set_by) == (noon, event.owner)
     partial = past.filter(state="partial").first()
@@ -611,23 +666,19 @@ def test_intakes_have_the_state_and_the_day_of_the_file(db, tmp_path):
 
 
 # scenario: product-walkthrough::demo-today-list-is-not-empty
-def test_pending_intakes_from_the_load_day_are_never_marked(db, tmp_path):
-    run(write(tmp_path, routine_dataset()))
-    today = timezone.localdate()
-    pending = IntakeEvent.objects.filter(due_date__gte=today)
-    daily = pending.filter(intervention_key="0").values_list("due_date", flat=True)
-    assert list(daily) == [today + timedelta(days=i) for i in range(15)]
-    assert set(pending.values_list("state", "state_set_at")) == {(None, None)}
-    # Nothing is made up between the last date of the file and the load day.
-    gap = IntakeEvent.objects.filter(due_date__gt="2026-01-16", due_date__lt=today)
-    assert not gap.exists()
+def test_only_the_marks_of_the_file_are_stored(db, tmp_path):
+    for _ in range(2):  # a second load gives the same rows
+        run(write(tmp_path, routine_dataset()))
+        assert IntakeEvent.objects.count() == 10 + 3
+        assert not IntakeEvent.objects.filter(state=None).exists()
+        assert not IntakeEvent.objects.filter(due_date__gt="2026-01-14").exists()
 
 
 # scenario: product-walkthrough::demo-today-list-is-not-empty
 def test_the_due_intakes_are_the_stored_days_of_the_file_and_go_on_after_it(
     db, tmp_path
 ):
-    """The computed list and the rows of the loader come from the same cadence."""
+    """The computed list and the marks of the loader come from the same cadence."""
     run(write(tmp_path, routine_dataset()))
     client = APIClient()
     client.force_authenticate(User.objects.get())
@@ -639,9 +690,11 @@ def test_the_due_intakes_are_the_stored_days_of_the_file_and_go_on_after_it(
         return sorted((i["intervention_key"], i["state"]) for i in rows)
 
     last = date(2026, 1, 9)  # the last day on which the file has both interventions
-    for day in (*(last - timedelta(days=n) for n in range(5)), today):
+    for day in (last - timedelta(days=n) for n in range(5)):
         stored = IntakeEvent.objects.filter(due_date=day)
         assert shown(day) == sorted(stored.values_list("intervention_key", "state"))
+    assert shown(date(2026, 1, 15)) == [("0", None), ("1", None)]  # a null run
+    assert ("0", None) in shown(today)
     later = [shown(today + timedelta(days=n)) for n in (20, 21)]
     assert sorted(map(len, later)) == [1, 2]
 
@@ -671,10 +724,10 @@ def test_provenance_row_needs_exactly_one_target(db, tmp_path):
 def test_product_and_intake_changed_by_the_user_lose_their_provenance(db, tmp_path):
     run(write(tmp_path, routine_dataset()))
     before = DemoProvenance.objects.count()
-    event = IntakeEvent.objects.filter(state=None).first()
+    event = IntakeEvent.objects.filter(state="done").first()
     product = Product.objects.first()
     assert event is not None and product is not None
-    set_intake_state(event, event.owner, "done")
+    set_intake_state(event, event.owner, "missed")
     update_product(product, {"name": "Typed by the user"})
     assert DemoProvenance.objects.count() == before - 2
     assert not DemoProvenance.objects.filter(intake=event).exists()

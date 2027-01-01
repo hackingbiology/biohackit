@@ -136,7 +136,13 @@ def test_130_intakes_grouped_deterministic_and_bounded_queries(
 
 def test_other_users_events_and_anonymous(owner, stranger) -> None:
     _version(owner, [{"name": "alpha"}])
-    assert _get(stranger) == {"date": DAY.isoformat(), "groups": [], "reminders": []}
+    assert _get(stranger) == {
+        "date": DAY.isoformat(),
+        "groups": [],
+        "reminders": [],
+        "no_schedule": [],
+        "has_schedule": False,
+    }
     assert APIClient().get(URL, {"date": DAY.isoformat()}).status_code in (401, 403)
     assert _client(owner).get(URL, {"date": "nope"}).status_code == 400
     assert _client(owner).get(URL).status_code == 400

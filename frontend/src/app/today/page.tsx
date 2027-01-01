@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useBrowserLocale } from "@/lib/browser-locale";
 import { intakesStrings, todayStrings, type TodayStrings } from "@/lib/i18n";
-import { intakeNames } from "@/lib/intakes";
+import { intakeNames, type NoSchedule } from "@/lib/intakes";
 import {
   fetchToday,
   localDate,
@@ -75,11 +75,41 @@ function TodayRow({
   );
 }
 
+/** How many interventions have no schedule, with a link and their names for each protocol. */
+function NoScheduleNotice({ rows, t }: { rows: NoSchedule[]; t: TodayStrings }) {
+  const protocols = [...new Set(rows.map((r) => r.protocol))].map((id) => {
+    const own = rows.filter((r) => r.protocol === id);
+    return { id, title: own[0].protocol_title, names: own.map((r) => r.intervention).join(", ") };
+  });
+  const text = rows.length === 1 ? t.noScheduleOne : t.noScheduleMany.replace("{n}", String(rows.length));
+  return (
+    <div className="mb-6 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+      <p>{text}</p>
+      <ul>
+        {protocols.map(({ id, title, names }) => (
+          <li key={id} className="break-words">
+            <Link
+              href={`/protocols/${id}`}
+              className="inline-flex min-h-11 max-w-full items-center underline underline-offset-4"
+            >
+              <span className="min-w-0 break-words">
+                {protocols.length === 1 ? t.addSchedule : `${t.addSchedule}: ${title}`}
+              </span>
+            </Link>
+            <p className="text-sm">{names}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function TodayPage() {
   const locale = useBrowserLocale();
   const t = todayStrings[locale];
   const [load, setLoad] = useState<Load>("loading");
   const [items, setItems] = useState<TodayItem[]>([]);
+  const [noSchedule, setNoSchedule] = useState<NoSchedule[]>([]);
   const [failedUrl, setFailedUrl] = useState("");
   const [pending, setPending] = useState<string[]>([]);
   const [message, setMessage] = useState<Message | null>(null);
@@ -94,6 +124,7 @@ export default function TodayPage() {
         else if (result.status !== 200) setLoad("error");
         else {
           setItems(result.items);
+          setNoSchedule(result.noSchedule);
           setLoad("ready");
         }
       })
@@ -110,7 +141,10 @@ export default function TodayPage() {
 
   async function reload() {
     const result = await fetchToday(localDate()).catch(() => null);
-    if (result?.status === 200) setItems(result.items);
+    if (result?.status === 200) {
+      setItems(result.items);
+      setNoSchedule(result.noSchedule);
+    }
     setMessage(result?.status === 200 ? "alreadyMarked" : "loadError");
   }
 
@@ -190,6 +224,7 @@ export default function TodayPage() {
             </section>
           );
         })}
+      {load === "ready" && noSchedule.length > 0 && <NoScheduleNotice rows={noSchedule} t={t} />}
     </main>
   );
 }

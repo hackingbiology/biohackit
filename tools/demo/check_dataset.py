@@ -20,10 +20,10 @@ The invented dataset (x05 b3c, Fabio 2026-12-28) is a ``personas.json`` file wit
 Only in that file a persona may hold products, a protocol and intakes (x05 b3c2a): closed
 keys, dates inside its lab dates, references that exist, and for each dose the label it was
 read from (address on a label site, day of reading, quoted sentence). An intervention may
-name its entry of the evidence catalog by slug (e01 t8a). A protocol may declare the tests
-the persona repeats (m05 b10): a code of its own labs, a purpose and its own rhythm in days,
-never a guideline. The file may also hold
-nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
+name its entry of the evidence catalog by slug (e01 t8a), or hold only a name and a schedule
+in plain words (m05 a4): then it has no dose, product, link or intake. A protocol may declare
+the tests the persona repeats (m05 b10): a code of its own labs, a purpose and its own
+rhythm in days, never a guideline. The file may also hold nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
 therapy is a plain name and a rhythm, never a setting.
 A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
@@ -174,6 +174,10 @@ INTERVENTION_KEYS = {
     "provenance",
 }
 INTERVENTION_OPTIONAL = {"catalog_entry"}
+# An intervention without a typed schedule: nothing of it is due, so it has no intakes.
+WORDS_ONLY_KEYS = {"name", "schedule", "provenance"}
+# Letters only: a digit or a sign could carry a dose, a source or a link.
+PLAIN_WORDS = re.compile(r"[A-Za-z]+(?:,? [A-Za-z]+)*")
 # The address of an entry of the evidence catalog, without the site.
 ENTRY_SLUG = re.compile(r"[a-z0-9]+(?:[_-][a-z0-9]+)*")
 ENTRY_SLUG_MAX = 100
@@ -259,9 +263,28 @@ def _entry_slug(value: object) -> bool:
     )
 
 
+def _words_only(item: dict[str, object]) -> bool:
+    return "name" in item
+
+
+def _words_only_errors(item: dict[str, object]) -> list[str]:
+    kind = "an intervention without a typed schedule"
+    words = {key: item.get(key) for key in ("name", "schedule")}
+    return [
+        *_object_errors(item, WORDS_ONLY_KEYS, kind),
+        *(
+            f"{kind}: the {key} must be plain words, without a digit"
+            for key, value in words.items()
+            if not isinstance(value, str) or not PLAIN_WORDS.fullmatch(value)
+        ),
+    ]
+
+
 def _intervention_errors(
     item: dict[str, object], products: dict[str, dict[str, object]]
 ) -> list[str]:
+    if _words_only(item):
+        return _words_only_errors(item)
     what = f"intervention {item.get('substance_name')}"
     errors = [
         *_closed(
@@ -327,14 +350,16 @@ def _state_error(state: object, states: set[str | None], what: str) -> list[str]
     return [f"{what} has an unknown state: {state}"]
 
 
-def _run_errors(run: dict[str, object], count: int) -> list[str]:
+def _run_errors(run: dict[str, object], items: list[dict[str, object]]) -> list[str]:
     errors = [
         *_closed(run, INTAKE_KEYS, "a persona intake", INTAKE_OPTIONAL),
         *_valued_errors(run, INTAKE_KEYS, "a persona intake"),
     ]
     index = run.get("intervention")
-    if type(index) is not int or not 0 <= index < count:
+    if type(index) is not int or not 0 <= index < len(items):
         errors.append(f"an intake names no intervention of the protocol: {index}")
+    elif _words_only(items[index]):
+        errors.append(f"an intake names an intervention without a schedule: {index}")
     state = run.get("state")
     errors += _state_error(state, INTAKE_STATES, "an intake")
     if "amount" in run and (state != "partial" or not _text(run["amount"])):
@@ -410,8 +435,10 @@ def _routine_errors(persona: dict[str, object]) -> list[str]:
     runs = _objects(persona, "intakes")
     errors += [e for p in products for e in _product_errors(p)]
     errors += [e for i in items for e in _intervention_errors(i, by_id)]
-    errors += [e for run in runs for e in _run_errors(run, len(items))]
-    for index in range(len(items)):
+    errors += [e for run in runs for e in _run_errors(run, items)]
+    for index, item in enumerate(items):
+        if _words_only(item):
+            continue
         own = [run for run in runs if run.get("intervention") == index]
         errors += _order_errors(own, f"intakes of intervention {index}", start)
     return [*errors, *_outside_errors(persona, start, runs)]

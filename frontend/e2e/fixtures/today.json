@@ -1,0 +1,40 @@
+{
+  "description": "One intake to mark and two items without a schedule, in two protocols, for /today, so the mobile gate renders the list and the notice with its links instead of the signed-out state. Placeholder values: the names are not real data.",
+  "responses": [
+    {
+      "pathname": "/api/daily-log/today/",
+      "status": 200,
+      "body": {
+        "date": "2026-01-02",
+        "items": [
+          {
+            "kind": "intake",
+            "id": null,
+            "name": "Example item",
+            "occurrence_index": 1,
+            "time": "morning",
+            "state": null,
+            "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/1/",
+            "mark_method": "PUT"
+          }
+        ],
+        "no_schedule": [
+          {
+            "protocol": 1,
+            "protocol_title": "Example protocol",
+            "intervention_key": "3",
+            "intervention": "Example item without a schedule",
+            "schedule": "some days of the month"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Second example protocol",
+            "intervention_key": "0",
+            "intervention": "Second example item without a schedule",
+            "schedule": ""
+          }
+        ]
+      }
+    }
+  ]
+}

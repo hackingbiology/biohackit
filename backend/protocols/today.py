@@ -8,7 +8,8 @@ Nothing is computed a second way: intakes come from `daily_intake_schedule`, the
 sessions from `due_therapy_sessions` and exercise sessions from `exercise.due_sessions`.
 Reading writes nothing and sets no state. Planned measurements are left out until M05
 exists. `time` is the slot text the owner's protocol gives (Q162), or null. Each item
-says with which method and at which address it is marked.
+says with which method and at which address it is marked. What has no schedule is never
+due, so it is named beside the items, in `no_schedule`.
 """
 
 from datetime import date
@@ -25,12 +26,8 @@ THERAPY_SESSION = "therapy_session"
 EXERCISE_SESSION = "exercise_session"
 
 
-def _intakes(owner: AbstractBaseUser, day: date) -> list[dict[str, Any]]:
-    rows = [
-        row
-        for group in daily_intake_schedule(owner, day)["groups"]
-        for row in group["intakes"]
-    ]
+def _intakes(schedule: dict[str, Any]) -> list[dict[str, Any]]:
+    rows = [row for group in schedule["groups"] for row in group["intakes"]]
     return [
         {
             "kind": INTAKE,
@@ -80,12 +77,15 @@ def _exercise_sessions(owner: AbstractBaseUser, day: date) -> list[dict[str, Any
 
 
 def today_items(owner: AbstractBaseUser, day: date) -> dict[str, Any]:
-    """Due intakes, then therapy sessions, then exercise sessions, each in its own order."""
+    """Due intakes, then therapy sessions, then exercise sessions, each in its own order;
+    beside them, the interventions without a schedule."""
+    schedule = daily_intake_schedule(owner, day)
     return {
         "date": day.isoformat(),
         "items": [
-            *_intakes(owner, day),
+            *_intakes(schedule),
             *_therapy_sessions(owner, day),
             *_exercise_sessions(owner, day),
         ],
+        "no_schedule": schedule["no_schedule"],
     }

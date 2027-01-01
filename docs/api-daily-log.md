@@ -9,11 +9,15 @@ Lists the intakes due on `date`, grouped by slot. They are computed from your pr
 - the protocol version in effect on that day is active, and the day is not before the first day of the protocol;
 - the intervention has a typed schedule (`cadence`) that falls on that day, counted from `cadence_start`, or from the first day of the protocol when there is none.
 
-An intervention with only a free-text schedule, or with `as_needed`, is never due. The dose is the one of the version in effect on that day, so an earlier day keeps its earlier dose. An intake you already marked stays listed with the dose it was marked for, also when the plan changed on the same day, and it is not asked a second time (see "When the plan changes during the day"). A missing or invalid `date` gives `400` with a message under `date`. Reading never changes a state and sends no push, email or other message.
+An intervention with only a free-text schedule, or with `as_needed`, is never due. The first kind is named in `no_schedule`. The dose is the one of the version in effect on that day, so an earlier day keeps its earlier dose. An intake you already marked stays listed with the dose it was marked for, also when the plan changed on the same day, and it is not asked a second time (see "When the plan changes during the day"). A missing or invalid `date` gives `400` with a message under `date`. Reading never changes a state and sends no push, email or other message.
 
 - `groups`: a list of `{slot, intakes}`. `slot` is the `schedule` text the intervention carries in its protocol version snapshot; intakes whose snapshot has none are in the last group with `slot` empty. Groups and rows are in a fixed order, so two calls return identical JSON. The query count does not depend on the number of protocols or intakes.
 - Each intake has `id` (the stored mark; `null` until you mark it), `mark_url` (its address, for the two calls below), `protocol`, `intervention_key` (position in the version, from 0), `intervention` (name), `occurrence_index`, `dose` (`amount`, `unit`, `basis` (default `absolute`), `provenance` and `provenance_source` exactly as in the snapshot; empty text when the snapshot has none, never a default. A `per_body_weight` dose also has `absolute_dose: null`: no absolute dose is derived from it), `slot`, `state` (`null` until you mark it) and `marked_before_change` (`true` for a mark made under an earlier version that the version in effect does not ask; `false` for every other intake).
 - `reminders`: one entry per due intake whose `state` is `null`, with `mark_url`, `intervention`, `slot` and a plain `message`. They are shown in the app only.
+- `no_schedule`: the interventions without a typed schedule, of each protocol that is active on that day and has begun. Each has `protocol` (its id), `protocol_title`, `intervention_key` (position in the version, from 0), `intervention` (name) and `schedule` (the free text of the plan, empty when there is none). They are in the order of the protocol id, then of the position. They are never due, have no reminder and cannot be marked: add a schedule in the protocol to tick them off. An intervention with `as_needed` is not listed (Q4023).
+- `has_schedule`: `true` when a protocol that is active on that day has at least one typed schedule, also when nothing is due on the day (Q4024).
+
+Only marks are stored. An older stored row without a state is ignored (Q4025).
 
 ### When the plan changes during the day
 
@@ -30,6 +34,7 @@ Source: `backend/protocols/today.py`. Everything due for you on `date`, in one l
 
 - `date`: the date read.
 - `items`: intakes first, then therapy sessions, then exercise sessions, each in the order of its own list. Each has `kind` (`intake`, `therapy_session` or `exercise_session`), `id` (therapy sessions, and intakes once they are marked; `null` before) or `key` (exercise sessions, `date/kind/occurrence`), `name`, `occurrence_index` (intakes only: which intake of the day it is for that intervention, from 1), `time` (the intake's slot text, or `null`), `state` (`null` until you mark it), `mark_url` and `mark_method`.
+- `no_schedule`: the same list as in `GET /api/daily-log/intakes/`. It is beside `items`, because nothing in it is due (Q4022).
 - `mark_url` and `mark_method`: where and how the item is marked. An intake takes `PUT` on its address (below), a therapy session `POST` on `/api/protocols/therapy-sessions/<id>/state/`, an exercise session `PUT` on `/api/protocols/exercise/sessions/<date>/<kind>/<occurrence>/`.
 
 ## `PUT|DELETE /api/daily-log/intakes/<protocol>/<version>/<key>/<day>/<occurrence>/`

@@ -7,7 +7,8 @@
 What is due comes from the protocol version in effect on the day and from the typed
 schedule of each intervention in its snapshot: nothing is generated, and reading writes
 nothing. Only marks are stored; a stored row without a state is ignored. An intervention
-without a typed schedule, or taken only when needed, is never due.
+without a typed schedule, or taken only when needed, is never due. The first kind is named
+apart, so that it is not silently missing; the second waits for its own records (M05 a11).
 
 When the plan changes during a day, a mark answers the same intake of the version in
 effect: same protocol, name, order among the items with that name, and occurrence. It is
@@ -100,17 +101,48 @@ class Intake:
         return found
 
 
+@dataclass(frozen=True)
+class Unscheduled:
+    """An intervention of the version in effect with no typed schedule: it is never due."""
+
+    protocol: Protocol
+    key: int
+    item: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class IntakeDay:
+    """The intakes of a day, each once and in no stated order, and the interventions that
+    have no schedule, by protocol and position. `has_schedule`: an active protocol holds a
+    typed schedule, also when nothing is due on the day."""
+
+    intakes: list[Intake]
+    no_schedule: list[Unscheduled]
+    has_schedule: bool
+
+
 def _protocols(owner: AbstractBaseUser) -> QuerySet[Protocol]:
     return Protocol.objects.filter(owner_id=owner.pk).prefetch_related("versions")
+
+
+def _active_since(
+    protocol: Protocol, version: ProtocolVersion, day: date
+) -> date | None:
+    """The first day of the protocol; None when `version` asks nothing on `day`, because
+    it is not active or the day is before the first one."""
+    versions = list(protocol.versions.all())
+    first = first_day(versions, protocol.in_effect_since, protocol.tracked_since)
+    if first is None or day < first or not is_active(version):
+        return None
+    return first
 
 
 def _planned(
     protocol: Protocol, version: ProtocolVersion, day: date
 ) -> Iterator[Intake]:
     """The intakes that `version` asks on `day`; none when it is not active."""
-    versions = list(protocol.versions.all())
-    first = first_day(versions, protocol.in_effect_since, protocol.tracked_since)
-    if first is None or day < first or not is_active(version):
+    first = _active_since(protocol, version, day)
+    if first is None:
         return
     for key, item in enumerate(version.snapshot["interventions"]):
         if "cadence" not in item:
@@ -168,10 +200,11 @@ def _same(intakes: Iterable[Intake]) -> dict[IntakeAddress, SameIntake]:
     return found
 
 
-def intakes_on(owner: AbstractBaseUser, day: date) -> list[Intake]:
-    """The intakes due on `day` and those marked on it, each once, in no stated order.
+def intake_day(owner: AbstractBaseUser, day: date) -> IntakeDay:
+    """The intakes due on `day` and those marked on it, and what has no schedule on it.
     Three queries, whatever the number of protocols, versions and intakes."""
     due: list[Intake] = []
+    active: list[tuple[Protocol, list[dict[str, Any]]]] = []
     in_effect: dict[int, int] = {}
     for protocol in _protocols(owner):
         versions = list(protocol.versions.all())
@@ -179,6 +212,8 @@ def intakes_on(owner: AbstractBaseUser, day: date) -> list[Intake]:
         if version is not None:
             in_effect[protocol.pk] = version.number
             due.extend(_planned(protocol, version, day))
+            if _active_since(protocol, version, day) is not None:
+                active.append((protocol, version.snapshot["interventions"]))
     marked = _marked(owner, day)
     same = _same([*due, *marked])
     unmarked = {same[intake.address]: intake for intake in due}
@@ -187,12 +222,28 @@ def intakes_on(owner: AbstractBaseUser, day: date) -> list[Intake]:
         answers = unmarked.pop(same[intake.address], None) is not None
         earlier = intake.version.number < in_effect.get(intake.version.protocol_id, 0)
         listed.append(replace(intake, before_change=earlier and not answers))
-    return [*listed, *unmarked.values()]
+    return IntakeDay(
+        intakes=[*listed, *unmarked.values()],
+        no_schedule=_without_schedule(active),
+        has_schedule=any("cadence" in item for _, items in active for item in items),
+    )
+
+
+def _without_schedule(
+    active: list[tuple[Protocol, list[dict[str, Any]]]],
+) -> list[Unscheduled]:
+    """One taken only when needed has no schedule to add, so it is left out."""
+    return [
+        Unscheduled(protocol, key, item)
+        for protocol, items in sorted(active, key=lambda pair: pair[0].pk)
+        for key, item in enumerate(items)
+        if "cadence" not in item and "as_needed" not in item
+    ]
 
 
 def _listed(owner: AbstractBaseUser, address: IntakeAddress) -> Intake | None:
     """The intake at `address`, or None when the day does not list it."""
-    for intake in intakes_on(owner, address.day):
+    for intake in intake_day(owner, address.day).intakes:
         if intake.address == address:
             return intake
     return None

@@ -18,8 +18,9 @@ password is public on purpose: `/api/demo/personas` shows it to everybody
 
 Every start of the container runs `load_demo`, which puts back the lab reports,
 protocols, products, intakes, password and username of the three people. It also
-prepares the intakes to mark for that day and the next 14 days; after that the
-container must start again to have new ones (Q2875). Until the next start, a
+prepares the therapy sessions to mark for that day and the next 14 days; after that the
+container must start again to have new ones (Q2875). The intakes to mark need no start:
+the site works them out from the protocols on every day. Until the next start, a
 change made by one visitor is what everybody sees: for example, a deleted lab
 report stays missing. A visitor cannot erase one of the three people, or change
 their username, password, e-mail or sign-in methods: in demo mode the server refuses

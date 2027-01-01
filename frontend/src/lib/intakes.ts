@@ -40,9 +40,22 @@ export interface IntakeGroup {
   intakes: Intake[];
 }
 
+/** An intervention of an active protocol without a typed schedule: it is never due. */
+export interface NoSchedule {
+  protocol: number;
+  protocol_title: string;
+  intervention_key: string;
+  intervention: string;
+  /** The free text of the plan; can be empty. */
+  schedule: string;
+}
+
 export interface IntakeDay {
   date: string;
   groups: IntakeGroup[];
+  no_schedule: NoSchedule[];
+  /** An active protocol has a typed schedule, also when nothing is due on the day. */
+  has_schedule: boolean;
 }
 
 export interface SavedState {
@@ -87,11 +100,25 @@ function isGroup(value: unknown): value is IntakeGroup {
   );
 }
 
+export function isNoSchedule(value: unknown): value is NoSchedule {
+  return (
+    isObject(value) &&
+    typeof value.protocol === "number" &&
+    typeof value.protocol_title === "string" &&
+    typeof value.intervention_key === "string" &&
+    typeof value.intervention === "string" &&
+    typeof value.schedule === "string"
+  );
+}
+
 const isDay = (body: unknown): body is IntakeDay =>
   isObject(body) &&
   typeof body.date === "string" &&
   Array.isArray(body.groups) &&
-  body.groups.every(isGroup);
+  body.groups.every(isGroup) &&
+  Array.isArray(body.no_schedule) &&
+  body.no_schedule.every(isNoSchedule) &&
+  typeof body.has_schedule === "boolean";
 
 const isSaved = (body: unknown): body is SavedState =>
   isObject(body) &&

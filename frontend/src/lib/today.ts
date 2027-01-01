@@ -7,6 +7,7 @@
 // session cookie plus the X-CSRFToken header authenticate it.
 
 import { csrfToken } from "@/lib/allauth";
+import { isNoSchedule, type NoSchedule } from "@/lib/intakes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -24,6 +25,8 @@ export interface TodayItem {
 export interface TodayResult {
   status: number;
   items: TodayItem[];
+  /** What is never due because it has no schedule; not among the items. */
+  noSchedule: NoSchedule[];
 }
 
 /** Local calendar date as YYYY-MM-DD (not UTC, so "today" is the user's today). */
@@ -60,11 +63,12 @@ function isItem(value: unknown): value is TodayItem {
 
 export async function fetchToday(date: string): Promise<TodayResult> {
   const res = await send("GET", `/api/daily-log/today/?date=${date}`);
-  if (!res.ok) return { status: res.status, items: [] };
+  if (!res.ok) return { status: res.status, items: [], noSchedule: [] };
   const body: unknown = await res.json().catch(() => null);
-  const raw = (body as { items?: unknown } | null)?.items;
-  const items = Array.isArray(raw) ? raw.filter(isItem) : [];
-  return { status: res.status, items };
+  const raw = body as { items?: unknown; no_schedule?: unknown } | null;
+  const items = Array.isArray(raw?.items) ? raw.items.filter(isItem) : [];
+  const noSchedule = Array.isArray(raw?.no_schedule) ? raw.no_schedule.filter(isNoSchedule) : [];
+  return { status: res.status, items, noSchedule };
 }
 
 /** `alreadyMarked`: the plan changed today and the same intake has a mark (409). */

@@ -6,9 +6,11 @@ import { beforeEach, expect, jest, test } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import TodayPage from "@/app/today/page";
 import RootLayout from "@/app/layout";
 import { BottomNav, NavLinks } from "@/components/BottomNav";
+import { todayStrings } from "@/lib/i18n";
 
 
 const ITEMS = [
@@ -245,6 +247,57 @@ test("a 409 whose reload fails does not say that the list was reloaded", async (
   await waitFor(() => expect(message).toHaveFocus());
   expect(screen.queryByText(/We reloaded the list/)).toBeNull();
   expect(screen.getByRole("button", { name: "Mark as done: Creatine" })).toBeInTheDocument();
+});
+
+const free = (key: string, name: string, protocol = 1) => ({
+  protocol,
+  protocol_title: `Protocol ${protocol}`,
+  intervention_key: key,
+  intervention: name,
+  schedule: "some evenings",
+});
+
+// scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+test("one intervention without a schedule is counted and named, with a link and nothing to mark", async () => {
+  mockApi({ status: 200, body: { items: [], no_schedule: [free("0", "Item F")] } });
+  render(<TodayPage />);
+  expect(await screen.findByText("1 of your interventions has no schedule to tick off.")).toBeInTheDocument();
+  expect(screen.getByText("Item F")).toBeVisible();
+  expect(screen.getByText("Nothing is due today.")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Add a schedule" })).toHaveAttribute("href", "/protocols/1");
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+// scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+test("several are counted together, with one link for each protocol that says where it goes", async () => {
+  const rows = [free("0", "Item F"), free("1", "Item G"), free("0", "Item F", 2)];
+  mockApi({ status: 200, body: { items: ITEMS, no_schedule: rows } });
+  const { container } = render(<TodayPage />);
+  expect(await screen.findByText("3 of your interventions have no schedule to tick off.")).toBeInTheDocument();
+  const links = screen.getAllByRole("link", { name: /^Add a schedule/ });
+  expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+    ["Add a schedule: Protocol 1", "/protocols/1"],
+    ["Add a schedule: Protocol 2", "/protocols/2"],
+  ]);
+  expect(screen.getByText("Item F, Item G")).toBeInTheDocument();
+  expect(screen.getAllByText("Not marked")).toHaveLength(ITEMS.length);
+  const { violations } = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
+test("without such an intervention there is no notice", async () => {
+  mockApi({ status: 200, body: { items: ITEMS, no_schedule: [] } });
+  render(<TodayPage />);
+  await screen.findByText("Creatine");
+  expect(screen.queryByText(/no schedule to tick off/)).toBeNull();
+  expect(screen.queryByRole("link", { name: /^Add a schedule/ })).toBeNull();
+});
+
+test("the words of the notice exist in three languages", () => {
+  for (const key of ["noScheduleOne", "noScheduleMany", "addSchedule"] as const) {
+    expect(new Set(Object.values(todayStrings).map((t) => t[key])).size).toBe(3);
+  }
+  for (const t of Object.values(todayStrings)) expect(t.noScheduleMany).toContain("{n}");
 });
 
 test("signed-out and empty days are explained", async () => {

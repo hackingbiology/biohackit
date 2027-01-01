@@ -6,14 +6,15 @@
 and its intakes, written through the same services as the API.
 
 Each intervention carries its typed schedule, counted from the start of the protocol, so
-the site works out its due intakes on every day after the load too. A state is set only
-where the file gives one; the rows of the load day and of the PENDING_DAYS after it have
-none. Only this loader dates a mark or the tracking in the past. The shape of the file, its
-dates and its cross-references were checked by tools/demo/check_dataset.py.
+the site works out its due intakes on every day after the load too. An intervention may
+instead have only a name and a free-text schedule: it is never due. An intake is stored only
+where the file gives it a state. Only this loader dates a mark or the tracking in the past.
+The shape of the file, its dates and its cross-references were checked by
+tools/demo/check_dataset.py.
 """
 
 from collections.abc import Iterable, Mapping
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 from django.utils import timezone
@@ -22,9 +23,9 @@ from rest_framework.exceptions import (  # type: ignore[import-untyped]  # DRF s
 )
 
 from accounts.models import User
-from core.cadence import MODE_DAILY, MODE_INTERVAL, Cadence
+from core.cadence import MODE_DAILY, MODE_INTERVAL, Cadence, due_events
 from protocols import services as protocol_services
-from protocols.intake import generate_intake_events, set_intake_state
+from protocols.intake import set_intake_state
 from protocols.models import IntakeEvent, Protocol, ProtocolVersion
 from substances.models import Product
 from substances.products import add_ingredient, create_product
@@ -33,7 +34,6 @@ from substances.services import SubstanceError
 from .declared_tests import declared_tests
 from .load_common import (
     BATCH,
-    PENDING_DAYS,
     LoadError,
     LoadSummary,
     Persona,
@@ -70,30 +70,10 @@ def load_routine(
     version = _start_protocol(user, persona, products, registry)
     summary.active_protocols += 1
     _count_catalog_links(persona["protocol"]["interventions"], registry, summary)
-    for index, item in enumerate(persona["protocol"]["interventions"]):
-        runs = [run for run in persona["intakes"] if run["intervention"] == index]
-        start = date.fromisoformat(persona["protocol"]["in_effect_since"])
-        cadence = _cadence(item["timing"])
-        for run in runs:
-            events = generate_intake_events(
-                version,
-                str(index),
-                cadence,
-                start,
-                date.fromisoformat(run["first_date"]),
-                date.fromisoformat(run["last_date"]),
-            )
-            _mark(user, events, run, item["ucum"])
-            summary.intakes += vouch("intake", events, run["provenance"])
-        pending = generate_intake_events(
-            version,
-            str(index),
-            cadence,
-            start,
-            today,
-            today + timedelta(days=PENDING_DAYS),
-        )
-        summary.intakes += vouch("intake", pending, item["provenance"])
+    for run in persona["intakes"]:
+        if run["state"] is not None:
+            marks = _marks(user, version, persona["protocol"], run)
+            summary.intakes += vouch("intake", marks, run["provenance"])
 
 
 def _substance(name: str, registry: Registry) -> int:
@@ -142,6 +122,8 @@ def _intervention(
     products: Mapping[str, Product],
     registry: Registry,
 ) -> dict[str, Any]:
+    if "name" in item:  # only words: no product, dose or link
+        return {"name": item["name"], "schedule": item["schedule"]}
     wording = timing_wording(item["timing"])
     if wording is None:
         raise LoadError(f"{item['substance_name']}: the timing is not in the list")
@@ -212,21 +194,34 @@ def _cadence(timing: Mapping[str, Any]) -> Cadence:
     return Cadence(MODE_INTERVAL, times_per_day=timing["frequency"], interval_days=days)
 
 
-def _mark(
-    user: User, events: Iterable[IntakeEvent], run: Mapping[str, Any], unit: str
-) -> None:
-    """Set the state the file gives, dated at noon (UTC) of the due day; null sets none."""
-    if run["state"] is None:
-        return
-    amount = run.get("amount")
-    marked = []
-    for event in events:
+def _marks(
+    user: User,
+    version: ProtocolVersion,
+    plan: Mapping[str, Any],
+    run: Mapping[str, Any],
+) -> list[IntakeEvent]:
+    """The due intakes of the run, marked with its state at noon (UTC) of their day."""
+    index, amount = run["intervention"], run.get("amount")
+    item = plan["interventions"][index]
+    first, last = (date.fromisoformat(run[key]) for key in ("first_date", "last_date"))
+    start = date.fromisoformat(plan["in_effect_since"])
+    marks = []
+    for day, occurrence in due_events(_cadence(item["timing"]), start, first, last):
+        mark = IntakeEvent(
+            owner=user,
+            protocol_id=version.protocol_id,
+            version=version,
+            intervention_key=str(index),
+            due_date=day,
+            occurrence_index=occurrence,
+        )
         try:
             set_intake_state(
-                event, user, run["state"], amount, unit if amount else None
+                mark, user, run["state"], amount, item["ucum"] if amount else None
             )
         except ValueError as exc:
             raise LoadError(f"an intake cannot be stored: {exc}") from exc
-        event.state_set_at = noon(event.due_date)
-        marked.append(event)
-    IntakeEvent.objects.bulk_update(marked, ["state_set_at"], batch_size=BATCH)
+        mark.state_set_at = noon(day)
+        marks.append(mark)
+    IntakeEvent.objects.bulk_update(marks, ["state_set_at"], batch_size=BATCH)
+    return marks

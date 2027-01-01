@@ -7,7 +7,8 @@
 Nothing here writes, and what is due is computed by `protocols.due_intakes`. The
 dose is copied from the version snapshot; absent in the snapshot, it stays empty. The slot is
 the snapshot's own `schedule` text (Q162); nothing is invented. A reminder is data for the
-app to show: nothing is pushed or mailed (Q144).
+app to show: nothing is pushed or mailed (Q144). An intervention without a typed schedule
+is never due: it is named in `no_schedule`, so that the owner sees why it is not listed.
 """
 
 from datetime import date
@@ -15,7 +16,7 @@ from typing import Any
 
 from django.contrib.auth.models import AbstractBaseUser
 
-from .due_intakes import Intake, intakes_on
+from .due_intakes import Intake, Unscheduled, intake_day
 from .facets import is_per_weight
 
 UNSCHEDULED = ""
@@ -80,9 +81,21 @@ def _reminder(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _unscheduled_row(found: Unscheduled) -> dict[str, Any]:
+    return {
+        "protocol": found.protocol.pk,
+        "protocol_title": found.protocol.title,
+        "intervention_key": str(found.key),
+        "intervention": found.item["name"],
+        "schedule": found.item.get("schedule", UNSCHEDULED),
+    }
+
+
 def daily_intake_schedule(owner: AbstractBaseUser, day: date) -> dict[str, Any]:
-    """The intakes of `owner` on `day`, grouped by slot, plus a reminder per unmarked one."""
-    rows = [_row(intake) for intake in sorted(intakes_on(owner, day), key=_sort_key)]
+    """The intakes of `owner` on `day`, grouped by slot, plus a reminder per unmarked one
+    and the interventions that have no schedule."""
+    found = intake_day(owner, day)
+    rows = [_row(intake) for intake in sorted(found.intakes, key=_sort_key)]
     groups: list[dict[str, Any]] = []
     for row in rows:
         if not groups or groups[-1]["slot"] != row["slot"]:
@@ -92,4 +105,6 @@ def daily_intake_schedule(owner: AbstractBaseUser, day: date) -> dict[str, Any]:
         "date": day.isoformat(),
         "groups": groups,
         "reminders": [_reminder(r) for r in rows if r["state"] is None],
+        "no_schedule": [_unscheduled_row(item) for item in found.no_schedule],
+        "has_schedule": found.has_schedule,
     }

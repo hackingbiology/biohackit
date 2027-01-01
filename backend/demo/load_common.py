@@ -22,7 +22,7 @@ TIMING_KEYS = {"frequency", "period", "periodUnit"}
 # FHIR Timing (frequency, period, periodUnit) -> the one wording that stands for it.
 TIMING_WORDING = {timing: wording for wording, timing in FREQUENCIES.items()}
 
-# Unmarked records are made for the load day and this many days after it.
+# Unmarked therapy sessions are made for the load day and this many days after it.
 PENDING_DAYS = 14
 BATCH = 200
 

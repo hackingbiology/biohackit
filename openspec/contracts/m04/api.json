@@ -1935,6 +1935,39 @@
           }
         }
       },
+      "NoSchedule": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An intervention of a protocol active on that day that has no typed schedule (backend/protocols/daily_schedule.py:_unscheduled_row). It is never due, reminded or marked. One taken only when needed (`as_needed`) is not here (Q4023). No mapping is stated (Q1820).",
+        "required": [
+          "protocol",
+          "protocol_title",
+          "intervention_key",
+          "intervention",
+          "schedule"
+        ],
+        "properties": {
+          "protocol": {
+            "type": "integer",
+            "description": "The id of the protocol, where a schedule can be added."
+          },
+          "protocol_title": {
+            "type": "string",
+            "description": "The title of the protocol, to tell apart the links of several protocols (Q4022)."
+          },
+          "intervention_key": {
+            "type": "string",
+            "description": "The position of the intervention in the version in effect, as text."
+          },
+          "intervention": {
+            "type": "string"
+          },
+          "schedule": {
+            "type": "string",
+            "description": "The free text of the plan, empty when it has none."
+          }
+        }
+      },
       "DailyIntakes": {
         "type": "object",
         "x-mapping": "none",
@@ -1942,7 +1975,9 @@
         "required": [
           "date",
           "groups",
-          "reminders"
+          "reminders",
+          "no_schedule",
+          "has_schedule"
         ],
         "properties": {
           "date": {
@@ -1960,6 +1995,17 @@
             "items": {
               "$ref": "#/components/schemas/IntakeReminder"
             }
+          },
+          "no_schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoSchedule"
+            },
+            "description": "What is never due because it has no typed schedule, by protocol and position."
+          },
+          "has_schedule": {
+            "type": "boolean",
+            "description": "True when a protocol active on that day holds at least one typed schedule, also when nothing is due on the day (Q4024)."
           }
         }
       },
@@ -2134,7 +2180,8 @@
         "description": "Everything due for the signed-in user on one date (backend/protocols/today.py:today_items): intakes, then therapy sessions, then exercise sessions.",
         "required": [
           "date",
-          "items"
+          "items",
+          "no_schedule"
         ],
         "properties": {
           "date": {
@@ -2156,6 +2203,13 @@
                 }
               ]
             }
+          },
+          "no_schedule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NoSchedule"
+            },
+            "description": "The same list as in the intakes of the day. It is not in `items`, because nothing of it is due (Q4022)."
           }
         }
       },

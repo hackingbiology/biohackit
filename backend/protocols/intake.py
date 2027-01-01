@@ -2,67 +2,24 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Intake events (M04 TG-b): generated stateless; only the owner sets a state, by explicit action."""
+"""The mark of an intake (M04 TG-b): only the owner sets a state, by explicit action. What
+is due is computed (`due_intakes.py`); an intake is stored when it is marked."""
 
-import re
-from datetime import date
 from decimal import Decimal
 from typing import Any
 
 from django.contrib.auth.models import AbstractBaseUser
-from django.db import transaction
 from django.utils import timezone
 
-from core.cadence import Cadence, due_events
 from core.decimal_storage import stored_exactly
 
 from .facets import AMOUNT_HINT, MAX_AMOUNT, PLAIN_AMOUNT
-from .models import IntakeEvent, IntakeState, ProtocolVersion
+from .models import IntakeEvent, IntakeState
 
 MAX_UNIT = 100
 AMOUNT_FRACTION_DIGITS = 10  # matches IntakeEvent.entered_amount decimal_places
 AMOUNT_WHOLE_DIGITS = 20  # max_digits 30 minus decimal_places
-CANONICAL_KEY = re.compile(r"0|[1-9][0-9]*")
 WITH_AMOUNT = (IntakeState.DONE, IntakeState.PARTIAL)
-
-
-def generate_intake_events(
-    protocol_version: ProtocolVersion,
-    intervention_key: str,
-    cadence: Cadence,
-    start: date,
-    window_start: date,
-    window_end: date,
-) -> list[IntakeEvent]:
-    """Create the missing events of the window, all pending; existing rows are left untouched."""
-    interventions = protocol_version.snapshot["interventions"]
-    if not CANONICAL_KEY.fullmatch(intervention_key):
-        raise ValueError("intervention_key must be an index into the snapshot")
-    if int(intervention_key) >= len(interventions):
-        raise ValueError("intervention_key is not in this version's snapshot")
-    pairs = due_events(cadence, start, window_start, window_end)
-    with transaction.atomic():
-        IntakeEvent.objects.bulk_create(
-            [
-                IntakeEvent(
-                    owner_id=protocol_version.protocol.owner_id,
-                    protocol_id=protocol_version.protocol_id,
-                    version=protocol_version,
-                    intervention_key=intervention_key,
-                    due_date=day,
-                    occurrence_index=index,
-                )
-                for day, index in pairs
-            ],
-            ignore_conflicts=True,
-        )
-    return list(
-        IntakeEvent.objects.filter(
-            version=protocol_version,
-            intervention_key=intervention_key,
-            due_date__in={day for day, _ in pairs},
-        )
-    )
 
 
 def _clean_amount(amount: Any, unit: Any, state: str) -> tuple[Decimal | None, str]:

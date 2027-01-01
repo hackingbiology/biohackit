@@ -4,26 +4,25 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Intake export by stored state (M04 TG-f). Synthetic values only."""
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from core.cadence import Cadence
 from protocols import intake_export
-from protocols.intake import generate_intake_events, set_intake_state
+from protocols.intake import set_intake_state
 from protocols.intake_export import (
     export_owner_intake_events,
     intake_event_to_fhir_administration,
     intake_event_to_omop_drug_exposure,
 )
-from protocols.models import ProtocolVersion
+from protocols.models import IntakeEvent, ProtocolVersion
 from protocols.omop import DRUG_EXPOSURE_COLUMNS
 
 START = date(2026, 1, 1)
-CADENCE = Cadence(mode="daily", times_per_day=1)
+DAILY = {"mode": "daily", "times_per_day": 1}
 
 
 @pytest.fixture
@@ -35,6 +34,7 @@ def _version(owner, **item):
     client = APIClient()
     client.force_authenticate(owner)
     base = {"name": "Synthetic", "amount": "5", "unit": "mg", "schedule": "daily"}
+    base["cadence"] = DAILY
     body = {"title": "S", "level": "medical", "interventions": [{**base, **item}]}
     pid = client.post("/api/protocols/", body, format="json").json()["id"]
     r = client.patch(
@@ -44,8 +44,19 @@ def _version(owner, **item):
     return ProtocolVersion.objects.get(protocol_id=pid, number=1)
 
 
-def _events(version, end=START):
-    return generate_intake_events(version, "0", CADENCE, START, START, end)
+def _events(version, days=1):
+    """One intake on each day, as a row that is not stored and has no state."""
+    return [
+        IntakeEvent(
+            owner=version.protocol.owner,
+            protocol_id=version.protocol_id,
+            version=version,
+            intervention_key="0",
+            due_date=START + timedelta(days=n),
+            occurrence_index=1,
+        )
+        for n in range(days)
+    ]
 
 
 def _marked(owner, state, amount=None, entered_unit=None, **item):
@@ -82,7 +93,7 @@ def test_skipped_or_missed_writes_no_exposure(owner, state) -> None:
 
 def test_each_event_is_dated_by_its_own_day(owner) -> None:
     # scenario: daily-log-and-adherence::each-event-is-dated-by-its-own-day
-    events = _events(_version(owner), date(2026, 1, 2))
+    events = _events(_version(owner), days=2)
     for e in events:
         set_intake_state(e, owner, "done")
     rows = [intake_event_to_omop_drug_exposure(e) for e in events]
@@ -116,15 +127,16 @@ def test_state_set_by_a_rule_exports_nothing(owner) -> None:
     event = _events(_version(owner))[0]
     with pytest.raises(PermissionError):
         set_intake_state(event, other, "done")
-    event.refresh_from_db()
     assert event.state is None
+    assert not IntakeEvent.objects.exists()
     assert intake_event_to_omop_drug_exposure(event) is None
     assert export_owner_intake_events(owner, [event]) == []
 
 
 def test_event_without_state_exports_nothing(owner) -> None:
     # scenario: daily-log-and-adherence::an-event-without-a-recorded-state-exports-nothing
-    events = _events(_version(owner), date(2026, 1, 2))
+    # Rows that an earlier version of the site stored without a mark.
+    events = IntakeEvent.objects.bulk_create(_events(_version(owner), days=2))
     assert all(e.state is None for e in events)
     assert all(intake_event_to_omop_drug_exposure(e) is None for e in events)
     assert all(intake_event_to_fhir_administration(e) is None for e in events)

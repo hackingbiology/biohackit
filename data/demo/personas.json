@@ -499,6 +499,14 @@
               "kind": "synthetic",
               "note": "synthetic demo data, invented: not a measurement of any person"
             }
+          },
+          {
+            "name": "Herbal tea",
+            "schedule": "some evenings, before bed",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
           }
         ]
       },

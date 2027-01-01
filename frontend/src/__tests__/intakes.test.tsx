@@ -6,8 +6,10 @@ import { beforeEach, expect, jest, test } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import axe from "axe-core";
 import IntakesPage from "@/app/intakes/page";
 import { intakesStrings } from "@/lib/i18n";
+import type { NoSchedule } from "@/lib/intakes";
 
 function intake(id: number, name: string, slot: string, amount: string, unit: string, state: string | null = null) {
   return {
@@ -24,7 +26,11 @@ function intake(id: number, name: string, slot: string, amount: string, unit: st
   };
 }
 
+/** Every intake of the day comes from a schedule, and nothing lacks one. */
+const SCHEDULED = { no_schedule: [] as NoSchedule[], has_schedule: true };
+
 const DAY = {
+  ...SCHEDULED,
   date: "2026-01-02",
   groups: [
     { slot: "morning", intakes: [intake(1, "Item A", "morning", "5", "g"), intake(2, "Item B", "morning", "2", "mg", "done")] },
@@ -193,7 +199,7 @@ test("two intakes of the same thing have their own names, also in two slots", as
     { slot: "morning", intakes: [first, intake(3, "Item B", "morning", "2", "mg", "done")] },
     { slot: "", intakes: [second] },
   ];
-  mockApi({ status: 200, body: { date: "2026-01-02", groups, reminders: [] } }, { status: 204 });
+  mockApi({ status: 200, body: { ...SCHEDULED, date: "2026-01-02", groups, reminders: [] } }, { status: 204 });
   render(<IntakesPage />);
   expect(await screen.findByText("Item A, intake 1")).toBeInTheDocument();
   expect(screen.getByText("Item A, intake 2")).toBeInTheDocument();
@@ -215,7 +221,7 @@ test("two interventions with one name, each taken once, have their own names, ke
     { slot: "evening", intakes: [evening] },
     { slot: "morning", intakes: [morning, intake(3, "Item B", "morning", "2", "mg", "done")] },
   ];
-  mockApi({ status: 200, body: { date: "2026-01-02", groups, reminders: [] } }, { status: 204 });
+  mockApi({ status: 200, body: { ...SCHEDULED, date: "2026-01-02", groups, reminders: [] } }, { status: 204 });
   render(<IntakesPage />);
   const first = (await screen.findByText("Item A, intake 1")).closest("li") as HTMLElement;
   expect(within(first).getByText("Slot: evening")).toBeInTheDocument();
@@ -253,7 +259,7 @@ function mockReads(reads: Reply[], write: Reply) {
 
 const dayOf = (...intakes: ReturnType<typeof intake>[]): Reply => ({
   status: 200,
-  body: { date: "2026-01-02", groups: intakes.length ? [{ slot: "", intakes }] : [], reminders: [] },
+  body: { ...SCHEDULED, date: "2026-01-02", groups: intakes.length ? [{ slot: "", intakes }] : [], reminders: [] },
 });
 const ALREADY = "This intake was already marked on this day. We reloaded the list.";
 const CONFLICT = { status: 409, body: { detail: "x", mark_url: "/api/daily-log/intakes/1/1/1/2026-01-02/1/" } };
@@ -368,8 +374,72 @@ test("the words for a changed plan exist in three languages", () => {
   }
 });
 
+const free = (key: string, name: string, schedule: string, protocol = 1): NoSchedule => ({
+  protocol,
+  protocol_title: `Protocol ${protocol}`,
+  intervention_key: key,
+  intervention: name,
+  schedule,
+});
+const dayWith = (no_schedule: NoSchedule[], has_schedule: boolean, groups: unknown[] = []): Reply => ({
+  status: 200,
+  body: { date: "2026-01-02", groups, reminders: [], no_schedule, has_schedule },
+});
+const EMPTY = "No intakes are due on this day.";
+const ADD_ONE = "Your protocol has no schedule to tick off. Add one to see your intakes here.";
+
+// scenario: daily-log-and-adherence::an-intervention-without-a-typed-schedule-is-listed-not-dropped
+test("what has no schedule has its own section, with a link and nothing to mark", async () => {
+  mockApi(dayWith([free("1", "Item F", "some evenings"), free("2", "Item G", "")], true, DAY.groups));
+  const { container } = render(<IntakesPage />);
+  const section = await screen.findByRole("region", { name: "No schedule to tick off" });
+  expect(screen.getAllByRole("heading", { level: 2 }).at(-1)).toHaveTextContent("No schedule to tick off");
+  expect(within(section).getByText("Item F — some evenings")).toBeInTheDocument();
+  expect(within(section).getByText("Item G")).toBeInTheDocument();
+  expect(within(section).queryByText("Protocol 1")).toBeNull();
+  const links = within(section).getAllByRole("link");
+  expect(links.map((a) => [a.textContent, a.getAttribute("aria-label"), a.getAttribute("href")])).toEqual([
+    ["Add a schedule", "Add a schedule: Item F", "/protocols/1"],
+    ["Add a schedule", "Add a schedule: Item G", "/protocols/1"],
+  ]);
+  expect(within(section).queryByRole("radio")).toBeNull();
+  expect(within(section).queryByRole("button")).toBeNull();
+  const { violations } = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
+test("with two protocols each link says where it goes", async () => {
+  mockApi(dayWith([free("0", "Item F", ""), free("0", "Item F", "", 2)], false));
+  render(<IntakesPage />);
+  const section = await screen.findByRole("region", { name: "No schedule to tick off" });
+  expect(within(section).getByText("Protocol 2")).toBeInTheDocument();
+  const links = within(section).getAllByRole("link");
+  expect(links.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")])).toEqual([
+    ["Add a schedule: Item F, Protocol 1", "/protocols/1"],
+    ["Add a schedule: Item F, Protocol 2", "/protocols/2"],
+  ]);
+});
+
+test.each([
+  ["no schedule at all", [free("0", "Item F", "")], false, ADD_ONE],
+  ["a schedule that falls on another day", [free("0", "Item F", "")], true, EMPTY],
+  ["nothing to add a schedule to", [], false, EMPTY],
+])("an empty day with %s says so", async (_, rows, hasSchedule, text) => {
+  mockApi(dayWith(rows, hasSchedule));
+  render(<IntakesPage />);
+  expect(await screen.findByText(text)).toBeInTheDocument();
+  expect(screen.queryByText(text === EMPTY ? ADD_ONE : EMPTY)).toBeNull();
+  expect(screen.queryAllByRole("region")).toHaveLength(rows.length);
+});
+
+test("the words for what has no schedule exist in three languages", () => {
+  for (const key of ["noSchedule", "addSchedule", "emptyNoSchedule"] as const) {
+    expect(new Set(Object.values(intakesStrings).map((t) => t[key])).size).toBe(3);
+  }
+});
+
 test("empty day and failed read", async () => {
-  mockApi({ status: 200, body: { date: "2026-01-02", groups: [], reminders: [] } });
+  mockApi({ status: 200, body: { ...SCHEDULED, date: "2026-01-02", groups: [], reminders: [] } });
   const first = render(<IntakesPage />);
   expect(await screen.findByText("No intakes are due on this day.")).toBeInTheDocument();
   first.unmount();
@@ -415,6 +485,7 @@ test("saving without a choice asks to choose first", async () => {
 
 test("a per-body-weight dose is labelled as such", async () => {
   const day = {
+    ...SCHEDULED,
     date: "2026-01-02",
     groups: [{ slot: "", intakes: [{ ...intake(9, "Item W", "", "5", "mg/kg"), dose: { amount: "5", unit: "mg/kg", basis: "per_body_weight", provenance: "", provenance_source: "" } }] }],
     reminders: [],
