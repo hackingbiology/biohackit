@@ -33,7 +33,7 @@ def test_the_other_repository_is_its_own_work_stream():
         "biomarkers-range", "abc1234", "Table (#2)\n\nNews: Table — It grows."
     )
     assert found["stream"] == "biomarkers"
-    assert found["issues"] == ["biomarkers-range#2"]
+    assert found["issues"] == ["biomarkers-range#2", "biohackit#7"]
 
 
 @pytest.mark.parametrize(

@@ -80,13 +80,14 @@ def entry(repo: str, sha: str, message: str) -> dict | None:
     stream = "biomarkers"
     if repo == "biohackit":
         stream = next((name for name, rule in SORT if re.search(rule, subject)), "platform")
-    issues = list(dict.fromkeys(re.findall(r"#(\d+)", message)))[:3]
+    named = re.findall(r"(?:hackingbiology/([\w-]+))?#(\d+)", message)
+    issues = list(dict.fromkeys(f"{other or repo}#{n}" for other, n in named))[:3]
     found = {
         "stream": stream,
         "highlight": False,
         "en": split(news[1]),
         "commits": [f"{repo}@{sha}"],
-        "issues": [f"{repo}#{n}" for n in issues],
+        "issues": issues,
     }
     if italian:
         found["it"] = split(italian[1])
