@@ -30,7 +30,7 @@
 - [ ] a10 `/log/history` (design 6.5). After a8. Scenario: `history-lists-each-day-and-fills-no-gap`. Done when: at 320 px the table reads as one block per day.
 
 - [ ] a11 "Only when I need it" and records outside the schedule: `as_needed`, `ExtraIntake`, its route, "I took something else", "Also taken", export (design 2, 5, 6.3). After a4. Scenarios: `a-substance-taken-when-needed`, `something-outside-the-protocol`. Done when: the adherence of a day is the same with and without such records.
-- [ ] a12 Mark a whole time of day with one action, and undo (design 5, 6.2). After a5. Scenarios: `the-morning-in-one-tap`, `one-undo-for-the-group`. Done when: 130 intakes are marked in one request with a constant number of queries.
+- [x] a12 Mark a whole time of day with one action, and undo (design 5, 6.2). After a5. Scenarios: `the-morning-in-one-tap`, `one-undo-for-the-group`. Done when: 130 intakes are marked in one request with a constant number of queries. Done: the reads are constant; Django splits the one write of SQLite every 90 rows and the one removal every 100 (Q4074). The link "Your planner" on `/today`, named in b10 part 3, is done here too. What the design does not say is in Q4072 to Q4077.
 - [ ] a13 Daily log and planner in the personal export. After a11 and b8, and after the export of s01 exists. Scenario: `the-export-holds-the-daily-log`.
 
 ## C. Planner

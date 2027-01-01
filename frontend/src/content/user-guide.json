@@ -120,7 +120,12 @@
       "step": "Download a report or ask for PhenoAge"
     },
     {
-      "action": "Signed in, open \"Your planner\" from the More page, or /planner. It starts from the tests you declared in your active protocol. First it shows what to do now and what could not be checked. Then it lists each test with its status, date and last result, and \"Why\" shows the reason and the interval. While no safety rule is stored it is not a safety check, and the page says so. On a demo site you can try it as one of the three invented people.",
+      "action": "Signed in, open \"Today\" from the bar at the bottom, or /today. It lists what is due today from your active protocols, with your intakes under their time of day. Press \"Done\" for one. When two or more at one time are not marked, one button above them marks them together and says how many; those you marked before stay as they are. \"Undo\" clears the marks of that action only, until you leave the page. To say that you skipped one or took a part, use \"Check off intakes\". \"Your planner\" opens your test plan.",
+      "route": "frontend/src/app/today/page.tsx",
+      "step": "Mark what you took today"
+    },
+    {
+      "action": "Signed in, open \"Your planner\" from Today or from the More page, or /planner. It starts from the tests you declared in your active protocol. First it shows what to do now and what could not be checked. Then it lists each test with its status, date and last result, and \"Why\" shows the reason and the interval. While no safety rule is stored it is not a safety check, and the page says so. On a demo site you can try it as one of the three invented people.",
       "route": "frontend/src/app/planner/page.tsx",
       "step": "See which tests to do and when"
     },

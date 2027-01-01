@@ -147,7 +147,7 @@
     "route": "/today",
     "path": "/today",
     "fixture": "today.json",
-    "expect": "main li a[href='/protocols/2']"
+    "expect": "main:has(li a[href='/protocols/2']):has(a[href='/planner']) button[aria-label$=': morning']"
   },
   {
     "route": "/welcome/username",

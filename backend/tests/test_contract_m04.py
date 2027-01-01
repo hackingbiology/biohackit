@@ -4,7 +4,7 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M04 contract (x05 d03 part 4): openspec/contracts/m04/api.json.
 
-The five therapy routes of backend/protocols/urls.py:10-17 and the five routes of
+The five therapy routes of backend/protocols/urls.py:10-17 and the six routes of
 backend/protocols/daily_log_urls.py are called through the Django test client and the
 real response is checked against the contract, for each status the contract lists.
 PENDING (shared with test_contract_m03_protocols.py) is empty: the seven nutrition and
@@ -53,6 +53,7 @@ SESSIONS = PREFIX + "therapies/{pk}/sessions/"
 SESSION_STATE = PREFIX + "therapy-sessions/{pk}/state/"
 TODAY = DAILY_PREFIX + "today/"
 INTAKES = DAILY_PREFIX + "intakes/"
+INTAKE_GROUP = DAILY_PREFIX + "intakes/bulk/"
 INTAKE_STATE = DAILY_PREFIX + "intakes/{pk}/state/"
 INTAKE_MARK = DAILY_PREFIX + "intakes/{protocol}/{version}/{key}/{day}/{occurrence}/"
 DAILY_SESSIONS = DAILY_PREFIX + "therapy-sessions/"
@@ -71,6 +72,7 @@ DESCRIBED = {
     SESSION_STATE,
     TODAY,
     INTAKES,
+    INTAKE_GROUP,
     INTAKE_STATE,
     INTAKE_MARK,
     DAILY_SESSIONS,
@@ -305,7 +307,7 @@ def test_every_route_and_method_is_in_the_contract_or_pending():
     assert (
         len(served_routes()[0][1]) == 5 + 7
     )  # five therapy, seven nutrition, exercise
-    assert len(served_routes()[1][1]) == 5
+    assert len(served_routes()[1][1]) == 6
     assert len(PENDING) == 0
 
 
@@ -737,6 +739,49 @@ def test_a_second_mark_after_a_plan_change_is_a_409_with_the_address(
     assert flags() == [(target(1), True)]
 
 
+def a_group(target: str) -> dict[str, Any]:
+    """The body that marks the intake at `target` as a group of one."""
+    protocol, version, key, day, occurrence = (
+        target.removeprefix(INTAKES).strip("/").split("/")
+    )
+    numbers = {
+        "protocol": int(protocol),
+        "version": int(version),
+        "key": int(key),
+        "occurrence": int(occurrence),
+    }
+    return {"date": day, "items": [numbers]}
+
+
+def delete(client: APIClient, target: str, body: Any = None) -> Response:
+    response: Response = client.delete(target, body, format="json")
+    return response
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_a_group_of_intakes_is_marked_and_undone_by_the_contract(owner, other):
+    (target,) = some_intakes(owner, ["TEST a"])
+    body = a_group(target)
+    made = matches("POST", INTAKE_GROUP, post(owner, INTAKE_GROUP, body), 200)
+    assert made["items"] == body["items"] and made["marked_at"] is not None
+    again = matches("POST", INTAKE_GROUP, post(owner, INTAKE_GROUP, body), 200)
+    assert (again["items"], again["marked_at"]) == ([], None)
+    for method, call, sent in (("POST", post, body), ("DELETE", delete, made)):
+        for wrong, key in (
+            ({**sent, "items": []}, "detail"),
+            ({**sent, "x": 1}, "detail"),
+            ({**sent, "date": "x"}, "date"),
+            ({**sent, "date": "2026-02-03"}, "detail"),
+        ):
+            refused(method, INTAKE_GROUP, call(owner, INTAKE_GROUP, wrong), key)
+        matches(method, INTAKE_GROUP, call(other, INTAKE_GROUP, sent), 404)
+    unclear = delete(owner, INTAKE_GROUP, {**made, "marked_at": "x"})
+    refused("DELETE", INTAKE_GROUP, unclear, "marked_at")
+    cleared = matches("DELETE", INTAKE_GROUP, delete(owner, INTAKE_GROUP, made), 200)
+    assert cleared["items"] == body["items"]
+    assert not IntakeEvent.objects.exists()
+
+
 # scenario: product-walkthrough::api-drifts-from-its-contract
 def test_intake_state_follows_the_contract(owner, other):
     first, second, third = some_marks(owner, ["TEST a", "TEST b", "TEST c"])
@@ -844,6 +889,8 @@ ANONYMOUS_CASES = [
     ("POST", SESSION_STATE),
     ("GET", TODAY),
     ("GET", INTAKES),
+    ("POST", INTAKE_GROUP),
+    ("DELETE", INTAKE_GROUP),
     ("POST", INTAKE_STATE),
     ("PUT", INTAKE_MARK),
     ("DELETE", INTAKE_MARK),
@@ -890,6 +937,12 @@ def test_a_browser_session_without_a_csrf_token_is_403_before_anything_is_read(
     ):
         refusal = matches(method, target, response, 403)
         assert refusal["detail"].startswith("CSRF")
+    for method, response in (
+        ("POST", post(browser, INTAKE_GROUP, a_group(target))),
+        ("DELETE", delete(browser, INTAKE_GROUP, a_group(target))),
+    ):
+        refusal = matches(method, INTAKE_GROUP, response, 403)
+        assert refusal["detail"].startswith("CSRF")
     for template, pk, body in cases:
         target = url(template, pk=pk)
         response = matches("POST", template, post(browser, target, body), 403)
@@ -927,6 +980,8 @@ def test_marking_an_intake_is_rate_limited_per_user(owner, monkeypatch):
         ("POST", by_id, post(owner, by_id, {"state": "done"})),
         ("PUT", target, put(owner, target, {"state": "done"})),
         ("DELETE", target, owner.delete(target)),
+        ("POST", INTAKE_GROUP, post(owner, INTAKE_GROUP, a_group(target))),
+        ("DELETE", INTAKE_GROUP, delete(owner, INTAKE_GROUP, a_group(target))),
     ):
         assert set(matches(method, tried, limited, 429)) == {"detail"}
         assert limited["Retry-After"].isdigit()
@@ -1005,6 +1060,18 @@ CALLED = {
     ("GET", INTAKES, 200),
     ("GET", INTAKES, 400),
     ("GET", INTAKES, 401),
+    ("POST", INTAKE_GROUP, 200),
+    ("POST", INTAKE_GROUP, 400),
+    ("POST", INTAKE_GROUP, 401),
+    ("POST", INTAKE_GROUP, 403),
+    ("POST", INTAKE_GROUP, 404),
+    ("POST", INTAKE_GROUP, 429),
+    ("DELETE", INTAKE_GROUP, 200),
+    ("DELETE", INTAKE_GROUP, 400),
+    ("DELETE", INTAKE_GROUP, 401),
+    ("DELETE", INTAKE_GROUP, 403),
+    ("DELETE", INTAKE_GROUP, 404),
+    ("DELETE", INTAKE_GROUP, 429),
     ("POST", INTAKE_STATE, 200),
     ("POST", INTAKE_STATE, 400),
     ("POST", INTAKE_STATE, 401),

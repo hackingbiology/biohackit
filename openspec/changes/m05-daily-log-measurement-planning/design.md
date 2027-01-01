@@ -106,7 +106,7 @@ First projected date = the later of the due date and the stated day, + interval;
 | `/api/daily-log/intakes/?date=` | GET | changed: computed list; `id` null until marked; `mark_url`; `marked_before_change`; `no_schedule` list |
 | `/api/daily-log/intakes/{protocol}/{version}/{key}/{day}/{occurrence}/` | PUT, DELETE | `{state, amount?, unit?}`; 404 when neither due nor marked; 400 outside the bounds; 409 as in 3.2 |
 | `/api/daily-log/intakes/{id}/state/` | POST | unchanged, for a stored mark |
-| `/api/daily-log/intakes/bulk/` | POST | `{date, items:[{protocol, version, key, occurrence}]}`; marks as `done` those due and unmarked, in one transaction; returns the marked ones; `DELETE` with the same body clears only marks set by that call |
+| `/api/daily-log/intakes/bulk/` | POST, DELETE | POST `{date, items:[{protocol, version, key, occurrence}]}` marks as `done` those due and unmarked, in one transaction and with one `marked_at`, and returns `{date, marked_at, items}` with the marked ones; DELETE takes that answer as its body and clears only the marks that still have that `marked_at`; 404 and no change when an item is neither due nor marked; 1 to 500 items (Q4072 to Q4074) |
 | `/api/daily-log/extra/?date=`, `/api/daily-log/extra/{id}/` | GET, POST, PATCH, DELETE | records outside the schedule |
 | `/api/daily-log/wellness/{day}/` | GET, PUT, DELETE | PUT replaces the day |
 | `/api/daily-log/adherence/?from=&to=&protocol=` | GET | totals, at most 366 days |
@@ -142,7 +142,7 @@ Per measure: "Repeat every ‹n› days (optional)"; "Optional test". Help: "You
 As today, with "Measurements" after the sessions, then two links: "How are you today?" (`/log/wellness`) and "Your planner" (`/planner`).
 - Measurement (status `overdue`, `to_do_now`, `late`, `due` or `coming_up`): "‹marker›" and its status sentence (6.6). Appointment: "Appointment today: ‹markers›", with the time when given. Both link to the planner page that holds them.
 - Notice when it applies: "‹n› of your interventions have no schedule to tick off." with "Add a schedule".
-- Per time of day with two or more unmarked intakes: button "Mark the other ‹n› as taken" (all unmarked: "Mark all ‹n› as taken"), then "‹n› marked." with "Undo" until the page is left.
+- Per time of day with two or more unmarked intakes: button "Mark the other ‹n› as taken" (all unmarked: "Mark all ‹n› as taken"), then "‹n› marked." with "Undo" until the page is left, and "‹n› no longer marked." after it. The intakes are listed under their time of day; those without a set time have no such button (Q4075). If the list changed meanwhile: "The list had changed. We reloaded it." (Q4076)
 - Button "I took something else" (6.3).
 - Empty: "Nothing is due today." If the measurements cannot be read, the other groups are still shown with "We could not load your measurements."
 

@@ -46,7 +46,20 @@ Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.p
 - `404`: the intake is neither due on that day nor marked, or is of another person. Nothing is stored.
 - `409` (`PUT` only): the same intake already has a mark under another version of that day. The body is `{detail, mark_url}`, where `mark_url` is the address of that mark: change or clear it there. Nothing is stored.
 - `400`: a day more than 366 days back, or more than one day after the server's date (Q2621), a day that is not a date, or a wrong body. Nothing is stored.
-- `429`: over the rate limit that this route shares with the next one (scope `intake_state`, 60 per minute by default).
+- `429`: over the rate limit that this route shares with the next two (scope `intake_state`, 60 per minute by default).
+
+## `POST|DELETE /api/daily-log/intakes/bulk/`
+
+Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.py`. Marks several intakes of one day as done with one action, and undoes that action.
+
+- `POST` takes `{date, items}`. Each item is `{protocol, version, key, occurrence}`, the four numbers of a `mark_url`. Every intake that is due and not marked gets the mark that `PUT` with `{"state": "done"}` stores, in one transaction. One already marked, also under another version of that day, is left alone.
+- The answer is `{date, marked_at, items}`: `items` names only the intakes this action marked, and `marked_at` is the moment all these marks have. When nothing was marked, `items` is empty and `marked_at` is `null`.
+- `DELETE` takes that answer, unchanged, as its body. It removes the marks that still have that `marked_at` and answers `{date, items}` with the intakes it cleared. A mark made before the action or changed after it has another moment and stays (Q4072). An intake cleared in the meantime is passed over, also when the plan has changed since.
+- `404`: an item is neither due on that day nor marked, or is of another person. Nothing is stored or removed, also for the other items.
+- `400`: a day out of the bounds of the route above, a body with a missing or another key, a number that is not an integer, the same intake twice, or a list that is empty or longer than 500 (Q4074). Nothing is stored or removed.
+- `429`: over the rate limit shared with the routes that mark one intake (scope `intake_state`). One action is one request.
+
+The number of reads does not depend on the number of intakes. Django splits a write in parts of 90 rows on SQLite and a removal in parts of 100 rows.
 
 ## `POST /api/daily-log/intakes/<id>/state/`
 

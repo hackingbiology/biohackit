@@ -14,12 +14,15 @@ When the plan changes during a day, a mark answers the same intake of the versio
 effect: same protocol, name, order among the items with that name, and occurrence. It is
 shown once, at its own address and with the dose it was made for, and is not asked again. A
 mark that answers nothing stays listed as made before the change.
+
+A group of intakes is marked with one action (`mark_group`), which gives all its marks one
+moment; `clear_group` undoes it by that moment, so a mark changed later stays (M05 a12).
 """
 
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterable, Iterator
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime
 from typing import Any, NamedTuple
 
 from django.contrib.auth.models import AbstractBaseUser
@@ -29,7 +32,7 @@ from django.db.models import QuerySet
 from core.cadence import Cadence, due_events
 from substances.models import normalise_name
 
-from .intake import set_intake_state
+from .intake import set_all_done, set_intake_state
 from .models import IntakeEvent, Protocol, ProtocolVersion
 from .nutrition import _check_day
 from .therapy import _lock_owner
@@ -249,55 +252,65 @@ def _listed(owner: AbstractBaseUser, address: IntakeAddress) -> Intake | None:
     return None
 
 
-def _marked_elsewhere(
-    owner: AbstractBaseUser, address: IntakeAddress
-) -> IntakeAddress | None:
-    """Where the intake at `address` is already marked under another version, when a
-    version of that day asks for it, or did before the plan changed."""
+def _asked_on(
+    owner: AbstractBaseUser, day: date, addresses: Collection[IntakeAddress]
+) -> dict[IntakeAddress, IntakeAddress | None]:
+    """Those of `addresses` that a version of `day` asks for, or did before the plan
+    changed, each with where the same intake is already marked, or None."""
+    protocols = {address.protocol for address in addresses}
     planned = [
         intake
         for protocol in _protocols(owner)
-        if protocol.pk == address.protocol
+        if protocol.pk in protocols
         for version in versions_of_day(
-            list(protocol.versions.all()), protocol.in_effect_since, address.day
+            list(protocol.versions.all()), protocol.in_effect_since, day
         )
-        for intake in _planned(protocol, version, address.day)
-        if intake.address == address
+        for intake in _planned(protocol, version, day)
+        if intake.address in addresses
     ]
     if not planned:
-        return None
-    marked = _marked(owner, address.day)
+        return {}
+    marked = _marked(owner, day)
     same = _same([*planned, *marked])
+    marks: dict[SameIntake, IntakeAddress] = {}
     for intake in marked:
-        if same[intake.address] == same[address]:
-            return intake.address
-    return None
+        marks.setdefault(same[intake.address], intake.address)
+    return {intake.address: marks.get(same[intake.address]) for intake in planned}
 
 
 def _to_mark(owner: AbstractBaseUser, address: IntakeAddress) -> Intake:
     intake = _listed(owner, address)
     if intake is not None:
         return intake
-    elsewhere = _marked_elsewhere(owner, address)
+    elsewhere = _asked_on(owner, address.day, {address}).get(address)
     if elsewhere is not None:
         raise AlreadyMarkedError(elsewhere)
     raise LookupError("no such intake is due or marked")
 
 
-def _row_to_mark(owner: AbstractBaseUser, intake: Intake) -> IntakeEvent:
-    """The stored row of the intake, also one without a state, or a new one."""
-    if intake.mark is not None:
-        return intake.mark
-    names = {
-        "version": intake.version,
-        "intervention_key": str(intake.key),
-        "due_date": intake.day,
-        "occurrence_index": intake.occurrence,
+def _rows_to_mark(
+    owner: AbstractBaseUser, day: date, intakes: list[Intake]
+) -> list[IntakeEvent]:
+    """The row of each unmarked intake of `day`: the one stored without a state, or a new
+    one. One query, whatever the number of intakes."""
+    stored = {
+        (event.version_id, event.intervention_key, event.occurrence_index): event
+        for event in IntakeEvent.objects.filter(
+            owner_id=owner.pk, due_date=day, state__isnull=True
+        )
     }
-    stored = IntakeEvent.objects.filter(**names).first()
-    return stored or IntakeEvent(
-        owner_id=owner.pk, protocol_id=intake.version.protocol_id, **names
-    )
+    return [
+        stored.get((intake.version.pk, str(intake.key), intake.occurrence))
+        or IntakeEvent(
+            owner_id=owner.pk,
+            protocol_id=intake.version.protocol_id,
+            version=intake.version,
+            intervention_key=str(intake.key),
+            due_date=day,
+            occurrence_index=intake.occurrence,
+        )
+        for intake in intakes
+    ]
 
 
 def mark_intake(
@@ -314,7 +327,8 @@ def mark_intake(
     _check_day(address.day)
     with transaction.atomic():
         _lock_owner(owner)
-        row = _row_to_mark(owner, _to_mark(owner, address))
+        intake = _to_mark(owner, address)
+        row = intake.mark or _rows_to_mark(owner, address.day, [intake])[0]
         return set_intake_state(row, owner, state, amount, unit)
 
 
@@ -347,3 +361,67 @@ def clear_intake(owner: AbstractBaseUser, address: IntakeAddress) -> None:
             raise LookupError("no such intake is due or marked")
         if intake.mark is not None:
             intake.mark.delete()
+
+
+def _listed_group(
+    owner: AbstractBaseUser, day: date, addresses: Collection[IntakeAddress]
+) -> tuple[dict[IntakeAddress, Intake], dict[IntakeAddress, IntakeAddress | None]]:
+    """The intakes of `day` by address, and what `_asked_on` says of the addresses that
+    the day does not list. Raises LookupError when one is not known at all."""
+    listed = {intake.address: intake for intake in intake_day(owner, day).intakes}
+    unlisted = {address for address in addresses if address not in listed}
+    asked = _asked_on(owner, day, unlisted) if unlisted else {}
+    if len(asked) < len(unlisted):
+        raise LookupError("no such intake is due or marked")
+    return listed, asked
+
+
+def mark_group(
+    owner: AbstractBaseUser, day: date, addresses: Collection[IntakeAddress]
+) -> tuple[datetime | None, list[IntakeAddress]]:
+    """Mark as done those of `addresses` (all of `day`) that are due and not marked.
+    Returns the one moment all these marks have, None when there is none, and their
+    addresses. One already marked, also under another version of the day, is left alone.
+    Raises ValueError for a day out of bounds, and LookupError when one is neither due
+    nor marked; nothing is stored then."""
+    _check_day(day)
+    with transaction.atomic():
+        _lock_owner(owner)
+        listed, asked = _listed_group(owner, day, addresses)
+        if None in asked.values():
+            raise LookupError("no such intake is due or marked")
+        unmarked = [
+            listed[address]
+            for address in addresses
+            if address in listed and listed[address].mark is None
+        ]
+        if not unmarked:
+            return None, []
+        marked_at = set_all_done(_rows_to_mark(owner, day, unmarked), owner)
+    return marked_at, [intake.address for intake in unmarked]
+
+
+def clear_group(
+    owner: AbstractBaseUser,
+    day: date,
+    addresses: Collection[IntakeAddress],
+    marked_at: datetime,
+) -> list[IntakeAddress]:
+    """Undo `mark_group`: remove the marks at `addresses` that were set at `marked_at`,
+    and return their addresses. A mark made or changed at another moment stays, and one
+    already cleared is passed over, also when the plan has changed since. Raises
+    ValueError for a day out of bounds, and LookupError when one is not marked and no
+    version of the day ever asked for it; nothing is removed then."""
+    _check_day(day)
+    with transaction.atomic():
+        _lock_owner(owner)
+        listed, _ = _listed_group(owner, day, addresses)
+        undone = {
+            address: mark.pk
+            for address in addresses
+            if address in listed
+            and (mark := listed[address].mark) is not None
+            and mark.state_set_at == marked_at
+        }
+        IntakeEvent.objects.filter(pk__in=undone.values()).delete()
+    return list(undone)

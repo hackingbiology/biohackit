@@ -10,7 +10,7 @@ import axe from "axe-core";
 import TodayPage from "@/app/today/page";
 import RootLayout from "@/app/layout";
 import { BottomNav, NavLinks } from "@/components/BottomNav";
-import { todayStrings } from "@/lib/i18n";
+import { intakesStrings, todayStrings, type Locale } from "@/lib/i18n";
 
 
 const ITEMS = [
@@ -104,6 +104,7 @@ test("two intakes of the same thing have their own names, and one tap marks the 
   expect(await screen.findByText("Creatine, intake 1")).toBeInTheDocument();
   expect(screen.getByText("Creatine, intake 2")).toBeInTheDocument();
   expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+    "Mark all 3 as taken: 08:00",
     "Mark as done: Creatine, intake 1",
     "Mark as done: Creatine, intake 2",
     "Mark as done: Item B",
@@ -124,7 +125,9 @@ test("two interventions with one name, each taken once, have their own names, ke
   mockApi({ status: 200, body: { items: [evening, morning, session] } });
   render(<TodayPage />);
   const first = (await screen.findByText("Creatine, intake 1")).closest("li") as HTMLElement;
-  expect(within(first).getByText("evening")).toBeInTheDocument();
+  expect(within(screen.getByRole("region", { name: "evening" })).getByText("Creatine, intake 1")).toBe(
+    within(first).getByText("Creatine, intake 1"),
+  );
   expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
     "Mark as done: Creatine, intake 1",
     "Mark as done: Creatine, intake 2",
@@ -298,6 +301,275 @@ test("the words of the notice exist in three languages", () => {
     expect(new Set(Object.values(todayStrings).map((t) => t[key])).size).toBe(3);
   }
   for (const t of Object.values(todayStrings)) expect(t.noScheduleMany).toContain("{n}");
+});
+
+// --- one action for a time of day, and its undo ------------------------------------------
+
+const MARKED_AT = "2026-11-30T08:05:00.123456+00:00";
+const numbers = (key: number) => ({ protocol: 1, version: 1, key, occurrence: 1 });
+const taken = (key: number, state: string | null = null, time: string | null = "morning") => ({
+  ...ITEMS[0],
+  name: `Item ${key}`,
+  time,
+  state,
+  mark_url: `/api/daily-log/intakes/1/1/${key}/2026-11-30/1/`,
+});
+const FIVE = [0, 1, 2, 3, 4].map((key) => taken(key, key === 2 ? "skipped" : null));
+const answer = (...keys: number[]): Reply => ({
+  status: 200,
+  body: { date: "2026-11-30", marked_at: keys.length ? MARKED_AT : null, items: keys.map(numbers) },
+});
+
+/** `lists`: the answers of the reads in turn, the last one for all later reads. */
+function mockGroup(lists: Reply[], replies: { POST?: Reply; DELETE?: Reply }) {
+  calls = [];
+  let reads = 0;
+  global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET";
+    calls.push({ url: String(url), method, body: init?.body });
+    const r =
+      method === "GET"
+        ? lists[Math.min(reads++, lists.length - 1)]
+        : (replies[method as "POST" | "DELETE"] ?? { status: 500 });
+    return { ok: r.status === 200, status: r.status, json: async () => r.body } as Response;
+  }) as unknown as typeof fetch;
+}
+
+const listOf = (items: unknown[]): Reply => ({ status: 200, body: { items, no_schedule: [] } });
+const sent = (method: string) => calls.filter((c) => c.method === method);
+const button = (name: string) => screen.findByRole("button", { name });
+const stateOf = (name: string) =>
+  within(screen.getByText(name).closest("li") as HTMLElement).getByRole("status").textContent;
+const OTHERS = "Mark the other 4 as taken: morning";
+
+// scenario: daily-log-and-adherence::the-morning-in-one-tap
+test("one action marks the other four of the morning, with one request, and the skipped one stays", async () => {
+  mockGroup([listOf(FIVE)], { POST: answer(0, 1, 3, 4) });
+  const { container } = render(<TodayPage />);
+  const group = await button(OTHERS);
+  expect(group).toHaveTextContent(/^Mark the other 4 as taken$/);
+  expect(group).toHaveClass("min-h-11");
+  group.focus();
+  await userEvent.keyboard("{Enter}");
+  const message = await screen.findByText("4 marked.");
+  expect(message).toHaveAttribute("role", "status");
+  expect(message).toHaveFocus();
+  expect(calls.filter((c) => c.method !== "GET")).toHaveLength(1);
+  expect(sent("POST")[0].url).toMatch(/\/api\/daily-log\/intakes\/bulk\/$/);
+  expect(JSON.parse(String(sent("POST")[0].body))).toEqual({
+    date: "2026-11-30",
+    items: [0, 1, 3, 4].map(numbers),
+  });
+  expect(FIVE.map((i) => stateOf(i.name))).toEqual(["Done", "Done", "Skipped", "Done", "Done"]);
+  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Undo: morning"]);
+  const { violations } = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
+// scenario: daily-log-and-adherence::one-undo-for-the-group
+test("undo sends back the answer of the action and clears those marks only", async () => {
+  mockGroup([listOf(FIVE)], { POST: answer(0, 1, 3, 4), DELETE: answer(0, 1, 3, 4) });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  const undo = await button("Undo: morning");
+  expect(undo).toHaveClass("min-h-11");
+  undo.focus();
+  await userEvent.keyboard("{Enter}");
+  const message = await screen.findByText("4 no longer marked.");
+  expect(message).toHaveFocus();
+  expect(JSON.parse(String(sent("DELETE")[0].body))).toEqual(answer(0, 1, 3, 4).body);
+  expect(FIVE.map((i) => stateOf(i.name))).toEqual([
+    "Not marked",
+    "Not marked",
+    "Skipped",
+    "Not marked",
+    "Not marked",
+  ]);
+  expect(screen.queryByRole("button", { name: /^Undo/ })).toBeNull();
+  expect(await button(OTHERS)).toBeInTheDocument();
+});
+
+test("only a named time with two or more unmarked intakes has the action", async () => {
+  const items = [
+    taken(0),
+    taken(1),
+    taken(2, null, "noon"),
+    taken(3, "done", "noon"),
+    taken(4, null, null),
+    taken(5, null, null),
+  ];
+  mockGroup([listOf(items)], { POST: answer(0, 1) });
+  render(<TodayPage />);
+  expect(await button("Mark all 2 as taken: morning")).toBeInTheDocument();
+  expect(screen.getAllByRole("button", { name: /as taken/ })).toHaveLength(1);
+  expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+    "morning",
+    "noon",
+    "No set time",
+  ]);
+});
+
+test("each time of day keeps its own undo", async () => {
+  const items = [taken(0), taken(1), taken(2, null, "noon"), taken(3, null, "noon")];
+  mockGroup([listOf(items)], { POST: answer(0, 1), DELETE: answer(0, 1) });
+  render(<TodayPage />);
+  await userEvent.click(await button("Mark all 2 as taken: morning"));
+  const morning = await button("Undo: morning");
+  mockGroup([listOf(items)], { POST: answer(2, 3), DELETE: answer(0, 1) });
+  await userEvent.click(await button("Mark all 2 as taken: noon"));
+  expect(await button("Undo: noon")).toBeInTheDocument();
+  await userEvent.click(morning);
+  expect(await button("Mark all 2 as taken: morning")).toBeInTheDocument();
+  expect(items.map((i) => stateOf(i.name))).toEqual(["Not marked", "Not marked", "Done", "Done"]);
+  expect(screen.getByRole("button", { name: "Undo: noon" })).toBeInTheDocument();
+});
+
+test("the number shown is the one of the server, and a list that changed is read again", async () => {
+  const after = FIVE.map((i, key) => ({ ...i, state: ["partial", "done", "skipped", "done", "done"][key] }));
+  mockGroup([listOf(FIVE), listOf(after)], { POST: answer(1, 3, 4) });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  const message = await screen.findByText("The list had changed. We reloaded it.");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(screen.getByText("3 marked.")).toBeInTheDocument();
+  expect(stateOf("Item 0")).toBe("Partly done");
+  expect(screen.getByRole("button", { name: "Undo: morning" })).toBeInTheDocument();
+});
+
+test("when all were marked elsewhere nothing is counted and there is no undo", async () => {
+  const after = FIVE.map((i) => ({ ...i, state: "done" }));
+  mockGroup([listOf(FIVE), listOf(after)], { POST: answer() });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  expect(await screen.findByText("The list had changed. We reloaded it.")).toBeInTheDocument();
+  expect(screen.queryByText(/ marked\.$/)).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
+});
+
+test("an intake that is gone (404) reloads the list, and says when that fails", async () => {
+  mockGroup([listOf(FIVE), listOf([taken(7)])], { POST: { status: 404 } });
+  const first = render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  const message = await screen.findByText("The list had changed. We reloaded it.");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(screen.getByText("Item 7")).toBeInTheDocument();
+  expect(screen.queryByText("Item 0")).toBeNull();
+  first.unmount();
+  mockGroup([listOf(FIVE), { status: 500 }], { POST: { status: 404 } });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  expect(await screen.findByText("We could not load today's list. Please try again.")).toBeInTheDocument();
+  expect(screen.queryByText(/We reloaded it/)).toBeNull();
+});
+
+test("an undo that finds a changed mark reads the list again", async () => {
+  const after = FIVE.map((i, key) => ({ ...i, state: key === 0 ? "partial" : key === 2 ? "skipped" : null }));
+  mockGroup([listOf(FIVE), listOf(after)], { POST: answer(0, 1, 3, 4), DELETE: answer(1, 3, 4) });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  await userEvent.click(await button("Undo: morning"));
+  const message = await screen.findByText("The list had changed. We reloaded it.");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(screen.getByText("3 no longer marked.")).toBeInTheDocument();
+  expect(stateOf("Item 0")).toBe("Partly done");
+  expect(screen.queryByRole("button", { name: /^Undo/ })).toBeNull();
+});
+
+const FAILURES: [string, Reply, string][] = [
+  ["a failure", { status: 500 }, "We could not save that. Please try again."],
+  ["an answer that is not understood", { status: 200, body: {} }, "We could not save that. Please try again."],
+  ["too many requests", { status: 429 }, "Too many requests in a short time. Please wait a minute and try again."],
+];
+
+test.each(FAILURES)("%s keeps the list, the button and the focus, for the action and its undo", async (_, reply, text) => {
+  mockGroup([listOf(FIVE)], { POST: reply });
+  const first = render(<TodayPage />);
+  const group = await button(OTHERS);
+  await userEvent.click(group);
+  expect(await screen.findByRole("alert")).toHaveTextContent(text);
+  expect(group).toHaveFocus();
+  expect(group).toHaveAttribute("aria-disabled", "false");
+  expect(stateOf("Item 0")).toBe("Not marked");
+  first.unmount();
+  mockGroup([listOf(FIVE)], { POST: answer(0, 1, 3, 4), DELETE: reply });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  const undo = await button("Undo: morning");
+  await userEvent.click(undo);
+  expect(await screen.findByRole("alert")).toHaveTextContent(text);
+  expect(undo).toHaveFocus();
+  expect(stateOf("Item 0")).toBe("Done");
+});
+
+test("a lost connection is a failed action", async () => {
+  mockGroup([listOf(FIVE)], {});
+  const base = global.fetch;
+  global.fetch = jest.fn((url: string, init?: RequestInit) =>
+    init?.method === "POST" ? Promise.reject(new TypeError("offline")) : base(url, init),
+  ) as unknown as typeof fetch;
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  expect(await screen.findByRole("alert")).toHaveTextContent("We could not save that.");
+});
+
+test.each([401, 403])("signed out in the meantime (%s): the page says so and takes the focus", async (status) => {
+  mockGroup([listOf(FIVE)], { POST: { status } });
+  render(<TodayPage />);
+  await userEvent.click(await button(OTHERS));
+  const text = await screen.findByText(/Sign in to see what is due today/);
+  expect(text).toHaveFocus();
+  expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
+  expect(screen.queryByText("Item 0")).toBeNull();
+});
+
+test("while the action is on its way nothing is sent twice, for the group or for one intake", async () => {
+  mockGroup([listOf(FIVE)], {});
+  const base = global.fetch;
+  global.fetch = jest.fn((url: string, init?: RequestInit) => {
+    if (init?.method === "GET") return base(url, init);
+    calls.push({ url, method: String(init?.method), body: init?.body });
+    return new Promise<Response>(() => {});
+  }) as unknown as typeof fetch;
+  render(<TodayPage />);
+  const group = await button(OTHERS);
+  await userEvent.dblClick(group);
+  await userEvent.click(screen.getByRole("button", { name: "Mark as done: Item 0" }));
+  expect(calls.filter((c) => c.method !== "GET")).toHaveLength(1);
+  expect(group).toHaveAttribute("aria-disabled", "true");
+});
+
+test("Today leads to the planner, also on an empty day", async () => {
+  mockGroup([listOf([])], {});
+  render(<TodayPage />);
+  const link = await screen.findByRole("link", { name: "Your planner" });
+  expect(link).toHaveAttribute("href", "/planner");
+  expect(link).toHaveClass("min-h-11");
+});
+
+const GROUP_WORDS = ["markAll", "markOthers", "groupMarked", "groupUndone", "undo", "listChanged", "plannerLink"] as const;
+
+test("the words of the action exist in three languages and keep the number", () => {
+  for (const key of GROUP_WORDS) {
+    expect(new Set(Object.values(todayStrings).map((t) => t[key])).size).toBe(3);
+  }
+  for (const t of Object.values(todayStrings)) {
+    for (const key of GROUP_WORDS.slice(0, 4)) expect(t[key]).toContain("{n}");
+  }
+});
+
+test.each(["it", "zh"] as Locale[])("the action, its result and its undo are shown in %s", async (locale) => {
+  const language = jest.spyOn(window.navigator, "languages", "get").mockReturnValue([locale]);
+  const single = jest.spyOn(window.navigator, "language", "get").mockReturnValue(locale);
+  const t = todayStrings[locale];
+  mockGroup([listOf(FIVE)], { POST: answer(0, 1, 3, 4), DELETE: { status: 429 } });
+  render(<TodayPage />);
+  await userEvent.click(await button(`${t.markOthers.replace("{n}", "4")}: morning`));
+  expect(await screen.findByText(t.groupMarked.replace("{n}", "4"))).toHaveFocus();
+  await userEvent.click(await button(`${t.undo}: morning`));
+  expect(await screen.findByRole("alert")).toHaveTextContent(intakesStrings[locale].tooMany);
+  expect(screen.getByRole("link", { name: t.plannerLink })).toBeInTheDocument();
+  language.mockRestore();
+  single.mockRestore();
 });
 
 test("signed-out and empty days are explained", async () => {

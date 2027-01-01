@@ -1286,6 +1286,14 @@ export interface TodayStrings {
   noScheduleOne: string;
   noScheduleMany: string;
   addSchedule: string;
+  /** One action for a time of day: on all its {n} intakes, or on the {n} not marked yet. */
+  markAll: string;
+  markOthers: string;
+  groupMarked: string;
+  undo: string;
+  groupUndone: string;
+  listChanged: string;
+  plannerLink: string;
   groups: { intake: string; therapy_session: string; exercise_session: string };
   states: Record<string, string>;
   exerciseKinds: Record<string, string>;
@@ -1306,6 +1314,13 @@ const todayEn: TodayStrings = {
   noScheduleOne: "1 of your interventions has no schedule to tick off.",
   noScheduleMany: "{n} of your interventions have no schedule to tick off.",
   addSchedule: "Add a schedule",
+  markAll: "Mark all {n} as taken",
+  markOthers: "Mark the other {n} as taken",
+  groupMarked: "{n} marked.",
+  undo: "Undo",
+  groupUndone: "{n} no longer marked.",
+  listChanged: "The list had changed. We reloaded it.",
+  plannerLink: "Your planner",
   groups: {
     intake: "Intakes",
     therapy_session: "Therapy sessions",

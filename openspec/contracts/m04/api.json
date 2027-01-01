@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M04 API: therapies, the daily log, nutrition and exercise",
     "version": "1",
-    "description": "Contract of seventeen routes (twenty-seven methods): the five therapy routes of backend/protocols/urls.py:10-17, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the five daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:18-30 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, due_intakes.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
+    "description": "Contract of eighteen routes (twenty-nine methods): the five therapy routes of backend/protocols/urls.py:10-17, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the six daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:18-30 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, due_intakes.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
   },
   "paths": {
     "/api/protocols/therapy-types/": {
@@ -383,13 +383,123 @@
         }
       }
     },
+    "/api/daily-log/intakes/bulk/": {
+      "post": {
+        "summary": "Mark several intakes of one day as done with one action (backend/protocols/due_intakes.py:mark_group). Only those that are due and not marked get a mark, all with the same moment and in one transaction; one already marked, also under another version of that day, is left alone and is not in the answer. Rate limited per user (scope intake_state, 60 per minute by default).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeGroupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The intakes this action marked; none when all were marked already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeGroupMarked"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, lacks a key or has another one, `items` is empty, is longer than 500 or names an intake twice, a number of an item is not an integer, or the day is more than 366 days back or has not come yet (key `detail`); or `date` is not a date (key `date`). Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "description": "An item is neither due on that day nor marked, or is of another person. Nothing is stored or removed, also for the other items.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Undo a group action: the body is the answer of POST (backend/protocols/due_intakes.py:clear_group). Only the marks at these addresses that still have that `marked_at` are removed; a mark made before or changed after stays, and an intake cleared in the meantime is passed over. Rate limited per user (scope intake_state).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeGroupUndoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The intakes whose mark was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeGroupCleared"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not a JSON object, lacks a key or has another one, `items` is empty, is longer than 500 or names an intake twice, a number of an item is not an integer, or the day is more than 366 days back or has not come yet (key `detail`); `date` is not a date (key `date`), or `marked_at` is not a moment with its time zone (key `marked_at`). Nothing is removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "description": "An item is neither due on that day nor marked, or is of another person. Nothing is stored or removed, also for the other items.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
     "/api/daily-log/intakes/{pk}/state/": {
       "parameters": [
         {
           "name": "pk",
           "in": "path",
           "required": true,
-          "description": "The id of a stored intake (Django int converter, backend/protocols/daily_log_urls.py:11).",
+          "description": "The id of a stored intake (Django int converter, backend/protocols/daily_log_urls.py:13).",
           "schema": {
             "type": "integer"
           }
@@ -1820,6 +1930,134 @@
           "mark_url": {
             "type": "string",
             "description": "The address of the existing mark, for PUT (change) and DELETE (clear)."
+          }
+        }
+      },
+      "IntakeGroupItem": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One intake of the day of a group action, named as in its `mark_url`. No mapping is stated (Q1820).",
+        "required": [
+          "protocol",
+          "version",
+          "key",
+          "occurrence"
+        ],
+        "properties": {
+          "protocol": {
+            "type": "integer",
+            "description": "The id of the protocol."
+          },
+          "version": {
+            "type": "integer",
+            "description": "The number of the protocol version, not its id (Q3772)."
+          },
+          "key": {
+            "type": "integer",
+            "description": "The position of the intervention in that version, from 0."
+          },
+          "occurrence": {
+            "type": "integer",
+            "description": "Which intake of the day, from 1."
+          }
+        }
+      },
+      "IntakeGroupRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of POST /api/daily-log/intakes/bulk/ (not checked against a response). Any other key is refused. No mapping is stated (Q1820).",
+        "required": [
+          "date",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeGroupItem"
+            },
+            "description": "From 1 to 500 intakes, each once (Q4074)."
+          }
+        }
+      },
+      "IntakeGroupMarked": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "What a group action marked (backend/protocols/daily_log_views.py:IntakeGroupView). Sent back as it is, it undoes the action. No mapping is stated (Q1820).",
+        "required": [
+          "date",
+          "marked_at",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "marked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The moment all these marks have, to the microsecond; null when nothing was marked."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeGroupItem"
+            }
+          }
+        }
+      },
+      "IntakeGroupUndoRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The body of DELETE /api/daily-log/intakes/bulk/ (not checked against a response): an answer of POST that marked something. Any other key is refused. No mapping is stated (Q1820).",
+        "required": [
+          "date",
+          "marked_at",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "marked_at": {
+            "type": "string",
+            "description": "The `marked_at` of that answer, unchanged."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeGroupItem"
+            },
+            "description": "From 1 to 500 intakes, each once (Q4074)."
+          }
+        }
+      },
+      "IntakeGroupCleared": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The intakes whose mark the undo removed; fewer than asked when a mark was changed or cleared in the meantime. No mapping is stated (Q1820).",
+        "required": [
+          "date",
+          "items"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntakeGroupItem"
+            }
           }
         }
       },

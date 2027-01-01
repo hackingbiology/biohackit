@@ -5,7 +5,7 @@
 """Owner-only daily log: the due intakes with their marks, and the due therapy sessions
 (M04 TG-e, M05 a4 and a5)."""
 
-from datetime import date
+from datetime import date, datetime
 from typing import Any
 
 from django.http import Http404
@@ -21,7 +21,9 @@ from .due_intakes import (
     AlreadyMarkedError,
     IntakeAddress,
     change_mark,
+    clear_group,
     clear_intake,
+    mark_group,
     mark_intake,
 )
 from .models import IntakeEvent
@@ -30,6 +32,8 @@ from .therapy_schedule import due_therapy_sessions, page_payload
 from .therapy_views import TherapySessionPagination, _body, _or_400
 from .today import today_items
 
+MAX_GROUP = 500  # intakes in one group action (Q4074)
+ITEM_KEYS = ("protocol", "version", "key", "occurrence")
 RANGE_HINT = "Give either date, or both from and to."
 
 
@@ -126,6 +130,90 @@ class IntakeMarkView(APIView):
         except LookupError:
             raise Http404
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _only_keys(value: Any, keys: tuple[str, ...], what: str) -> dict[str, Any]:
+    if not isinstance(value, dict) or set(value) != set(keys):
+        raise ValidationError({"detail": f"{what} must hold exactly {', '.join(keys)}"})
+    return value
+
+
+def _group_address(day: date, raw: Any) -> IntakeAddress:
+    item = _only_keys(raw, ITEM_KEYS, "each item")
+    # `type`, because true and false are integers in Python.
+    if any(type(number) is not int for number in item.values()):
+        raise ValidationError({"detail": "each value of an item must be an integer"})
+    return IntakeAddress(day=day, **item)
+
+
+def _group_of(body: dict[str, Any]) -> tuple[date, list[IntakeAddress]]:
+    raw_day, items = body["date"], body["items"]
+    day = _path_date(raw_day if isinstance(raw_day, str) else "")
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_GROUP:
+        raise ValidationError({"detail": f"items must be a list of 1 to {MAX_GROUP}"})
+    addresses = [_group_address(day, item) for item in items]
+    if len(set(addresses)) < len(addresses):
+        raise ValidationError({"detail": "an intake is in the list twice"})
+    return day, addresses
+
+
+def _moment(raw: Any) -> datetime:
+    refusal = ValidationError({"marked_at": "must be the marked_at of the answer."})
+    # `fromisoformat` reads a text that ends with NUL as if the NUL were not there.
+    if not isinstance(raw, str) or "\x00" in raw:
+        raise refusal
+    try:
+        moment = datetime.fromisoformat(raw)
+    except ValueError:
+        raise refusal
+    if moment.tzinfo is None:
+        raise refusal
+    return moment
+
+
+def _group_items(addresses: list[IntakeAddress]) -> list[dict[str, int]]:
+    return [{key: getattr(one, key) for key in ITEM_KEYS} for one in addresses]
+
+
+class IntakeGroupView(APIView):
+    """Mark several intakes of one day as done with one action, and undo it. The body of
+    DELETE is the answer of POST: its `marked_at` tells the marks of that action from the
+    others. An item that is neither due nor marked, or is of another person, is a 404 and
+    nothing is changed."""
+
+    http_method_names = ["post", "delete", "options"]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "intake_state"
+
+    def post(self, request: Request) -> Response:
+        body = _only_keys(_body(request), ("date", "items"), "the body")
+        day, addresses = _group_of(body)
+        try:
+            marked_at, marked = _or_400(
+                lambda: mark_group(request.user, day, addresses)
+            )
+        except LookupError:
+            raise Http404
+        return Response(
+            {
+                "date": day.isoformat(),
+                "marked_at": None if marked_at is None else marked_at.isoformat(),
+                "items": _group_items(marked),
+            }
+        )
+
+    def delete(self, request: Request) -> Response:
+        keys = ("date", "marked_at", "items")
+        body = _only_keys(_body(request), keys, "the body")
+        day, addresses = _group_of(body)
+        marked_at = _moment(body["marked_at"])
+        try:
+            cleared = _or_400(
+                lambda: clear_group(request.user, day, addresses, marked_at)
+            )
+        except LookupError:
+            raise Http404
+        return Response({"date": day.isoformat(), "items": _group_items(cleared)})
 
 
 class IntakeStateView(APIView):

@@ -9,6 +9,7 @@ from . import daily_log_views
 urlpatterns = [
     path("today/", daily_log_views.TodayView.as_view()),
     path("intakes/", daily_log_views.DailyIntakesView.as_view()),
+    path("intakes/bulk/", daily_log_views.IntakeGroupView.as_view()),
     path("intakes/<int:pk>/state/", daily_log_views.IntakeStateView.as_view()),
     path(
         "intakes/<int:protocol>/<int:version>/<int:key>/<str:day>/<int:occurrence>/",

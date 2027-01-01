@@ -408,6 +408,13 @@ export const todayIt: TodayStrings = {
   noScheduleOne: "1 dei tuoi interventi non ha un calendario da spuntare.",
   noScheduleMany: "{n} dei tuoi interventi non hanno un calendario da spuntare.",
   addSchedule: "Aggiungi un calendario",
+  markAll: "Segna tutte e {n} come prese",
+  markOthers: "Segna le altre {n} come prese",
+  groupMarked: "Segnate: {n}.",
+  undo: "Annulla",
+  groupUndone: "Non più segnate: {n}.",
+  listChanged: "L'elenco era cambiato. Lo abbiamo ricaricato.",
+  plannerLink: "Il tuo piano degli esami",
   groups: {
     intake: "Assunzioni",
     therapy_session: "Sessioni di terapia",

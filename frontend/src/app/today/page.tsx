@@ -12,17 +12,24 @@ import { useBrowserLocale } from "@/lib/browser-locale";
 import { intakesStrings, todayStrings, type TodayStrings } from "@/lib/i18n";
 import { intakeNames, type NoSchedule } from "@/lib/intakes";
 import {
+  canJoinGroup,
   fetchToday,
+  groupUrls,
   localDate,
   markDone,
+  markGroup,
+  undoGroup,
+  type GroupFailure,
   type ItemKind,
+  type MarkedGroup,
   type TodayItem,
 } from "@/lib/today";
+import { TimeGroup, type Notice } from "./TimeGroup";
 
 const KINDS: ItemKind[] = ["intake", "therapy_session", "exercise_session"];
 
 type Load = "loading" | "signedOut" | "error" | "ready";
-type Message = "alreadyMarked" | "loadError";
+type Message = "alreadyMarked" | "listChanged" | "loadError";
 
 function TodayRow({
   item,
@@ -44,7 +51,8 @@ function TodayRow({
   return (
     <li className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
       <p className="font-semibold">{name}</p>
-      <p className="text-sm">{item.time ?? t.noSetTime}</p>
+      {/* The time of an intake is the heading of its group. */}
+      {item.kind !== "intake" && <p className="text-sm">{item.time ?? t.noSetTime}</p>}
       <p ref={statusRef} tabIndex={-1} role="status" className="text-sm">
         {state}
       </p>
@@ -73,6 +81,13 @@ function TodayRow({
       )}
     </li>
   );
+}
+
+/** The intakes by time of day, in the order of the list. */
+function byTime(intakes: TodayItem[]): [string | null, TodayItem[]][] {
+  const times = new Map<string | null, TodayItem[]>();
+  for (const item of intakes) times.set(item.time, [...(times.get(item.time) ?? []), item]);
+  return [...times];
 }
 
 /** How many interventions have no schedule, with a link and their names for each protocol. */
@@ -113,7 +128,13 @@ export default function TodayPage() {
   const [failedUrl, setFailedUrl] = useState("");
   const [pending, setPending] = useState<string[]>([]);
   const [message, setMessage] = useState<Message | null>(null);
+  // By time of day: what the last group action did, and what its "Undo" sends.
+  const [notices, setNotices] = useState<Record<string, Notice | null>>({});
+  const [undos, setUndos] = useState<Record<string, MarkedGroup | null>>({});
   const messageRef = useRef<HTMLParagraphElement>(null);
+  const signedOutRef = useRef<HTMLParagraphElement>(null);
+  // The same as `pending`, but known at once: a second tap comes before the next render.
+  const sending = useRef(new Set<string>());
 
   useEffect(() => {
     let live = true;
@@ -139,31 +160,96 @@ export default function TodayPage() {
     if (message !== null) messageRef.current?.focus();
   }, [message]);
 
-  async function reload() {
+  // Signed out while the list was shown: the control that had the focus is gone.
+  useEffect(() => {
+    if (load === "signedOut" && items.length > 0) signedOutRef.current?.focus();
+  }, [load, items]);
+
+  async function reload(found: Message) {
     const result = await fetchToday(localDate()).catch(() => null);
     if (result?.status === 200) {
       setItems(result.items);
       setNoSchedule(result.noSchedule);
     }
-    setMessage(result?.status === 200 ? "alreadyMarked" : "loadError");
+    setMessage(result?.status === 200 ? found : "loadError");
+  }
+
+  /** False when a request about one of these intakes is on its way: nothing is sent twice. */
+  function begin(urls: string[]): boolean {
+    if (urls.some((u) => sending.current.has(u))) return false;
+    urls.forEach((u) => sending.current.add(u));
+    setPending([...sending.current]);
+    setFailedUrl("");
+    setMessage(null);
+    return true;
+  }
+
+  function end(urls: string[]) {
+    urls.forEach((u) => sending.current.delete(u));
+    setPending([...sending.current]);
+  }
+
+  function setStates(urls: string[], state: string | null) {
+    setItems((all) => all.map((i) => (urls.includes(i.mark_url) ? { ...i, state } : i)));
+  }
+
+  const setNotice = (time: string, notice: Notice | null) =>
+    setNotices((all) => ({ ...all, [time]: notice }));
+  const setUndo = (time: string, group: MarkedGroup | null) =>
+    setUndos((all) => ({ ...all, [time]: group }));
+
+  async function groupFailed(time: string, failure: GroupFailure) {
+    if (failure === "signedOut") setLoad("signedOut");
+    else if (failure === "changed") await reload("listChanged");
+    else setNotice(time, { kind: failure });
+  }
+
+  async function markTime(time: string, chosen: TodayItem[]) {
+    const urls = chosen.map((i) => i.mark_url);
+    if (!begin(urls)) return;
+    setNotice(time, null);
+    const result = await markGroup(chosen).catch(() => "failed" as const);
+    if (typeof result === "string") await groupFailed(time, result);
+    else {
+      setStates(groupUrls(result), "done");
+      if (result.items.length > 0) {
+        setUndo(time, result);
+        setNotice(time, { kind: "marked", n: result.items.length });
+      }
+      // Some were marked elsewhere in the meantime: their states are read, not guessed.
+      if (result.items.length < chosen.length) await reload("listChanged");
+    }
+    end(urls);
+  }
+
+  async function undoTime(time: string, group: MarkedGroup) {
+    const urls = groupUrls(group);
+    if (!begin(urls)) return;
+    setNotice(time, null);
+    const result = await undoGroup(group).catch(() => "failed" as const);
+    if (typeof result === "string") {
+      if (result === "changed") setUndo(time, null);
+      await groupFailed(time, result);
+    } else {
+      setStates(groupUrls(result), null);
+      setUndo(time, null);
+      if (result.items.length > 0) setNotice(time, { kind: "undone", n: result.items.length });
+      if (result.items.length < group.items.length) await reload("listChanged");
+    }
+    end(urls);
   }
 
   async function done(item: TodayItem): Promise<boolean> {
-    if (pending.includes(item.mark_url)) return false;
-    setFailedUrl("");
-    setMessage(null);
-    setPending((p) => [...p, item.mark_url]);
+    if (!begin([item.mark_url])) return false;
     const result = await markDone(item).catch(() => "failed" as const);
-    if (result === "alreadyMarked") await reload();
-    setPending((p) => p.filter((u) => u !== item.mark_url));
+    if (result === "alreadyMarked") await reload("alreadyMarked");
+    end([item.mark_url]);
     if (result === "alreadyMarked") return false;
     if (result === "failed") {
       setFailedUrl(item.mark_url);
       return false;
     }
-    setItems((all) =>
-      all.map((i) => (i.mark_url === item.mark_url ? { ...i, state: "done" } : i)),
-    );
+    setStates([item.mark_url], "done");
     return true;
   }
 
@@ -177,6 +263,43 @@ export default function TodayPage() {
     return names.get(item.mark_url) ?? item.name;
   }
 
+  const rows = (group: TodayItem[]) =>
+    group.map((item) => (
+      <TodayRow
+        key={item.mark_url}
+        item={item}
+        name={nameOf(item)}
+        t={t}
+        failed={failedUrl === item.mark_url}
+        pending={pending.includes(item.mark_url)}
+        onDone={() => done(item)}
+      />
+    ));
+
+  function timeGroup([time, group]: [string | null, TodayItem[]]) {
+    const slot = time ?? "";
+    const open = group.filter(canJoinGroup);
+    const undo = undos[slot] ?? null;
+    return (
+      <TimeGroup
+        key={slot}
+        time={time}
+        unmarked={open.length}
+        total={group.length}
+        notice={notices[slot] ?? null}
+        canUndo={undo !== null}
+        markBusy={open.some((i) => pending.includes(i.mark_url))}
+        undoBusy={undo !== null && groupUrls(undo).some((u) => pending.includes(u))}
+        onMark={() => void markTime(slot, open)}
+        onUndo={() => undo !== null && void undoTime(slot, undo)}
+        t={t}
+        tooMany={intakesStrings[locale].tooMany}
+      >
+        {rows(group)}
+      </TimeGroup>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
       <h1 className="mb-4 text-2xl font-bold">{t.title}</h1>
@@ -187,13 +310,13 @@ export default function TodayPage() {
       </p>
       {message !== null && (
         <p ref={messageRef} tabIndex={-1} role="alert" className="mb-4">
-          {message === "alreadyMarked" ? intakesStrings[locale].alreadyMarked : t.loadError}
+          {message === "alreadyMarked" ? intakesStrings[locale].alreadyMarked : t[message]}
         </p>
       )}
       {load === "loading" && <p>{t.loading}</p>}
       {load === "error" && <p role="alert">{t.loadError}</p>}
       {load === "signedOut" && (
-        <p>
+        <p ref={signedOutRef} tabIndex={-1}>
           {t.signedOut}{" "}
           <Link href="/sign-in" className="underline">
             {t.signIn}
@@ -208,22 +331,21 @@ export default function TodayPage() {
           return (
             <section key={kind} className="mb-6">
               <h2 className="mb-2 text-lg font-semibold">{t.groups[kind]}</h2>
-              <ul className="space-y-2">
-                {group.map((item) => (
-                  <TodayRow
-                    key={item.mark_url}
-                    item={item}
-                    name={nameOf(item)}
-                    t={t}
-                    failed={failedUrl === item.mark_url}
-                    pending={pending.includes(item.mark_url)}
-                    onDone={() => done(item)}
-                  />
-                ))}
-              </ul>
+              {kind === "intake" ? (
+                byTime(group).map(timeGroup)
+              ) : (
+                <ul className="space-y-2">{rows(group)}</ul>
+              )}
             </section>
           );
         })}
+      {load === "ready" && (
+        <p className="mb-6">
+          <Link href="/planner" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            {t.plannerLink}
+          </Link>
+        </p>
+      )}
       {load === "ready" && noSchedule.length > 0 && <NoScheduleNotice rows={noSchedule} t={t} />}
     </main>
   );

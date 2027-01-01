@@ -1,5 +1,5 @@
 {
-  "description": "One intake to mark and two items without a schedule, in two protocols, for /today, so the mobile gate renders the list and the notice with its links instead of the signed-out state. Placeholder values: the names are not real data.",
+  "description": "Three intakes of one time of day, two of them not marked, and two items without a schedule, in two protocols, for /today, so the mobile gate renders the list, the button for the whole time of day and the notice with its links instead of the signed-out state. Placeholder values: the names are not real data.",
   "responses": [
     {
       "pathname": "/api/daily-log/today/",
@@ -15,6 +15,26 @@
             "time": "morning",
             "state": null,
             "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/1/",
+            "mark_method": "PUT"
+          },
+          {
+            "kind": "intake",
+            "id": null,
+            "name": "Second example item",
+            "occurrence_index": 1,
+            "time": "morning",
+            "state": null,
+            "mark_url": "/api/daily-log/intakes/1/1/1/2026-01-02/1/",
+            "mark_method": "PUT"
+          },
+          {
+            "kind": "intake",
+            "id": 1,
+            "name": "Third example item",
+            "occurrence_index": 1,
+            "time": "morning",
+            "state": "skipped",
+            "mark_url": "/api/daily-log/intakes/1/1/2/2026-01-02/1/",
             "mark_method": "PUT"
           }
         ],

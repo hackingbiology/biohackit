@@ -530,6 +530,37 @@ def test_another_account_gets_the_404_of_an_absent_row(
     assert reached.status_code != 404, reached.content
 
 
+# Signed-in routes that name rows of a person in the body, not in the address.
+NAMED_IN_BODY = "api/daily-log/intakes/bulk/"
+
+
+# scenario: accounts-and-profiles::trial-data-are-not-shown-to-others
+def test_another_account_gets_the_404_of_an_absent_row_named_in_the_body(
+    hidden: dict[str, Any], owner: User, other: User
+) -> None:
+    assert methods(served()[NAMED_IN_BODY]) == ["post", "delete"]
+    target = f"/{NAMED_IN_BODY}"
+
+    def named(protocol: int) -> dict[str, Any]:
+        item = {"protocol": protocol, "version": 1, "key": 0, "occurrence": 1}
+        return {"date": hidden["day"], "items": [item]}
+
+    mine = signed_in(owner).post(target, named(hidden["protocol"]), format="json")
+    assert mine.status_code == 200 and len(mine.json()["items"]) == 1
+    marks = list(IntakeEvent.objects.order_by("pk").values())
+    client = signed_in(other)
+    for method, extra in (
+        ("post", {}),
+        ("delete", {"marked_at": mine.json()["marked_at"]}),
+    ):
+        ask = getattr(client, method)
+        refused = ask(target, {**named(hidden["protocol"]), **extra}, format="json")
+        missing = ask(target, {**named(ABSENT), **extra}, format="json")
+        assert (refused.status_code, missing.status_code) == (404, 404), method
+        assert refused.content == missing.content, method
+    assert list(IntakeEvent.objects.order_by("pk").values()) == marks
+
+
 # scenario: accounts-and-profiles::trial-data-are-not-shown-to-others
 def test_no_list_of_another_account_holds_the_data(
     hidden: dict[str, int], owner: User, other: User

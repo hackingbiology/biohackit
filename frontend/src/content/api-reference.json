@@ -276,7 +276,7 @@
         },
         {
           "anchor": "api-daily-log-put-delete-api-daily-log-intakes-protocol-version-key-day-occurrence",
-          "body": "Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.py`. Marks one intake, or clears its mark. Use the `mark_url` of the lists: it names the protocol, the number of its version, the position of the intervention in that version (from 0), the day and which intake of the day it is (from 1).\n\n- `PUT` takes `{state, amount?, unit?}`, with the rules of the next section, and answers `{id, state, amount, unit}`. The first mark stores one row; marking again changes that row.\n- `DELETE` removes the mark and answers `204`. The intake is then without a state again. An intake that is due and not marked stays as it is and also gives `204` (Q3775).\n- `404`: the intake is neither due on that day nor marked, or is of another person. Nothing is stored.\n- `409` (`PUT` only): the same intake already has a mark under another version of that day. The body is `{detail, mark_url}`, where `mark_url` is the address of that mark: change or clear it there. Nothing is stored.\n- `400`: a day more than 366 days back, or more than one day after the server's date (Q2621), a day that is not a date, or a wrong body. Nothing is stored.\n- `429`: over the rate limit that this route shares with the next one (scope `intake_state`, 60 per minute by default).",
+          "body": "Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.py`. Marks one intake, or clears its mark. Use the `mark_url` of the lists: it names the protocol, the number of its version, the position of the intervention in that version (from 0), the day and which intake of the day it is (from 1).\n\n- `PUT` takes `{state, amount?, unit?}`, with the rules of the next section, and answers `{id, state, amount, unit}`. The first mark stores one row; marking again changes that row.\n- `DELETE` removes the mark and answers `204`. The intake is then without a state again. An intake that is due and not marked stays as it is and also gives `204` (Q3775).\n- `404`: the intake is neither due on that day nor marked, or is of another person. Nothing is stored.\n- `409` (`PUT` only): the same intake already has a mark under another version of that day. The body is `{detail, mark_url}`, where `mark_url` is the address of that mark: change or clear it there. Nothing is stored.\n- `400`: a day more than 366 days back, or more than one day after the server's date (Q2621), a day that is not a date, or a wrong body. Nothing is stored.\n- `429`: over the rate limit that this route shares with the next two (scope `intake_state`, 60 per minute by default).",
           "endpoints": [
             {
               "method": "PUT",
@@ -288,6 +288,22 @@
             }
           ],
           "heading": "`PUT|DELETE /api/daily-log/intakes/<protocol>/<version>/<key>/<day>/<occurrence>/`",
+          "level": 2
+        },
+        {
+          "anchor": "api-daily-log-post-delete-api-daily-log-intakes-bulk",
+          "body": "Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.py`. Marks several intakes of one day as done with one action, and undoes that action.\n\n- `POST` takes `{date, items}`. Each item is `{protocol, version, key, occurrence}`, the four numbers of a `mark_url`. Every intake that is due and not marked gets the mark that `PUT` with `{\"state\": \"done\"}` stores, in one transaction. One already marked, also under another version of that day, is left alone.\n- The answer is `{date, marked_at, items}`: `items` names only the intakes this action marked, and `marked_at` is the moment all these marks have. When nothing was marked, `items` is empty and `marked_at` is `null`.\n- `DELETE` takes that answer, unchanged, as its body. It removes the marks that still have that `marked_at` and answers `{date, items}` with the intakes it cleared. A mark made before the action or changed after it has another moment and stays (Q4072). An intake cleared in the meantime is passed over, also when the plan has changed since.\n- `404`: an item is neither due on that day nor marked, or is of another person. Nothing is stored or removed, also for the other items.\n- `400`: a day out of the bounds of the route above, a body with a missing or another key, a number that is not an integer, the same intake twice, or a list that is empty or longer than 500 (Q4074). Nothing is stored or removed.\n- `429`: over the rate limit shared with the routes that mark one intake (scope `intake_state`). One action is one request.\n\nThe number of reads does not depend on the number of intakes. Django splits a write in parts of 90 rows on SQLite and a removal in parts of 100 rows.",
+          "endpoints": [
+            {
+              "method": "POST",
+              "path": "/api/daily-log/intakes/bulk/"
+            },
+            {
+              "method": "DELETE",
+              "path": "/api/daily-log/intakes/bulk/"
+            }
+          ],
+          "heading": "`POST|DELETE /api/daily-log/intakes/bulk/`",
           "level": 2
         },
         {
@@ -1425,6 +1441,16 @@
       "anchor": "api-daily-log-post-api-daily-log-intakes-id-state",
       "method": "POST",
       "path": "/api/daily-log/intakes/<id>/state/"
+    },
+    {
+      "anchor": "api-daily-log-post-delete-api-daily-log-intakes-bulk",
+      "method": "DELETE",
+      "path": "/api/daily-log/intakes/bulk/"
+    },
+    {
+      "anchor": "api-daily-log-post-delete-api-daily-log-intakes-bulk",
+      "method": "POST",
+      "path": "/api/daily-log/intakes/bulk/"
     },
     {
       "anchor": "api-daily-log-get-api-daily-log-therapy-sessions-date-yyyy-mm-dd-or-from-yyyy-mm-dd-to-yyyy-mm-dd",

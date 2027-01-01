@@ -408,6 +408,13 @@ export const todayZh: TodayStrings = {
   noScheduleOne: "您有 1 项干预措施没有需要勾选的日程。",
   noScheduleMany: "您有 {n} 项干预措施没有需要勾选的日程。",
   addSchedule: "添加日程",
+  markAll: "将全部 {n} 项标记为已服用",
+  markOthers: "将其余 {n} 项标记为已服用",
+  groupMarked: "已标记 {n} 项。",
+  undo: "撤销",
+  groupUndone: "已取消 {n} 项标记。",
+  listChanged: "列表已有变化。我们已重新加载。",
+  plannerLink: "您的检查计划",
   groups: {
     intake: "服用记录",
     therapy_session: "治疗疗程",

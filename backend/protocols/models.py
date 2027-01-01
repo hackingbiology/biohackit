@@ -205,7 +205,7 @@ class IntakeState(models.TextChoices):
 
 
 class IntakeEvent(models.Model):
-    """One marked intake; only `set_intake_state` writes `state`. An older row can have a
+    """One marked intake; only `intake.py` writes `state`. An older row can have a
     null state: it is not a mark, and the lists leave it out."""
 
     owner = models.ForeignKey(

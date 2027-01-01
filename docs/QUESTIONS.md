@@ -1648,3 +1648,17 @@ What the sources say is in `docs/research/m05-reference-data.md`.
 **Q3978** · DailyMed holds many labels for one drug (564 answers for metformin) and each changes in time. Which one is the source? Default taken: **the label of the product that a demo persona takes; otherwise one of a company that makes the tablets. The address gives the version in force, so a new version makes the check fail until somebody reads the sentence again**.
 
 **Q3979** · The labels of sirolimus ask to monitor "renal function" when it is taken with ciclosporin. Creatinine is loaded, eGFR is not. Is creatinine meant? Default taken: **it is not assumed: the sentence waits. A rule also cannot say "only together with another drug", so it would be shown to everybody who takes sirolimus**.
+
+## M05 a12: one action for a time of day, and its undo (2027-01-01)
+
+**Q4072** · Design 5 said that DELETE "with the same body clears only marks set by that call", but the same body cannot say which marks those are: one made before or changed after has the same address. Default taken: **POST gives all its marks one moment and returns it as `marked_at`; DELETE takes the answer of POST as its body and removes only the marks that still have that moment. A mark changed later has another moment and stays, also when it was set to done again. No new column. Design 5 is corrected**.
+
+**Q4073** · One item of the list is not right. Is the rest done? Default taken: **an item neither due nor marked is a 404 and nothing changes, for both methods. One already marked, also under another version of the day, is not an error: it is left out of the answer. For the undo, an intake that a version of that day asked for and that was cleared in the meantime is passed over, so that the other marks can still be undone**.
+
+**Q4074** · How long can the list be? Default taken: **500 intakes, an engineering limit, not measured; the done-when of a12 names 130. The reads are constant. Django 5.2 puts at most 999 values in one statement on SQLite, so the new rows are written in parts of 90, and it deletes in parts of 100: for 130 intakes, two statements in place of one**. Is that acceptable as "a constant number of queries"?
+
+**Q4075** · What is "a time of day"? The plan has only the free text of the schedule (Q162). Default taken: **the intakes with the same text, exactly as `/intakes` groups them, are one time of day, and `/today` shows the text as the heading of its group. Intakes without a text are under "No set time" and have no group button**. Consequences: in the demo the text is "daily" or "twice daily", so two personas have a group named "daily", and no demo record was changed; an intervention taken "twice daily" has both its intakes in one group, and the button marks both. Should a group leave out the second intake of the same intervention?
+
+**Q4076** · Words that design 6.2 does not give. Default taken: **after the undo "‹n› no longer marked."; when an intake was marked, cleared or replaced elsewhere in the meantime, "The list had changed. We reloaded it." A failed action uses the words of a failed mark, and a 429 those of `/intakes`. The button names read by a screen reader end with the time of day ("Mark all 2 as taken: morning")**.
+
+**Q4077** · Where is the link "Your planner", and what of "How are you today?" Default taken: **the link is below the lists of the day, also on an empty day. "How are you today?" is left out until `/log/wellness` exists (a9)**.
