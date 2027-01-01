@@ -9,14 +9,17 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    # A failed migrate or seed_demo stops the start. A failed link_substances or load_demo
-    # does not: it prints its error, and the site serves the rows it had. The linking uses
-    # no network and comes before load_demo, which points the personas to the entries.
+    # A failed migrate or seed_demo stops the start. A failed link_substances,
+    # seed_reference or load_demo does not: it prints its error, and the site serves the
+    # rows it had. The linking uses no network. Both come before load_demo, which points
+    # the personas to the entries and leaves the reviewed analytes as they are.
     command: >
       sh -c "python manage.py migrate --noinput &&
              python manage.py seed_demo &&
              { python manage.py link_substances --offline ||
                echo 'link_substances failed: the catalog keeps the links it had' >&2; } &&
+             { python manage.py seed_reference ||
+               echo 'seed_reference failed: serving the reference rows already stored' >&2; } &&
              { python manage.py load_demo --personas ../data/demo/personas.json ||
                echo 'load_demo failed: serving the data already in the database' >&2; } &&
              exec python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser"

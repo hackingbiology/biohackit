@@ -11,9 +11,8 @@ from django.core.management.base import CommandError
 
 from catalog.linking import link_entries
 from catalog.models import Entry
-from core.models import Biomarker
 from terminology.first_set import FIRST_SET_FILE, read_first_set
-from terminology.models import LoincTerm, Source, Unit, UnitConversion
+from terminology.models import Source, Unit, UnitConversion
 from terminology.seed_loader import SEED_DIR, inspect_seed_dir
 from tests.reviewed import reviewed_conversion_fields
 from tests.test_catalog import load, review
@@ -189,18 +188,20 @@ def test_output_summary(db, tmp_path, capsys):
     first = capsys.readouterr().out.splitlines()
     run(tmp_path)
     second = capsys.readouterr().out.splitlines()
-    assert first[:3] == [
+    assert first[:4] == [
+        "biomarker: created 0, updated 0",
         "getbased_marker_mapping: created 0, updated 0",
         "unit: created 1, updated 0",
         "unit_conversion: created 0, updated 0",
     ]
-    assert second[:3] == [
+    assert second[:4] == [
+        "biomarker: created 0, updated 0",
         "getbased_marker_mapping: created 0, updated 0",
         "unit: created 0, updated 1",
         "unit_conversion: created 0, updated 0",
     ]
-    assert first[3] == "first set: 40 indicators, 51 substances"
-    assert first[3:] == second[3:]
+    assert first[4] == "first set: 40 indicators, 51 substances"
+    assert first[4:] == second[4:]
 
 
 # --- the report on the first set (MVP1 0.1) --------------------------------- #
@@ -252,6 +253,9 @@ def invented_set(tmp_path, monkeypatch):
     path.parent.mkdir()
     path.write_text(json.dumps(data))
     monkeypatch.setattr("terminology.first_set.FIRST_SET_FILE", path)
+    left_out = path.with_name("left_out.json")
+    left_out.write_text(json.dumps({"source": "x", "otherwise": "y", "analytes": []}))
+    monkeypatch.setattr("terminology.first_set.LEFT_OUT_FILE", left_out)
     return path
 
 
@@ -272,29 +276,6 @@ def test_the_report_reads_the_catalog(db, tmp_path, capsys, invented_set):
     assert withdrawn[not_live] == "1 (Substance A)"
     Entry.objects.filter(slug="alpha").update(state="live")
     assert list(Entry.objects.order_by("pk").values()) == before
-
-
-def test_a_code_counts_only_when_active_and_for_one_name(
-    db, tmp_path, capsys, invented_set
-):
-    source = Source.objects.create(**SRC)
-    tfx = Unit.objects.create(ucum_code="tfx1", display="TFX1", source=source)
-    for code, status in (("0000-A", "ACTIVE"), ("0000-B", "DEPRECATED")):
-        LoincTerm.objects.create(loinc_num=code, status=status, source=source)
-    LoincTerm.objects.create(loinc_num="0000-D", status="ACTIVE", source=source)
-    for name, code in (
-        ("marker b", "0000-A"),
-        ("Marker C", "0000-B"),
-        ("Marker F", "0000-C"),
-        ("Marker G", "0000-D"),
-        ("Marker G", "0000-E"),
-    ):
-        Biomarker.objects.create(
-            name=name, loinc_code=code, role="baseline", unit=tfx, source=source
-        )
-    found = report(tmp_path, capsys)
-    missing = "3 (Marker C; Marker F; Marker G)"
-    assert found["analytes without a verified code"] == missing
 
 
 def test_a_malformed_first_set_stops_before_any_row(db, tmp_path, invented_set):

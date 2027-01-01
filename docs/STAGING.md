@@ -90,7 +90,7 @@ accepts a password on staging was not checked (Q1552).
   2. a Python stage installs the backend (`uv sync --frozen --no-dev`), copies
      those files and collects the admin styles.
 - On start the container runs `manage.py migrate`, `manage.py seed_demo`,
-  `manage.py link_substances --offline`,
+  `manage.py link_substances --offline`, `manage.py seed_reference`,
   `manage.py load_demo --personas ../data/demo/personas.json`, then
   `python -m biohackit.cli serve --host 0.0.0.0 --port 8000 --no-browser`: one
   process serves the pages, `/api` and `/_allauth` on the same address and runs
@@ -99,9 +99,9 @@ accepts a password on staging was not checked (Q1552).
 - `BIOHACKIT_TRIAL` is not set, so the trial is on: visitors see no profile and no
   protocol, those of the demo personas included. Setting it to `false` publishes nothing
   by itself (`backend/accounts/visibility.py`, Q3679).
-- If `migrate` or `seed_demo` fails, the container stops. If `link_substances` or
-  `load_demo` fails, its error is in the container log and the site starts with the
-  data it had.
+- If `migrate` or `seed_demo` fails, the container stops. If `link_substances`,
+  `seed_reference` or `load_demo` fails, its error is in the container log and the site
+  starts with the data it had.
 - The database is the SQLite file `/data/biohackit.sqlite3`; uploads go to
   `/data/private_media`. `/data` is the one named volume, `data-staging`. A backup
   is a copy of that folder taken while the container is stopped.
@@ -148,11 +148,11 @@ backend/.venv/bin/python tools/staging/smoke.py
 
 runs the same steps on your machine without a container: it copies `frontend/`
 to a temporary folder, installs it from the frozen lockfile, builds the static
-files, then runs `migrate`, `seed_demo`, `link_substances --offline`, `load_demo` and
+files, then runs `migrate`, `seed_demo`, `link_substances --offline`, `seed_reference`, `load_demo` and
 `biohackit serve` on an empty temporary data folder and requests `/`, `/demo` and `/api/public/protocols/`
 (200) and `/admin/` and `/accounts/login/` (404). Then it enters as each of the
 three people and expects at least one lab report. A failed
-`link_substances` or `load_demo` stops the smoke, unlike the container. It never uses the database named in your
+`link_substances`, `seed_reference` or `load_demo` stops the smoke, unlike the container. It never uses the database named in your
 `backend/.env`: it sets `DATABASE_URL` to empty, with every setting of the
 compose file, and stops before `serve` when `biohackit.sqlite3` is not in the
 temporary folder after `migrate`. It also
@@ -188,6 +188,15 @@ throttles use the connection address and ignore `X-Forwarded-For`, so a spoofed 
 the anonymous throttle on `/api/public/protocols/`. The staging compose leaves it at `0`: no
 proxy runs in front of the one process any more (the Next.js hop of Q139 is gone). Whether Django
 sees each visitor's own address through Docker's port publishing has not been checked (Q1547).
+
+## Reference rows
+
+Each start runs `seed_reference`, after the linking and before `load_demo`. It loads the reviewed
+files of `backend/terminology/seed/` (today: the first analytes, with code and unit) and prints in
+the container log what the first release still lacks, each analyte with the reason. An analyte that
+`load_demo` had created takes its reviewed name and source and keeps its results. A second run
+changes nothing. The LOINC release is not on staging: the codes were checked before the commit
+(`docs/research/mvp1-reference-data.md`).
 
 ## Evidence catalog
 

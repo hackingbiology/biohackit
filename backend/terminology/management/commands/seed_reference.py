@@ -5,18 +5,14 @@
 """`manage.py seed_reference [--dir PATH]`: load sourced JSON seed files (M01 TG5), then
 print what the first set still lacks (MVP1 design 7). The report writes nothing."""
 
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from catalog.models import EVIPEDIA_KEY, Entry, EntryState
-from core.models import Biomarker
-from substances.models import normalise_name
 from terminology import first_set
 from terminology.first_set import FirstSet, StoredEntry
-from terminology.models import LoincTerm
 from terminology.seed_loader import SEED_DIR, SeedError, load_dir
 
 # No table holds monitoring rules before task b1 of M05: until then none is in use.
@@ -34,25 +30,6 @@ def _stored_entries(wanted: FirstSet) -> dict[str, StoredEntry]:
     }
 
 
-def _coded_analytes(wanted: FirstSet) -> set[str]:
-    """Analytes whose name is that of one biomarker only, with a code that is active in
-    the imported LOINC release (design 4). Two of the same name give no answer (Q3552)."""
-    rows = list(Biomarker.objects.values_list("name", "loinc_code"))
-    holders = Counter(normalise_name(name) for name, _ in rows)
-    active = set(
-        LoincTerm.objects.filter(
-            status="ACTIVE", loinc_num__in=[code for _, code in rows]
-        ).values_list("loinc_num", flat=True)
-    )
-    coded = {
-        normalise_name(name)
-        for name, code in rows
-        if code in active and holders[normalise_name(name)] == 1
-    }
-    analytes = (a for i in wanted.indicators for a in i.analytes)
-    return {a for a in analytes if normalise_name(a) in coded}
-
-
 class Command(BaseCommand):
     help = (
         "Idempotently load JSON seed files; every row must carry a complete Source. "
@@ -65,11 +42,13 @@ class Command(BaseCommand):
     def handle(self, *args: Any, **options: Any) -> None:
         try:
             wanted = first_set.read_first_set(first_set.FIRST_SET_FILE)
-            summary = load_dir(Path(options["dir"]))
+            left_out = first_set.read_left_out(first_set.LEFT_OUT_FILE, wanted)
+            loadable = set(wanted.analytes) - set(left_out.reasons)
+            result = load_dir(Path(options["dir"]), loadable)
         except SeedError as exc:
             raise CommandError(str(exc)) from exc
         report = first_set.gap_report(
-            wanted, _stored_entries(wanted), _coded_analytes(wanted), SLUGS_WITH_RULE
+            wanted, _stored_entries(wanted), result.codes, left_out, SLUGS_WITH_RULE
         )
-        for line in [*summary, *first_set.report_lines(report)]:
+        for line in [*result.lines, *first_set.report_lines(report)]:
             self.stdout.write(line)

@@ -5,8 +5,80 @@ For [#715](https://github.com/hackingbiology/biohackit/issues/715), task 0.1 of
 `backend/terminology/data/mvp1_set.json`: 40 indicators and 51 substances. Being on a list is
 not advice.
 
-This page will also hold the proposed rows, those not found and those contested (design 5). There
-are none yet: no code, unit, range, threshold or rule has been proposed.
+This page will also hold the proposed rows, those not found and those contested (design 5). So far
+it holds the codes and units of the first 15 analytes (next section). No range, threshold or rule
+has been proposed.
+
+## The first 15 analytes: which code (task 0.2, part 1)
+
+Read by a script on 2027-01-01 in `LoincTable/Loinc.csv` of LOINC release 2.83, on the build host.
+The release is not committed. 4 analytes are loaded, 11 are left out.
+
+**How a code was chosen**
+
+1. Candidates are the `ACTIVE`, quantitative codes for one sample (`TIME_ASPCT` is `Pt`) of serum or
+   plasma; of blood for HbA1c (Q3849). Codes of another blood specimen are only counted. Codes tied
+   to dialysis, a drug, a challenge or a numbered sample are not candidates and are not listed.
+2. A code for mass and one for moles are the same analyte in two kinds of unit. A row holds one, so
+   the more common in the release (`COMMON_TEST_RANK`) is taken; the other unit needs a conversion
+   with its source (part 2) (Q3848).
+3. For that kind of unit, if more than one code is left (method, fasting, calculated, total or free,
+   another form), the analyte is **not loaded** (Q2853, Q3847).
+4. The unit is the one that the release gives for that code (`EXAMPLE_UCUM_UNITS`). It fits the
+   property of the code: mass for each volume (`MCnc`), or enzyme activity for each volume (`CCnc`).
+
+**Loaded**
+
+| Analyte | Code | Property | Unit | Why it is the only one |
+|---|---|---|---|---|
+| creatinine | `2160-0` | `MCnc` | mg/dL | The only one in mass. The one with a method (`103616-9`) is in moles. Codes for a baseline sample or before and after dialysis exist, and the name asks for none of them |
+| high-sensitivity CRP | `30522-7` | `MCnc` | mg/L | The name states the method; `1988-5` does not have it |
+| CK | `2157-6` | `CCnc` | U/L | The only one for the whole enzyme. Codes for a part of it (such as CK-MB) are other tests |
+| B12 | `2132-9` | `MCnc` | pg/mL | The only one in mass for vitamin B12. Binding capacity and holotranscobalamin ("active B12") are other tests |
+
+**Left out**
+
+| Analyte | Codes that fit equally | What differs |
+|---|---|---|
+| HbA1c | `4548-4`, `17856-6`, `4549-2`, `17855-8`, `62388-4` | method |
+| glucose | `2345-7`, `1558-6`, and those with the hours of fasting | fasting |
+| HDL | `2085-9`, `49130-8`, `18263-4` | method, preparation |
+| LDL | `13457-7`, `18262-6`, `2089-1` and others | calculated or measured |
+| triglycerides | `2571-8`, `3048-6`, `1644-4`, `12951-0` | fasting, calculated |
+| ApoB | `1884-6`, `1871-3` | form: the release gives "ApoB" as a name of both (Q3850) |
+| ALT | `1742-6`, `1743-4`, `1744-2` | method (added P-5'-P) |
+| ferritin | `2276-4`, `20567-4` | method |
+| vitamin D | `1989-3`, `62292-8`, `83070-3` | D3 alone or D2 and D3, method |
+| TSH | `3016-3`, `11579-0`, `11580-8` | detection limit |
+| testosterone | `2986-8`, `2991-8`, `49041-7`, `105121-8` and others | total or free, method |
+
+Some of these codes are used by the invented people of the demo. That is no proof, and those rows
+keep the source "Synthetic demo data".
+
+**All the candidates**, each with its LOINC short name and the unit in the release:
+
+- **HbA1c** (9; 0 more in other blood specimens): `4548-4` HbA1c MFr Bld (%); `17856-6` HbA1c MFr Bld HPLC (%); `41995-2` HbA1c Bld-mCnc (g/dL); `17855-8` HbA1c MFr Bld Calc (%); `59261-8` HbA1c per IFCC-RMP for CDT SFr Bld (mmol/mol); `71875-9` HbA1c MFr.DF Bld; `4549-2` HbA1c MFr Bld Elph (%); `62388-4` HbA1c MFr Bld JDS/JSCC (%); `96595-4` HbA1c MFr DBS (%)
+- **glucose** (11; 26 more in other blood specimens): `2345-7` Glucose SerPl-mCnc (mg/dL); `1558-6` Glucose p fast SerPl-mCnc (mg/dL); `17865-7` Glucose p 8h fast SerPl-mCnc (mg/dL); `1547-9` Glucose BS SerPl-mCnc (mg/dL); `14749-6` Glucose SerPl-sCnc (mmol/L); `1554-5` Glucose p 12h fast SerPl-mCnc (mg/dL); `10450-5` Glucose p 10h fast SerPl-mCnc (mg/dL); `14768-6` Glucose BS SerPl-sCnc (mmol/L); `14769-4` Glucose pre 12h fast SerPl-sCnc (mmol/L); `14771-0` Glucose p fast SerPl-sCnc (mmol/L); `1550-3` Glucose pre 12h fast SerPl-mCnc (mg/dL)
+- **HDL** (5; 1 more in other blood specimens): `2085-9` HDLc SerPl-mCnc (mg/dL); `18263-4` HDLc SerPl.Ultracent-mCnc (mg/dL); `14646-4` HDLc SerPl-sCnc (mmol/L); `49130-8` HDLc SerPl Elph-mCnc (mg/dL); `12772-0` HDLc SerPl Elph-aCnc ([arb'U]/mL)
+- **LDL** (13; 1 more in other blood specimens): `13457-7` LDLc SerPl Calc-mCnc (mg/dL); `2089-1` LDLc SerPl-mCnc (mg/dL); `18262-6` LDLc SerPl Direct Assay-mCnc (mg/dL); `18261-8` LDLc SerPl.Ultracent-mCnc (mg/dL); `22748-8` LDLc SerPl-sCnc (mmol/L); `49132-4` LDLc SerPl Elph-mCnc (mg/dL); `39469-2` LDLc SerPl Calc-sCnc (mmol/L); `55440-2` LDLc-R SerPl VAP-mCnc (mg/dL); `12773-8` LDLc SerPl Elph-aCnc ([arb'U]/mL); `100733-5` LDLc cor Lpa Cholest (mg/dL); `69419-0` LDLc SerPl Direct Assay-sCnc (mmol/L); `96258-9` LDLc SerPl Mart-Hopk-sCnc (mmol/L); `96259-7` LDLc SerPl Mart-Hopk-mCnc (mg/dL)
+- **triglycerides** (8; 3 more in other blood specimens): `2571-8` Trigl SerPl-mCnc (mg/dL); `12951-0` Trigl SerPl Calc-mCnc (mg/dL); `14927-8` Trigl SerPl-sCnc (mmol/L); `3048-6` Trigl p fast SerPl-mCnc (mg/dL); `1644-4` Trigl p 12h fast SerPl-mCnc (mg/dL); `30524-3` Trigl p 12h fast SerPl-sCnc (mmol/L); `47210-0` Trigl p fast SerPl-sCnc (mmol/L); `94865-3` Trigl Glycer cor Ser-mCnc (mg/dL)
+- **ApoB** (5; 0 more in other blood specimens): `1884-6` Apo B SerPl-mCnc (mg/dL); `1871-3` Apo B100 SerPl-mCnc (mg/dL); `1872-1` Apo B150 SerPl-mCnc (mg/dL); `1873-9` Apo B48 SerPl-mCnc (mg/dL); `76482-9` Apo B SerPl-sCnc (umol/L)
+- **creatinine** (3; 6 more in other blood specimens): `2160-0` Creat SerPl-mCnc (mg/dL); `14682-9` Creat SerPl-sCnc (umol/L); `103616-9` Creat SerPl LC/MS/MS-sCnc (umol/L)
+- **ALT** (3; 4 more in other blood specimens): `1742-6` ALT SerPl-cCnc (U/L); `1743-4` ALT SerPl w P-5'-P-cCnc (U/L); `1744-2` ALT SerPl w/o P-5'-P-cCnc (U/L)
+- **high-sensitivity CRP** (5; 5 more in other blood specimens): `1988-5` CRP SerPl-mCnc (mg/L); `30522-7` CRP SerPl HS-mCnc (mg/L); `35648-5` CRP Quint SerPl Qn HS; `76485-2` CRP SerPl-sCnc (nmol/L); `76486-0` CRP SerPl HS-sCnc (nmol/L)
+- **ferritin** (3; 2 more in other blood specimens): `2276-4` Ferritin SerPl-mCnc (ng/mL); `20567-4` Ferritin SerPl IA-mCnc (ng/mL); `14723-1` Ferritin SerPl-sCnc (pmol/L)
+- **vitamin D** (12; 4 more in other blood specimens): `1989-3` 25(OH)D3 SerPl-mCnc (ng/mL); `62292-8` 25(OH)D3+25(OH)D2 SerPl-mCnc (ng/mL); `49054-0` 25(OH)D2 SerPl-mCnc (ng/mL); `1990-1` Vitamin D3 SerPl-mCnc (ng/mL); `35365-6` Vit D+metab SerPl-mCnc (ng/mL); `14635-7` 25(OH)D3 SerPl-sCnc (nmol/L); `68438-1` 25(OH)D3+25(OH)D2 SerPl-sCnc (nmol/L); `33958-0` Vitamin D3 SerPl-sCnc (nmol/L); `46269-7` 25(OH)D2 SerPl-sCnc (nmol/L); `60493-4` Calcidiol+Calciferol SerPl-sCnc (nmol/L); `83070-3` 25(OH)D3+25(OH)D2 SerPl IA-mCnc (ng/mL); `83071-1` 25(OH)D3+25(OH)D2 SerPl IA-sCnc (nmol/L)
+- **TSH** (4; 3 more in other blood specimens): `3016-3` TSH SerPl-aCnc (m[IU]/L); `11579-0` TSH SerPl DL<=0.05 mIU/L-aCnc (m[IU]/L); `11580-8` TSH SerPl DL<=0.005 mIU/L-aCnc (m[IU]/L); `14999-7` TSH BS SerPl-aCnc (m[IU]/L)
+- **testosterone** (22; 1 more in other blood specimens): `2986-8` Testost SerPl-mCnc (ng/dL); `2991-8` Testost Free SerPl-mCnc (pg/mL); `2990-0` Testosterone.free+WB SerPl-mCnc (ng/dL); `49041-7` Testost SerPl DL<=1.0 ng/dL-mCnc (ng/dL); `49042-5` Testost Free SerPl DL<=1.0 ng/dL-mCnc (pg/mL); `14914-6` Testost Free SerPl-sCnc (pmol/L); `25987-9` Testost Free SerPl RIA-sCnc (mmol/L); `14913-8` Testost SerPl-sCnc (nmol/L); `21555-8` Testost SHBG adj SerPl-mCnc (ng/dL); `58835-0` Testost BS SerPl-mCnc (ng/mL); `103227-5` Testost Free SerPl Calc-mCnc (pg/mL); `105121-8` Testost SerPl LC/MS/MS-mCnc (ng/dL); `17686-7` Testost Wkly Bnd SerPl-mCnc (pg/mL); `30123-4` Testost Bnd SerPl-mCnc (ng/dL); `41018-3` Testosterone.free+WB SerPl-sCnc (nmol/L); `51005-7` Testosterone.free+WB SerPl HS-mCnc (ng/dL); `55519-3` Testost BS SerPl-sCnc (nmol/L); `70239-9` Testost SerPl DL<= 3.47 pmol/L-sCnc (pmol/L); `70240-7` Testost Free SerPl DL<= 3.47 pmol/L-sCnc (pmol/L); `83115-6` Testost SerPl IA-sCnc (nmol/L); `83116-4` Testost SerPl IA-mCnc (ng/mL); `96559-0` Testost Free SerPl Calc-sCnc (pmol/L)
+- **CK** (1; 1 more in other blood specimens): `2157-6` CK SerPl-cCnc (U/L)
+- **B12** (2; 1 more in other blood specimens): `2132-9` Vit B12 SerPl-mCnc (pg/mL); `14685-2` Vit B12 SerPl-sCnc (pmol/L)
+
+This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief
+Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is
+available at no cost under the license at http://loinc.org/license. LOINC® is a registered United
+States trademark of Regenstrief Institute, Inc.
+
+(Notice of section 10 of `LoincLicense_5.8.txt`, the licence file of the release.)
 
 ## The catalog that was read
 
@@ -15,8 +87,7 @@ are none yet: no code, unit, range, threshold or rule has been proposed.
 - 949 entries, all live. Content hash of the release:
   `e231574b21a72e2abd5d7d8f97c30e263244f26cf950b56a594e29baf40ebf86`.
 - Then `manage.py link_substances --offline` gave a substance to 798 entries.
-- LOINC was not imported in that database, and no biomarker was stored. So every analyte is
-  without a verified code.
+- LOINC was not imported in that database, and no biomarker was stored.
 
 ## Result
 
@@ -25,7 +96,8 @@ are none yet: no code, unit, range, threshold or rule has been proposed.
 | Indicators | 40 |
 | Indicators without analytes | 2 |
 | Analytes named by the design | 44 |
-| Analytes without a verified code | 44 |
+| Analytes without a verified code, before task 0.2 | 44 |
+| The same after part 1 of task 0.2 | 40 |
 | Substances | 51 |
 | Substances with a live entry | 50 |
 | … of which linked to a substance | 49 |
@@ -50,8 +122,9 @@ example NR is `nicotinamide_riboside`, psyllium is `psyllium_seed_husks`).
 ## The report as printed
 
 Command: `backend/.venv/bin/python backend/manage.py seed_reference`, on that database, on
-2026-12-31. A second run printed the same lines. The first three lines, about the seed files, are
-left out: no seed file is committed.
+2026-12-31, before task 0.2. A second run printed the same lines. The lines about the seed files are
+left out. Since 2027-01-01 the line of the analytes counts 40 and gives the reason of each:
+`not examined yet` for those outside the first 15.
 
 ```text
 first set: 40 indicators, 51 substances
@@ -65,7 +138,7 @@ substances whose entry is not linked: 0
 substances without a rule: 51 (testosterone; rapamycin; metformin; acarbose; statins; ezetimibe; PCSK9 inhibitors; empagliflozin; semaglutide; tirzepatide; tadalafil; telmisartan; low-dose aspirin; low-dose naltrexone; finasteride; levothyroxine; estrogens; DHEA; BPC-157; TB-500; thymosin alpha-1; GHK-Cu; CJC-1295; ipamorelin; tesamorelin; epitalon; MOTS-c; retatrutide; creatine; omega-3; vitamin D; vitamin K2; magnesium; zinc; iron; B12; folate; NMN; NR; CoQ10; taurine; glycine; NAC; berberine; curcumin; melatonin; ashwagandha; collagen; spermidine; urolithin A; psyllium)
 ```
 
-What staging prints is unknown: the command does not run there yet (task 0.6).
+The command now runs at each start of staging. What it prints there has not been read yet.
 
 ## What the report does not say yet
 

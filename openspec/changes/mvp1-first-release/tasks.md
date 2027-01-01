@@ -22,6 +22,8 @@ Scenarios of this stage belong to `terminology-reference-data`.
 - [ ] 0.0b The range and threshold codes of design 8 in the code: `backend/core/result_ranges.py`, the M01 route, `backend/dashboards/states.py`, and the variant of M09 a3 if it is merged. Tests that expect `inside` for a threshold with one bound change here. After 0.0. Scenarios: `a-contested-range-is-not-used`, `a-threshold-with-a-low-and-a-high-bound`, `a-value-beyond-the-missing-side-is-not-called-inside`, `a-value-without-a-range-is-still-shown`, `critical-values-that-are-not-checked-are-named`, `a-range-for-other-people-is-not-borrowed`
 - [x] 0.1 The two lists as a data file, each name with its catalog entry or its analytes, and a report of what has none (design 2, 7). Scenario: `a-substance-without-a-rule-is-in-the-report`
 - [ ] 0.2 Units, LOINC codes checked against release 2.83, conversions with a source (design 4). Uses m01 TG5. Scenario: `an-indicator-without-a-verified-code-is-not-loaded`
+  - [x] 0.2 part 1: the first 15 analytes examined in release 2.83: 4 loaded with code and unit, 11 left out with their reason; staging runs `seed_reference`; the explicit tie replaces the name rule of Q3552. Covers the scenario
+  - [ ] 0.2 part 2: the other analytes, those left out once Q3847 is answered, and the conversions with a source
 - [ ] 0.3 Name, "what it is" and "why it matters" in English, Italian and Chinese (design 3), and the code `no_text`, in the M01 contract first
 - [ ] 0.4 Reference ranges by sex and age, safety thresholds where a source states one (design 4, 5)
 - [ ] 0.5 Monitoring rules and preparation for the 51 substances, in batches (design 5, 6). Uses the method of m05 r1

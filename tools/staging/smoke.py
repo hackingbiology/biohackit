@@ -8,10 +8,11 @@ It runs, on this machine, the steps of the root Dockerfile and of
 docker-compose.staging.yml: copy frontend/ without installed or built files to a
 temporary folder, install it from the frozen lockfile and build the static export
 (BIOHACKIT_STATIC_EXPORT=1), then `migrate`, `seed_demo`,
-`link_substances --offline`, `load_demo` and `biohackit serve` on an empty temporary data directory, and request two pages, one API
+`link_substances --offline`, `seed_reference`, `load_demo` and `biohackit serve` on an empty temporary data directory, and request two pages, one API
 route and the server-rendered pages that staging does not route (/admin/,
 /accounts/login/). Then it enters as each demo persona and reads their lab reports.
-Unlike the container, the smoke stops when `link_substances` or `load_demo` fails.
+Unlike the container, the smoke stops when `link_substances`, `seed_reference` or
+`load_demo` fails.
 Nothing is installed or built inside the repository, and the steps never use the
 database of backend/.env: DATABASE_URL is set to empty and the smoke stops when the
 SQLite file is not in the temporary data directory after `migrate`.
@@ -76,6 +77,7 @@ START_STEPS = (
     ["migrate", "--noinput"],
     ["seed_demo"],
     ["link_substances", "--offline"],
+    ["seed_reference"],
     ["load_demo", "--personas", "../data/demo/personas.json"],
 )
 # The file of backend/biohackit/dboptions.py (a test keeps the two equal).

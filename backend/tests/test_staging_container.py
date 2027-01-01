@@ -245,9 +245,10 @@ def test_only_secret_key_has_no_default() -> None:
 # scenario: self-contained-runtime::container-start-needs-only-secret-key
 def test_compose_start_migrates_seeds_then_serves() -> None:
     steps = _compose_command()
-    assert len(steps) == 5
+    assert len(steps) == 6
     assert steps[2].startswith("{ python manage.py link_substances --offline ||")
-    assert steps[3].startswith("{ python manage.py load_demo ")
+    assert steps[3].startswith("{ python manage.py seed_reference ||")
+    assert steps[4].startswith("{ python manage.py load_demo ")
     # The smoke runs the same `manage.py` steps, in the same order.
     commands = re.findall(r"python manage\.py ([^&|]+)", _compose_script())
     assert [c.split() for c in commands] == list(smoke.START_STEPS)
@@ -603,6 +604,14 @@ def test_two_starts_on_an_empty_folder_give_the_same_personas(tmp_path: Path) ->
     assert counts[1] == counts[0]
 
 
+ALL_STEPS = [
+    "migrate",
+    "seed_demo",
+    "link_substances",
+    "seed_reference",
+    "load_demo",
+    "serve",
+]
 # Stands for `python` in the start command: it writes down what it was asked to run
 # and fails when that contains $FAILING.
 FAKE_PYTHON = """#!/bin/sh
@@ -637,7 +646,7 @@ def _start(folder: Path, failing: str) -> tuple[list[str], int, str]:
 # scenario: dev-process::failed-demo-load-does-not-stop-staging
 def test_failed_demo_load_still_reaches_serve(tmp_path: Path) -> None:
     steps, code, errors = _start(tmp_path, "load_demo")
-    assert steps == ["migrate", "seed_demo", "link_substances", "load_demo", "serve"]
+    assert steps == ALL_STEPS
     assert code == 0
     assert "boom: load_demo" in errors
     assert "serving the data already in the database" in errors
@@ -647,10 +656,19 @@ def test_failed_demo_load_still_reaches_serve(tmp_path: Path) -> None:
 # scenario: evidence-catalog::substances-are-linked-without-the-network
 def test_failed_linking_still_loads_the_demo_and_serves(tmp_path: Path) -> None:
     steps, code, errors = _start(tmp_path, "link_substances")
-    assert steps == ["migrate", "seed_demo", "link_substances", "load_demo", "serve"]
+    assert steps == ALL_STEPS
     assert code == 0
     assert "boom: link_substances" in errors
     assert "link_substances failed: the catalog keeps the links it had" in errors
+    assert "load_demo failed" not in errors
+
+
+def test_failed_reference_rows_still_load_the_demo_and_serve(tmp_path: Path) -> None:
+    steps, code, errors = _start(tmp_path, "seed_reference")
+    assert steps == ALL_STEPS
+    assert code == 0
+    assert "boom: seed_reference" in errors
+    assert "seed_reference failed: serving the reference rows already stored" in errors
     assert "load_demo failed" not in errors
 
 

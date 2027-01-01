@@ -6,6 +6,7 @@
 
 The lists are those of MVP1 design 2; the file is described in seed/README.md. Nothing
 here reads the database: `seed_reference` passes what is stored. No gap is ever filled.
+Why an analyte has no code is in a second file, `mvp1_left_out.json`.
 """
 
 import json
@@ -18,9 +19,11 @@ from typing import Any
 from terminology.seed_loader import SeedError
 
 FIRST_SET_FILE = Path(__file__).resolve().parent / "data" / "mvp1_set.json"
+LEFT_OUT_FILE = FIRST_SET_FILE.with_name("mvp1_left_out.json")
 SUBSTANCE_KIND = "substance"
 
 _FILE_KEYS = {"source", "indicators", "substances"}
+_LEFT_OUT_KEYS = {"source", "otherwise", "analytes"}
 _INDICATOR_KEYS = {"name", "area", "analytes", "reason"}
 _ENTRY_KEYS = ("slug", "address", "checked_on")
 _SUBSTANCE_KEYS = {"name", "group", *_ENTRY_KEYS, "reason", "first_slice"}
@@ -50,6 +53,21 @@ class FirstSet:
     indicators: tuple[Indicator, ...]
     substances: tuple[SetSubstance, ...]
 
+    @property
+    def analytes(self) -> tuple[str, ...]:
+        return tuple(a for i in self.indicators for a in i.analytes)
+
+
+@dataclass(frozen=True)
+class LeftOut:
+    """Why an analyte is not loaded."""
+
+    reasons: Mapping[str, str]
+    otherwise: str  # for an analyte that nobody examined
+
+    def reason(self, analyte: str) -> str:
+        return self.reasons.get(analyte, self.otherwise)
+
 
 @dataclass(frozen=True)
 class StoredEntry:
@@ -66,7 +84,7 @@ class GapReport:
 
     first_set: FirstSet
     without_analytes: tuple[Indicator, ...]
-    without_code: tuple[str, ...]
+    without_code: tuple[tuple[str, str], ...]  # analyte, reason
     without_entry: tuple[SetSubstance, ...]
     not_live: tuple[SetSubstance, ...]
     other_kind: tuple[tuple[SetSubstance, str], ...]
@@ -164,15 +182,38 @@ def _parse_rows[T](
     return tuple(parsed)
 
 
-def read_first_set(path: Path) -> FirstSet:
-    """The file, checked whole; a SeedError names the file and the row."""
+def _read_object(path: Path, keys: set[str], texts: tuple[str, ...]) -> dict[str, Any]:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise SeedError(f"{path.name}: cannot read JSON: {exc}") from exc
-    problem = _row_problem(data, _FILE_KEYS, ("source",))
+    problem = _row_problem(data, keys, texts)
     if problem:
         raise SeedError(f"{path.name}: {problem}")
+    return data
+
+
+def _left_out_row(row: Any) -> tuple[str, str] | str:
+    problem = _row_problem(row, {"name", "reason"}, ("name", "reason"))
+    return problem or (row["name"], row["reason"])
+
+
+def read_left_out(path: Path, first_set: FirstSet) -> LeftOut:
+    """The reasons, each for an analyte of the set; a SeedError names the file."""
+    data = _read_object(path, _LEFT_OUT_KEYS, ("source", "otherwise"))
+    rows = _parse_rows(data, "analytes", _left_out_row, path.name)
+    twice = _repeated(name for name, _ in rows)
+    if twice is not None:
+        raise SeedError(f"{path.name}: analyte {twice!r} is there twice")
+    for name, _ in rows:
+        if name not in first_set.analytes:
+            raise SeedError(f"{path.name}: analyte {name!r} is not in the first set")
+    return LeftOut(dict(rows), data["otherwise"])
+
+
+def read_first_set(path: Path) -> FirstSet:
+    """The file, checked whole; a SeedError names the file and the row."""
+    data = _read_object(path, _FILE_KEYS, ("source",))
     indicators = _parse_rows(data, "indicators", _indicator, path.name)
     substances = _parse_rows(data, "substances", _substance, path.name)
     for label, values in (
@@ -194,10 +235,12 @@ def gap_report(
     first_set: FirstSet,
     entries: Mapping[str, StoredEntry],
     coded_analytes: Collection[str],
+    left_out: LeftOut,
     slugs_with_rule: Collection[str],
 ) -> GapReport:
     """Compare the set with what is stored: catalog entries by slug, the analytes that
-    have a verified code, and the slugs whose substance has a rule in use."""
+    have a verified code, why the others have none, and the slugs whose substance has a
+    rule in use."""
     without_entry: list[SetSubstance] = []
     not_live: list[SetSubstance] = []
     other_kind: list[tuple[SetSubstance, str]] = []
@@ -213,11 +256,14 @@ def gap_report(
             other_kind.append((substance, entry.kind))
         elif not entry.linked:
             without_link.append(substance)
-    analytes = (a for i in first_set.indicators for a in i.analytes)
     return GapReport(
         first_set=first_set,
         without_analytes=tuple(i for i in first_set.indicators if not i.analytes),
-        without_code=tuple(a for a in analytes if a not in coded_analytes),
+        without_code=tuple(
+            (a, left_out.reason(a))
+            for a in first_set.analytes
+            if a not in coded_analytes
+        ),
         without_entry=tuple(without_entry),
         not_live=tuple(not_live),
         other_kind=tuple(other_kind),
@@ -242,7 +288,10 @@ def report_lines(report: GapReport) -> list[str]:
             "indicators without analytes",
             [f"{i.name}: {i.reason}" for i in report.without_analytes],
         ),
-        _line("analytes without a verified code", report.without_code),
+        _line(
+            "analytes without a verified code",
+            [f"{name}: {reason}" for name, reason in report.without_code],
+        ),
         _line(
             "substances without a catalog entry",
             [f"{s.name}: {s.reason}" for s in report.without_entry],

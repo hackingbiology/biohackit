@@ -1,8 +1,9 @@
 # Seed files
 
 `manage.py seed_reference [--dir PATH]` loads every `*.json` file in this directory
-(sorted by name). No data file is committed yet: UCUM units arrive in M01 TG5 part B,
-once the UCUM licence (Q9) is verified from the source.
+(sorted by name). One is committed: `first_analytes.json`, with the first analytes of the first
+release and their units (MVP1 task 0.2). Why each code was chosen is in
+`docs/research/mvp1-reference-data.md`. The UCUM licence (Q9, Q354) is still an open question.
 
 ## Format
 
@@ -23,7 +24,7 @@ once the UCUM licence (Q9) is verified from the source.
 ]}
 ```
 
-- `model` is `unit`, `unit_conversion` or `getbased_marker_mapping`; unknown models, unknown or missing fields are errors.
+- `model` is `unit`, `biomarker`, `unit_conversion` or `getbased_marker_mapping`; unknown models, unknown or missing fields are errors.
 - `source.name`, `licence`, `url`, `retrieved_at` (ISO date) are mandatory and non-blank;
   `version` is optional (stored as `""`).
 - `factor` is a string, parsed as `Decimal`, never as a float. It must be > 0, have at most
@@ -32,6 +33,33 @@ once the UCUM licence (Q9) is verified from the source.
   strings within the column length limits. `source.version` must be a string if present.
 - `from_unit`/`to_unit` must already exist (earlier row or earlier file); `biomarker` is a
   `loinc_code` that must already exist, or `null`. Nothing is auto-created.
+
+## Analytes (`biomarker`)
+
+```json
+{"model": "biomarker",
+ "source": {"...": "..."},
+ "fields": {"analyte": "<name in ../data/mvp1_set.json>", "loinc_code": "<code>",
+            "name": "<name shown>", "long_name": "<long name in LOINC>", "unit": "<ucum_code>"}}
+```
+
+- `analyte` ties the row to the first set. An analyte has one code, and a code one analyte. An
+  analyte that is not in the set, or that is left out with a reason, is refused.
+- The code is looked up in the LOINC release, never recalled: it is `ACTIVE` and the only clear one.
+  If the release is imported, the loader refuses a code that is not `ACTIVE` there. Without it, the
+  check is the one recorded in the research page.
+- `role` is not in the file: it is always `baseline`, a filler (Q2646).
+- A stored analyte or unit of the source "Synthetic demo data" takes the name and the source of the
+  row. It keeps its id, so its results stay. `load_demo`, run later, leaves it as it is.
+- A stored analyte with another unit, or from another source, is refused by name and not changed.
+- The source is not named `LOINC`: that one belongs to `import_loinc`, which writes its own day.
+- The file holds the LOINC notice in `notice`. The loader does not read that key.
+
+### Analytes left out
+
+`../data/mvp1_left_out.json` holds `analytes`, each with `name` and `reason`, and `otherwise`: what
+the report says of an analyte that nobody examined. To load one of them, remove its reason and add
+its row in the same commit.
 
 ## Quotation and review of a conversion
 
@@ -84,7 +112,7 @@ cite the get-based catalogue file at a pinned commit (see
 
 ## Behaviour
 
-- Natural keys: Source `(name, version)`, Unit `ucum_code`, UnitConversion
+- Natural keys: Source `(name, version)`, Unit `ucum_code`, Biomarker `loinc_code`, UnitConversion
   `(from_unit, to_unit, biomarker)`. A Unit is updated; a stored conversion never is. Running
   twice changes nothing: the summary counts an unchanged row as "updated".
 - A file is validated completely before writing, then written in one transaction: a bad
@@ -116,8 +144,8 @@ The report has one line for each gap, also when it is 0:
 - A substance is in one catalog line at most, the first that applies: without an entry; entry not
   live in this catalog (absent or withdrawn); entry of another kind, which cannot be linked; entry
   not linked. Whether it has a rule is a line of its own.
-- An analyte has a verified code when exactly one biomarker has its name and the code of that
-  biomarker is `ACTIVE` in the imported LOINC release (Q3552). Without that release no code counts.
+- An analyte has a verified code when a loaded `biomarker` row names it. The name of a stored
+  biomarker does not count (this replaces Q3552). Each other analyte is there with its reason.
 - No table holds rules yet (M05 task b1), so every substance is listed as without a rule.
 
 ## Licence rule

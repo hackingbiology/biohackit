@@ -6,6 +6,7 @@
 
 import json
 import re
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -23,10 +24,11 @@ from core.models import (
     GETBASED_CALCULATED_PREFIX,
     GETBASED_COMMIT_PATTERN,
     Biomarker,
+    BiomarkerRole,
     GetbasedMarkerKind,
     GetbasedMarkerMapping,
 )
-from terminology.models import Source, Unit, UnitConversion
+from terminology.models import LoincTerm, Source, Unit, UnitConversion
 from terminology.seed_review import (
     REVIEW_FIELDS,
     number_in_quotation,
@@ -37,8 +39,12 @@ from terminology.seed_review import (
 
 SEED_DIR = Path(__file__).resolve().parent / "seed"
 REQUIRED_SOURCE = ("name", "licence", "url", "retrieved_at")
+# The source of the rows that load_demo creates (demo/load.py; a test keeps the two
+# equal). A reviewed row takes their place.
+DEMO_SOURCE = "Synthetic demo data"
 FIELDS = {
     "unit": {"ucum_code", "display"},
+    "biomarker": {"analyte", "loinc_code", "name", "long_name", "unit"},
     "unit_conversion": {"from_unit", "to_unit", "factor", "biomarker"} | REVIEW_FIELDS,
     "getbased_marker_mapping": {
         "getbased_key",
@@ -52,6 +58,11 @@ FIELDS = {
 MAX_LEN = {
     "ucum_code": 64,
     "display": 100,
+    "analyte": 200,
+    "loinc_code": 20,
+    "name": 200,
+    "long_name": 255,
+    "unit": 64,
     "from_unit": 64,
     "to_unit": 64,
     "biomarker": 64,
@@ -77,6 +88,12 @@ class SeedRow:
     model: str
     source: dict[str, Any]
     fields: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class SeedResult:
+    lines: list[str]  # one for each model: rows created and updated
+    codes: dict[str, str]  # analyte of the first set -> LOINC code of its stored row
 
 
 def _text(value: Any) -> str:
@@ -282,6 +299,52 @@ def _biomarker(code: Any, where: str) -> Biomarker | None:
         raise SeedError(f"{where}: biomarker {code!r} does not exist") from None
 
 
+def _active_in_release(code: str) -> bool:
+    """True also without an imported release: then the check is the one the file records."""
+    if not LoincTerm.objects.exists():
+        return True
+    return LoincTerm.objects.filter(loinc_num=code, status="ACTIVE").exists()
+
+
+def _biomarker_problem(
+    f: dict[str, Any], stored: Biomarker | None, source: Source
+) -> str | None:
+    name = f"{f['analyte']} ({f['loinc_code']})"
+    if not _active_in_release(f["loinc_code"]):
+        return f"{name} is not ACTIVE in the imported LOINC release"
+    if stored is None:
+        return None
+    if stored.unit.ucum_code != f["unit"]:
+        return (
+            f"{name} is stored in {stored.unit.ucum_code}, not in {f['unit']}: "
+            "the unit of a stored analyte is never changed"
+        )
+    if stored.source.name not in (DEMO_SOURCE, source.name):
+        return f"{name} is already stored from another source, {stored.source}"
+    return None
+
+
+def _apply_biomarker(f: dict[str, Any], source: Source, where: str) -> bool:
+    """Create the analyte, or give a stored one its reviewed names and source. The row
+    keeps its id, so the results that point to it stay."""
+    unit = _unit(f["unit"], where, "analyte")
+    stored = (
+        Biomarker.objects.select_related("unit", "source")
+        .filter(loinc_code=f["loinc_code"])
+        .first()
+    )
+    problem = _biomarker_problem(f, stored, source)
+    if problem:
+        raise SeedError(f"{where}: {problem}")
+    # No source gives a role: the neutral filler of Q2646.
+    row = stored or Biomarker(
+        loinc_code=f["loinc_code"], unit=unit, role=BiomarkerRole.BASELINE
+    )
+    row.name, row.long_name, row.source = f["name"], f["long_name"], source
+    row.save()
+    return stored is None
+
+
 def _apply_mapping(f: dict[str, Any], source: Source, where: str) -> bool:
     """Upsert by getbased_key; clean() runs before save, so a row the model refuses is
     never stored."""
@@ -338,13 +401,45 @@ def _apply_row(row: SeedRow, where: str) -> bool:
             ucum_code=f["ucum_code"],
             defaults={"display": f["display"], "source": source},
         )[1]
+    if row.model == "biomarker":
+        return _apply_biomarker(f, source, where)
     if row.model == "getbased_marker_mapping":
         return _apply_mapping(f, source, where)
     return _apply_conversion(f, source, where)
 
 
-def _load_file(path: Path, counts: dict[str, list[int]]) -> None:
+def _file_codes(
+    path: Path, rows: list[SeedRow], analytes: Collection[str], loaded: dict[str, str]
+) -> dict[str, str]:
+    """`loaded` with the analytes of this file: each one and each code only once."""
+    codes = dict(loaded)
+    for index, row in enumerate(rows):
+        if row.model != "biomarker":
+            continue
+        analyte, code = row.fields["analyte"], row.fields["loinc_code"]
+        where = f"{path.name} row {index}"
+        if analyte not in analytes:
+            raise SeedError(
+                f"{where}: analyte {analyte!r} is not in the first set, "
+                "or is left out with a reason"
+            )
+        if analyte in codes:
+            raise SeedError(f"{where}: analyte {analyte!r} has a code already")
+        if code in codes.values():
+            raise SeedError(f"{where}: code {code!r} has an analyte already")
+        codes[analyte] = code
+    return codes
+
+
+def _load_file(
+    path: Path,
+    counts: dict[str, list[int]],
+    analytes: Collection[str],
+    loaded: dict[str, str],
+) -> dict[str, str]:
+    """Store the rows of one file; return the analytes that have a code so far."""
     rows = _parse_file(path)
+    codes = _file_codes(path, rows, analytes, loaded)
     file_counts: dict[str, list[int]] = {m: [0, 0] for m in FIELDS}
     index = 0
     try:
@@ -357,6 +452,7 @@ def _load_file(path: Path, counts: dict[str, list[int]]) -> None:
     for model, (made, updated) in file_counts.items():
         counts[model][0] += made
         counts[model][1] += updated
+    return codes
 
 
 def _is_restricted(path: Path) -> bool:
@@ -373,9 +469,10 @@ def _restricted_files(directory: Path) -> list[str]:
     ]
 
 
-def load_dir(directory: Path) -> list[str]:
+def load_dir(directory: Path, analytes: Collection[str] = ()) -> SeedResult:
     """Load every *.json file (sorted); each file is all-or-nothing.
 
+    `analytes` are the names a `biomarker` row may be tied to.
     A licence-restricted filename anywhere in the directory aborts before any write.
     """
     if not directory.is_dir():
@@ -386,11 +483,13 @@ def load_dir(directory: Path) -> list[str]:
             f"{restricted[0]}: licence-restricted release must not be bundled"
         )
     counts: dict[str, list[int]] = {m: [0, 0] for m in FIELDS}
+    codes: dict[str, str] = {}
     for path in sorted(directory.glob("*.json")):
-        _load_file(path, counts)
-    return [
+        codes = _load_file(path, counts, analytes, codes)
+    lines = [
         f"{model}: created {c}, updated {u}" for model, (c, u) in sorted(counts.items())
     ]
+    return SeedResult(lines, codes)
 
 
 def _unverified_unit_warnings(name: str, index: int, raw: Any) -> list[str]:

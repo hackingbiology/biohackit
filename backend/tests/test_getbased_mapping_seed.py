@@ -102,10 +102,10 @@ def export_with(markers):
 # scenario: biomarkers-and-labs::mapping-row-cites-the-get-based-catalogue-unit
 def test_valid_file_loads_and_is_idempotent(base, tmp_path):
     write(tmp_path, "a.json", [measured(), calculated()])
-    assert "getbased_marker_mapping: created 2, updated 0" in load_dir(tmp_path)
+    assert "getbased_marker_mapping: created 2, updated 0" in load_dir(tmp_path).lines
     first = snapshot()
     assert len(first) == 2
-    assert "getbased_marker_mapping: created 0, updated 2" in load_dir(tmp_path)
+    assert "getbased_marker_mapping: created 0, updated 2" in load_dir(tmp_path).lines
     assert snapshot() == first
     assert inspect_seed_dir(tmp_path) == []
 
@@ -167,7 +167,7 @@ def test_update_changes_existing_row(base, tmp_path):
     write(tmp_path, "a.json", [measured()])
     load_dir(tmp_path)
     write(tmp_path, "a.json", [measured(**NO_CITATION)])
-    assert "getbased_marker_mapping: created 0, updated 1" in load_dir(tmp_path)
+    assert "getbased_marker_mapping: created 0, updated 1" in load_dir(tmp_path).lines
     row = GetbasedMarkerMapping.objects.get()
     assert row.unit is None and row.unit_source_commit == ""
 

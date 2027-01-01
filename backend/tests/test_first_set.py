@@ -15,6 +15,7 @@ from terminology.first_set import (
     FIRST_SET_FILE,
     FirstSet,
     GapReport,
+    LeftOut,
     StoredEntry,
     gap_report,
     read_first_set,
@@ -22,6 +23,7 @@ from terminology.first_set import (
 )
 from terminology.seed_loader import SeedError
 
+LEFT_OUT = LeftOut({"Marker C": "Why C."}, otherwise="nobody looked")
 LINKED = StoredEntry(live=True, kind="substance", linked=True)
 
 
@@ -78,7 +80,7 @@ def report(
     entries = {"sub_a": LINKED}
     if entry_d is not None:
         entries["sub_d"] = entry_d
-    return gap_report(wanted, entries, coded, rules)
+    return gap_report(wanted, entries, coded, LEFT_OUT, rules)
 
 
 def names(rows: Any) -> list[str]:
@@ -100,9 +102,13 @@ def test_a_substance_without_a_rule_is_in_the_report(two: FirstSet) -> None:
 
 
 def test_an_analyte_without_a_code_is_in_the_report(two: FirstSet) -> None:
-    result = report(two, coded=("Marker B",))
-    assert result.without_code == ("Marker C",)
-    assert "analytes without a verified code: 1 (Marker C)" in report_lines(result)
+    result = report(two, coded=())
+    assert result.without_code == (
+        ("Marker B", "nobody looked"),
+        ("Marker C", "Why C."),
+    )
+    line = "without a verified code: 2 (Marker B: nobody looked; Marker C: Why C.)"
+    assert f"analytes {line}" in report_lines(result)
 
 
 @pytest.mark.parametrize(

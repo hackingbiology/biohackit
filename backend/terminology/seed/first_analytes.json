@@ -1,0 +1,29 @@
+{
+  "notice": "This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.",
+  "rows": [
+    {"model": "unit",
+     "source": {"name": "UCUM codes read in the LOINC table", "version": "2.83", "licence": "UCUM licence, https://ucum.org/license; whether it covers single codes is an open question (Q354)", "url": "https://ucum.org/license", "retrieved_at": "2027-01-01"},
+     "fields": {"ucum_code": "mg/dL", "display": "mg/dL"}},
+    {"model": "unit",
+     "source": {"name": "UCUM codes read in the LOINC table", "version": "2.83", "licence": "UCUM licence, https://ucum.org/license; whether it covers single codes is an open question (Q354)", "url": "https://ucum.org/license", "retrieved_at": "2027-01-01"},
+     "fields": {"ucum_code": "mg/L", "display": "mg/L"}},
+    {"model": "unit",
+     "source": {"name": "UCUM codes read in the LOINC table", "version": "2.83", "licence": "UCUM licence, https://ucum.org/license; whether it covers single codes is an open question (Q354)", "url": "https://ucum.org/license", "retrieved_at": "2027-01-01"},
+     "fields": {"ucum_code": "U/L", "display": "U/L"}},
+    {"model": "unit",
+     "source": {"name": "UCUM codes read in the LOINC table", "version": "2.83", "licence": "UCUM licence, https://ucum.org/license; whether it covers single codes is an open question (Q354)", "url": "https://ucum.org/license", "retrieved_at": "2027-01-01"},
+     "fields": {"ucum_code": "pg/mL", "display": "pg/mL"}},
+    {"model": "biomarker",
+     "source": {"name": "LOINC codes of the first release", "version": "2.83", "licence": "LOINC licence 5.8: free use and distribution with the notice (sections 9 and 10), kept in this seed file", "url": "https://loinc.org/license/", "retrieved_at": "2027-01-01"},
+     "fields": {"analyte": "creatinine", "loinc_code": "2160-0", "name": "Creatinine", "long_name": "Creatinine [Mass/volume] in Serum or Plasma", "unit": "mg/dL"}},
+    {"model": "biomarker",
+     "source": {"name": "LOINC codes of the first release", "version": "2.83", "licence": "LOINC licence 5.8: free use and distribution with the notice (sections 9 and 10), kept in this seed file", "url": "https://loinc.org/license/", "retrieved_at": "2027-01-01"},
+     "fields": {"analyte": "high-sensitivity CRP", "loinc_code": "30522-7", "name": "High-sensitivity CRP", "long_name": "C reactive protein [Mass/volume] in Serum or Plasma by High sensitivity method", "unit": "mg/L"}},
+    {"model": "biomarker",
+     "source": {"name": "LOINC codes of the first release", "version": "2.83", "licence": "LOINC licence 5.8: free use and distribution with the notice (sections 9 and 10), kept in this seed file", "url": "https://loinc.org/license/", "retrieved_at": "2027-01-01"},
+     "fields": {"analyte": "CK", "loinc_code": "2157-6", "name": "Creatine kinase (CK)", "long_name": "Creatine kinase [Enzymatic activity/volume] in Serum or Plasma", "unit": "U/L"}},
+    {"model": "biomarker",
+     "source": {"name": "LOINC codes of the first release", "version": "2.83", "licence": "LOINC licence 5.8: free use and distribution with the notice (sections 9 and 10), kept in this seed file", "url": "https://loinc.org/license/", "retrieved_at": "2027-01-01"},
+     "fields": {"analyte": "B12", "loinc_code": "2132-9", "name": "Vitamin B12", "long_name": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma", "unit": "pg/mL"}}
+  ]
+}

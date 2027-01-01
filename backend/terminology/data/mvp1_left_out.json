@@ -1,0 +1,17 @@
+{
+  "source": "docs/research/mvp1-reference-data.md",
+  "otherwise": "not examined yet",
+  "analytes": [
+    {"name": "HbA1c", "reason": "several active codes fit: no method stated, HPLC, electrophoresis, calculated, JDS/JSCC"},
+    {"name": "glucose", "reason": "several active codes fit: fasting or not stated"},
+    {"name": "HDL", "reason": "several active codes fit: no method stated, electrophoresis, ultracentrifuge"},
+    {"name": "LDL", "reason": "several active codes fit: calculated, measured directly, no method stated"},
+    {"name": "triglycerides", "reason": "several active codes fit: fasting or not stated, calculated"},
+    {"name": "ApoB", "reason": "several active codes fit: apolipoprotein B without a form, or the form B-100"},
+    {"name": "ALT", "reason": "several active codes fit: with added P-5'-P, without it, not stated"},
+    {"name": "ferritin", "reason": "several active codes fit: no method stated, immunoassay"},
+    {"name": "vitamin D", "reason": "several active codes fit: 25-hydroxyvitamin D3 alone, D2 and D3 together, immunoassay"},
+    {"name": "TSH", "reason": "several active codes fit: no detection limit stated, or one of two limits"},
+    {"name": "testosterone", "reason": "several active codes fit: total, free, free and weakly bound, and different methods"}
+  ]
+}
