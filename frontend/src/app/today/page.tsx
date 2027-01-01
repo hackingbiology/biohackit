@@ -22,6 +22,7 @@ import {
 const KINDS: ItemKind[] = ["intake", "therapy_session", "exercise_session"];
 
 type Load = "loading" | "signedOut" | "error" | "ready";
+type Message = "alreadyMarked" | "loadError";
 
 function TodayRow({
   item,
@@ -81,6 +82,8 @@ export default function TodayPage() {
   const [items, setItems] = useState<TodayItem[]>([]);
   const [failedUrl, setFailedUrl] = useState("");
   const [pending, setPending] = useState<string[]>([]);
+  const [message, setMessage] = useState<Message | null>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     let live = true;
@@ -100,14 +103,27 @@ export default function TodayPage() {
     };
   }, []);
 
+  // The row that had the focus is gone after a reload: the message takes it (WCAG 2.4.3).
+  useEffect(() => {
+    if (message !== null) messageRef.current?.focus();
+  }, [message]);
+
+  async function reload() {
+    const result = await fetchToday(localDate()).catch(() => null);
+    if (result?.status === 200) setItems(result.items);
+    setMessage(result?.status === 200 ? "alreadyMarked" : "loadError");
+  }
+
   async function done(item: TodayItem): Promise<boolean> {
     if (pending.includes(item.mark_url)) return false;
     setFailedUrl("");
+    setMessage(null);
     setPending((p) => [...p, item.mark_url]);
-    const ok = await markDone(item)
-      .catch(() => false)
-      .finally(() => setPending((p) => p.filter((u) => u !== item.mark_url)));
-    if (!ok) {
+    const result = await markDone(item).catch(() => "failed" as const);
+    if (result === "alreadyMarked") await reload();
+    setPending((p) => p.filter((u) => u !== item.mark_url));
+    if (result === "alreadyMarked") return false;
+    if (result === "failed") {
       setFailedUrl(item.mark_url);
       return false;
     }
@@ -135,6 +151,11 @@ export default function TodayPage() {
           {intakesStrings[locale].todayLink}
         </Link>
       </p>
+      {message !== null && (
+        <p ref={messageRef} tabIndex={-1} role="alert" className="mb-4">
+          {message === "alreadyMarked" ? intakesStrings[locale].alreadyMarked : t.loadError}
+        </p>
+      )}
       {load === "loading" && <p>{t.loading}</p>}
       {load === "error" && <p role="alert">{t.loadError}</p>}
       {load === "signedOut" && (

@@ -205,6 +205,48 @@ test("a failed mark shows an error and keeps the state", async () => {
   expect(screen.getAllByText("Not marked")).toHaveLength(3);
 });
 
+/** The first read gives `before`; each later one gives `after`. Every mark is a 409. */
+function mockConflict(before: Reply, after: Reply) {
+  mockApi(before, { status: 409, body: { detail: "x", mark_url: ITEMS[0].mark_url } });
+  const base = global.fetch;
+  let reads = 0;
+  global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    if ((init?.method ?? "GET") !== "GET" || reads++ === 0) return base(url, init);
+    return { ok: after.status === 200, status: after.status, json: async () => after.body ?? {} } as Response;
+  }) as unknown as typeof fetch;
+}
+
+const NEW_PLAN = { ...ITEMS[0], mark_url: "/api/daily-log/intakes/1/2/0/2026-11-30/1/" };
+
+// scenario: daily-log-and-adherence::a-marked-intake-is-not-asked-twice-after-a-change
+test("an intake marked before a plan change is not marked twice: the list is read again", async () => {
+  mockConflict(
+    { status: 200, body: { items: [NEW_PLAN] } },
+    { status: 200, body: { items: [{ ...ITEMS[0], id: 1, state: "done" }] } },
+  );
+  render(<TodayPage />);
+  await userEvent.click(await screen.findByRole("button", { name: "Mark as done: Creatine" }));
+  const message = await screen.findByText(
+    "This intake was already marked on this day. We reloaded the list.",
+  );
+  expect(message).toHaveAttribute("role", "alert");
+  await waitFor(() => expect(message).toHaveFocus());
+  const row = screen.getByText("Creatine").closest("li") as HTMLElement;
+  expect(within(row).getByRole("status")).toHaveTextContent("Done");
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(calls.filter((c) => c.method !== "GET")).toHaveLength(1);
+});
+
+test("a 409 whose reload fails does not say that the list was reloaded", async () => {
+  mockConflict({ status: 200, body: { items: [NEW_PLAN] } }, { status: 500 });
+  render(<TodayPage />);
+  await userEvent.click(await screen.findByRole("button", { name: "Mark as done: Creatine" }));
+  const message = await screen.findByText("We could not load today's list. Please try again.");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(screen.queryByText(/We reloaded the list/)).toBeNull();
+  expect(screen.getByRole("button", { name: "Mark as done: Creatine" })).toBeInTheDocument();
+});
+
 test("signed-out and empty days are explained", async () => {
   mockApi({ status: 401 });
   const first = render(<TodayPage />);

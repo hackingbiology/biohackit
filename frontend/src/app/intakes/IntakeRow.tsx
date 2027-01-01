@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { IntakesStrings } from "@/lib/i18n";
 import {
   clearIntakeState,
@@ -45,12 +45,17 @@ export function IntakeRow({
   intake,
   name,
   onSaved,
+  onCleared,
+  onAlreadyMarked,
 }: {
   t: IntakesStrings;
   intake: Intake;
   /** The intervention, with a number when other intakes of the day have the same name. */
   name: string;
   onSaved: (url: string, state: string | null) => void;
+  onCleared: (url: string) => void;
+  /** The same intake has a mark under another version of the plan: the page reads the day again. */
+  onAlreadyMarked: () => void;
 }) {
   const uid = useId();
   const statusRef = useRef<HTMLParagraphElement>(null);
@@ -60,6 +65,9 @@ export function IntakeRow({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const [notice, setNotice] = useState("");
+
+  // A reload can bring another stored state for this row.
+  useEffect(() => setChoice(intake.state), [intake.state]);
 
   async function save(state: IntakeState, entered?: { amount: string; unit: string }) {
     if (busy) return;
@@ -75,7 +83,8 @@ export function IntakeRow({
         setNotice(t.saved);
       } else {
         setChoice(before);
-        setProblem(refusalText(t, res.status, res.detail));
+        if (res.status === 409) onAlreadyMarked();
+        else setProblem(refusalText(t, res.status, res.detail));
       }
     } catch {
       setChoice(before);
@@ -95,7 +104,7 @@ export function IntakeRow({
       if (res.status === 204) {
         // The Clear button unmounts: keep the focus in the row (WCAG 2.4.3).
         statusRef.current?.focus();
-        onSaved(intake.mark_url, null);
+        onCleared(intake.mark_url);
         setChoice(null);
         setAmount("");
         setUnit("");

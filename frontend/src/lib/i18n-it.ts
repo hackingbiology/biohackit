@@ -460,6 +460,8 @@ export const intakesIt: IntakesStrings = {
   dayTooOld: "Puoi segnare un giorno fino a 366 giorni fa.",
   dayNotYet: "Questo giorno non è ancora arrivato.",
   gone: "Questa assunzione non esiste più. Ricarica il giorno.",
+  beforeChange: "Segnate prima della modifica del piano",
+  alreadyMarked: "Questa assunzione era già segnata in questo giorno. Abbiamo ricaricato l'elenco.",
   tooMany: "Troppe richieste in poco tempo. Aspetta un minuto e riprova.",
   saveError: "Non è stato possibile salvare. Riprova.",
 };

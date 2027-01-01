@@ -2,7 +2,7 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Intakes computed from the protocol versions, and their marks (M05 a4 part 1). Every name,
+"""Intakes computed from the protocol versions, and their marks (M05 a4 part 1, a5). Every name,
 dose and schedule is invented. The clock is set by the tests, so that a protocol starts and
 changes on known days."""
 
@@ -16,6 +16,9 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
+from core.cadence import Cadence
+from protocols.intake import generate_intake_events
+from protocols.intake_export import export_owner_intake_events
 from protocols.models import IntakeEvent, ProtocolVersion
 
 PROTOCOLS = "/api/protocols/"
@@ -359,22 +362,297 @@ def test_a_stored_row_without_a_state_is_ignored_and_used_by_the_mark(
     assert IntakeEvent.objects.filter(due_date=START).count() == 1
 
 
-def test_a_mark_stays_listed_with_its_own_dose_when_the_plan_changes_that_day(
+# --- a plan that changes during the day (a5) --------------------------------------------
+
+
+def dosed(amount: str, name: str = "Substance A", **extra: Any) -> dict[str, Any]:
+    return {**item(name, cadence=DAILY, **extra), "amount": amount}
+
+
+def shown(client: APIClient, day: date = START) -> list[tuple[Any, ...]]:
+    """Name, dose, state and "marked before the change" of each intake, by name and dose."""
+    return sorted(
+        (
+            r["intervention"],
+            r["dose"]["amount"],
+            r["state"],
+            r["marked_before_change"],
+        )
+        for r in listed(client, day)
+    )
+
+
+def mark_url_of(client: APIClient, name: str, amount: str) -> str:
+    (url,) = [
+        r["mark_url"]
+        for r in listed(client, START)
+        if (r["intervention"], r["dose"]["amount"]) == (name, amount)
+    ]
+    return str(url)
+
+
+def refused_twice(client: APIClient, url: str, existing: str) -> None:
+    """A second mark at `url` is a 409 that names the existing one and stores nothing."""
+    before = list(IntakeEvent.objects.order_by("pk").values())
+    answer = put(client, url, "skipped")
+    assert answer.status_code == 409, answer.content
+    assert answer.json()["mark_url"] == existing
+    assert list(IntakeEvent.objects.order_by("pk").values()) == before
+
+
+# scenario: daily-log-and-adherence::a-marked-intake-is-not-asked-twice-after-a-change
+def test_a_marked_intake_is_shown_once_with_its_dose_after_a_dose_change(
+    owner: APIClient, clock: Clock
+) -> None:
+    pk = started(owner, dosed("1"))
+    first, second = address(pk, START), address(pk, START, version=2)
+    assert put(owner, first).status_code == 200
+    change(owner, pk, interventions=[dosed("2")])
+    assert shown(owner) == [("Substance A", "1", "done", False)]
+    assert [r["mark_url"] for r in listed(owner, START)] == [first]
+    body = owner.get(INTAKES, {"date": START.isoformat()}).json()
+    assert body["reminders"] == []
+    refused_twice(owner, second, first)
+    exported = export_owner_intake_events(
+        User.objects.get(), IntakeEvent.objects.filter(due_date=START)
+    )
+    assert len(exported) == 1
+    assert exported[0]["drug_exposure"]["drug_exposure_start_date"] == START
+    # The next day asks the new dose.
+    assert shown(owner, START + timedelta(days=1)) == [
+        ("Substance A", "2", None, False)
+    ]
+
+
+def test_a_carried_mark_is_changed_and_cleared_at_its_own_address(
     owner: APIClient,
 ) -> None:
-    """The behaviour until a5 (Q3773): the mark is never dropped, and the new dose is
-    asked too."""
-    pk = started(owner, item(cadence=DAILY))
-    assert put(owner, address(pk, START)).status_code == 200
-    change(owner, pk, interventions=[{**item(cadence=DAILY), "amount": "2"}])
+    pk = started(owner, dosed("1"))
+    first, second = address(pk, START), address(pk, START, version=2)
+    put(owner, first)
+    change(owner, pk, interventions=[dosed("2")])
+    assert put(owner, first, "missed").status_code == 200
+    assert shown(owner) == [("Substance A", "1", "missed", False)]
+    assert owner.delete(second).status_code == 404  # its mark is at the other address
+    assert IntakeEvent.objects.count() == 1
+    assert owner.delete(first).status_code == 204
+    assert shown(owner) == [("Substance A", "2", None, False)]
+    assert put(owner, first).status_code == 404
+    assert put(owner, second).status_code == 200
+    assert shown(owner) == [("Substance A", "2", "done", False)]
 
-    def shown() -> list[tuple[str, str | None]]:
-        return [(r["dose"]["amount"], r["state"]) for r in listed(owner, START)]
 
-    assert shown() == [("1", "done"), ("2", None)]
+def test_a_list_read_before_the_change_cannot_mark_a_second_time(
+    owner: APIClient, clock: Clock
+) -> None:
+    pk = started(owner, dosed("1"))
+    clock(START + timedelta(days=1))
+    change(owner, pk, interventions=[dosed("2")])
+    day = START + timedelta(days=1)
+    old, new = address(pk, day), address(pk, day, version=2)
+    assert put(owner, old).status_code == 404  # replaced, and nothing is marked
+    assert put(owner, new).status_code == 200
+    refused_twice(owner, old, new)
+    clock(START + timedelta(days=2))  # version 1 was never in effect on this day
+    later = START + timedelta(days=2)
+    assert put(owner, address(pk, later, version=2)).status_code == 200
+    assert put(owner, address(pk, later)).status_code == 404
+
+
+def test_a_mark_for_tomorrow_follows_a_change_made_today(owner: APIClient) -> None:
+    tomorrow = START + timedelta(days=1)
+    pk = started(owner, dosed("1"))
+    assert put(owner, address(pk, tomorrow)).status_code == 200
+    change(owner, pk, interventions=[dosed("2")])
+    assert shown(owner, tomorrow) == [("Substance A", "1", "done", False)]
+    refused_twice(owner, address(pk, tomorrow, version=2), address(pk, tomorrow))
+
+
+# scenario: daily-log-and-adherence::a-pause-keeps-the-marks-of-the-day
+def test_a_pause_keeps_the_three_marks_and_nothing_else_is_due(
+    owner: APIClient,
+) -> None:
+    names = ["Substance A", "Substance B", "Substance C", "Substance D"]
+    pk = started(owner, *(dosed("1", name) for name in names))
+    for key in range(3):
+        assert put(owner, address(pk, START, key=key)).status_code == 200
     change(owner, pk, state="paused")
-    assert shown() == [("1", "done")]
-    assert put(owner, address(pk, START), "missed").status_code == 200
-    assert shown() == [("1", "missed")]
-    assert owner.delete(address(pk, START)).status_code == 204
-    assert shown() == []
+    marks = [(name, "1", "done", True) for name in names[:3]]
+    assert shown(owner) == marks
+    body = owner.get(INTAKES, {"date": START.isoformat()}).json()
+    assert body["reminders"] == []
+    assert put(owner, address(pk, START, key=3)).status_code == 404
+    assert put(owner, address(pk, START), "partial").status_code == 200
+    assert shown(owner)[0] == ("Substance A", "1", "partial", True)
+    # Resumed on the same day: the marks answer the intakes again.
+    change(owner, pk, state="active")
+    assert [row[2:] for row in shown(owner)] == [
+        ("partial", False),
+        ("done", False),
+        ("done", False),
+        (None, False),
+    ]
+
+
+def test_a_renamed_intervention_is_asked_and_its_mark_is_listed_apart(
+    owner: APIClient,
+) -> None:
+    pk = started(owner, dosed("1"))
+    put(owner, address(pk, START))
+    change(owner, pk, interventions=[dosed("1", "  substance a ")])
+    assert [row[2:] for row in shown(owner)] == [("done", False)]  # the same name
+    change(owner, pk, interventions=[dosed("1", "Substance B")])
+    assert shown(owner) == [
+        ("Substance A", "1", "done", True),
+        ("Substance B", "1", None, False),
+    ]
+    assert put(owner, address(pk, START, version=3)).status_code == 200
+
+
+def test_a_removed_item_keeps_its_mark_and_a_moved_one_is_not_asked_again(
+    owner: APIClient,
+) -> None:
+    a, b, c = (dosed("1", f"Substance {n}") for n in "ABC")
+    pk = started(owner, a, b, c)
+    put(owner, address(pk, START, key=0))
+    put(owner, address(pk, START, key=1))
+    change(owner, pk, interventions=[c, a])
+    assert shown(owner) == [
+        ("Substance A", "1", "done", False),
+        ("Substance B", "1", "done", True),
+        ("Substance C", "1", None, False),
+    ]
+    refused_twice(
+        owner, address(pk, START, version=2, key=1), address(pk, START, key=0)
+    )
+
+
+def test_two_items_with_one_name_are_matched_in_their_order(owner: APIClient) -> None:
+    pk = started(owner, dosed("1"), dosed("5", "Substance B"), dosed("2"))
+    second = address(pk, START, key=2)
+    assert put(owner, second).status_code == 200
+    change(owner, pk, interventions=[dosed("3"), dosed("4")])
+    assert shown(owner) == [
+        ("Substance A", "2", "done", False),
+        ("Substance A", "3", None, False),
+    ]
+    refused_twice(owner, address(pk, START, version=2, key=1), second)
+    assert put(owner, address(pk, START, version=2, key=0)).status_code == 200
+
+
+def test_each_time_of_the_day_is_matched_by_itself(owner: APIClient) -> None:
+    def times(amount: str, count: int) -> dict[str, Any]:
+        return {**dosed(amount), "cadence": {**DAILY, "times_per_day": count}}
+
+    pk = started(owner, times("1", 3))
+    for nth in (1, 3):
+        put(owner, address(pk, START, nth=nth))
+    change(owner, pk, interventions=[times("2", 2)])
+    assert shown(owner) == [
+        ("Substance A", "1", "done", False),
+        ("Substance A", "1", "done", True),  # the third time is no longer planned
+        ("Substance A", "2", None, False),
+    ]
+    assert mark_url_of(owner, "Substance A", "2") == address(
+        pk, START, version=2, nth=2
+    )
+    refused_twice(owner, address(pk, START, version=2), address(pk, START))
+
+
+def test_a_mark_of_one_protocol_never_answers_another_one(owner: APIClient) -> None:
+    first, second = started(owner, dosed("1")), started(owner, dosed("1"))
+    put(owner, address(first, START))
+    change(owner, second, interventions=[dosed("2")])
+    assert shown(owner) == [
+        ("Substance A", "1", "done", False),
+        ("Substance A", "2", None, False),
+    ]
+    assert put(owner, address(second, START, version=2)).status_code == 200
+
+
+def test_two_changes_in_one_day_keep_one_mark(owner: APIClient) -> None:
+    pk = started(owner, dosed("1"))
+    put(owner, address(pk, START))
+    change(owner, pk, interventions=[dosed("2")])
+    change(owner, pk, interventions=[dosed("3")])
+    assert shown(owner) == [("Substance A", "1", "done", False)]
+    for version in (2, 3):
+        refused_twice(owner, address(pk, START, version=version), address(pk, START))
+
+
+def test_two_marks_stored_before_this_rule_both_stay_listed(owner: APIClient) -> None:
+    pk = started(owner, dosed("1"))
+    put(owner, address(pk, START))
+    change(owner, pk, interventions=[dosed("2")])
+    version = ProtocolVersion.objects.get(number=2)
+    IntakeEvent.objects.create(
+        owner=version.actor,
+        protocol_id=pk,
+        version=version,
+        intervention_key="0",
+        due_date=START,
+        occurrence_index=1,
+        state="done",
+        state_set_by=version.actor,
+        state_set_at=timezone.now(),
+    )
+    assert shown(owner) == [
+        ("Substance A", "1", "done", True),
+        ("Substance A", "2", "done", False),
+    ]
+
+
+# scenario: daily-log-and-adherence::a-marked-intake-is-not-asked-twice-after-a-change
+def test_a_row_without_a_state_cannot_get_a_first_mark_by_its_id(
+    owner: APIClient,
+) -> None:
+    pk = started(owner, dosed("1"))
+    version = ProtocolVersion.objects.get(protocol_id=pk, number=1)
+    cadence = Cadence.from_dict(DAILY)
+    (row,) = generate_intake_events(version, "0", cadence, START, START, START)
+    change(owner, pk, interventions=[dosed("2")])
+    marked = put(owner, address(pk, START, version=2))
+    assert marked.status_code == 200
+    before = list(IntakeEvent.objects.order_by("pk").values())
+    assert len(before) == 2
+    answer = owner.post(f"{INTAKES}{row.pk}/state/", {"state": "done"}, format="json")
+    assert answer.status_code == 404, answer.content
+    assert list(IntakeEvent.objects.order_by("pk").values()) == before
+    assert shown(owner) == [("Substance A", "2", "done", False)]
+    exported = export_owner_intake_events(
+        User.objects.get(), IntakeEvent.objects.filter(due_date=START)
+    )
+    assert len(exported) == 1
+    # A mark that is stored is still changed by its id.
+    by_id = f"{INTAKES}{marked.json()['id']}/state/"
+    assert owner.post(by_id, {"state": "missed"}, format="json").status_code == 200
+    assert shown(owner) == [("Substance A", "2", "missed", False)]
+
+
+def test_another_person_learns_nothing_of_a_mark(owner: APIClient) -> None:
+    pk = started(owner, dosed("1"))
+    put(owner, address(pk, START))
+    change(owner, pk, interventions=[dosed("2")])
+    other = client_of("p@example.com")
+    for version in (1, 2):
+        answer = put(other, address(pk, START, version=version))
+        assert answer.status_code == 404
+        assert "mark_url" not in answer.json()
+    assert shown(other) == []
+
+
+def test_the_number_of_queries_does_not_grow_with_the_versions_of_the_day(
+    owner: APIClient, django_assert_num_queries: Any
+) -> None:
+    names = [f"Substance {n}" for n in range(5)]
+    for _ in range(3):
+        pk = started(owner, *(dosed("1", name) for name in names))
+        for key, amount in enumerate(("2", "3", "4")):
+            mark = put(owner, address(pk, START, version=key + 1, key=key))
+            assert mark.status_code == 200
+            change(owner, pk, interventions=[dosed(amount, name) for name in names])
+    with django_assert_num_queries(3):
+        body = owner.get(INTAKES, {"date": START.isoformat()}).json()
+    rows = [row for group in body["groups"] for row in group["intakes"]]
+    assert len(rows) == 15
+    assert len(body["reminders"]) == 6

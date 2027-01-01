@@ -460,6 +460,8 @@ export const intakesZh: IntakesStrings = {
   dayTooOld: "最多可以标记 366 天前的日期。",
   dayNotYet: "这一天还没有到。",
   gone: "此服用项目已不存在。请重新加载这一天。",
+  beforeChange: "计划更改前已标记",
+  alreadyMarked: "这一天的此次服用已经标记过。我们已重新加载列表。",
   tooMany: "短时间内请求过多。请等待一分钟后重试。",
   saveError: "无法保存。请重试。",
 };

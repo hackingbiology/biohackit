@@ -67,8 +67,12 @@ export async function fetchToday(date: string): Promise<TodayResult> {
   return { status: res.status, items };
 }
 
+/** `alreadyMarked`: the plan changed today and the same intake has a mark (409). */
+export type MarkResult = "done" | "alreadyMarked" | "failed";
+
 /** Marks one item done with body {"state": "done"}, with the method and address the item gives. */
-export async function markDone(item: TodayItem): Promise<boolean> {
+export async function markDone(item: TodayItem): Promise<MarkResult> {
   const res = await send(item.mark_method, item.mark_url, JSON.stringify({ state: "done" }));
-  return res.ok;
+  if (res.status === 409) return "alreadyMarked";
+  return res.ok ? "done" : "failed";
 }

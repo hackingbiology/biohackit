@@ -31,6 +31,8 @@ export interface Intake {
   slot: string;
   dose: IntakeDose;
   state: string | null;
+  /** Marked under an earlier version of the plan, and not asked by the present one. */
+  marked_before_change: boolean;
 }
 
 export interface IntakeGroup {
@@ -71,6 +73,7 @@ function isIntake(value: unknown): value is Intake {
     typeof value.intervention === "string" &&
     typeof value.slot === "string" &&
     isDose(value.dose) &&
+    typeof value.marked_before_change === "boolean" &&
     (value.state === null || typeof value.state === "string")
   );
 }

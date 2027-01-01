@@ -5,14 +5,16 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { intakesStrings } from "@/lib/i18n";
-import { fetchIntakes, intakeNames, type IntakeGroup } from "@/lib/intakes";
+import { fetchIntakes, intakeNames, type Intake, type IntakeGroup } from "@/lib/intakes";
 import { localDate } from "@/lib/today";
 import { IntakeRow } from "./IntakeRow";
 
 type Load = "loading" | "error" | "badDate" | "ready";
+type Message = "alreadyMarked" | "cleared" | "loadError";
+type Reading = { load: Load; groups: IntakeGroup[] };
 
 // Daily check-off of due intakes: read-only plan data, one state per intake.
 export default function IntakesPage() {
@@ -21,34 +23,44 @@ export default function IntakesPage() {
   const [date, setDate] = useState(() => localDate());
   const [load, setLoad] = useState<Load>("loading");
   const [groups, setGroups] = useState<IntakeGroup[]>([]);
+  const [message, setMessage] = useState<Message | null>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null);
   // States saved or cleared (null) in this session, by `mark_url`. A read that finishes later
   // must not overwrite them.
   const saved = useRef(new Map<string, string | null>());
+  const shownDate = useRef(date);
+  const lastRead = useRef(0);
+
+  // Reads a day and shows it; null when another day or a later read has taken its place.
+  const read = useCallback(async (day: string): Promise<Reading | null> => {
+    if (day !== shownDate.current) return null;
+    lastRead.current += 1;
+    const turn = lastRead.current;
+    const res = await fetchIntakes(day).catch(() => null);
+    if (turn !== lastRead.current) return null;
+    if (!res?.data) return { load: res?.status === 400 ? "badDate" : "error", groups: [] };
+    const found = res.data.groups.map((g) => ({
+      ...g,
+      intakes: g.intakes.map((i) => {
+        const mine = saved.current.get(i.mark_url);
+        return mine === undefined ? i : { ...i, state: mine };
+      }),
+    }));
+    setGroups(found);
+    return { load: "ready", groups: found };
+  }, []);
 
   useEffect(() => {
-    let live = true;
+    shownDate.current = date;
     setLoad("loading");
-    fetchIntakes(date)
-      .then((res) => {
-        if (!live) return;
-        if (res.data) {
-          setGroups(
-            res.data.groups.map((g) => ({
-              ...g,
-              intakes: g.intakes.map((i) => {
-                const mine = saved.current.get(i.mark_url);
-                return mine === undefined ? i : { ...i, state: mine };
-              }),
-            })),
-          );
-          setLoad("ready");
-        } else setLoad(res.status === 400 ? "badDate" : "error");
-      })
-      .catch(() => live && setLoad("error"));
-    return () => {
-      live = false;
-    };
-  }, [date]);
+    setMessage(null);
+    void read(date).then((done) => done && setLoad(done.load));
+  }, [date, read]);
+
+  // The row that had the focus can be gone after a reload: the message takes it (WCAG 2.4.3).
+  useEffect(() => {
+    if (message !== null) messageRef.current?.focus();
+  }, [message]);
 
   function onSaved(url: string, state: string | null) {
     saved.current.set(url, state);
@@ -60,9 +72,49 @@ export default function IntakesPage() {
     );
   }
 
+  // A cleared mark of an earlier plan leaves the list, and the present plan asks the intake again.
+  async function onCleared(url: string) {
+    setMessage(null);
+    onSaved(url, null);
+    const done = await read(date);
+    if (!done) return;
+    if (done.load !== "ready") return setMessage("loadError");
+    if (!done.groups.some((g) => g.intakes.some((i) => i.mark_url === url))) setMessage("cleared");
+  }
+
+  async function onAlreadyMarked() {
+    setMessage(null);
+    saved.current.clear();
+    const done = await read(date);
+    if (done) setMessage(done.load === "ready" ? "alreadyMarked" : "loadError");
+  }
+
+  const due = groups
+    .map((g) => ({ ...g, intakes: g.intakes.filter((i) => !i.marked_before_change) }))
+    .filter((g) => g.intakes.length > 0);
+  const before = groups.flatMap((g) => g.intakes.filter((i) => i.marked_before_change));
   const names = intakeNames(
-    groups.flatMap((g) => g.intakes.map((i) => ({ mark_url: i.mark_url, name: i.intervention }))),
+    [...due.flatMap((g) => g.intakes), ...before].map((i) => ({
+      mark_url: i.mark_url,
+      name: i.intervention,
+    })),
     t.occurrence,
+  );
+
+  const rows = (intakes: Intake[]) => (
+    <ul className="space-y-2">
+      {intakes.map((i) => (
+        <IntakeRow
+          key={i.mark_url}
+          t={t}
+          intake={i}
+          name={names.get(i.mark_url) ?? i.intervention}
+          onSaved={onSaved}
+          onCleared={onCleared}
+          onAlreadyMarked={onAlreadyMarked}
+        />
+      ))}
+    </ul>
   );
 
   return (
@@ -78,29 +130,32 @@ export default function IntakesPage() {
           className="mt-1 block min-h-11 rounded border border-slate-700 dark:border-slate-400 px-2"
         />
       </label>
+      {message !== null && (
+        <p ref={messageRef} tabIndex={-1} role="alert">
+          {t[message]}
+        </p>
+      )}
       {load === "loading" && <p role="status">{t.loading}</p>}
       {load === "error" && <p role="alert">{t.loadError}</p>}
       {load === "badDate" && <p role="alert">{t.badDate}</p>}
-      {load === "ready" && groups.length === 0 && <p>{t.empty}</p>}
+      {load === "ready" && due.length === 0 && <p>{t.empty}</p>}
       {load === "ready" &&
-        groups.map((g, n) => (
+        due.map((g, n) => (
           <section key={g.slot} aria-labelledby={`slot-${n}`}>
             <h2 id={`slot-${n}`} className="mb-2 text-lg font-semibold">
               {g.slot === "" ? t.unscheduled : g.slot}
             </h2>
-            <ul className="space-y-2">
-              {g.intakes.map((i) => (
-                <IntakeRow
-                  key={i.mark_url}
-                  t={t}
-                  intake={i}
-                  name={names.get(i.mark_url) ?? i.intervention}
-                  onSaved={onSaved}
-                />
-              ))}
-            </ul>
+            {rows(g.intakes)}
           </section>
         ))}
+      {load === "ready" && before.length > 0 && (
+        <section aria-labelledby="before-change">
+          <h2 id="before-change" className="mb-2 text-lg font-semibold">
+            {t.beforeChange}
+          </h2>
+          {rows(before)}
+        </section>
+      )}
     </main>
   );
 }

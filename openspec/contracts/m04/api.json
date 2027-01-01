@@ -396,7 +396,7 @@
         }
       ],
       "post": {
-        "summary": "Change the mark of one stored intake of the signed-in user, with an optional entered amount and unit (backend/protocols/intake.py:set_intake_state). Rate limited per user (scope intake_state, 60 per minute by default).",
+        "summary": "Change a stored mark of the signed-in user, with an optional entered amount and unit (backend/protocols/due_intakes.py:change_mark). It never makes a first mark: an intake without a mark is a 404, and is marked by its address. Rate limited per user (scope intake_state, 60 per minute by default).",
         "responses": {
           "200": {
             "description": "The intake after it was marked.",
@@ -425,7 +425,14 @@
             "$ref": "#/components/responses/CsrfRefused"
           },
           "404": {
-            "$ref": "#/components/responses/OwnerNotFound"
+            "description": "The signed-in user has no mark with this id: no such row, a row of another person, or a stored intake without a mark. Nothing is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "429": {
             "$ref": "#/components/responses/Throttled"
@@ -483,7 +490,7 @@
         }
       ],
       "put": {
-        "summary": "Mark one intake by its address, or change its mark (backend/protocols/due_intakes.py:mark_intake). Only an intake that is due on that day, or already marked, can be marked. Marking it again changes the same row. Rate limited per user (scope intake_state, 60 per minute by default).",
+        "summary": "Mark one intake by its address, or change its mark (backend/protocols/due_intakes.py:mark_intake). Only an intake that is due on that day, or already marked, can be marked. Marking it again changes the same row. An intake is the same in two versions when protocol, name, order among the items with that name, and occurrence are equal (M05 design 3.2). Rate limited per user (scope intake_state, 60 per minute by default).",
         "requestBody": {
           "required": true,
           "content": {
@@ -524,13 +531,23 @@
           "404": {
             "$ref": "#/components/responses/IntakeNotListed"
           },
+          "409": {
+            "description": "The same intake is already marked under another version of that day, because the plan changed during the day. Nothing is stored. `mark_url` is the address of that mark.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeAlreadyMarked"
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/Throttled"
           }
         }
       },
       "delete": {
-        "summary": "Clear the mark of one intake, so it has no state again (backend/protocols/due_intakes.py:clear_intake). An intake that is due and not marked stays as it is and gets the same answer. Rate limited per user (scope intake_state).",
+        "summary": "Clear the mark of one intake, so it has no state again (backend/protocols/due_intakes.py:clear_intake). The version in effect then asks the intake, if it holds it. An intake that is due and not marked stays as it is and gets the same answer. Rate limited per user (scope intake_state).",
         "responses": {
           "204": {
             "description": "The intake has no mark. No body."
@@ -1263,7 +1280,7 @@
         }
       },
       "IntakeNotListed": {
-        "description": "The signed-in user has no such intake: it is neither due on that day nor marked. Another person's intake gets the same answer.",
+        "description": "The signed-in user has no such intake: it is neither due on that day nor marked at this address (Q3902). Another person's intake gets the same answer.",
         "content": {
           "application/json": {
             "schema": {
@@ -1788,6 +1805,24 @@
           }
         }
       },
+      "IntakeAlreadyMarked": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why a mark was refused: the same intake has a mark under another version of the day (backend/protocols/due_intakes.py:AlreadyMarkedError). No mapping is stated (Q1820).",
+        "required": [
+          "detail",
+          "mark_url"
+        ],
+        "properties": {
+          "detail": {
+            "type": "string"
+          },
+          "mark_url": {
+            "type": "string",
+            "description": "The address of the existing mark, for PUT (change) and DELETE (clear)."
+          }
+        }
+      },
       "DailyIntake": {
         "type": "object",
         "x-mapping": "none",
@@ -1801,7 +1836,8 @@
           "dose",
           "slot",
           "state",
-          "mark_url"
+          "mark_url",
+          "marked_before_change"
         ],
         "properties": {
           "id": {
@@ -1846,6 +1882,10 @@
           "mark_url": {
             "type": "string",
             "description": "The address of the intake, for PUT (mark) and DELETE (clear)."
+          },
+          "marked_before_change": {
+            "type": "boolean",
+            "description": "True for a mark made under an earlier version when the version in effect on that day does not ask this intake. False for every other intake, also for a due one whose mark was made under an earlier version: it keeps the address and the dose of that version."
           }
         }
       },
@@ -1926,7 +1966,7 @@
       "TodayIntake": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A due intake on the Today list (backend/protocols/today.py:_intakes). `time` is the slot text, or null.",
+        "description": "An intake on the Today list, due or marked on that day (backend/protocols/today.py:_intakes). `marked_before_change` is only in the list of intakes (Q3897). `time` is the slot text, or null.",
         "required": [
           "kind",
           "id",

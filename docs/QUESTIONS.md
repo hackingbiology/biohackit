@@ -1496,7 +1496,7 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 
 **Q3772** · In the address of an intake, is `{version}` the number of the version or its database id? Design 5 does not say. Default taken: **the number, as in the address of a version of a protocol; together with the protocol it names one version**.
 
-**Q3773** · A person marks an intake and changes its dose on the same day. Design 3.2 shows it once, with the mark; that is task a5. What happens until then? Default taken: **the mark is never dropped: it stays listed with the dose it was made for. The new version asks the intake again, so that day can show it twice, and marking both stores two intakes. After a pause the marks of the day stay listed too**. a5 should come soon after this part, because an export of such a day can hold two intakes.
+**Q3773** · A person marks an intake and changes its dose on the same day. Design 3.2 shows it once, with the mark; that is task a5. What happens until then? Default taken: **the mark is never dropped: it stays listed with the dose it was made for. The new version asks the intake again, so that day can show it twice, and marking both stores two intakes. After a pause the marks of the day stay listed too**. a5 should come soon after this part, because an export of such a day can hold two intakes. **Closed by m05 a5 (2027-01-01): the day shows the intake once, with the mark and the dose it was made for, and a second mark is refused with 409.**
 
 **Q3774** · A reminder of the intake list named the stored row (`event_id`), and an unmarked intake has no row now. Default taken: **the key is replaced by `mark_url`, which is the address where the intake is marked**. No page reads the reminders today.
 
@@ -1587,3 +1587,18 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3879** · The sentence of `no_reference_range` in design 8 says that the range of the laboratory is shown if the person entered it. The field to enter it comes with task 1.4, so today nobody can. Default taken: **the sentence of the design, unchanged**. Should its second part wait for 1.4?
 
 **Q3880** · A third case without a code in design 8, beside the two of Q3874: the profile holds a date of birth, a range in use fits all but the age, and the result has no date, so the age cannot be computed. The sentence of `no_range_for_person` blames our ranges or the profile, and neither is the cause. Default taken: **`no_range` without a reason, as for ties (Q3875); the page says "No range available"**. Should a code of its own say that the date of the result is missing, with a sentence in the three languages?
+**Q3897** · Does `/api/daily-log/today/` need `marked_before_change`? Design 5 names it only for the list of intakes. Default taken: **no: `/today` shows such a mark among the intakes with its state, and has no section of its own; the section is on `/intakes`**.
+
+**Q3898** · An intervention is renamed on the day it was marked. Design 3.2 compares names only, also when both items are linked to the same substance. Default taken: **another name is another intake: it is asked, and the earlier mark is listed under "Marked before the plan changed"**. Consequence: a person who only corrects a spelling is asked again on that day. Should a link to the same substance or product also count as the same?
+
+**Q3899** · A day that already holds two marks of one intake, stored before this rule. Default taken: **both stay listed and exported and none is deleted; the one of the newest version answers the plan, the other is under "Marked before the plan changed", where the person can clear it**.
+
+**Q3900** · Two interventions have the same name, and the first one is removed after the second was marked. By design 3.2 they are matched in their order, so the mark of the second no longer matches the one that is left. Default taken: **as the design says: the mark is listed under "Marked before the plan changed" and the one that is left is asked**. When the two only change places, the mark goes with the place, not with the dose.
+
+**Q3901** · A page that was opened before the change sends a mark to the address of the earlier version. Default taken: **409 when the same intake has a mark under another version of that day; 404 when it has none, and the page asks to reload the day**. A version that was not in effect at any moment of that day always gives 404.
+
+**Q3902** · `DELETE` at the address of the version in effect, when the mark is at the address of an earlier one. Design 3.2 gives the 409 for a mark only. Default taken: **404, and nothing changes: the list does not hold that address**.
+
+**Q3903** · After "Clear" on a mark of the earlier plan, its row leaves the list. Design 6.3 does not say what the page shows. Default taken: **`/intakes` reads the day again after each clearing; when the row is gone, "Cleared" is shown above the list and takes the focus**.
+
+**Q3904** · After a pause the day can hold only marks made before the change. Which words does `/intakes` show? Default taken: **"No intakes are due on this day." and, below it, the section "Marked before the plan changed"**.

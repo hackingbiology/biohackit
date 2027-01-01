@@ -52,6 +52,7 @@ def _row(intake: Intake) -> dict[str, Any]:
         "slot": _slot(intake),
         "state": None if mark is None else mark.state,
         "mark_url": intake.address.url,
+        "marked_before_change": intake.before_change,
     }
 
 

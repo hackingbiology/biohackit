@@ -41,13 +41,22 @@ def version_on(
     return None
 
 
-def _is_active(version: ProtocolVersion) -> bool:
+def versions_of_day(
+    versions: Versions, since: date | None, day: date
+) -> list[ProtocolVersion]:
+    """Each version in effect at some moment of `day`: the one the day began with, and
+    those that took effect on it."""
+    began = version_on(versions, since, day - timedelta(days=1))
+    return [v for v in versions if v is began or effective_day(v, since) == day]
+
+
+def is_active(version: ProtocolVersion) -> bool:
     return bool(version.snapshot["state"] == State.ACTIVE)
 
 
 def is_active_day(versions: Versions, since: date | None, day: date) -> bool:
     version = version_on(versions, since, day)
-    return version is not None and _is_active(version)
+    return version is not None and is_active(version)
 
 
 def _active_spans(
@@ -58,7 +67,7 @@ def _active_spans(
     for version in reversed(versions):
         start = max(effective_day(version, since), first)
         if start <= end:
-            if _is_active(version):
+            if is_active(version):
                 yield start, end
             end = start - timedelta(days=1)
 

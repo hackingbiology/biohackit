@@ -363,6 +363,9 @@ def taken_rows(owner: User, protocol: int) -> dict[str, int]:
         intervention_key="0",
         due_date=date(2026, 1, 2),
         occurrence_index=0,
+        state="done",  # the route by id answers for stored marks only
+        state_set_by=owner,
+        state_set_at=timezone.now(),
     )
     therapy = Therapy.objects.create(
         owner=owner,

@@ -1356,6 +1356,8 @@ export interface IntakesStrings {
   dayTooOld: string;
   dayNotYet: string;
   gone: string;
+  beforeChange: string;
+  alreadyMarked: string;
   tooMany: string;
   saveError: string;
 }
@@ -1397,6 +1399,8 @@ const intakesEn: IntakesStrings = {
   dayTooOld: "You can mark a day up to 366 days back.",
   dayNotYet: "This day has not come yet.",
   gone: "This intake no longer exists. Reload the day.",
+  beforeChange: "Marked before the plan changed",
+  alreadyMarked: "This intake was already marked on this day. We reloaded the list.",
   tooMany: "Too many requests in a short time. Please wait a minute and try again.",
   saveError: "We could not save that. Please try again.",
 };

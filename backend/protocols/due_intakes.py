@@ -9,25 +9,30 @@ schedule of each intervention in its snapshot: nothing is generated, and reading
 nothing. Only marks are stored; a stored row without a state is ignored. An intervention
 without a typed schedule, or taken only when needed, is never due.
 
-A mark whose intake is no longer due, because the plan changed on the same day, stays
-listed with the dose it was made for (Q3773).
+When the plan changes during a day, a mark answers the same intake of the version in
+effect: same protocol, name, order among the items with that name, and occurrence. It is
+shown once, at its own address and with the dose it was made for, and is not asked again. A
+mark that answers nothing stays listed as made before the change.
 """
 
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections import Counter
+from collections.abc import Iterable, Iterator
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any, NamedTuple
 
 from django.contrib.auth.models import AbstractBaseUser
 from django.db import transaction
+from django.db.models import QuerySet
 
 from core.cadence import Cadence, due_events
+from substances.models import normalise_name
 
 from .intake import set_intake_state
 from .models import IntakeEvent, Protocol, ProtocolVersion
 from .nutrition import _check_day
 from .therapy import _lock_owner
-from .timeline import first_day, is_active_day, version_on
+from .timeline import first_day, is_active, version_on, versions_of_day
 
 
 class IntakeAddress(NamedTuple):
@@ -48,15 +53,35 @@ class IntakeAddress(NamedTuple):
         )
 
 
+class SameIntake(NamedTuple):
+    """What two intakes of one day share when they are one intake in two versions; `nth`
+    is the order of the item among those of its version with the same name."""
+
+    protocol: int
+    name: str
+    nth: int
+    occurrence: int
+
+
+class AlreadyMarkedError(Exception):
+    """The same intake has a mark under another version of the day, at `address`."""
+
+    def __init__(self, address: IntakeAddress) -> None:
+        super().__init__("this intake is already marked on this day")
+        self.address = address
+
+
 @dataclass(frozen=True)
 class Intake:
-    """One intake of a day: due, marked, or both. `mark` is None until it is marked."""
+    """One intake of a day: due, marked, or both. `mark` is None until it is marked.
+    `before_change`: marked under an earlier version, and not asked by the one in effect."""
 
     version: ProtocolVersion
     key: int
     day: date
     occurrence: int
     mark: IntakeEvent | None = None
+    before_change: bool = False
 
     @property
     def address(self) -> IntakeAddress:
@@ -75,14 +100,17 @@ class Intake:
         return found
 
 
-def _due(protocol: Protocol, day: date) -> Iterator[Intake]:
+def _protocols(owner: AbstractBaseUser) -> QuerySet[Protocol]:
+    return Protocol.objects.filter(owner_id=owner.pk).prefetch_related("versions")
+
+
+def _planned(
+    protocol: Protocol, version: ProtocolVersion, day: date
+) -> Iterator[Intake]:
+    """The intakes that `version` asks on `day`; none when it is not active."""
     versions = list(protocol.versions.all())
-    since = protocol.in_effect_since
-    first = first_day(versions, since, protocol.tracked_since)
-    version = version_on(versions, since, day)
-    if first is None or version is None or day < first:
-        return
-    if not is_active_day(versions, since, day):
+    first = first_day(versions, protocol.in_effect_since, protocol.tracked_since)
+    if first is None or day < first or not is_active(version):
         return
     for key, item in enumerate(version.snapshot["interventions"]):
         if "cadence" not in item:
@@ -94,38 +122,114 @@ def _due(protocol: Protocol, day: date) -> Iterator[Intake]:
             yield Intake(version, key, day, occurrence)
 
 
-def _marked(owner: AbstractBaseUser, day: date) -> Iterator[Intake]:
-    events = IntakeEvent.objects.filter(
-        owner_id=owner.pk, due_date=day, state__isnull=False
-    ).select_related("version")
-    for event in events:
-        yield Intake(
+def _marked(owner: AbstractBaseUser, day: date) -> list[Intake]:
+    """The marks of `day`, those of the newest version first."""
+    events = (
+        IntakeEvent.objects.filter(owner_id=owner.pk, due_date=day)
+        .filter(state__isnull=False)
+        .select_related("version")
+        .order_by("-version__number", "pk")
+    )
+    return [
+        Intake(
             event.version,
             int(event.intervention_key),
             day,
             event.occurrence_index,
             event,
         )
+        for event in events
+    ]
+
+
+def _names(version: ProtocolVersion) -> list[tuple[str, int]]:
+    """For each item of the version, its name and its order among the equal names."""
+    seen: Counter[str] = Counter()
+    names = []
+    for item in version.snapshot["interventions"]:
+        name = normalise_name(item["name"])
+        seen[name] += 1
+        names.append((name, seen[name]))
+    return names
+
+
+def _same(intakes: Iterable[Intake]) -> dict[IntakeAddress, SameIntake]:
+    """What each intake shares with the same one in another version, by address."""
+    names: dict[int, list[tuple[str, int]]] = {}
+    found = {}
+    for intake in intakes:
+        version = intake.version
+        if version.pk not in names:
+            names[version.pk] = _names(version)
+        name, nth = names[version.pk][intake.key]
+        found[intake.address] = SameIntake(
+            version.protocol_id, name, nth, intake.occurrence
+        )
+    return found
 
 
 def intakes_on(owner: AbstractBaseUser, day: date) -> list[Intake]:
     """The intakes due on `day` and those marked on it, each once, in no stated order.
     Three queries, whatever the number of protocols, versions and intakes."""
-    protocols = Protocol.objects.filter(owner_id=owner.pk).prefetch_related("versions")
-    due = {
-        intake.address: intake
-        for protocol in protocols
-        for intake in _due(protocol, day)
-    }
-    marked = {intake.address: intake for intake in _marked(owner, day)}
-    return list({**due, **marked}.values())
+    due: list[Intake] = []
+    in_effect: dict[int, int] = {}
+    for protocol in _protocols(owner):
+        versions = list(protocol.versions.all())
+        version = version_on(versions, protocol.in_effect_since, day)
+        if version is not None:
+            in_effect[protocol.pk] = version.number
+            due.extend(_planned(protocol, version, day))
+    marked = _marked(owner, day)
+    same = _same([*due, *marked])
+    unmarked = {same[intake.address]: intake for intake in due}
+    listed = []
+    for intake in marked:
+        answers = unmarked.pop(same[intake.address], None) is not None
+        earlier = intake.version.number < in_effect.get(intake.version.protocol_id, 0)
+        listed.append(replace(intake, before_change=earlier and not answers))
+    return [*listed, *unmarked.values()]
 
 
-def _listed(owner: AbstractBaseUser, address: IntakeAddress) -> Intake:
-    """The intake at `address`; LookupError when it is neither due nor marked."""
+def _listed(owner: AbstractBaseUser, address: IntakeAddress) -> Intake | None:
+    """The intake at `address`, or None when the day does not list it."""
     for intake in intakes_on(owner, address.day):
         if intake.address == address:
             return intake
+    return None
+
+
+def _marked_elsewhere(
+    owner: AbstractBaseUser, address: IntakeAddress
+) -> IntakeAddress | None:
+    """Where the intake at `address` is already marked under another version, when a
+    version of that day asks for it, or did before the plan changed."""
+    planned = [
+        intake
+        for protocol in _protocols(owner)
+        if protocol.pk == address.protocol
+        for version in versions_of_day(
+            list(protocol.versions.all()), protocol.in_effect_since, address.day
+        )
+        for intake in _planned(protocol, version, address.day)
+        if intake.address == address
+    ]
+    if not planned:
+        return None
+    marked = _marked(owner, address.day)
+    same = _same([*planned, *marked])
+    for intake in marked:
+        if same[intake.address] == same[address]:
+            return intake.address
+    return None
+
+
+def _to_mark(owner: AbstractBaseUser, address: IntakeAddress) -> Intake:
+    intake = _listed(owner, address)
+    if intake is not None:
+        return intake
+    elsewhere = _marked_elsewhere(owner, address)
+    if elsewhere is not None:
+        raise AlreadyMarkedError(elsewhere)
     raise LookupError("no such intake is due or marked")
 
 
@@ -153,21 +257,42 @@ def mark_intake(
     unit: Any,
 ) -> IntakeEvent:
     """Store the owner's mark of one intake, or change it. Raises ValueError for a day
-    out of bounds or a wrong mark, and LookupError when the intake is neither due nor
-    marked; nothing is stored then."""
+    out of bounds or a wrong mark, AlreadyMarkedError when the same intake is marked
+    under another version of the day, and LookupError when it is neither due nor marked;
+    nothing is stored then."""
     _check_day(address.day)
     with transaction.atomic():
         _lock_owner(owner)
-        row = _row_to_mark(owner, _listed(owner, address))
+        row = _row_to_mark(owner, _to_mark(owner, address))
         return set_intake_state(row, owner, state, amount, unit)
+
+
+def change_mark(
+    owner: AbstractBaseUser, pk: int, state: Any, amount: Any, unit: Any
+) -> IntakeEvent:
+    """Change the owner's stored mark with this id. It never makes a first mark: only
+    `mark_intake` does, because it looks for a mark under another version. Raises
+    ValueError for a wrong mark, and LookupError when the owner has no mark with this
+    id, also when a row without a state has it."""
+    with transaction.atomic():
+        _lock_owner(owner)
+        mark = IntakeEvent.objects.filter(
+            pk=pk, owner_id=owner.pk, state__isnull=False
+        ).first()
+        if mark is None:
+            raise LookupError("no such mark")
+        return set_intake_state(mark, owner, state, amount, unit)
 
 
 def clear_intake(owner: AbstractBaseUser, address: IntakeAddress) -> None:
     """Remove the owner's mark, so the intake has no state again; an intake that is due
-    and not marked stays as it is. Raises like `mark_intake`."""
+    and not marked stays as it is. Raises ValueError for a day out of bounds, and
+    LookupError when the day does not list an intake at this address."""
     _check_day(address.day)
     with transaction.atomic():
         _lock_owner(owner)
-        mark = _listed(owner, address).mark
-        if mark is not None:
-            mark.delete()
+        intake = _listed(owner, address)
+        if intake is None:
+            raise LookupError("no such intake is due or marked")
+        if intake.mark is not None:
+            intake.mark.delete()

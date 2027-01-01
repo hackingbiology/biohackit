@@ -1,5 +1,5 @@
 {
-  "description": "One item due twice in the day and one marked intake, in one slot, for /intakes, so the mobile gate renders the check-off list and the Clear button instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
+  "description": "One item due twice in the day, one marked intake and one marked before the plan changed, for /intakes, so the mobile gate renders the check-off list and the Clear button instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
   "responses": [
     {
       "pathname": "/api/daily-log/intakes/",
@@ -19,7 +19,8 @@
                 "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
                 "slot": "morning",
                 "state": null,
-                "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/1/"
+                "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/1/",
+                "marked_before_change": false
               },
               {
                 "id": null,
@@ -30,7 +31,8 @@
                 "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
                 "slot": "morning",
                 "state": null,
-                "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/2/"
+                "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/2/",
+                "marked_before_change": false
               },
               {
                 "id": 1,
@@ -41,7 +43,20 @@
                 "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
                 "slot": "morning",
                 "state": "done",
-                "mark_url": "/api/daily-log/intakes/1/1/1/2026-01-02/1/"
+                "mark_url": "/api/daily-log/intakes/1/1/1/2026-01-02/1/",
+                "marked_before_change": false
+              },
+              {
+                "id": 2,
+                "protocol": 1,
+                "intervention_key": "2",
+                "intervention": "Third example item",
+                "occurrence_index": 1,
+                "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+                "slot": "morning",
+                "state": "done",
+                "mark_url": "/api/daily-log/intakes/1/1/2/2026-01-02/1/",
+                "marked_before_change": true
               }
             ]
           }

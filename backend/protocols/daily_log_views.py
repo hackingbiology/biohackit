@@ -3,13 +3,12 @@
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Owner-only daily log: the due intakes with their marks, and the due therapy sessions
-(M04 TG-e, M05 a4)."""
+(M04 TG-e, M05 a4 and a5)."""
 
 from datetime import date
 from typing import Any
 
 from django.http import Http404
-from django.shortcuts import get_object_or_404
 from rest_framework import status  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.request import Request  # type: ignore[import-untyped]  # DRF ships no stubs
@@ -18,8 +17,13 @@ from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
 
 from .daily_schedule import daily_intake_schedule
-from .due_intakes import IntakeAddress, clear_intake, mark_intake
-from .intake import set_intake_state
+from .due_intakes import (
+    AlreadyMarkedError,
+    IntakeAddress,
+    change_mark,
+    clear_intake,
+    mark_intake,
+)
 from .models import IntakeEvent
 from .nutrition_views import _path_date
 from .therapy_schedule import due_therapy_sessions, page_payload
@@ -86,7 +90,8 @@ def _state_data(event: IntakeEvent) -> dict[str, Any]:
 
 class IntakeMarkView(APIView):
     """Mark or clear one intake by its address; one that is neither due nor marked, or is
-    of another person, is a 404."""
+    of another person, is a 404. Marking one that is already marked under another version
+    of the day is a 409 with the address of that mark."""
 
     http_method_names = ["put", "delete", "options"]
     throttle_classes = [ScopedRateThrottle]
@@ -105,6 +110,11 @@ class IntakeMarkView(APIView):
                     body.get("unit"),
                 )
             )
+        except AlreadyMarkedError as error:
+            return Response(
+                {"detail": str(error), "mark_url": error.address.url},
+                status=status.HTTP_409_CONFLICT,
+            )
         except LookupError:
             raise Http404
         return Response(_state_data(event))
@@ -119,25 +129,27 @@ class IntakeMarkView(APIView):
 
 
 class IntakeStateView(APIView):
-    """Change the mark of one stored intake; another user's id is a 404."""
+    """Change one stored mark; an intake without a mark, or another user's, is a 404."""
 
     http_method_names = ["post", "options"]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "intake_state"
 
     def post(self, request: Request, pk: int) -> Response:
-        event = get_object_or_404(IntakeEvent, pk=pk, owner=request.user)
         body = _mark_body(request)
-        updated = _or_400(
-            lambda: set_intake_state(
-                event,
-                request.user,
-                body.get("state"),
-                body.get("amount"),
-                body.get("unit"),
+        try:
+            event = _or_400(
+                lambda: change_mark(
+                    request.user,
+                    pk,
+                    body.get("state"),
+                    body.get("amount"),
+                    body.get("unit"),
+                )
             )
-        )
-        return Response(_state_data(updated))
+        except LookupError:
+            raise Http404
+        return Response(_state_data(event))
 
 
 class DailyTherapySessionsView(APIView):

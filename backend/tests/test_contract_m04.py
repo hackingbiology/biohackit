@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import copy
 import itertools
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -78,6 +78,7 @@ DESCRIBED = {
 UNKNOWN = 999999
 DAY = date(2026, 1, 5)  # a Monday
 NOW = date(2026, 2, 1)  # frozen "today", so the fixed dates stay inside the window
+CHANGED = datetime(2026, 2, 1, 12, tzinfo=UTC)  # NOW, for versions made that day
 DAILY = {"mode": "daily", "times_per_day": 1}
 EXERCISE = {
     "strength": True,
@@ -669,6 +670,45 @@ def test_an_intake_is_marked_and_cleared_by_its_address(owner, other):
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
+def test_a_second_mark_after_a_plan_change_is_a_409_with_the_address(
+    owner, monkeypatch
+):
+    monkeypatch.setattr(timezone, "now", lambda: CHANGED)
+    day = {"date": NOW.isoformat()}
+    pid = started(
+        owner,
+        [{"name": "TEST a", "amount": "1", "unit": "TEST-unit", "cadence": DAILY}],
+    )
+
+    def target(version: int) -> str:
+        names = {"protocol": pid, "version": version, "key": 0, "occurrence": 1}
+        return url(INTAKE_MARK, day=NOW.isoformat(), **names)
+
+    def change(**fields: Any) -> None:
+        body = {"reason": "TEST", **fields}
+        assert owner.patch(f"{PREFIX}{pid}/", body, format="json").status_code == 200
+
+    def flags() -> list[tuple[str, bool]]:
+        groups = matches("GET", INTAKES, owner.get(INTAKES, day), 200)["groups"]
+        rows = [row for group in groups for row in group["intakes"]]
+        return [(r["mark_url"], r["marked_before_change"]) for r in rows]
+
+    matches("PUT", target(1), put(owner, target(1), {"state": "done"}), 200)
+    change(
+        interventions=[
+            {"name": "TEST a", "amount": "2", "unit": "TEST-unit", "cadence": DAILY}
+        ]
+    )
+    refusal = put(owner, target(2), {"state": "done"})
+    body = matches("PUT", target(2), refusal, 409)
+    assert body["mark_url"] == target(1)
+    assert IntakeEvent.objects.count() == 1
+    assert flags() == [(target(1), False)]
+    change(state="paused")
+    assert flags() == [(target(1), True)]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
 def test_intake_state_follows_the_contract(owner, other):
     first, second, third = some_marks(owner, ["TEST a", "TEST b", "TEST c"])
     target = url(INTAKE_STATE, pk=first)
@@ -695,6 +735,11 @@ def test_intake_state_follows_the_contract(owner, other):
     missing = url(INTAKE_STATE, pk=UNKNOWN)
     matches("POST", missing, post(owner, missing, {"state": "done"}), 404)
     assert IntakeEvent.objects.get(pk=third).state == "missed"
+    IntakeEvent.objects.filter(pk=third).update(
+        state=None, state_set_by=None, state_set_at=None
+    )
+    matches("POST", target, post(owner, target, {"state": "done"}), 404)
+    assert IntakeEvent.objects.get(pk=third).state is None
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -942,6 +987,7 @@ CALLED = {
     ("PUT", INTAKE_MARK, 401),
     ("PUT", INTAKE_MARK, 403),
     ("PUT", INTAKE_MARK, 404),
+    ("PUT", INTAKE_MARK, 409),
     ("PUT", INTAKE_MARK, 429),
     ("DELETE", INTAKE_MARK, 204),
     ("DELETE", INTAKE_MARK, 400),

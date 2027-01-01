@@ -20,6 +20,7 @@ function intake(id: number, name: string, slot: string, amount: string, unit: st
     dose: { amount, unit, basis: "absolute", provenance: "", provenance_source: "" },
     slot,
     state,
+    marked_before_change: false,
   };
 }
 
@@ -235,6 +236,135 @@ test("the words for clearing and for a day out of bounds exist in three language
   for (const key of ["clear", "cleared", "occurrence", "dayTooOld", "dayNotYet"] as const) {
     const words = Object.values(intakesStrings).map((t) => t[key]);
     expect(new Set(words).size).toBe(3);
+  }
+});
+
+/** Answers each GET with the next body (the last one stays), each PUT and DELETE with `write`. */
+function mockReads(reads: Reply[], write: Reply) {
+  mockApi(reads[0], write);
+  const base = global.fetch;
+  let n = 0;
+  global.fetch = jest.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method !== "GET") return base(url, init);
+    const r = reads[Math.min(n++, reads.length - 1)];
+    return { status: r.status, json: async () => r.body ?? {} } as Response;
+  }) as unknown as typeof fetch;
+}
+
+const dayOf = (...intakes: ReturnType<typeof intake>[]): Reply => ({
+  status: 200,
+  body: { date: "2026-01-02", groups: intakes.length ? [{ slot: "", intakes }] : [], reminders: [] },
+});
+const ALREADY = "This intake was already marked on this day. We reloaded the list.";
+const CONFLICT = { status: 409, body: { detail: "x", mark_url: "/api/daily-log/intakes/1/1/1/2026-01-02/1/" } };
+
+// scenario: daily-log-and-adherence::a-pause-keeps-the-marks-of-the-day
+test("marks without a place in the present plan have their own section, last", async () => {
+  const before = { ...intake(1, "Item A", "", "5", "g", "done"), marked_before_change: true };
+  mockReads([dayOf(before, intake(2, "Item A", "", "7", "g"))], { status: 204 });
+  render(<IntakesPage />);
+  const section = await screen.findByRole("region", { name: "Marked before the plan changed" });
+  expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+    "No set time of day",
+    "Marked before the plan changed",
+  ]);
+  expect(within(section).getAllByRole("listitem")).toHaveLength(1);
+  expect(within(section).getByText("Item A, intake 2")).toBeInTheDocument();
+  expect(within(section).getByText("Dose: 5 g")).toBeInTheDocument();
+  expect(screen.queryByText("No intakes are due on this day.")).toBeNull();
+});
+
+// scenario: daily-log-and-adherence::a-pause-keeps-the-marks-of-the-day
+test("after a pause the marks are listed and nothing is due", async () => {
+  const marks = [1, 2, 3].map((n) => ({
+    ...intake(n, `Item ${n}`, "", "5", "g", "done"),
+    marked_before_change: true,
+  }));
+  mockReads([dayOf(...marks)], { status: 204 });
+  render(<IntakesPage />);
+  expect(await screen.findByText("No intakes are due on this day.")).toBeInTheDocument();
+  const section = screen.getByRole("region", { name: "Marked before the plan changed" });
+  expect(within(section).getAllByRole("listitem")).toHaveLength(3);
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+});
+
+// scenario: daily-log-and-adherence::a-marked-intake-is-not-asked-twice-after-a-change
+test("a 409 reloads the list, says so and takes the focus", async () => {
+  const asked = intake(9, "Item A", "", "7", "g");
+  mockReads([dayOf(asked), dayOf(intake(1, "Item A", "", "5", "g", "done"))], CONFLICT);
+  render(<IntakesPage />);
+  await screen.findByText("Dose: 7 g");
+  await userEvent.click(screen.getByRole("radio", { name: "Done" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  const message = await screen.findByText(ALREADY);
+  expect(message).toHaveAttribute("role", "alert");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(screen.queryByText("Dose: 7 g")).toBeNull();
+  expect(within(row("Item A")).getByText("Dose: 5 g")).toBeInTheDocument();
+  expect(within(row("Item A")).getByRole("status")).toHaveTextContent("Done");
+  expect(puts).toHaveLength(1);
+  fireEvent.change(screen.getByLabelText("Day"), { target: { value: "2026-02-03" } });
+  expect(screen.queryByText(ALREADY)).toBeNull();
+  expect(await screen.findByText("Item A")).toBeInTheDocument();
+});
+
+test("a 409 whose reload fails does not say that the list was reloaded", async () => {
+  mockReads([dayOf(intake(9, "Item A", "", "7", "g")), { status: 500 }], CONFLICT);
+  render(<IntakesPage />);
+  await screen.findByText("Item A");
+  await userEvent.click(screen.getByRole("radio", { name: "Done" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  const message = await screen.findByText("We could not load the intakes. Please try again.");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(screen.queryByText(ALREADY)).toBeNull();
+  expect(within(row("Item A")).getByRole("status")).toHaveTextContent("Not marked");
+});
+
+test("after a reload the choice of a row follows its stored state", async () => {
+  const other = intake(2, "Item B", "", "1", "g");
+  mockReads(
+    [dayOf(intake(9, "Item A", "", "7", "g"), other), dayOf({ ...other, id: 2, state: "missed" })],
+    CONFLICT,
+  );
+  render(<IntakesPage />);
+  await screen.findByText("Item A");
+  await userEvent.click(within(row("Item A")).getByRole("radio", { name: "Done" }));
+  await userEvent.click(within(row("Item A")).getByRole("button", { name: "Save" }));
+  await screen.findByText(ALREADY);
+  const missed = within(row("Item B")).getByRole("radio", { name: "Missed (forgot)" });
+  await waitFor(() => expect(missed).toBeChecked());
+});
+
+// scenario: daily-log-and-adherence::a-marked-intake-is-not-asked-twice-after-a-change
+test("clearing a mark of the earlier plan shows the intake of the present one", async () => {
+  mockReads(
+    [dayOf(intake(1, "Item A", "", "5", "g", "done")), dayOf(intake(9, "Item A", "", "7", "g"))],
+    { status: 204 },
+  );
+  render(<IntakesPage />);
+  await userEvent.click(await screen.findByRole("button", { name: "Clear: Item A" }));
+  expect(await screen.findByText("Dose: 7 g")).toBeInTheDocument();
+  expect(screen.queryByText("Dose: 5 g")).toBeNull();
+  const message = screen.getByText("Cleared");
+  await waitFor(() => expect(message).toHaveFocus());
+});
+
+test("a clear whose reload fails says that the list could not be loaded", async () => {
+  const carried = { ...intake(1, "Item A", "", "5", "g", "done"), marked_before_change: true };
+  mockReads([dayOf(carried), { status: 500 }], { status: 204 });
+  render(<IntakesPage />);
+  await userEvent.click(await screen.findByRole("button", { name: "Clear: Item A" }));
+  const message = await screen.findByText("We could not load the intakes. Please try again.");
+  expect(message).toHaveAttribute("role", "alert");
+  await waitFor(() => expect(message).toHaveFocus());
+  expect(clears).toHaveLength(1);
+  expect(within(row("Item A")).getByRole("status")).toHaveTextContent("Not marked");
+});
+
+// scenario: daily-log-and-adherence::a-marked-intake-is-not-asked-twice-after-a-change
+test("the words for a changed plan exist in three languages", () => {
+  for (const key of ["beforeChange", "alreadyMarked"] as const) {
+    expect(new Set(Object.values(intakesStrings).map((t) => t[key])).size).toBe(3);
   }
 });
 
