@@ -17,7 +17,7 @@ biohack.it is an AGPL-3.0 platform for structured self-experimentation. These ru
 - **Everything is public.** What a person records is readable by everybody, with no option to hide a single item. Never sent out: e-mail, credentials, date of birth, drafts, genetic data. Prefer not collecting a datum to protecting it.
 - **No medical advice.** Describe facts and name their source. Never tell a person to take, stop or change something. Never write "everything is fine".
 - **Accessible and mobile first**: WCAG 2.2 AA, from 320 px, nothing said by colour alone, controls at least 44 px high.
-- **Three languages**: each text exists in English, Italian and Chinese in the same pull request. The API sends codes; the words are in `frontend/src/lib/`.
+- **Three languages, for the software only**: each text of the application exists in English, Italian and Chinese in the same pull request. The API sends codes; the words are in `frontend/src/lib/`. Everything else is in English only: home page, dev log, Biomarkers Range, documents.
 - **Plain words** for the person who uses the site: short sentences, no jargon.
 - **Stack**: Django, SQLite, one process; Next.js static export. No new service, no PostgreSQL-only code, no new dependency without a yes in the issue.
 - **Reuse** maintained open-source code compatible with the AGPL before writing your own, and name it.
