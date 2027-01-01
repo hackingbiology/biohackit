@@ -12,6 +12,18 @@
     {"name": "ferritin", "reason": "several active codes fit: no method stated, immunoassay"},
     {"name": "vitamin D", "reason": "several active codes fit: 25-hydroxyvitamin D3 alone, D2 and D3 together, immunoassay"},
     {"name": "TSH", "reason": "several active codes fit: no detection limit stated, or one of two limits"},
-    {"name": "testosterone", "reason": "several active codes fit: total, free, free and weakly bound, and different methods"}
+    {"name": "testosterone", "reason": "several active codes fit: total, free, free and weakly bound, and different methods"},
+    {"name": "insulin", "reason": "several active codes fit: fasting or not stated, free, intact"},
+    {"name": "AST", "reason": "several active codes fit: with added P-5'-P, without it, not stated"},
+    {"name": "bilirubin", "reason": "several active codes fit: total, direct, indirect, conjugated, conjugated and unconjugated together"},
+    {"name": "albumin", "reason": "several active codes fit: no method stated, BCG, BCP, electrophoresis, nephelometry, immunoassay"},
+    {"name": "urea", "reason": "several active codes fit: urea, or urea nitrogen (BUN)"},
+    {"name": "homocysteine", "reason": "several active codes fit: fasting or not stated"},
+    {"name": "calcium", "reason": "several active codes fit: total, ionized, corrected for albumin or total protein"},
+    {"name": "magnesium", "reason": "several active codes fit: total or ionized"},
+    {"name": "T4", "reason": "several active codes fit: total or free, and different methods"},
+    {"name": "T3", "reason": "several active codes fit: total or free, and different methods"},
+    {"name": "estradiol", "reason": "several active codes fit: total, free or bioavailable, and different methods"},
+    {"name": "PSA", "reason": "several active codes fit: total, free or protein bound, and different methods"}
   ]
 }

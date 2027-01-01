@@ -1,8 +1,9 @@
 # Seed files
 
 `manage.py seed_reference [--dir PATH]` loads every `*.json` file in this directory
-(sorted by name). One is committed: `first_analytes.json`, with the first analytes of the first
-release and their units (MVP1 task 0.2). Why each code was chosen is in
+(sorted by name). Two are committed, with analytes of the first release and their units (MVP1 task
+0.2): `first_analytes.json` (part 1) and `second_analytes.json` (part 2a), which also uses units of
+the first file. Why each code was chosen is in
 `docs/research/mvp1-reference-data.md`. The UCUM licence (Q9, Q354) is still an open question.
 
 ## Format

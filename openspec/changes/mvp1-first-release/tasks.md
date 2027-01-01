@@ -23,7 +23,8 @@ Scenarios of this stage belong to `terminology-reference-data`.
 - [x] 0.1 The two lists as a data file, each name with its catalog entry or its analytes, and a report of what has none (design 2, 7). Scenario: `a-substance-without-a-rule-is-in-the-report`
 - [ ] 0.2 Units, LOINC codes checked against release 2.83, conversions with a source (design 4). Uses m01 TG5. Scenario: `an-indicator-without-a-verified-code-is-not-loaded`
   - [x] 0.2 part 1: the first 15 analytes examined in release 2.83: 4 loaded with code and unit, 11 left out with their reason; staging runs `seed_reference`; the explicit tie replaces the name rule of Q3552. Covers the scenario
-  - [ ] 0.2 part 2: the other analytes, those left out once Q3847 is answered, and the conversions with a source
+  - [x] 0.2 part 2a: 23 more analytes, measured in serum or plasma, examined in release 2.83: 11 loaded with code and unit, 12 left out with their reason. Covers the scenario
+  - [ ] 0.2 part 2b: the 6 analytes that are calculated, in urine or measured on the body (HOMA-IR, eGFR, urine albumin/creatinine, weight, waist, resting pulse), those left out in parts 1 and 2a once their questions are answered (Q3847, Q3850, Q3922-Q3924), and the conversions with a source
 - [ ] 0.3 Name, "what it is" and "why it matters" in English, Italian and Chinese (design 3), and the code `no_text`, in the M01 contract first
 - [ ] 0.4 Reference ranges by sex and age, safety thresholds where a source states one (design 4, 5)
 - [ ] 0.5 Monitoring rules and preparation for the 51 substances, in batches (design 5, 6). Uses the method of m05 r1

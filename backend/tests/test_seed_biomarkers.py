@@ -34,8 +34,10 @@ SOURCE = {
     "url": "https://example.invalid/fixture",
     "retrieved_at": "2026-01-01",
 }
-# What the task asked to examine: each one is loaded or left out with its reason.
-BATCH = {
+# The personas that staging loads.
+DEMO_DATASET = Path(__file__).resolve().parents[2] / "data" / "demo" / "personas.json"
+# What the tasks asked to examine: each one is loaded or left out with its reason.
+FIRST_BATCH = {
     "HbA1c",
     "glucose",
     "HDL",
@@ -51,6 +53,40 @@ BATCH = {
     "testosterone",
     "CK",
     "B12",
+}
+SECOND_BATCH = {
+    "insulin",
+    "Lp(a)",
+    "AST",
+    "GGT",
+    "bilirubin",
+    "alkaline phosphatase",
+    "albumin",
+    "cystatin C",
+    "urea",
+    "uric acid",
+    "iron",
+    "homocysteine",
+    "folate",
+    "sodium",
+    "potassium",
+    "calcium",
+    "magnesium",
+    "zinc",
+    "T4",
+    "T3",
+    "estradiol",
+    "IGF-1",
+    "PSA",
+}
+# Calculated, in urine or measured on the body: part 2b of task 0.2.
+NOT_EXAMINED = {
+    "HOMA-IR",
+    "eGFR",
+    "urine albumin/creatinine",
+    "weight",
+    "waist",
+    "resting pulse",
 }
 WITHOUT_CODE = "analytes without a verified code: "
 Row = dict[str, Any]
@@ -328,13 +364,41 @@ def committed_rows(model: str) -> list[Row]:
     return [row for row in rows if row["model"] == model]
 
 
+@pytest.fixture
+def committed_lists(invented_files: None, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real first set and reasons, in place of the invented ones."""
+    monkeypatch.setattr("terminology.first_set.FIRST_SET_FILE", FIRST_SET_FILE)
+    monkeypatch.setattr("terminology.first_set.LEFT_OUT_FILE", LEFT_OUT_FILE)
+
+
 # scenario: terminology-reference-data::an-indicator-without-a-verified-code-is-not-loaded
-def test_each_analyte_of_the_batch_is_loaded_or_left_out_with_a_reason() -> None:
+@pytest.mark.parametrize("batch", [FIRST_BATCH, SECOND_BATCH])
+def test_each_analyte_of_a_batch_is_loaded_or_left_out_with_a_reason(
+    batch: set[str],
+) -> None:
     reasons = set(read_left_out(LEFT_OUT_FILE, read_first_set(FIRST_SET_FILE)).reasons)
     ties = {row["fields"]["analyte"] for row in committed_rows("biomarker")}
-    assert ties and reasons
-    assert ties | reasons == BATCH
+    assert ties & batch and reasons & batch
+    assert batch <= ties | reasons
     assert not ties & reasons
+
+
+# scenario: terminology-reference-data::an-indicator-without-a-verified-code-is-not-loaded
+def test_the_report_gives_a_reason_for_each_analyte_without_a_code(
+    db: None, committed_lists: None, capsys: pytest.CaptureFixture[str]
+) -> None:
+    wanted = read_first_set(FIRST_SET_FILE)
+    left_out = read_left_out(LEFT_OUT_FILE, wanted)
+    ties = {row["fields"]["analyte"] for row in committed_rows("biomarker")}
+    assert set(wanted.analytes) == FIRST_BATCH | SECOND_BATCH | NOT_EXAMINED
+    assert set(wanted.analytes) - ties - set(left_out.reasons) == NOT_EXAMINED
+
+    call_command("seed_reference")
+    missing = [name for name in wanted.analytes if name not in ties]
+    named = "; ".join(f"{name}: {left_out.reason(name)}" for name in missing)
+    found = without_code(capsys.readouterr().out)
+    assert found == f"{len(missing)} ({named})"
+    assert found.count("not examined yet") == len(NOT_EXAMINED)
 
 
 def test_the_committed_rows_have_a_code_a_unit_and_their_notice() -> None:
@@ -352,14 +416,34 @@ def test_the_committed_rows_have_a_code_a_unit_and_their_notice() -> None:
             assert "This material contains content from LOINC" in text
 
 
+def reference_rows() -> tuple[list[Row], ...]:
+    units, sources = Unit.objects.order_by("pk"), Source.objects.order_by("pk")
+    return stored(), list(units.values()), list(sources.values())
+
+
 def test_the_committed_files_load_twice_with_the_same_rows(
-    db: None, monkeypatch: pytest.MonkeyPatch
+    db: None, committed_lists: None
 ) -> None:
-    monkeypatch.setattr("terminology.first_set.FIRST_SET_FILE", FIRST_SET_FILE)
-    monkeypatch.setattr("terminology.first_set.LEFT_OUT_FILE", LEFT_OUT_FILE)
     call_command("seed_reference")
-    first = stored(), list(Unit.objects.values()), list(Source.objects.values())
+    first = reference_rows()
     assert len(first[0]) == len(committed_rows("biomarker"))
     call_command("seed_reference")
-    again = stored(), list(Unit.objects.values()), list(Source.objects.values())
-    assert again == first
+    assert reference_rows() == first
+
+
+def test_the_committed_files_load_twice_over_the_demo_personas(
+    db: None, committed_lists: None
+) -> None:
+    call_command("load_demo", personas=str(DEMO_DATASET), verbosity=0)
+    before = results()
+    codes = {row["loinc_code"] for row in stored()}
+    assert before
+
+    call_command("seed_reference")
+    first = reference_rows()
+    committed = {row["fields"]["loinc_code"] for row in committed_rows("biomarker")}
+    assert {row["loinc_code"] for row in first[0]} == codes | committed
+    assert results() == before
+    call_command("seed_reference")
+    assert reference_rows() == first
+    assert results() == before
