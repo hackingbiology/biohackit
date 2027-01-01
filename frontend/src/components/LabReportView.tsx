@@ -23,6 +23,7 @@ import {
   type StoredReport,
 } from "@/lib/labs";
 import {
+  dashboardStrings,
   labExportStrings,
   labImportStrings,
   labStrings,
@@ -381,6 +382,7 @@ export function LabReportView() {
             value={r.reported_value}
             unit={r.reported_unit}
             t={t}
+            codes={dashboardStrings[locale].code}
           />
         ))}
       </section>

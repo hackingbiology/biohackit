@@ -77,6 +77,7 @@ class BiomarkerRangesView(APIView):  # type: ignore[misc]  # base is Any: DRF un
 
     With `?value=<decimal>` each range gets its own `status` from `range_status`. The
     value is assumed to be in the analyte's unit: no unit conversion is done here.
+    A safety threshold always has `unchecked_side`, null when it has both bounds.
     """
 
     http_method_names = ["get", "head", "options"]

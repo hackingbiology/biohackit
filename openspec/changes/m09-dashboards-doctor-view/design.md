@@ -57,7 +57,8 @@ Decimals go through `require_exact`, like the ranges in `terminology`. Sheets ar
 
 ## 4. Codes
 - Data: `no_results`, `no_dated_result`, `no_value_in_analyte_unit`, `all_results_excluded`.
-- Ranges: `no_range`, `ambiguous_several_thresholds`, `no_birth_date`, `no_sex`. Groups: `no_groups_defined`.
+- Ranges: `no_reference_range`, `no_range_for_person`, `range_contested`, `no_safety_threshold`, `threshold_contested`, `ambiguous_several_thresholds`, `no_birth_date`, `no_sex`: the reason of the M02 answer is passed on (MVP1 design 8). `no_range` stays until a3, then only for an optimal range, several equal ranges, or a result without a date whose age is all that is missing (Q3880). Groups: `no_groups_defined`.
+- Safety threshold with one bound: status `threshold_one_side_only`, never `inside`; `unchecked_side` (`low`, `high`) names the side without a bound, also with `below`, `above` and `not_comparable`.
 - Clocks: `no_clock_reading`, `inputs_undated`, `no_uncertainty_source`, and the codes `core.phenoage` and `core.phenoage_binding` already return.
 - Trend: `no_rule`, `insufficient_points`, `insufficient_span`. Later parts: `module_not_available`.
 - Signals: `sustained_trend`, `sudden_jump`, `critical_value`.
@@ -99,7 +100,7 @@ In this order, one column at 320 px:
 4. **Groups.** Heading "‹group›: ‹present› of ‹expected› markers, newest ‹n› days ago". Tiles inside, then "Biological clocks", then "Not in a group".
 5. **Not available yet.** One line: "Comparison with other people, population percentile and published evidence are not available yet."
 
-**Tile.** Name; latest value, unit, date, state; "Before: ‹value› ‹unit›, ‹date›"; "Different laboratory" when it applies; one line each for laboratory range, optimal range and safety threshold ("inside", "above", "below" or "none stored"); "Monitored for: ‹purpose› (‹protocol›)" or "No reason recorded. This marker is not in any of your protocols."; signals. The whole tile links to the marker page.
+**Tile.** Name; latest value, unit, date, state; "Before: ‹value› ‹unit›, ‹date›"; "Different laboratory" when it applies; one line each for laboratory range, optimal range and safety threshold ("inside", "above", "below", or the sentence of its code from section 4 when none is stored; a threshold with one bound also says which side is not checked, and never "inside"); "Monitored for: ‹purpose› (‹protocol›)" or "No reason recorded. This marker is not in any of your protocols."; signals. The whole tile links to the marker page.
 
 **Empty.** "Nothing here yet. Add a lab report or describe your protocol to start." with those two actions. No groups stored: "No grouping is defined yet. All your markers are listed below."
 

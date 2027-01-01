@@ -139,7 +139,10 @@ def test_three_ranges_are_separate_and_safety_alone(user, analyte, units, source
         SafetyThreshold, biomarker=analyte, unit=units["xa/L"], high="8", source=source
     )
     data = get(user, make_result(user, analyte, "9")).json()
-    assert data["reference_range"] == {"status": "no_range"}
+    assert data["reference_range"] == {
+        "status": "no_range",
+        "reason": "no_reference_range",
+    }
     assert data["optimal_range"] == {"status": "no_range"}
     assert data["safety_threshold"]["status"] == "above"
     assert data["safety_threshold"]["low"] is None
@@ -211,7 +214,10 @@ def test_no_conversion_is_not_comparable(user, analyte, units, source):
 def test_reference_lab_and_method_must_match(user, analyte, units, source):
     reference(analyte, units, source, "1", "10", lab="Other Lab")
     result = make_result(user, analyte, laboratory="My Lab")
-    assert get(user, result).json()["reference_range"] == {"status": "no_range"}
+    assert get(user, result).json()["reference_range"] == {
+        "status": "no_range",
+        "reason": "no_reference_range",
+    }
 
 
 def test_matching_lab_and_method_beats_generic(user, analyte, units, source):
@@ -247,7 +253,7 @@ def test_bounds_inclusive_and_open(user, analyte, units, source):
         SafetyThreshold, biomarker=analyte, unit=units["xa/L"], low="6", source=source
     )
     data = get(user, make_result(user, analyte, "1000")).json()
-    assert data["safety_threshold"]["status"] == "inside"
+    assert data["safety_threshold"]["status"] == "threshold_one_side_only"
     assert data["safety_threshold"]["high"] is None
 
 

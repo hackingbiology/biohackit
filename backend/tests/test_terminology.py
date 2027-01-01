@@ -9,7 +9,7 @@ import pytest
 from django.core.exceptions import ValidationError
 
 from terminology.models import Source, Unit, UnitConversion
-from terminology.services import normalize_value, range_status
+from terminology.services import normalize_value, range_status, unchecked_side
 from tests.reviewed import in_use
 
 
@@ -153,3 +153,17 @@ def test_range_status(value, low, high, expected):
         return None if x is None else Decimal(x)
 
     assert range_status(Decimal(value), d(low), d(high)) == expected
+
+
+# scenario: terminology-reference-data::a-value-beyond-the-missing-side-is-not-called-inside
+@pytest.mark.parametrize(
+    ("low", "high", "expected"),
+    [
+        (Decimal("1"), Decimal("2"), None),
+        (Decimal("0"), Decimal("0"), None),
+        (None, Decimal("2"), "low"),
+        (Decimal("1"), None, "high"),
+    ],
+)
+def test_unchecked_side_names_the_side_without_a_bound(low, high, expected):
+    assert unchecked_side(low, high) == expected

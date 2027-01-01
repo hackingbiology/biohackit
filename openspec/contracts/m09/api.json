@@ -715,9 +715,70 @@
         },
         "additionalProperties": false
       },
+      "ThresholdFound": {
+        "type": "object",
+        "description": "The stored safety threshold with its source, and where the value stands. `inside` only when both bounds are stored; `threshold_one_side_only`: the value does not pass the one bound that is stored, and the other side is not checked. `not_comparable`: the value is not in the analyte's unit. Same codes as in M02.",
+        "x-mapping": "none",
+        "required": [
+          "status",
+          "low",
+          "high",
+          "unit",
+          "source",
+          "unchecked_side"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "inside",
+              "above",
+              "below",
+              "threshold_one_side_only",
+              "not_comparable"
+            ]
+          },
+          "low": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: no lower limit is stored, so low values are not checked."
+          },
+          "high": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Null: no upper limit is stored, so high values are not checked."
+          },
+          "unit": {
+            "type": "string",
+            "description": "Stored unit of the analyte.",
+            "x-coded": true,
+            "x-code-system": "http://unitsofmeasure.org"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "unchecked_side": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "high",
+              null
+            ],
+            "description": "The side without a bound, so not checked, whatever the status; null when both bounds are stored."
+          }
+        },
+        "additionalProperties": false
+      },
       "RangeAbsent": {
         "type": "object",
-        "description": "No range can be shown.",
+        "description": "No range can be shown, and why. The codes of M02 are passed on: `no_reference_range`, `no_range_for_person` and `range_contested` for the laboratory range, `no_safety_threshold`, `threshold_contested` and `ambiguous_several_thresholds` for the safety threshold. `no_range` stays until task a3 computes the ranges; after it only an optimal range, several equal ranges, or a result without a date whose age is all that is missing (Q3880), use it.",
         "x-mapping": "none",
         "required": [
           "status",
@@ -731,6 +792,11 @@
             "type": "string",
             "enum": [
               "no_range",
+              "no_reference_range",
+              "no_range_for_person",
+              "range_contested",
+              "no_safety_threshold",
+              "threshold_contested",
               "ambiguous_several_thresholds",
               "no_birth_date",
               "no_sex"
@@ -772,7 +838,7 @@
           "safety": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/RangeFound"
+                "$ref": "#/components/schemas/ThresholdFound"
               },
               {
                 "$ref": "#/components/schemas/RangeAbsent"

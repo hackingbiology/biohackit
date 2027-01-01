@@ -7,7 +7,8 @@
 or differently here."""
 
 import math
-from datetime import datetime
+from dataclasses import replace
+from datetime import UTC, date, datetime
 from decimal import Decimal, localcontext
 from typing import Any
 
@@ -25,6 +26,7 @@ from rest_framework.request import Request  # type: ignore[import-untyped]  # DR
 from rest_framework.response import Response  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
 
+from dashboards.subject import subject_at
 from terminology.models import ReferenceRange, Source, Unit
 from terminology.selectors import Subject
 from terminology.services import normalize_value
@@ -553,26 +555,49 @@ class LabResultConvertView(APIView):  # type: ignore[misc]  # base is Any: DRF u
         return Response(body)
 
 
+def _result_day(result: LabResult) -> date | None:
+    """The UTC day of the sample, else the sample date kept by a get-based import, else
+    the UTC day of the report: the order of the planner (Q2639)."""
+    if result.collected_at is not None:
+        return result.collected_at.astimezone(UTC).date()
+    if hasattr(result, "getbased_provenance"):
+        return result.getbased_provenance.entry_date
+    if result.reported_at is not None:
+        return result.reported_at.astimezone(UTC).date()
+    return None
+
+
+def _subject_of(result: LabResult, owner: Any) -> tuple[Subject, bool]:
+    """The owner at the day of the result, and whether only that day is missing to know
+    the age. Without a day the age is unknown, even if the birth date is stored (Q3872)."""
+    day = _result_day(result)
+    if day is not None:
+        return subject_at(owner, day), False
+    today = subject_at(owner, timezone.now().date())
+    return replace(today, age_years=None), today.age_years is not None
+
+
 class LabResultRangesView(APIView):  # type: ignore[misc]  # base is Any: DRF untyped
     """GET: the caller's result against its reference range, optimal range and safety
-    threshold, kept separate, each with provenance and a computed status (Q82). The
-    subject is unknown (no profile data stored). Retracted results stay viewable.
-    Another user's result is a 404."""
+    threshold, kept separate, each with provenance and a computed status (Q82). Age, sex
+    and ancestry come from the stored profile, at the date of the result (Q3872).
+    Retracted results stay viewable. Another user's result is a 404."""
 
     http_method_names = ["get", "head", "options"]
 
     def get(self, request: Request, pk: int) -> Response:
         result = get_object_or_404(
-            LabResult.objects.select_related("biomarker__unit"),
+            LabResult.objects.select_related("biomarker__unit", "getbased_provenance"),
             pk=pk,
             report__owner=request.user,
         )
+        subject, age_needs_date = _subject_of(result, request.user)
         return Response(
             {
                 "result_id": result.pk,
                 "reported_value": str(result.reported_value),
                 "reported_unit": result.reported_unit,
-                **result_ranges(result, Subject()),
+                **result_ranges(result, subject, age_needs_date=age_needs_date),
             }
         )
 

@@ -365,8 +365,16 @@ def test_plausibility_and_result_ranges_leave_out_a_row_not_in_use(
     assert result["plausibility"] == {"status": "not_checked", "range_source": None}
     ranges = client.get(f"/api/labs/results/{result['id']}/ranges/")
     assert ranges.status_code == 200
-    for key in ("reference_range", "optimal_range", "safety_threshold"):
-        assert ranges.json()[key] == {"status": "no_range"}
+    contested = review == CONTESTED
+    reasons = {
+        "reference_range": "range_contested" if contested else "no_reference_range",
+        "safety_threshold": (
+            "threshold_contested" if contested else "no_safety_threshold"
+        ),
+    }
+    for key, reason in reasons.items():
+        assert ranges.json()[key] == {"status": "no_range", "reason": reason}
+    assert ranges.json()["optimal_range"] == {"status": "no_range"}
     for response in (posted, ranges):
         assert "31.25" not in response.content.decode()
         assert "47.75" not in response.content.decode()

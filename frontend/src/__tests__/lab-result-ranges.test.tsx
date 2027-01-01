@@ -2,11 +2,12 @@
 // biohack.it — open-source biohacking platform
 // Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-import { test, expect, jest, beforeEach } from "@jest/globals";
+import { test, expect, jest, beforeEach, afterEach } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 import { render as plainRender, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LabReportView as LabReportPage } from "@/components/LabReportView";
+import { dashboardStrings, labStrings, type Locale } from "@/lib/i18n";
 
 // The view reads its id from the browser URL.
 function render(ui: React.ReactElement) {
@@ -92,10 +93,14 @@ beforeEach(() => {
   }) as unknown as typeof fetch;
 });
 
+afterEach(() => {
+  jest.restoreAllMocks();
+});
+
 async function section(title: string, index = 0) {
   const headings = await screen.findAllByRole("heading", { name: title });
-  const region = headings[index].closest("section");
-  if (!region) throw new Error("no section");
+  const region = headings[index].closest('[role="group"]');
+  if (!region) throw new Error("no group");
   return region as HTMLElement;
 }
 
@@ -230,6 +235,14 @@ test("a failed ranges call for one result keeps the others", async () => {
   expect(screen.getByRole("heading", { name: "Lab report 9" })).toBeInTheDocument();
 });
 
+test("two results with the same range names repeat no landmark", async () => {
+  reportReply = { status: 200, body: report([1, 2]) };
+  byResult[1] = byResult[2] = { status: 200, body: ranges() };
+  render(<LabReportPage />);
+  expect(await screen.findAllByRole("group", { name: "Safety threshold" })).toHaveLength(2);
+  expect(screen.queryByRole("region", { name: "Safety threshold" })).toBeNull();
+});
+
 test("a source url that is not http(s) is not a link", async () => {
   byResult[1] = {
     status: 200,
@@ -248,4 +261,120 @@ test("a source url that is not http(s) is not a link", async () => {
   expect(within(ref).getByText(/Bad Source 1/)).toBeInTheDocument();
   expect(within(ref).queryByRole("link")).toBeNull();
   expect(ref.querySelector("a")).toBeNull();
+});
+
+const LOCALES: Locale[] = ["en", "it", "zh"];
+
+function setLanguage(locale: Locale) {
+  jest.spyOn(window.navigator, "languages", "get").mockReturnValue([locale]);
+}
+
+/** The value and its unit stay on the page, and no range is said to be fine. */
+function expectValueWithoutVerdict(region: HTMLElement, locale: Locale) {
+  expect(screen.getAllByText(/5\.10/)[0]).toBeVisible();
+  expect(screen.getAllByText(/xa\/L/)[0]).toBeVisible();
+  const t = labStrings[locale];
+  for (const verdict of [t.statusInside, t.statusBelow, t.statusAbove]) {
+    expect(within(region).queryByText(verdict)).toBeNull();
+  }
+}
+
+const REASONS = [
+  ["reference_range", "no_reference_range"],
+  ["reference_range", "no_range_for_person"],
+  ["reference_range", "range_contested"],
+  ["safety_threshold", "no_safety_threshold"],
+  ["safety_threshold", "threshold_contested"],
+] as const;
+
+// scenario: terminology-reference-data::a-value-without-a-range-is-still-shown
+// scenario: terminology-reference-data::critical-values-that-are-not-checked-are-named
+// scenario: terminology-reference-data::a-range-for-other-people-is-not-borrowed
+// scenario: terminology-reference-data::a-contested-range-is-not-used
+test.each(LOCALES.flatMap((locale) => REASONS.map(([key, reason]) => [locale, key, reason] as const)))(
+  "%s: %s without a row says why (%s)",
+  async (locale, key, reason) => {
+    setLanguage(locale);
+    byResult[1] = { status: 200, body: ranges({ [key]: { status: "no_range", reason } }) };
+    render(<LabReportPage />);
+    const t = labStrings[locale];
+    const sentence = dashboardStrings[locale].code[reason];
+    expect(await screen.findByText(sentence)).toBeVisible();
+    const region = await section(key === "reference_range" ? t.rangeReference : t.rangeSafety);
+    expect(within(region).getByText(sentence)).toBeVisible();
+    expectValueWithoutVerdict(region, locale);
+  },
+);
+
+const SIDES = LOCALES.flatMap((locale): [Locale, "low" | "high"][] => [
+  [locale, "high"],
+  [locale, "low"],
+]);
+
+// scenario: terminology-reference-data::a-value-beyond-the-missing-side-is-not-called-inside
+test.each(SIDES)("%s: a threshold without a %s bound names the side not checked", async (locale, side) => {
+  setLanguage(locale);
+  const threshold = {
+    status: "threshold_one_side_only",
+    low: side === "high" ? "1.0" : null,
+    high: side === "low" ? "9.0" : null,
+    unit: "xa/L",
+    source: refSource,
+    unchecked_side: side,
+  };
+  byResult[1] = { status: 200, body: ranges({ safety_threshold: threshold }) };
+  render(<LabReportPage />);
+  const sentence = dashboardStrings[locale].code[`unchecked_side_${side}`];
+  expect(await screen.findByText(sentence)).toBeVisible();
+  expectValueWithoutVerdict(await section(labStrings[locale].rangeSafety), locale);
+});
+
+test("the English sentence names the missing side", () => {
+  const { code } = dashboardStrings.en;
+  expect(code.unchecked_side_high).toContain("no limit for values that are too high");
+  expect(code.unchecked_side_low).toContain("no limit for values that are too low");
+});
+
+test.each([
+  ["below", "Below the range"],
+  ["not_comparable", "Cannot compare: no value in the analyte's unit"],
+])("a one-sided threshold that answers %s says it and the side not checked", async (status, words) => {
+  byResult[1] = {
+    status: 200,
+    body: ranges({
+      safety_threshold: {
+        status,
+        low: "6.0",
+        high: null,
+        unit: "xa/L",
+        source: refSource,
+        unchecked_side: "high",
+      },
+    }),
+  };
+  render(<LabReportPage />);
+  const safety = await section("Safety threshold");
+  expect(within(safety).getByText(words)).toBeVisible();
+  expect(within(safety).getByText(dashboardStrings.en.code.unchecked_side_high)).toBeVisible();
+});
+
+// scenario: terminology-reference-data::a-threshold-with-a-low-and-a-high-bound
+test("a threshold with both bounds says inside and names no side", async () => {
+  byResult[1] = {
+    status: 200,
+    body: ranges({
+      safety_threshold: {
+        status: "inside",
+        low: "1.0",
+        high: "9.0",
+        unit: "xa/L",
+        source: refSource,
+        unchecked_side: null,
+      },
+    }),
+  };
+  render(<LabReportPage />);
+  const safety = await section("Safety threshold");
+  expect(within(safety).getByText("Inside the range")).toBeVisible();
+  expect(safety).not.toHaveTextContent("We only check");
 });

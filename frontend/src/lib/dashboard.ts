@@ -20,16 +20,27 @@ export interface Source {
 }
 
 export interface RangeFound {
-  status: "inside" | "above" | "below" | "not_comparable";
+  /** `threshold_one_side_only` and `unchecked_side`: safety threshold only. */
+  status: "inside" | "above" | "below" | "threshold_one_side_only" | "not_comparable";
   low: string | null;
   high: string | null;
   unit: string;
   source: Source;
+  unchecked_side?: "low" | "high" | null;
 }
 
 export interface RangeAbsent {
   status: "none";
-  reason: "no_range" | "ambiguous_several_thresholds" | "no_birth_date" | "no_sex";
+  reason:
+    | "no_range"
+    | "no_reference_range"
+    | "no_range_for_person"
+    | "range_contested"
+    | "no_safety_threshold"
+    | "threshold_contested"
+    | "ambiguous_several_thresholds"
+    | "no_birth_date"
+    | "no_sex";
 }
 
 export type RangeStatus = RangeFound | RangeAbsent;

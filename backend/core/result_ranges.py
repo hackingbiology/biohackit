@@ -7,11 +7,12 @@
 The laboratory reference range, the longevity-optimal range and the safety threshold are
 returned separately and never merged. Status rule, per range: `below` if value < low,
 `above` if value > high, `inside` otherwise (bounds inclusive, a null bound is open);
-`no_range` if no range applies (no bounds returned); `not_comparable` if the result has no
-value in the analyte's unit. Nothing is converted here: only a stored normalised value is
-used (Q82)."""
+`no_range` if no range applies (no bounds returned), with the code of what is missing as its
+`reason` (MVP1 design 8); `not_comparable` if the result has no value in the analyte's unit.
+A safety threshold with one bound never says `inside`: it names the side that is not
+checked. Nothing is converted here: only a stored normalised value is used (Q82)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import Any
 
@@ -23,10 +24,17 @@ from terminology.selectors import (
     _norm,
     displayable_optimal_range,
 )
+from terminology.services import THRESHOLD_ONE_SIDE_ONLY, unchecked_side
 
 from .models import LabResult
 
 NO_VALUE_REASON = "no_value_in_analyte_unit"
+NO_REFERENCE_RANGE = "no_reference_range"
+NO_RANGE_FOR_PERSON = "no_range_for_person"
+RANGE_CONTESTED = "range_contested"
+NO_SAFETY_THRESHOLD = "no_safety_threshold"
+THRESHOLD_CONTESTED = "threshold_contested"
+AMBIGUOUS_THRESHOLDS = "ambiguous_several_thresholds"
 
 
 @dataclass(frozen=True)
@@ -71,8 +79,9 @@ def _bounds(row: Any, unit: str) -> dict[str, Any]:
     }
 
 
-def _no_range() -> dict[str, Any]:
-    return {"status": "no_range"}
+def _no_range(reason: str | None = None) -> dict[str, Any]:
+    body = {"status": "no_range"}
+    return body if reason is None else {**body, "reason": reason}
 
 
 def _with_status(body: dict[str, Any], row: Any, cmp: Comparison) -> dict[str, Any]:
@@ -88,30 +97,57 @@ def _lab_method_match(row: ReferenceRange) -> int:
     return int(_norm(row.lab) is not None) + int(_norm(row.method) is not None)
 
 
-def _reference_row(result: LabResult, subject: Subject) -> ReferenceRange | None:
+def _fits_result(row: ReferenceRange, result: LabResult) -> bool:
+    """The laboratory and the method of the range are empty or those of the result."""
     lab, method = _norm(result.laboratory), _norm(result.method)
+    return _norm(row.lab) in (None, lab) and _norm(row.method) in (None, method)
+
+
+def _best_reference(
+    rows: list[ReferenceRange], subject: Subject
+) -> ReferenceRange | None:
+    top = max(_lab_method_match(r) for r in rows)
+    return _most_specific([r for r in rows if _lab_method_match(r) == top], subject)
+
+
+def _contested_range_fits(result: LabResult, subject: Subject) -> bool:
+    """A contested range that would apply waits for a person. Only its identity is read,
+    so the rows built here hold no bound."""
+    waiting = ReferenceRange.objects.awaiting_resolution().filter(
+        biomarker=result.biomarker, unit=result.biomarker.unit
+    )
+    rows = (
+        ReferenceRange(**{k: v for k, v in identity.items() if k != "biomarker"})
+        for identity in waiting
+    )
+    return any(_fits_result(r, result) and _applies(r, subject) for r in rows)
+
+
+def _only_age_is_missing(row: ReferenceRange, subject: Subject) -> bool:
+    """The range would apply to this sex and ancestry at an age inside its own band."""
+    return _applies(row, replace(subject, age_years=row.age_min_years or 0))
+
+
+def _reference(
+    result: LabResult, subject: Subject, cmp: Comparison, age_needs_date: bool
+) -> dict[str, Any]:
     rows = [
         r
         for r in ReferenceRange.objects.in_use()
         .filter(biomarker=result.biomarker, unit=result.biomarker.unit)
         .select_related("source")
-        if _norm(r.lab) in (None, lab) and _norm(r.method) in (None, method)
+        if _fits_result(r, result)
     ]
-    if not rows:
-        return None
     applicable = [r for r in rows if _applies(r, subject)]
     if not applicable:
-        return None
-    top = max(_lab_method_match(r) for r in applicable)
-    return _most_specific(
-        [r for r in applicable if _lab_method_match(r) == top], subject
-    )
-
-
-def _reference(result: LabResult, subject: Subject, cmp: Comparison) -> dict[str, Any]:
-    row = _reference_row(result, subject)
+        if _contested_range_fits(result, subject):
+            return _no_range(RANGE_CONTESTED)
+        if age_needs_date and any(_only_age_is_missing(r, subject) for r in rows):
+            return _no_range()  # the date is missing, not the range (Q3880)
+        return _no_range(NO_RANGE_FOR_PERSON if rows else NO_REFERENCE_RANGE)
+    row = _best_reference(applicable, subject)
     if row is None:
-        return _no_range()
+        return _no_range()  # several apply equally; design 8 has no code (Q3875)
     body = _bounds(row, result.biomarker.unit.ucum_code)
     body.update(
         lab=row.lab,
@@ -143,20 +179,32 @@ def _safety(result: LabResult, cmp: Comparison) -> dict[str, Any]:
         .select_related("source")
     )
     if not rows:
-        return _no_range()
+        waiting = SafetyThreshold.objects.awaiting_resolution().filter(
+            biomarker=result.biomarker, unit=result.biomarker.unit
+        )
+        return _no_range(
+            THRESHOLD_CONTESTED if waiting.exists() else NO_SAFETY_THRESHOLD
+        )
     if len(rows) > 1:
-        return {"status": "no_range", "reason": "ambiguous_several_thresholds"}
-    body = _bounds(rows[0], result.biomarker.unit.ucum_code)
-    return _with_status(body, rows[0], cmp)
+        return _no_range(AMBIGUOUS_THRESHOLDS)
+    row = rows[0]
+    side = unchecked_side(row.low, row.high)
+    body = _with_status(_bounds(row, result.biomarker.unit.ucum_code), row, cmp)
+    if side is not None and body["status"] == "inside":
+        body["status"] = THRESHOLD_ONE_SIDE_ONLY
+    return {**body, "unchecked_side": side}
 
 
-def result_ranges(result: LabResult, subject: Subject) -> dict[str, Any]:
+def result_ranges(
+    result: LabResult, subject: Subject, *, age_needs_date: bool
+) -> dict[str, Any]:
     """The three ranges for one result, each with provenance and a computed status.
     A result with no value in the analyte's unit is `not_comparable` for every range that
-    exists; a missing range stays `no_range`."""
+    exists; a missing range stays `no_range`, with its reason. `age_needs_date`: the date
+    of birth is stored, but the result has no date to compute the age at."""
     cmp = comparison_value(result)
     return {
-        "reference_range": _reference(result, subject, cmp),
+        "reference_range": _reference(result, subject, cmp, age_needs_date),
         "optimal_range": _optimal(result, subject, cmp),
         "safety_threshold": _safety(result, cmp),
         "comparison_value": None if cmp.value is None else str(cmp.value),

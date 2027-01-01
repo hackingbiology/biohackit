@@ -8,7 +8,7 @@
   "paths": {
     "/api/labs/completeness/": {
       "get": {
-        "summary": "Per stored organ-system panel, ordered by name: how many of its expected analytes the caller has a result for, and how old the newest one is (LabCompletenessView, backend/core/views.py:418). Disputed and retracted results do not count (backend/core/completeness.py:29).",
+        "summary": "Per stored organ-system panel, ordered by name: how many of its expected analytes the caller has a result for, and how old the newest one is (LabCompletenessView, backend/core/views.py:420). Disputed and retracted results do not count (backend/core/completeness.py:29).",
         "responses": {
           "200": {
             "description": "Every stored panel; an empty list when no panel is stored.",
@@ -41,7 +41,7 @@
         }
       },
       "post": {
-        "summary": "Type in a lab report and its results (LabReportCreateView, backend/core/views.py:295). The origin is always `manual` and the owner is the caller. All rows are stored together: the first result that is refused stores nothing.",
+        "summary": "Type in a lab report and its results (LabReportCreateView, backend/core/views.py:297). The origin is always `manual` and the owner is the caller. All rows are stored together: the first result that is refused stores nothing.",
         "requestBody": {
           "required": true,
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
@@ -61,7 +61,7 @@
             }
           },
           "400": {
-            "description": "The body is not parseable JSON (one `detail` message), or it is refused (messages per field, backend/core/views.py:316).",
+            "description": "The body is not parseable JSON (one `detail` message), or it is refused (messages per field, backend/core/views.py:318).",
             "content": {
               "application/json": {
                 "schema": {
@@ -80,7 +80,7 @@
     },
     "/api/labs/reports/{pk}/": {
       "get": {
-        "summary": "One report of the caller with its results in id order (LabReportDetailView, backend/core/views.py:367).",
+        "summary": "One report of the caller with its results in id order (LabReportDetailView, backend/core/views.py:369).",
         "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
         "responses": {
           "200": {
@@ -96,17 +96,17 @@
         }
       },
       "delete": {
-        "summary": "Roll back an import: the report and its results are deleted (backend/core/views.py:354). A typed report cannot be rolled back.",
+        "summary": "Roll back an import: the report and its results are deleted (backend/core/views.py:356). A typed report cannot be rolled back.",
         "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
         "responses": {
           "204": {
-            "description": "The imported report and its results are deleted. No body (backend/core/views.py:365)."
+            "description": "The imported report and its results are deleted. No body (backend/core/views.py:367)."
           },
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/CsrfRefused" },
           "404": { "$ref": "#/components/responses/ReportNotFound" },
           "409": {
-            "description": "The report was typed in (origin `manual`), not imported; nothing is deleted (backend/core/views.py:357).",
+            "description": "The report was typed in (origin `manual`), not imported; nothing is deleted (backend/core/views.py:359).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -118,11 +118,11 @@
     },
     "/api/labs/reports/{pk}/fhir/": {
       "get": {
-        "summary": "The caller's report as a FHIR R4 collection Bundle (LabReportFhirView, backend/core/views.py:372). Elements and their sources: docs/fhir/lab-report-mapping.md.",
+        "summary": "The caller's report as a FHIR R4 collection Bundle (LabReportFhirView, backend/core/views.py:374). Elements and their sources: docs/fhir/lab-report-mapping.md.",
         "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
         "responses": {
           "200": {
-            "description": "The Bundle, served with the content type application/fhir+json (backend/core/views.py:381). The contract-test helper reads only application/json, so the test reads this schema through a copy of the contract and checks the content type itself (Q1698).",
+            "description": "The Bundle, served with the content type application/fhir+json (backend/core/views.py:383). The contract-test helper reads only application/json, so the test reads this schema through a copy of the contract and checks the content type itself (Q1698).",
             "content": {
               "application/fhir+json": {
                 "schema": { "$ref": "#/components/schemas/FhirBundle" }
@@ -136,7 +136,7 @@
     },
     "/api/labs/reports/{pk}/omop/": {
       "get": {
-        "summary": "The results of the caller's report that are not retracted, in id order, as OMOP CDM v5.4 MEASUREMENT rows (LabReportOmopView, backend/core/views.py:385). Columns and their sources: docs/omop/measurement-mapping.md.",
+        "summary": "The results of the caller's report that are not retracted, in id order, as OMOP CDM v5.4 MEASUREMENT rows (LabReportOmopView, backend/core/views.py:387). Columns and their sources: docs/omop/measurement-mapping.md.",
         "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
         "responses": {
           "200": {
@@ -154,7 +154,7 @@
     },
     "/api/labs/reports/{pk}/calculated/": {
       "get": {
-        "summary": "Every stored ratio definition, ordered by name, computed from the results of the caller's report (LabReportCalculatedView, backend/core/views.py:402). Nothing is stored.",
+        "summary": "Every stored ratio definition, ordered by name, computed from the results of the caller's report (LabReportCalculatedView, backend/core/views.py:404). Nothing is stored.",
         "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
         "responses": {
           "200": {
@@ -172,20 +172,20 @@
     },
     "/api/labs/reports/{pk}/phenoage/": {
       "get": {
-        "summary": "PhenoAge computed from the results of the caller's report (LabReportPhenoAgeView, backend/core/views.py:450). Nothing is stored. No LOINC code of the nine analytes is written in the code yet (backend/core/phenoage_binding.py:45), so today every answer with status 200 is the refusal `analyte_not_mapped`.",
+        "summary": "PhenoAge computed from the results of the caller's report (LabReportPhenoAgeView, backend/core/views.py:452). Nothing is stored. No LOINC code of the nine analytes is written in the code yet (backend/core/phenoage_binding.py:45), so today every answer with status 200 is the refusal `analyte_not_mapped`.",
         "parameters": [
           { "$ref": "#/components/parameters/ReportId" },
           {
             "name": "age_years",
             "in": "query",
             "required": true,
-            "description": "The age in years, a finite decimal number (backend/core/views.py:438). Not stored.",
+            "description": "The age in years, a finite decimal number (backend/core/views.py:440). Not stored.",
             "schema": { "type": "string" }
           }
         ],
         "responses": {
           "200": {
-            "description": "The result, or a refusal that says why there is none. A refusal is a 200, not an error status (backend/core/views.py:461).",
+            "description": "The result, or a refusal that says why there is none. A refusal is a 200, not an error status (backend/core/views.py:463).",
             "content": {
               "application/json": {
                 "schema": {
@@ -198,7 +198,7 @@
             }
           },
           "400": {
-            "description": "`age_years` is missing or is not a finite number (backend/core/views.py:446). An unknown report is answered first, with 404.",
+            "description": "`age_years` is missing or is not a finite number (backend/core/views.py:448). An unknown report is answered first, with 404.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/AgeError" }
@@ -212,20 +212,20 @@
     },
     "/api/labs/results/{pk}/convert/": {
       "get": {
-        "summary": "One result shown in another UCUM unit (LabResultConvertView, backend/core/views.py:506). Only a stored, sourced conversion is used; nothing is written and the reported value and unit are always returned.",
+        "summary": "One result shown in another UCUM unit (LabResultConvertView, backend/core/views.py:508). Only a stored, sourced conversion is used; nothing is written and the reported value and unit are always returned.",
         "parameters": [
           { "$ref": "#/components/parameters/ResultId" },
           {
             "name": "unit",
             "in": "query",
             "required": true,
-            "description": "The target unit: the UCUM code of a stored unit, at most 64 characters, no NUL (backend/core/views.py:491). Not checked by the contract tests.",
+            "description": "The target unit: the UCUM code of a stored unit, at most 64 characters, no NUL (backend/core/views.py:493). Not checked by the contract tests.",
             "schema": { "type": "string" }
           }
         ],
         "responses": {
           "200": {
-            "description": "The result in the target unit when a stored conversion applies, else as reported with the reason. A retracted result can still be converted (backend/core/views.py:509). Asking for the reported unit is a 200 with `same_unit` (backend/core/views.py:532).",
+            "description": "The result in the target unit when a stored conversion applies, else as reported with the reason. A retracted result can still be converted (backend/core/views.py:511). Asking for the reported unit is a 200 with `same_unit` (backend/core/views.py:534).",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ResultConversion" }
@@ -233,7 +233,7 @@
             }
           },
           "400": {
-            "description": "`unit` is missing, longer than 64 characters, holds a NUL character or is not a stored UCUM unit: one message under `unit`, as text (backend/core/views.py:496). An unknown result is answered first, with 404.",
+            "description": "`unit` is missing, longer than 64 characters, holds a NUL character or is not a stored UCUM unit: one message under `unit`, as text (backend/core/views.py:498). An unknown result is answered first, with 404.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/UnitError" }
@@ -247,7 +247,7 @@
     },
     "/api/labs/results/{pk}/ranges/": {
       "get": {
-        "summary": "One result against its reference range, optimal range and safety threshold, kept apart (LabResultRangesView, backend/core/views.py:556; rules in backend/core/result_ranges.py:153). The subject is unknown, so only ranges without an age, sex or ancestry band apply. Nothing is converted or written.",
+        "summary": "One result against its reference range, optimal range and safety threshold, kept apart (LabResultRangesView, backend/core/views.py:580; rules in backend/core/result_ranges.py:198). Age, sex and ancestry come from the stored profile, at the UTC day of `collected_at`, else the entry date of a get-based import, else the UTC day of `reported_at`; without a date the age is unknown, and a field the profile does not hold matches only ranges without that condition (Q3872). Nothing is converted or written.",
         "parameters": [{ "$ref": "#/components/parameters/ResultId" }],
         "responses": {
           "200": {
@@ -265,7 +265,7 @@
     },
     "/api/labs/results/{pk}/validation/": {
       "patch": {
-        "summary": "The owner changes the validation state of one result (LabResultValidationView, backend/core/views.py:589). The answer is the whole result; eligibility for aggregation is recomputed by the model.",
+        "summary": "The owner changes the validation state of one result (LabResultValidationView, backend/core/views.py:614). The answer is the whole result; eligibility for aggregation is recomputed by the model.",
         "parameters": [{ "$ref": "#/components/parameters/ResultId" }],
         "requestBody": {
           "required": true,
@@ -278,7 +278,7 @@
         },
         "responses": {
           "200": {
-            "description": "The result with its new state (backend/core/views.py:617). Setting the state it already has is a 200 too.",
+            "description": "The result with its new state (backend/core/views.py:642). Setting the state it already has is a 200 too.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/LabResult" }
@@ -286,7 +286,7 @@
             }
           },
           "400": {
-            "description": "The state is missing, is not a text or is not one of the three the owner may set (backend/core/views.py:607), or the result is retracted and another state is asked (backend/core/views.py:591): one message under `validation_state`, as text. Or the body is not parseable JSON (one `detail` message). An unknown result is answered first, with 404.",
+            "description": "The state is missing, is not a text or is not one of the three the owner may set (backend/core/views.py:632), or the result is retracted and another state is asked (backend/core/views.py:639): one message under `validation_state`, as text. Or the body is not parseable JSON (one `detail` message). An unknown result is answered first, with 404.",
             "content": {
               "application/json": {
                 "schema": {
@@ -560,7 +560,7 @@
       "AgeError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why `?age_years=` was refused: one message under `age_years`, as text, not as a list (backend/core/views.py:446).",
+        "description": "Why `?age_years=` was refused: one message under `age_years`, as text, not as a list (backend/core/views.py:448).",
         "required": ["age_years"],
         "properties": {
           "age_years": { "type": "string" }
@@ -569,7 +569,7 @@
       "LabReportInput": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of POST /api/labs/reports/ (backend/core/views.py:316). Not checked by the contract tests. Keys that are not listed are ignored. Limits written in the code and not expressible here: at most 200 results (backend/core/views.py:57); `laboratory`, `method` and `device` at most 200 characters and `reported_unit` at most 64 (backend/core/views.py:58); no NUL character in a text. A request body is not an export, so no mapping is written (Q1696).",
+        "description": "The body of POST /api/labs/reports/ (backend/core/views.py:318). Not checked by the contract tests. Keys that are not listed are ignored. Limits written in the code and not expressible here: at most 200 results (backend/core/views.py:59); `laboratory`, `method` and `device` at most 200 characters and `reported_unit` at most 64 (backend/core/views.py:60); no NUL character in a text. A request body is not an export, so no mapping is written (Q1696).",
         "required": ["results"],
         "properties": {
           "laboratory": {
@@ -591,7 +591,7 @@
                 },
                 "reported_value": {
                   "type": "string",
-                  "description": "A decimal number written as text, at most 40 characters (backend/core/views.py:56), at most 6 decimals and 14 digits before the decimal point (backend/core/models.py:308). A JSON number is refused."
+                  "description": "A decimal number written as text, at most 40 characters (backend/core/views.py:58), at most 6 decimals and 14 digits before the decimal point (backend/core/models.py:308). A JSON number is refused."
                 },
                 "reported_unit": {
                   "type": "string",
@@ -603,7 +603,7 @@
                 "collected_at": {
                   "type": ["string", "null"],
                   "format": "date-time",
-                  "description": "ISO 8601 date and time with a UTC offset (backend/core/views.py:75)."
+                  "description": "ISO 8601 date and time with a UTC offset (backend/core/views.py:77)."
                 },
                 "reported_at": {
                   "type": ["string", "null"],
@@ -618,7 +618,7 @@
       "LabReportInputError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why a typed report was refused (backend/core/views.py:316). One key is present. `non_field_errors`, `laboratory` and a `results` that is not a usable list give one message as text; a refused result gives, under `results`, its index in the list (as text, from \"0\") and under it a list of messages per field, with `non_field_errors` for a message that belongs to no field (backend/core/views.py:340).",
+        "description": "Why a typed report was refused (backend/core/views.py:318). One key is present. `non_field_errors`, `laboratory` and a `results` that is not a usable list give one message as text; a refused result gives, under `results`, its index in the list (as text, from \"0\") and under it a list of messages per field, with `non_field_errors` for a message that belongs to no field (backend/core/views.py:342).",
         "properties": {
           "non_field_errors": {
             "type": "string",
@@ -649,7 +649,7 @@
       "Source": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Where a stored row comes from, as written by `_source_data` (backend/core/views.py:89). The repository states no FHIR or OMOP mapping for it (Q1696).",
+        "description": "Where a stored row comes from, as written by `_source_data` (backend/core/views.py:91). The repository states no FHIR or OMOP mapping for it (Q1696).",
         "required": ["id", "name", "version", "licence", "url", "retrieved_at"],
         "properties": {
           "id": { "type": "integer" },
@@ -680,7 +680,7 @@
       "GetbasedProvenance": {
         "type": "object",
         "x-mapping": "none",
-        "description": "What get-based recorded about one imported value, as written by `_getbased_provenance` (backend/core/views.py:141) from the row described at backend/core/models.py:460. The repository states no FHIR or OMOP mapping for it (Q1696).",
+        "description": "What get-based recorded about one imported value, as written by `_getbased_provenance` (backend/core/views.py:143) from the row described at backend/core/models.py:460. The repository states no FHIR or OMOP mapping for it (Q1696).",
         "required": [
           "flag",
           "flag_text",
@@ -756,7 +756,7 @@
         "type": "object",
         "x-fhir": "Observation",
         "x-omop": "MEASUREMENT",
-        "description": "One stored lab result, as written by `_result_data` (backend/core/views.py:171) from the model at backend/core/models.py:296. FHIR mapping as stated in docs/fhir/lab-report-mapping.md, lines 40 to 49: Observation.code = http://loinc.org + `loinc_code` (line 41); valueQuantity.value = `reported_value` (line 42); valueQuantity.system and code, or valueQuantity.unit = `reported_unit` (lines 43 and 44); effectiveDateTime = `collected_at` (line 45); issued = `reported_at` (line 46); method.text = `method` (line 47); performer = an Organization named by `laboratory` (lines 48 and 49). OMOP mapping as stated in docs/omop/measurement-mapping.md, lines 26 to 48: measurement_id = `id` (line 26); measurement_date, measurement_datetime and measurement_time = `collected_at` (lines 29 to 31); value_as_number = `normalised_value` (line 34); measurement_source_value = `loinc_code` (line 42); unit_source_value = `normalised_unit`, else `reported_unit` (line 44); value_source_value = `reported_value` (line 46). No mapping is stated for `device`, `validation_state`, `aggregation_eligible`, `plausibility` and `getbased_provenance`, nor a FHIR one for the normalised pair (docs/fhir/lab-report-mapping.md:54), nor an OMOP one for `laboratory`, `method` and `reported_at` (Q1695).",
+        "description": "One stored lab result, as written by `_result_data` (backend/core/views.py:173) from the model at backend/core/models.py:296. FHIR mapping as stated in docs/fhir/lab-report-mapping.md, lines 40 to 49: Observation.code = http://loinc.org + `loinc_code` (line 41); valueQuantity.value = `reported_value` (line 42); valueQuantity.system and code, or valueQuantity.unit = `reported_unit` (lines 43 and 44); effectiveDateTime = `collected_at` (line 45); issued = `reported_at` (line 46); method.text = `method` (line 47); performer = an Organization named by `laboratory` (lines 48 and 49). OMOP mapping as stated in docs/omop/measurement-mapping.md, lines 26 to 48: measurement_id = `id` (line 26); measurement_date, measurement_datetime and measurement_time = `collected_at` (lines 29 to 31); value_as_number = `normalised_value` (line 34); measurement_source_value = `loinc_code` (line 42); unit_source_value = `normalised_unit`, else `reported_unit` (line 44); value_source_value = `reported_value` (line 46). No mapping is stated for `device`, `validation_state`, `aggregation_eligible`, `plausibility` and `getbased_provenance`, nor a FHIR one for the normalised pair (docs/fhir/lab-report-mapping.md:54), nor an OMOP one for `laboratory`, `method` and `reported_at` (Q1695).",
         "required": [
           "id",
           "loinc_code",
@@ -866,7 +866,7 @@
       "LabReport": {
         "type": "object",
         "x-fhir": "DiagnosticReport",
-        "description": "One stored lab report with its results, as written by `_report_data` (backend/core/views.py:195) from the model at backend/core/models.py:229. FHIR mapping as stated in docs/fhir/lab-report-mapping.md: a stored lab report is exported as one DiagnosticReport whose `result` holds one reference per result, ordered by id (line 38), which is the list `results` here. The export fills DiagnosticReport.status and code with fixed values, not from a stored field (lines 36 and 37), and no other field of the report has a FHIR source (line 51). The repository states no OMOP mapping for a report, only for its results, so no x-omop is written (Q1695).",
+        "description": "One stored lab report with its results, as written by `_report_data` (backend/core/views.py:197) from the model at backend/core/models.py:229. FHIR mapping as stated in docs/fhir/lab-report-mapping.md: a stored lab report is exported as one DiagnosticReport whose `result` holds one reference per result, ordered by id (line 38), which is the list `results` here. The export fills DiagnosticReport.status and code with fixed values, not from a stored field (lines 36 and 37), and no other field of the report has a FHIR source (line 51). The repository states no OMOP mapping for a report, only for its results, so no x-omop is written (Q1695).",
         "required": [
           "id",
           "origin",
@@ -1335,7 +1335,7 @@
       "CalculatedMarkers": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of LabReportCalculatedView.get (backend/core/views.py:412).",
+        "description": "The body of LabReportCalculatedView.get (backend/core/views.py:414).",
         "required": ["report_id", "markers"],
         "properties": {
           "report_id": { "type": "integer" },
@@ -1350,7 +1350,7 @@
           },
           "note": {
             "const": "no_definitions_stored",
-            "description": "Present only when `markers` is empty (backend/core/views.py:414)."
+            "description": "Present only when `markers` is empty (backend/core/views.py:416)."
           }
         }
       },
@@ -1415,7 +1415,7 @@
       "Completeness": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of LabCompletenessView.get (backend/core/views.py:430).",
+        "description": "The body of LabCompletenessView.get (backend/core/views.py:432).",
         "required": ["panels"],
         "properties": {
           "panels": {
@@ -1427,7 +1427,7 @@
       "PhenoAgeRefused": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why no PhenoAge was computed (backend/core/views.py:461). No mapping stated (Q1696).",
+        "description": "Why no PhenoAge was computed (backend/core/views.py:463). No mapping stated (Q1696).",
         "required": ["refusal"],
         "properties": {
           "refusal": {
@@ -1458,7 +1458,7 @@
       "PhenoAgeResult": {
         "type": "object",
         "x-mapping": "none",
-        "description": "PhenoAge and the inputs it was computed from (backend/core/views.py:467). No mapping stated (Q1696).",
+        "description": "PhenoAge and the inputs it was computed from (backend/core/views.py:469). No mapping stated (Q1696).",
         "required": [
           "phenoage_years",
           "mortality_score",
@@ -1503,14 +1503,14 @@
           },
           "method": {
             "type": "string",
-            "description": "A fixed text naming the method and the file with its constants (backend/core/views.py:435)."
+            "description": "A fixed text naming the method and the file with its constants (backend/core/views.py:437)."
           }
         }
       },
       "Plausibility": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The value against the one stored reference range that applies without knowing age, sex or ancestry (`_plausibility`, backend/core/views.py:104). Nothing is ever refused for it. Used by a stored result and by a row of a CSV preview. The repository states no FHIR or OMOP mapping for it (Q1746).",
+        "description": "The value against the one stored reference range that applies without knowing age, sex or ancestry (`_plausibility`, backend/core/views.py:106). Nothing is ever refused for it. Used by a stored result and by a row of a CSV preview. The repository states no FHIR or OMOP mapping for it (Q1746).",
         "required": ["status", "range_source"],
         "properties": {
           "status": {
@@ -1530,7 +1530,7 @@
       "ValidationStateInput": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of PATCH /api/labs/results/{pk}/validation/ (backend/core/views.py:582). Not checked by the contract tests. `source_verified` and `entered` cannot be set by the owner: the first needs an attached original and a check that do not exist yet. A request body is not an export, so no mapping is written (Q1746).",
+        "description": "The body of PATCH /api/labs/results/{pk}/validation/ (backend/core/views.py:607). Not checked by the contract tests. `source_verified` and `entered` cannot be set by the owner: the first needs an attached original and a check that do not exist yet. A request body is not an export, so no mapping is written (Q1746).",
         "required": ["validation_state"],
         "properties": {
           "validation_state": {
@@ -1542,7 +1542,7 @@
       "ValidationStateError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why a validation state was refused: one message under `validation_state`, as text (backend/core/views.py:607).",
+        "description": "Why a validation state was refused: one message under `validation_state`, as text (backend/core/views.py:632).",
         "required": ["validation_state"],
         "properties": {
           "validation_state": { "type": "string" }
@@ -1551,7 +1551,7 @@
       "UnitError": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Why `?unit=` was refused: one message under `unit`, as text (backend/core/views.py:496).",
+        "description": "Why `?unit=` was refused: one message under `unit`, as text (backend/core/views.py:498).",
         "required": ["unit"],
         "properties": {
           "unit": { "type": "string" }
@@ -1560,7 +1560,7 @@
       "ResultConversion": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A result in a requested unit, as written by LabResultConvertView (backend/core/views.py:506). The repository states no FHIR or OMOP mapping for a conversion: `docs/fhir/lab-report-mapping.md` gives no FHIR element for the normalised pair (Q1746). `value` and `unit` are the target when `converted` is true, else the reported ones; `unit` is then the unit as the laboratory wrote it, free text, so it is not marked as coded (Q1747).",
+        "description": "A result in a requested unit, as written by LabResultConvertView (backend/core/views.py:508). The repository states no FHIR or OMOP mapping for a conversion: `docs/fhir/lab-report-mapping.md` gives no FHIR element for the normalised pair (Q1746). `value` and `unit` are the target when `converted` is true, else the reported ones; `unit` is then the unit as the laboratory wrote it, free text, so it is not marked as coded (Q1747).",
         "required": [
           "result_id",
           "reported_value",
@@ -1593,7 +1593,7 @@
           "reason": {
             "type": ["string", "null"],
             "enum": [null, "same_unit", "no_conversion_known"],
-            "description": "Null when converted. `same_unit`: the requested unit is the reported one (backend/core/views.py:532). `no_conversion_known`: no stored conversion applies (backend/core/views.py:545); nothing is guessed."
+            "description": "Null when converted. `same_unit`: the requested unit is the reported one (backend/core/views.py:534). `no_conversion_known`: no stored conversion applies (backend/core/views.py:547); nothing is guessed."
           },
           "conversion_source": {
             "description": "The source of the conversion factor; null when not converted.",
@@ -1604,23 +1604,55 @@
           }
         }
       },
-      "RangeAbsent": {
+      "ReferenceRangeAbsent": {
         "type": "object",
         "x-mapping": "none",
-        "description": "No range of this kind applies (backend/core/result_ranges.py:74). A safety threshold with several rows says why (`ambiguous_several_thresholds`, backend/core/result_ranges.py:148): no row is picked. The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
+        "description": "No reference range is used, and why (`_reference`, backend/core/result_ranges.py:131). Never a bound or a quotation. The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
         "required": ["status"],
         "properties": {
           "status": { "type": "string", "const": "no_range" },
           "reason": {
             "type": "string",
-            "enum": ["ambiguous_several_thresholds"]
+            "enum": [
+              "no_reference_range",
+              "no_range_for_person",
+              "range_contested"
+            ],
+            "description": "`no_reference_range`: no range in use fits the analyte, the laboratory and the method. `no_range_for_person`: such ranges are in use, none for the age, sex or ancestry of the person, or the profile does not say them. `range_contested`: no range in use applies, and a contested one that would apply waits for a person. Absent only when several ranges apply equally and none is picked (Q3875), or when the result has no date, the profile holds a date of birth, and the age is all that is missing for a range in use (Q3880)."
+          }
+        }
+      },
+      "OptimalRangeAbsent": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "No optimal range is shown (`_optimal`, backend/core/result_ranges.py:161). No code says why yet (Q3876). The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "const": "no_range" }
+        }
+      },
+      "SafetyThresholdAbsent": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "No safety threshold is used, so critical values are not checked, and why (`_safety`, backend/core/result_ranges.py:175). Never a bound or a quotation. The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
+        "required": ["status", "reason"],
+        "properties": {
+          "status": { "type": "string", "const": "no_range" },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_safety_threshold",
+              "threshold_contested",
+              "ambiguous_several_thresholds"
+            ],
+            "description": "`no_safety_threshold`: none is in use. `threshold_contested`: none is in use and a contested one waits for a person. `ambiguous_several_thresholds`: several are in use and none is picked."
           }
         }
       },
       "ReferenceRangeFound": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The laboratory reference range that applies, with provenance and the status of the value against it (backend/core/result_ranges.py:111). `status`: `below` under `low`, `above` over `high`, `inside` otherwise, bounds included, a null bound is open (backend/core/result_ranges.py:53); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:29). The repository states no FHIR or OMOP mapping for it (Q1746).",
+        "description": "The laboratory reference range that applies, with provenance and the status of the value against it (backend/core/result_ranges.py:131). `status`: `below` under `low`, `above` over `high`, `inside` otherwise, bounds included, a null bound is open (backend/core/result_ranges.py:61); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:31). The repository states no FHIR or OMOP mapping for it (Q1746).",
         "required": [
           "low",
           "high",
@@ -1645,7 +1677,7 @@
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:65; system URI: backend/core/fhir.py:23)."
+            "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:73; system URI: backend/core/fhir.py:23)."
           },
           "source": { "$ref": "#/components/schemas/SourceName" },
           "lab": {
@@ -1676,7 +1708,7 @@
       "OptimalRangeFound": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The longevity-optimal range that applies, shown only with complete provenance (`displayable_optimal_range`, backend/terminology/selectors.py:85; backend/core/result_ranges.py:125). `status`: `below` under `low`, `above` over `high`, `inside` otherwise, bounds included, a null bound is open (backend/core/result_ranges.py:53); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:29). The four provenance fields are declared as text that is never null, because only a complete row is returned (as for M01, Q1624). The repository states no FHIR or OMOP mapping for it (Q1746).",
+        "description": "The longevity-optimal range that applies, shown only with complete provenance (`displayable_optimal_range`, backend/terminology/selectors.py:85; backend/core/result_ranges.py:161). `status`: `below` under `low`, `above` over `high`, `inside` otherwise, bounds included, a null bound is open (backend/core/result_ranges.py:61); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:31). The four provenance fields are declared as text that is never null, because only a complete row is returned (as for M01, Q1624). The repository states no FHIR or OMOP mapping for it (Q1746).",
         "required": [
           "low",
           "high",
@@ -1701,7 +1733,7 @@
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:65; system URI: backend/core/fhir.py:23)."
+            "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:73; system URI: backend/core/fhir.py:23)."
           },
           "source": { "$ref": "#/components/schemas/SourceName" },
           "population": { "type": "string" },
@@ -1723,40 +1755,51 @@
       "SafetyThresholdFound": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The one safety threshold of the analyte, with its source and the status of the value against it (backend/core/result_ranges.py:139). `status`: `below` under `low`, `above` over `high`, `inside` otherwise, bounds included, a null bound is open (backend/core/result_ranges.py:53); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:29). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["low", "high", "unit", "source", "status"],
+        "description": "The one safety threshold of the analyte, with its source and the status of the value against it (backend/core/result_ranges.py:175). `status`: `below` under `low`, `above` over `high`, bounds included; otherwise `inside` when both bounds are stored, `threshold_one_side_only` when one is, because the other side is not checked (backend/core/result_ranges.py:61); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:31). The repository states no FHIR or OMOP mapping for it (Q1746).",
+        "required": ["low", "high", "unit", "source", "status", "unchecked_side"],
         "properties": {
           "low": {
             "type": ["string", "null"],
-            "description": "A decimal written as text with six decimal places; null is an open bound."
+            "description": "A decimal written as text with six decimal places; null: no limit is stored, so this side is not checked."
           },
           "high": {
             "type": ["string", "null"],
-            "description": "A decimal written as text with six decimal places; null is an open bound."
+            "description": "A decimal written as text with six decimal places; null: no limit is stored, so this side is not checked."
           },
           "unit": {
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
-            "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:65; system URI: backend/core/fhir.py:23)."
+            "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:73; system URI: backend/core/fhir.py:23)."
           },
           "source": { "$ref": "#/components/schemas/SourceName" },
           "status": {
             "type": "string",
-            "enum": ["below", "above", "inside", "not_comparable"],
+            "enum": [
+              "below",
+              "above",
+              "inside",
+              "threshold_one_side_only",
+              "not_comparable"
+            ],
             "description": "See the schema description."
           },
           "reason": {
             "type": "string",
             "enum": ["no_value_in_analyte_unit"],
             "description": "Only with `not_comparable`."
+          },
+          "unchecked_side": {
+            "type": ["string", "null"],
+            "enum": ["low", "high", null],
+            "description": "The side without a bound, so not checked, whatever the status; null when both bounds are stored."
           }
         }
       },
       "ResultRanges": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A result placed against its three ranges, as written by LabResultRangesView (backend/core/views.py:556) and `result_ranges` (backend/core/result_ranges.py:153). The ranges are never merged. `comparison_value` is the reported value when it is in the analyte's unit, else the stored normalised value, else null; nothing is converted here. The repository states no FHIR or OMOP mapping for it (Q1746).",
+        "description": "A result placed against its three ranges, as written by LabResultRangesView (backend/core/views.py:580) and `result_ranges` (backend/core/result_ranges.py:198). The ranges are never merged. `comparison_value` is the reported value when it is in the analyte's unit, else the stored normalised value, else null; nothing is converted here. The repository states no FHIR or OMOP mapping for it (Q1746).",
         "required": [
           "result_id",
           "reported_value",
@@ -1781,19 +1824,19 @@
           },
           "reference_range": {
             "oneOf": [
-              { "$ref": "#/components/schemas/RangeAbsent" },
+              { "$ref": "#/components/schemas/ReferenceRangeAbsent" },
               { "$ref": "#/components/schemas/ReferenceRangeFound" }
             ]
           },
           "optimal_range": {
             "oneOf": [
-              { "$ref": "#/components/schemas/RangeAbsent" },
+              { "$ref": "#/components/schemas/OptimalRangeAbsent" },
               { "$ref": "#/components/schemas/OptimalRangeFound" }
             ]
           },
           "safety_threshold": {
             "oneOf": [
-              { "$ref": "#/components/schemas/RangeAbsent" },
+              { "$ref": "#/components/schemas/SafetyThresholdAbsent" },
               { "$ref": "#/components/schemas/SafetyThresholdFound" }
             ]
           },

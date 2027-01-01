@@ -22,6 +22,7 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import Profile, User
 from dashboards import urls as dashboard_urls
+from dashboards.states import RANGE_REASONS
 from tests.contracts import assert_matches_contract, check, load_contract
 
 CONTRACT = load_contract(check.DEFAULT_ROOT / "m09" / "api.json")
@@ -100,6 +101,49 @@ def test_the_examples_match_the_contract(example: str, paths: list[str]):
     body: Any = json.loads((EXAMPLES / f"{example}.json").read_text(encoding="utf-8"))
     for path in paths:
         assert_matches_contract(CONTRACT, "get", path, 200, body)
+
+
+THRESHOLD = {
+    "status": "threshold_one_side_only",
+    "low": "10",
+    "high": None,
+    "unit": "unit",
+    "source": {
+        "name": "Invented source",
+        "version": "1",
+        "url": "https://example.org/invented",
+        "retrieved_at": "2026-01-01",
+    },
+    "unchecked_side": "high",
+}
+
+
+def _marker_with(slot: str, value: dict[str, Any]) -> Any:
+    body: Any = json.loads((EXAMPLES / "marker.json").read_text(encoding="utf-8"))
+    body["points"][0]["ranges"][slot] = value
+    return body
+
+
+def _check_marker(body: Any) -> None:
+    path = "/api/dashboard/biomarkers/0000-A/"
+    assert_matches_contract(CONTRACT, "get", path, 200, body)
+
+
+def test_the_contract_has_the_codes_of_a_missing_range_and_of_a_one_sided_limit():
+    """The routes still answer `no_range`: task a3 computes the ranges."""
+    absent = SCHEMAS["RangeAbsent"]["properties"]["reason"]["enum"]
+    assert set(absent) == RANGE_REASONS
+    for reason in absent:
+        _check_marker(_marker_with("laboratory", {"status": "none", "reason": reason}))
+    for status in ("threshold_one_side_only", "below", "above", "not_comparable"):
+        _check_marker(_marker_with("safety", {**THRESHOLD, "status": status}))
+
+
+def test_only_a_safety_threshold_has_an_unchecked_side_and_it_always_says_it():
+    silent = {k: v for k, v in THRESHOLD.items() if k != "unchecked_side"}
+    for slot, value in (("laboratory", THRESHOLD), ("safety", silent)):
+        with pytest.raises(AssertionError, match="drifts from the contract"):
+            _check_marker(_marker_with(slot, value))
 
 
 # --- routes and the empty dashboard (M09 a1) -----------------------------------------

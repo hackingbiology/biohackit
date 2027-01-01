@@ -398,6 +398,7 @@ export type RangeStatus =
   | "inside"
   | "below"
   | "above"
+  | "threshold_one_side_only"
   | "no_range"
   | "not_comparable";
 
@@ -410,7 +411,10 @@ export interface RangeSourceRef {
 /** One of the three ranges; every field except status may be absent. */
 export interface RangeObject {
   status: RangeStatus;
+  /** With `no_range` or `not_comparable`: the code of what is missing. */
   reason?: string;
+  /** Safety threshold only: the side without a bound, so not checked. */
+  unchecked_side?: "low" | "high" | null;
   low?: string | null;
   high?: string | null;
   unit?: string;

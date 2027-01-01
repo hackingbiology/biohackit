@@ -454,10 +454,21 @@ def test_ranges_of_every_kind_follow_the_contract(client, biomarker):
     assert valued["value"] == "18"
     assert [r["status"] for r in valued["reference"]] == ["within", "within"]
     assert valued["optimal"]["status"] == "above"
-    assert valued["safety"][0]["status"] == "within"
+    assert valued["safety"][0]["status"] == "threshold_one_side_only"
     low = matches("GET", RANGES, client.get(RANGES, {"value": "0.5"}), 200)
     assert low["reference"][0]["status"] == "below"
     assert low["safety"][0]["status"] == "below"
+    sides = [body["safety"][0]["unchecked_side"] for body in (plain, valued, low)]
+    assert sides == ["high", "high", "high"]
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_a_threshold_with_both_bounds_follows_the_contract(client, biomarker):
+    add_range(SafetyThreshold, biomarker, "1", "50")
+    for value, status in (("0", "below"), ("1", "within"), ("51", "above")):
+        body = matches("GET", RANGES, client.get(RANGES, {"value": value}), 200)
+        row = body["safety"][0]
+        assert (row["status"], row["unchecked_side"]) == (status, None)
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract

@@ -15,6 +15,14 @@ from core.phenoage_binding import (
     REASON_NOT_MAPPED,
     REASON_UNIT_NOT_CONVERTIBLE,
 )
+from core.result_ranges import (
+    AMBIGUOUS_THRESHOLDS,
+    NO_RANGE_FOR_PERSON,
+    NO_REFERENCE_RANGE,
+    NO_SAFETY_THRESHOLD,
+    RANGE_CONTESTED,
+    THRESHOLD_CONTESTED,
+)
 
 DATA_REASONS: frozenset[str] = frozenset(
     {
@@ -27,7 +35,12 @@ DATA_REASONS: frozenset[str] = frozenset(
 RANGE_REASONS: frozenset[str] = frozenset(
     {
         "no_range",
-        "ambiguous_several_thresholds",
+        NO_REFERENCE_RANGE,
+        NO_RANGE_FOR_PERSON,
+        RANGE_CONTESTED,
+        NO_SAFETY_THRESHOLD,
+        THRESHOLD_CONTESTED,
+        AMBIGUOUS_THRESHOLDS,
         "no_birth_date",
         "no_sex",
     }

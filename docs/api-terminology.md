@@ -17,6 +17,7 @@ Returns the ranges of one analyte, kept as three separate keys, each with its so
 Only rows **in use** are answered: each has the sentence of its source and a second review that confirmed it, or a named person who kept it after a contested review. A row without a review, or a contested one, is left out, and none of its numbers is sent. See "Reviewed rows" below.
 
 - Optional `?value=<decimal>`: each range then carries a `status` computed in code. The value is taken to be in the analyte's unit; no unit conversion is done. A value that is not a finite decimal: `400` with a message under `value`.
+- Each row of `safety` also has `unchecked_side`, with or without `?value=`: `low` or `high`, the side without a bound, or `null` when both bounds are stored. With one bound the status is never `within`: a value that does not pass the bound is `threshold_one_side_only`. Reference and optimal ranges keep `below`, `within` and `above`.
 - An unknown `loinc_code`: `404`.
 
 ## Reviewed rows

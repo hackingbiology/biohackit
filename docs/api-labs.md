@@ -120,18 +120,35 @@ comparison_value, comparison_unit, converted, conversion_source}`. Each range ob
   A lab+method tier is chosen only among rows that apply to the subject, so a stratified
   lab-specific row never hides a generic row.
 - Status rule: `below` if value < low, `above` if value > high, `inside` otherwise (bounds
-  inclusive, a null bound is open); `no_range` if none applies (no bounds returned);
+  inclusive, a null bound is open); `no_range` if none applies (no bounds returned), with a
+  `reason` that says what is missing (table below);
   `not_comparable` (`reason: "no_value_in_analyte_unit"`) when there is no comparison value.
 - `reference_range` adds `lab, method, population, evidence_grade`. Only rows in the analyte's
   unit whose lab and method are empty or equal (trimmed, casefolded) to the result's apply;
-  rows matching lab and method beat generic ones; a tie gives `no_range`.
+  rows matching lab and method beat generic ones; a tie gives `no_range` without a reason
+  (Q3875). So does a result without a date, when the profile holds a date of birth and the age
+  is all that is missing for a range in use (Q3880).
 - `optimal_range` is shown only if `displayable_optimal_range` passes (source, population,
   endpoint, evidence grade and last-reviewed date all present); it adds `population, endpoint,
-  evidence_grade, last_reviewed`.
-- `safety_threshold`: exactly one row is used; several give `no_range` with
-  `reason: "ambiguous_several_thresholds"`.
+  evidence_grade, last_reviewed`. Without one, the answer is `no_range` and no reason (Q3876).
+- `safety_threshold`: exactly one row is used. It always has `unchecked_side`: `low` or `high`,
+  the side without a bound, or `null` when both bounds are stored. With one bound the status is
+  never `inside`: a value that does not pass the bound is `threshold_one_side_only`.
 
-The subject is unknown (no age, sex or ancestry stored), so only unstratified rows apply (Q82).
+| `reason` of `no_range` | Meaning |
+|---|---|
+| `no_reference_range` | No reference range in use fits the analyte, the laboratory and the method. |
+| `no_range_for_person` | Such ranges are in use, none for the age, sex or ancestry of the person, or the profile does not say them. |
+| `range_contested` | No range in use applies; one that would apply is contested and waits for a person. None of its numbers is sent. |
+| `no_safety_threshold` | No safety threshold is in use: critical values are not checked. |
+| `threshold_contested` | No threshold is in use; a contested one waits for a person. None of its numbers is sent. |
+| `ambiguous_several_thresholds` | Several thresholds are in use, none is picked. |
+
+The subject is the owner's stored profile (age, sex, ancestry). Age is in completed years at the
+UTC day of `collected_at`, else at the `entry_date` of a get-based import, else at the UTC day
+of `reported_at`; without a date it is unknown. What the profile
+does not hold matches only ranges without that condition (Q3872). The plausibility check below
+does not use the profile.
 Retracted results can still be viewed by their owner. `404` for another user's result;
 `401`/`403` when not signed in.
 

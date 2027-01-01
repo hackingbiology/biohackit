@@ -1,5 +1,5 @@
 {
-  "description": "Stored report for /labs/reports/9, so the mobile gate renders the result table and the validation buttons instead of the signed-out message. Same placeholder values as src/__tests__/lab-report-view.test.tsx: the LOINC code, units, laboratory and source are not real.",
+  "description": "Stored report for /labs/reports/9, so the mobile gate renders the result table and the validation buttons instead of the signed-out message. Same placeholder values as src/__tests__/lab-report-view.test.tsx: the LOINC code, units, laboratory and source are not real. Result 1 has no range and no safety threshold; result 2 has a threshold with a low bound only, so the gate measures those sentences.",
   "responses": [
     {
       "pathname": "/api/labs/reports/9/",
@@ -52,6 +52,62 @@
             }
           }
         ]
+      }
+    },
+    {
+      "pathname": "/api/labs/results/1/ranges/",
+      "status": 200,
+      "body": {
+        "result_id": 1,
+        "reported_value": "5.10",
+        "reported_unit": "xa/L",
+        "reference_range": {
+          "status": "no_range",
+          "reason": "no_reference_range"
+        },
+        "optimal_range": {
+          "status": "no_range"
+        },
+        "safety_threshold": {
+          "status": "no_range",
+          "reason": "no_safety_threshold"
+        },
+        "comparison_value": "5.10",
+        "comparison_unit": "xa/L",
+        "converted": false,
+        "conversion_source": null
+      }
+    },
+    {
+      "pathname": "/api/labs/results/2/ranges/",
+      "status": 200,
+      "body": {
+        "result_id": 2,
+        "reported_value": "5.10",
+        "reported_unit": "xa/L",
+        "reference_range": {
+          "status": "no_range",
+          "reason": "no_range_for_person"
+        },
+        "optimal_range": {
+          "status": "no_range"
+        },
+        "safety_threshold": {
+          "status": "threshold_one_side_only",
+          "low": "1.000000",
+          "high": null,
+          "unit": "xa/L",
+          "source": {
+            "name": "Source X",
+            "version": "1",
+            "url": "https://example.org/x"
+          },
+          "unchecked_side": "high"
+        },
+        "comparison_value": "5.10",
+        "comparison_unit": "xa/L",
+        "converted": false,
+        "conversion_source": null
       }
     }
   ]

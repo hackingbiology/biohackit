@@ -16,7 +16,9 @@ import {
   type RangeSourceRef,
   type ResultRanges as Ranges,
 } from "@/lib/labs";
-import type { LabStrings } from "@/lib/i18n";
+import type { DashboardStrings, LabStrings } from "@/lib/i18n";
+
+type Codes = DashboardStrings["code"];
 
 type Load = "loading" | "ok" | "notFound" | "signIn" | "error";
 
@@ -38,7 +40,20 @@ function hasBounds(range: RangeObject | null | undefined): boolean {
   return !!range && (present(range.low) || present(range.high));
 }
 
-function statusText(range: RangeObject | null | undefined, t: LabStrings): string {
+/** The sentence that names the side a threshold with one bound does not check. */
+function uncheckedText(range: RangeObject | null | undefined, codes: Codes): string {
+  return range?.unchecked_side ? codes[`unchecked_side_${range.unchecked_side}`] : "";
+}
+
+function statusText(
+  range: RangeObject | null | undefined,
+  t: LabStrings,
+  codes: Codes,
+): string {
+  // The sentence on the unchecked side, shown under it, says the rest.
+  if (range?.status === "threshold_one_side_only") {
+    return range.unchecked_side ? "" : codes.threshold_one_side_only;
+  }
   if (range?.status === "not_comparable") return t.statusNotComparable;
   if (hasBounds(range)) {
     if (range?.status === "inside") return t.statusInside;
@@ -46,7 +61,7 @@ function statusText(range: RangeObject | null | undefined, t: LabStrings): strin
     if (range?.status === "above") return t.statusAbove;
   }
   if (range?.reason === "ambiguous_several_thresholds") return t.statusAmbiguous;
-  return t.statusNoRange;
+  return (range?.reason && codes[range.reason]) || t.statusNoRange;
 }
 
 function SourceLine({
@@ -103,25 +118,30 @@ function RangeSection({
   range,
   kind,
   t,
+  codes,
 }: {
   title: string;
   range: RangeObject | null | undefined;
   kind: "reference" | "optimal" | "safety";
   t: LabStrings;
+  codes: Codes;
 }) {
   const headingId = useId();
   const shown = hasBounds(range);
   const status =
     kind === "optimal" && !shown && range?.status === "no_range"
       ? t.noOptimal
-      : statusText(range, t);
+      : statusText(range, t, codes);
+  const unchecked = uncheckedText(range, codes);
   const unit = range?.unit ? ` ${range.unit}` : "";
+  // A group, not a landmark: each result of a report repeats these three names.
   return (
-    <section aria-labelledby={headingId} className="rounded border p-3">
+    <div role="group" aria-labelledby={headingId} className="rounded border p-3">
       <h4 id={headingId} className="font-semibold">
         {title}
       </h4>
-      <p>{status}</p>
+      {status !== "" && <p>{status}</p>}
+      {unchecked !== "" && <p>{unchecked}</p>}
       {shown && range && (
         <>
           <p>
@@ -133,7 +153,7 @@ function RangeSection({
           {kind === "optimal" && <OptimalDetails range={range} t={t} />}
         </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -143,12 +163,14 @@ export function ResultRanges({
   value,
   unit,
   t,
+  codes,
 }: {
   resultId: number;
   loinc: string;
   value: string;
   unit: string;
   t: LabStrings;
+  codes: Codes;
 }) {
   const [load, setLoad] = useState<Load>("loading");
   const [ranges, setRanges] = useState<Ranges | null>(null);
@@ -201,9 +223,9 @@ export function ResultRanges({
       </div>
       {load === "ok" && ranges && (
         <div className="grid gap-3 sm:grid-cols-3">
-          <RangeSection title={t.rangeReference} range={ranges.reference_range} kind="reference" t={t} />
-          <RangeSection title={t.rangeOptimal} range={ranges.optimal_range} kind="optimal" t={t} />
-          <RangeSection title={t.rangeSafety} range={ranges.safety_threshold} kind="safety" t={t} />
+          <RangeSection title={t.rangeReference} range={ranges.reference_range} kind="reference" t={t} codes={codes} />
+          <RangeSection title={t.rangeOptimal} range={ranges.optimal_range} kind="optimal" t={t} codes={codes} />
+          <RangeSection title={t.rangeSafety} range={ranges.safety_threshold} kind="safety" t={t} codes={codes} />
           {ranges.converted === true && (
             <p className="sm:col-span-3">
               {t.convertedLine

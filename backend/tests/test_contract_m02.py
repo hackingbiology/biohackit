@@ -61,6 +61,7 @@ from terminology.models import (
     Unit,
     UnitConversion,
 )
+from terminology.services import THRESHOLD_ONE_SIDE_ONLY
 from tests.contracts import (
     CHECK_SCRIPT,
     JSON_MEDIA,
@@ -68,7 +69,7 @@ from tests.contracts import (
     check,
     load_contract,
 )
-from tests.reviewed import allow_two_in_use, in_use
+from tests.reviewed import CONTESTED, allow_two_in_use, in_use
 
 CONTRACT_PATH = check.DEFAULT_ROOT / "m02" / "api.json"
 CONTRACT = load_contract(CONTRACT_PATH)
@@ -425,14 +426,31 @@ def assert_import_constants(schemas: dict[str, Any]) -> None:
     ranges = ("ReferenceRangeFound", "OptimalRangeFound", "SafetyThresholdFound")
     for name in ranges:
         found = schemas[name]["properties"]
+        one_side = [THRESHOLD_ONE_SIDE_ONLY] if name == "SafetyThresholdFound" else []
         assert found["status"]["enum"] == [
             "below",
             "above",
             "inside",
+            *one_side,
             "not_comparable",
         ]
         assert found["reason"]["enum"] == [result_ranges.NO_VALUE_REASON]
-    assert schemas["RangeAbsent"]["properties"]["status"]["const"] == "no_range"
+    reference = schemas["ReferenceRangeAbsent"]["properties"]
+    threshold = schemas["SafetyThresholdAbsent"]["properties"]
+    optimal = schemas["OptimalRangeAbsent"]["properties"]
+    for absent in (reference, threshold, optimal):
+        assert absent["status"]["const"] == "no_range"
+    assert reference["reason"]["enum"] == [
+        result_ranges.NO_REFERENCE_RANGE,
+        result_ranges.NO_RANGE_FOR_PERSON,
+        result_ranges.RANGE_CONTESTED,
+    ]
+    assert threshold["reason"]["enum"] == [
+        result_ranges.NO_SAFETY_THRESHOLD,
+        result_ranges.THRESHOLD_CONTESTED,
+        result_ranges.AMBIGUOUS_THRESHOLDS,
+    ]
+    assert set(optimal) == {"status"}
     states = schemas["ValidationStateInput"]["properties"]["validation_state"]["enum"]
     assert states == list(OWNER_SETTABLE_STATES)
     assert schemas["CsvRow"]["properties"]["status"]["enum"] == [
@@ -1457,8 +1475,9 @@ def test_ranges_without_any_range_follow_the_contract(client, report, num):
     stored = add(report, num, "5", "u1")
     body = matches("GET", RANGES, ranges(client, stored.pk), 200)
     absent = {"status": "no_range"}
-    assert body["reference_range"] == body["optimal_range"] == absent
-    assert body["safety_threshold"] == absent
+    assert body["reference_range"] == {**absent, "reason": "no_reference_range"}
+    assert body["optimal_range"] == absent
+    assert body["safety_threshold"] == {**absent, "reason": "no_safety_threshold"}
     assert (body["comparison_value"], body["comparison_unit"]) == ("5.000000", "u1")
     assert (body["converted"], body["conversion_source"]) == (False, None)
 
@@ -1505,6 +1524,11 @@ def test_the_three_ranges_follow_the_contract(client, report, num, source):
     assert optimal["last_reviewed"] == "2026-01-01"
     assert body["safety_threshold"]["status"] == "below"
     assert body["safety_threshold"]["high"] is None
+    assert body["safety_threshold"]["unchecked_side"] == "high"
+
+    far_above = add(report, num, "1000", "u1")
+    unchecked = matches("GET", RANGES, ranges(client, far_above.pk), 200)
+    assert unchecked["safety_threshold"]["status"] == THRESHOLD_ONE_SIDE_ONLY
 
     low = add(report, num, "0.5", "u1")
     below = matches("GET", RANGES, ranges(client, low.pk), 200)
@@ -1557,6 +1581,26 @@ def test_converted_comparison_and_ambiguous_thresholds_follow_the_contract(
     body = matches("GET", RANGES, ranges(client, converted.pk), 200)
     assert (body["converted"], body["comparison_value"]) == (True, "15.000000000000")
     assert body["conversion_source"]["name"] == "contract test fixture"
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_contested_rows_and_rows_for_others_follow_the_contract(
+    client, report, num, source
+):
+    row = {"biomarker": num, "unit": num.unit, "source": source, "low": Decimal("1")}
+    stored = add(report, num, "5", "u1")
+    waiting = [
+        model.objects.create(**row, **CONTESTED)
+        for model in (ReferenceRange, SafetyThreshold)
+    ]
+    body = matches("GET", RANGES, ranges(client, stored.pk), 200)
+    assert body["reference_range"]["reason"] == result_ranges.RANGE_CONTESTED
+    assert body["safety_threshold"]["reason"] == result_ranges.THRESHOLD_CONTESTED
+    for contested in waiting:
+        contested.delete()
+    in_use(ReferenceRange, **row, sex="F")
+    body = matches("GET", RANGES, ranges(client, stored.pk), 200)
+    assert body["reference_range"]["reason"] == result_ranges.NO_RANGE_FOR_PERSON
 
 
 # --- PATCH /api/labs/results/{pk}/validation/ -----------------------------------------
@@ -2264,7 +2308,8 @@ def test_removed_property_of_a_getbased_preview_names_the_endpoint_and_the_prope
 def test_changed_range_status_names_the_endpoint_and_the_property(client, report, num):
     stored = add(report, num, "5", "u1")
     drifted = copy.deepcopy(CONTRACT)
-    drifted["components"]["schemas"]["RangeAbsent"]["properties"]["status"] = {
+    absent = drifted["components"]["schemas"]["ReferenceRangeAbsent"]
+    absent["properties"]["status"] = {
         "type": "string",
         "const": "none",
     }

@@ -4,7 +4,7 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Final, Literal
 
 from django.core.exceptions import ValidationError
 
@@ -12,6 +12,8 @@ from .models import Unit, UnitConversion
 
 if TYPE_CHECKING:
     from core.models import Biomarker
+
+THRESHOLD_ONE_SIDE_ONLY: Final = "threshold_one_side_only"
 
 
 @dataclass(frozen=True)
@@ -60,3 +62,12 @@ def range_status(
     if high is not None and value > high:
         return "above"
     return "within"
+
+
+def unchecked_side(
+    low: Decimal | None, high: Decimal | None
+) -> Literal["low", "high"] | None:
+    """The side on which a safety threshold has no bound, so nothing is checked there."""
+    if low is None:
+        return "low"
+    return "high" if high is None else None
