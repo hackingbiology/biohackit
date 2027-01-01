@@ -105,13 +105,21 @@ def marker_for(
 ) -> dict[str, Any]:
     """The Marker answer for one analyte of the signed-in person (M09 a2)."""
     profile = (
-        Profile.objects.filter(user=user).only("display_name", "date_of_birth").first()
+        Profile.objects.filter(user=user)
+        .only("display_name", "date_of_birth", "sex", "ethnicity")
+        .first()
     )
     person = (
         str(profile.display_name) if profile is not None else str(user.username or "")
     )
     born = profile.date_of_birth if profile is not None else None
-    series = series_for(user, biomarker, born=born)
+    series = series_for(
+        user,
+        biomarker,
+        born=born,
+        sex=profile.sex if profile is not None else None,
+        ancestry=profile.ethnicity if profile is not None else None,
+    )
     return {
         "person": person,
         "as_of": (today or timezone.now().date()).isoformat(),

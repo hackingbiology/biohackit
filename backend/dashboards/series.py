@@ -13,8 +13,10 @@ from typing import Any
 
 from core.models import Biomarker, LabResult, LabResultValidation
 from core.result_ranges import comparison_value
+from terminology.selectors import Subject
 
 from .decimals import decimal_text
+from .ranges import load_ranges, ranges_for
 from .subject import completed_years
 
 EXCLUDED_STATES = frozenset(
@@ -122,17 +124,19 @@ def _change(previous: dict[str, Any], current: dict[str, Any]) -> dict[str, bool
     }
 
 
-def _no_ranges() -> dict[str, Any]:
-    """The three range slots, each separate, when no range is computed."""
-    return {
-        "laboratory": {"status": "none", "reason": "no_range"},
-        "optimal": {"status": "none", "reason": "no_range"},
-        "safety": {"status": "none", "reason": "no_range"},
-    }
+def series_for(
+    owner: Any,
+    biomarker: Biomarker,
+    *,
+    born: date | None = None,
+    sex: str | None = None,
+    ancestry: str | None = None,
+) -> Series:
+    """All results of `biomarker` for `owner`, points oldest first.
 
-
-def series_for(owner: Any, biomarker: Biomarker, *, born: date | None = None) -> Series:
-    """All results of `biomarker` for `owner`, points oldest first."""
+    The range rows are loaded once and each point uses the owner's age and sex at its
+    own date (design D7 and the range requirement).
+    """
     results = (
         LabResult.objects.filter(report__owner=owner, biomarker=biomarker)
         .select_related("biomarker__unit")
@@ -150,17 +154,32 @@ def series_for(owner: Any, biomarker: Biomarker, *, born: date | None = None) ->
         reverse=True,
     )
 
+    loaded = load_ranges(biomarker)
+    missing_birth_date = born is None
+    missing_sex = not sex
     points: list[dict[str, Any]] = []
     for entry in used:
         result = _payload(entry, unit)
+        age = (
+            None
+            if born is None or entry.day is None
+            else completed_years(born, entry.day)
+        )
+        subject = Subject(
+            age_years=age,
+            sex=sex or None,
+            ancestry=ancestry or None,
+        )
         point: dict[str, Any] = {
             "result": result,
-            "age": (
-                None
-                if born is None or entry.day is None
-                else completed_years(born, entry.day)
+            "age": age,
+            "ranges": ranges_for(
+                entry.result,
+                subject,
+                loaded,
+                missing_birth_date=missing_birth_date,
+                missing_sex=missing_sex,
             ),
-            "ranges": _no_ranges(),
             "change": (None if not points else _change(points[-1]["result"], result)),
             "active": [],
         }
