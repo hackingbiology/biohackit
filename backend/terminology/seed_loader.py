@@ -13,12 +13,14 @@ from decimal import Decimal, InvalidOperation
 from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import DatabaseError, transaction
 from django.utils import timezone
 
+from catalog.models import EntryVersion, Section
 from core.decimal_storage import stored_exactly
 from core.models import (
     GETBASED_CALCULATED_PREFIX,
@@ -28,7 +30,9 @@ from core.models import (
     GetbasedMarkerKind,
     GetbasedMarkerMapping,
 )
+from terminology import seed_registry
 from terminology.models import LoincTerm, Source, Unit, UnitConversion
+from terminology.seed_quotes import quotation_sha256
 from terminology.seed_review import (
     REVIEW_FIELDS,
     number_in_quotation,
@@ -88,6 +92,9 @@ class SeedRow:
     model: str
     source: dict[str, Any]
     fields: dict[str, Any]
+    # Only for a model of another app: its handler, and what the handler read.
+    handler: seed_registry.SeedHandler | None = None
+    parsed: Any = None
 
 
 @dataclass(frozen=True)
@@ -223,6 +230,12 @@ def _parse_row(raw: Any) -> SeedRow | str:
     if isinstance(source, str):
         return source
     model = raw.get("model")
+    handler = seed_registry.handler_for(model)
+    if handler is not None:
+        parsed = handler.parse(raw.get("fields"))
+        if isinstance(parsed, str):
+            return parsed
+        return SeedRow(raw["model"], source, raw["fields"], handler, parsed)
     if model not in FIELDS:
         return f"unknown model {model!r}"
     fields = raw.get("fields")
@@ -392,10 +405,40 @@ def _apply_conversion(f: dict[str, Any], source: Source, where: str) -> bool:
     return True
 
 
+def _same_page(url: str) -> set[str]:
+    """`url`, and the ways to write the address of the same page: with http or https,
+    with or without the last slash, without a query or a fragment."""
+    parts = urlsplit(url)
+    page = parts.netloc.lower() + parts.path.rstrip("/")
+    written = {f"{scheme}://{page}" for scheme in ("https", "http")}
+    return {url, *written, *(f"{address}/" for address in written)}
+
+
+def _refuse_a_quotation_not_in_the_catalog(url: str, quote: str, where: str) -> None:
+    """When `url` is the page of a stored catalog entry, a section or the conclusion of
+    one of its versions must hold the quotation (MVP1 design 5, step 6)."""
+    cited = EntryVersion.objects.filter(url__in=_same_page(url)).values("entry")
+    versions = EntryVersion.objects.filter(entry__in=cited)
+    if not versions.exists():
+        return
+    texts = [
+        *Section.objects.filter(version__in=versions).values_list("text", flat=True),
+        *versions.values_list("conclusion", flat=True),
+    ]
+    if all(quotation_sha256(quote, text) is None for text in texts):
+        raise SeedError(
+            f"{where}: fields.quote is not in the stored text of the catalog entry "
+            f"{url}, word for word"
+        )
+
+
 def _apply_row(row: SeedRow, where: str) -> bool:
     """Store one row; return True when it was created."""
     source = _upsert_source(row.source, where)
     f = row.fields
+    if row.handler is not None:
+        _refuse_a_quotation_not_in_the_catalog(source.url, f["quote"], where)
+        return row.handler.store(row.parsed, source, where)
     if row.model == "unit":
         return Unit.objects.update_or_create(
             ucum_code=f["ucum_code"],
@@ -440,7 +483,7 @@ def _load_file(
     """Store the rows of one file; return the analytes that have a code so far."""
     rows = _parse_file(path)
     codes = _file_codes(path, rows, analytes, loaded)
-    file_counts: dict[str, list[int]] = {m: [0, 0] for m in FIELDS}
+    file_counts: dict[str, list[int]] = {m: [0, 0] for m in counts}
     index = 0
     try:
         with transaction.atomic():
@@ -469,8 +512,26 @@ def _restricted_files(directory: Path) -> list[str]:
     ]
 
 
+def _has_registered_rows(path: Path) -> bool:
+    """False also for a file that cannot be read: loading it says why."""
+    try:
+        rows = _read_rows(path)
+    except SeedError:
+        return False
+    return any(
+        isinstance(raw, dict) and seed_registry.handler_for(raw.get("model"))
+        for raw in rows
+    )
+
+
+def _in_loading_order(directory: Path) -> list[Path]:
+    """By name, but files with rows of another app come last: those rows need analytes,
+    and "safety_rules.json" sorts before "second_analytes.json" (Q3947)."""
+    return sorted(sorted(directory.glob("*.json")), key=_has_registered_rows)
+
+
 def load_dir(directory: Path, analytes: Collection[str] = ()) -> SeedResult:
-    """Load every *.json file (sorted); each file is all-or-nothing.
+    """Load every *.json file (`_in_loading_order`); each file is all-or-nothing.
 
     `analytes` are the names a `biomarker` row may be tied to.
     A licence-restricted filename anywhere in the directory aborts before any write.
@@ -482,9 +543,10 @@ def load_dir(directory: Path, analytes: Collection[str] = ()) -> SeedResult:
         raise SeedError(
             f"{restricted[0]}: licence-restricted release must not be bundled"
         )
-    counts: dict[str, list[int]] = {m: [0, 0] for m in FIELDS}
+    models = (*FIELDS, *seed_registry.models())
+    counts: dict[str, list[int]] = {m: [0, 0] for m in models}
     codes: dict[str, str] = {}
-    for path in sorted(directory.glob("*.json")):
+    for path in _in_loading_order(directory):
         codes = _load_file(path, counts, analytes, codes)
     lines = [
         f"{model}: created {c}, updated {u}" for model, (c, u) in sorted(counts.items())

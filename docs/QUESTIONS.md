@@ -1602,3 +1602,17 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3903** · After "Clear" on a mark of the earlier plan, its row leaves the list. Design 6.3 does not say what the page shows. Default taken: **`/intakes` reads the day again after each clearing; when the row is gone, "Cleared" is shown above the list and takes the focus**.
 
 **Q3904** · After a pause the day can hold only marks made before the change. Which words does `/intakes` show? Default taken: **"No intakes are due on this day." and, below it, the section "Marked before the plan changed"**.
+
+## M05 b2 part 2: the loading command reads rules and preparations (2027-01-01)
+
+**Q3947** · Files load by name, and `safety_rules.json` comes before `second_analytes.json`, but a rule needs its analyte. Default taken: **files that hold a rule or a preparation load after all the others, by name among themselves. A file that mixes them with units or analytes loads late as a whole**.
+
+**Q3948** · Which stored fields are "the text" of a catalog entry, where the quotation is searched again? Default taken: **the text of each section and the conclusion, each one alone, so a quotation cannot join the end of one and the start of another. Findings and rows of the marker table are not searched apart, because they are parts of the sections. Section titles are not text**. Consequence: a sentence of the marker table is quoted as the section stores it, with its `|` signs.
+
+**Q3949** · The row has `text_sha256`, the hash of the text in which the quotation was found offline. Must it equal the hash of a stored text? Default taken: **no: the hash is stored as the file gives it and not compared. The text read offline can be the whole review, while the database holds its sections. Only the presence of the quotation decides**. Should r1 always use the stored section, so that the hashes can be compared?
+
+**Q3950** · The review of an entry changes after its row was checked. Default taken: **every stored version of the entry counts, also an old one and also when the entry is withdrawn, so a new import does not refuse a file that was accepted. The report does not say that the current version lacks the sentence. A stored row whose `substance` is a withdrawn entry stays as it is, and only a new row needs a live entry**. Consequences: a catalog that never stored the old version refuses the whole file until the row is checked again; a row loaded before its entry was imported is checked at the next run. Should the report name the rows whose sentence is gone from the current version?
+
+**Q3951** · When is the source address of a row "that of" a catalog entry? Default taken: **when it is the address of a stored version, also if it differs in `http` or `https`, in capital letters of the host, in the last slash, or by a query or a fragment. Any other address, also one on the site of the catalog, is a source outside it**.
+
+**Q3952** · A `unit_conversion` has a quotation too. Is it searched again in the catalog? Default taken: **not in this task, which leaves the existing models unchanged: only rules and preparations are. Task 0.0 part 2 of `mvp1-first-release` can extend the check to every reviewed row**.

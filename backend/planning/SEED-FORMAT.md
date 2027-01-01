@@ -5,8 +5,10 @@ How a file writes a row of `SafetyRule` (`safety_rule`) and of `PreparationRequi
 `openspec/changes/m05-daily-log-measurement-planning/design.md` 2 and
 `openspec/changes/mvp1-first-release/design.md` 3 to 6.
 
-**`manage.py seed_reference` does not read these rows yet.** It refuses them as an unknown model until
-part 2 of task b2 connects it. No real row is stored or written here.
+`manage.py seed_reference [--dir PATH]` reads these rows, from the same directory as the other seed
+files (`../terminology/seed/README.md`). `planning` registers both models in
+`../terminology/seed_registry.py`, so `terminology` imports nothing from here. No real row is
+committed yet: task r1 brings the first ones, and until then every plan says `no_safety_rules`.
 
 ## Example
 
@@ -99,8 +101,24 @@ these wordings are read: weekly, monthly, yearly, annually, every week, every mo
 4. `store_row(row, source, where)`, inside the transaction of the whole file: the catalog entry, the
    biomarker, the rows already stored.
 
-The `source` object of a row is checked and stored by `../terminology/seed_loader.py`, when part 2
-connects the two.
+Steps 1 and 2 are for whoever writes the file. `seed_reference` does this:
+
+- **Order of the files.** By name, but files with a rule or a preparation come after all the others,
+  because these rows need their analytes (Q3947). Do not put units or analytes in the same file:
+  they would be loaded late too.
+- **The whole file first.** It checks the `source` object and runs `parse_row` on every row. One bad
+  row refuses the file, with an error such as `safety_rules.json row 3: fields.reason must be…`.
+- **The quotation again.** When `source.url` is the page of an entry of the stored catalog, the
+  quotation must be whole in one section, or in the conclusion, of a stored version of that entry
+  (Q3948, Q3950). `http` or `https`, a last slash, a query and a fragment make no difference (Q3951).
+  For any other source the text is not in the database: `text_sha256` and `quote_checked_on` say
+  what was checked and when. The hash is not compared (Q3949).
+- **Then it stores**, in one transaction for each file, and counts. A row that was already stored is
+  counted as "updated", and is not changed. This holds also when its catalog entry was withdrawn
+  later: an unchanged file still loads, and the report names the substance as without a rule (Q3950).
+  A new row needs a live entry.
+- **The report** names a substance under "substances without a rule" until a rule for it is in use. A
+  contested or dropped rule, a Safety Core rule and a preparation do not count.
 
 ## What is refused
 
@@ -121,7 +139,9 @@ Each message names the field.
 - A start interval longer than the maintenance one; an age band that holds no age.
 - A time window that passes midnight, or whose quotation uses am or pm or names a part of the day
   ("morning", "evening", "下午", "晚上"). Store it as an `instruction` (Q3625, Q3802).
-- A substance or a biomarker that is not stored. Nothing is created for it.
+- A quotation that the stored text of the cited catalog entry does not hold.
+- A substance or a biomarker that is not stored, and a new row for a withdrawn entry. Nothing is
+  created for it.
 - A row that differs from the stored one with the same identity, also in its review only. New versions
   come with part 2 of task 0.0 of `mvp1-first-release`.
 - A usable rule, when an equally specific one in use (same count of age band and sex) can match the same

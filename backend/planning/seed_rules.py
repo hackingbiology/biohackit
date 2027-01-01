@@ -2,8 +2,8 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Monitoring rules and preparations from a file: the checks and the storing (M05 b2
-part 1). Format: SEED-FORMAT.md. `seed_reference` does not read these rows yet (part 2).
+"""Monitoring rules and preparations from a file: the checks and the storing (M05
+b2). Format: SEED-FORMAT.md. `seed_reference` reads these rows through `SEED_HANDLERS`.
 
 As in `terminology.seed_loader`, a parser gives its answer, or a `str` that names the
 field and says what is wrong. Nothing but a rule or a preparation is ever created."""
@@ -12,17 +12,20 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, time
+from functools import partial
 from typing import Any
 
 from django.utils import timezone
 
 from accounts.models import Sex
+from catalog.linking import linked_substances
 from catalog.models import EVIPEDIA_KEY, Entry, EntryState
 from core.models import Biomarker
 from substances.models import Substance
 from terminology.models import Source
 from terminology.seed_loader import SeedError
 from terminology.seed_quotes import age_band, interval_days, quotation_sha256
+from terminology.seed_registry import SeedHandler
 from terminology.seed_review import (
     REVIEW_FIELDS,
     review_problem,
@@ -234,16 +237,23 @@ def parse_row(model: str, fields: Any) -> ParsedRow | str:
 # --- the storing ------------------------------------------------------------------------ #
 
 
-def _substance(slug: str | None, where: str) -> Substance | None:
-    if slug is None:
-        return None
+def _entry(slug: str, where: str, **state: EntryState) -> Entry:
     entry = (
-        Entry.objects.filter(source__key=EVIPEDIA_KEY, slug=slug)
+        Entry.objects.filter(source__key=EVIPEDIA_KEY, slug=slug, **state)
         .select_related("substance")
         .first()
     )
-    if entry is None or entry.state != EntryState.LIVE:
+    if entry is None:
         raise SeedError(f"{where}: fields.substance: no live catalog entry {slug!r}")
+    return entry
+
+
+def _substance(slug: str | None, where: str) -> Substance | None:
+    """The substance of the entry, also of a withdrawn one: a row stored before the
+    withdrawal is still the same row (Q3950)."""
+    if slug is None:
+        return None
+    entry = _entry(slug, where)
     if entry.substance is None:
         raise SeedError(
             f"{where}: fields.substance: catalog entry {slug!r} is not linked"
@@ -290,7 +300,8 @@ def _first_days(row: ParsedRow, today: date) -> Columns:
 
 def store_row(row: ParsedRow, source: Source, where: str) -> bool:
     """Store a new row; True when it was created. A stored row is never changed (versions:
-    MVP1 0.0 part 2), and one that is not usable gets no `active_since`.
+    MVP1 0.0 part 2), and one that is not usable gets no `active_since`. Only a new row
+    needs its catalog entry to be live.
 
     To be called in a transaction: a SeedError must undo what the file did before it."""
     links: Columns = {
@@ -309,8 +320,26 @@ def store_row(row: ParsedRow, source: Source, where: str) -> bool:
             f"{where}: a different row with the same {', '.join(identity)} is already "
             "stored; new versions are not supported yet"
         )
+    if row.slug is not None:
+        _entry(row.slug, where, state=EntryState.LIVE)
     if row.usable and row.table is SafetyRule:
         _refuse_a_tie(links, row.columns, where)
     days = _first_days(row, timezone.now().date())
     row.table._default_manager.create(**values, **days)
     return True
+
+
+# --- what `seed_reference` uses --------------------------------------------------------- #
+
+
+def slugs_with_rule() -> set[str]:
+    """The live catalog entries whose substance has a rule in use. A Safety Core rule is
+    for everybody, so it counts for no substance."""
+    with_rule = set(SafetyRule.objects.in_use().values_list("substance_id", flat=True))
+    return {slug for slug, pk in linked_substances().items() if pk in with_rule}
+
+
+SEED_HANDLERS = {
+    RULE: SeedHandler(partial(parse_row, RULE), store_row, slugs_with_rule),
+    PREPARATION: SeedHandler(partial(parse_row, PREPARATION), store_row),
+}

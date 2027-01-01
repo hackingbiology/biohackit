@@ -8,3 +8,11 @@ from django.apps import AppConfig
 class PlanningConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "planning"
+
+    def ready(self) -> None:
+        from terminology import seed_registry
+
+        from .seed_rules import SEED_HANDLERS
+
+        for model, handler in SEED_HANDLERS.items():
+            seed_registry.register(model, handler)

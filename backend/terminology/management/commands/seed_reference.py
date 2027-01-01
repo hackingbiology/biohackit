@@ -11,12 +11,9 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from catalog.models import EVIPEDIA_KEY, Entry, EntryState
-from terminology import first_set
+from terminology import first_set, seed_registry
 from terminology.first_set import FirstSet, StoredEntry
 from terminology.seed_loader import SEED_DIR, SeedError, load_dir
-
-# No table holds monitoring rules before task b1 of M05: until then none is in use.
-SLUGS_WITH_RULE: frozenset[str] = frozenset()
 
 
 def _stored_entries(wanted: FirstSet) -> dict[str, StoredEntry]:
@@ -48,7 +45,11 @@ class Command(BaseCommand):
         except SeedError as exc:
             raise CommandError(str(exc)) from exc
         report = first_set.gap_report(
-            wanted, _stored_entries(wanted), result.codes, left_out, SLUGS_WITH_RULE
+            wanted,
+            _stored_entries(wanted),
+            result.codes,
+            left_out,
+            seed_registry.slugs_with_rule(),
         )
         for line in [*result.lines, *first_set.report_lines(report)]:
             self.stdout.write(line)

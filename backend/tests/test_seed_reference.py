@@ -188,20 +188,24 @@ def test_output_summary(db, tmp_path, capsys):
     first = capsys.readouterr().out.splitlines()
     run(tmp_path)
     second = capsys.readouterr().out.splitlines()
-    assert first[:4] == [
+    assert first[:6] == [
         "biomarker: created 0, updated 0",
         "getbased_marker_mapping: created 0, updated 0",
+        "preparation_requirement: created 0, updated 0",
+        "safety_rule: created 0, updated 0",
         "unit: created 1, updated 0",
         "unit_conversion: created 0, updated 0",
     ]
-    assert second[:4] == [
+    assert second[:6] == [
         "biomarker: created 0, updated 0",
         "getbased_marker_mapping: created 0, updated 0",
+        "preparation_requirement: created 0, updated 0",
+        "safety_rule: created 0, updated 0",
         "unit: created 0, updated 1",
         "unit_conversion: created 0, updated 0",
     ]
-    assert first[4] == "first set: 40 indicators, 51 substances"
-    assert first[4:] == second[4:]
+    assert first[6] == "first set: 40 indicators, 51 substances"
+    assert first[6:] == second[6:]
 
 
 # --- the report on the first set (MVP1 0.1) --------------------------------- #
