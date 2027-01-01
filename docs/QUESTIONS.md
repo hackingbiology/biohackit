@@ -1403,3 +1403,19 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3651** · How does the page know that the person has no active protocol? Design 6.6 has one sentence for that and another for "active, but nothing to measure", and the answer of design 5 is an empty list in both cases. Default taken: **the contract adds no key; the page reads the list of protocols from its own route**. Should the plan say it itself?
 
 **Q3652** · A paused test: does it have projected dates, and which protocol does a paused Safety Core test name? Design 3.7 does not speak of pauses, and the sentence "Paused with ‹protocol›" needs one protocol, while the Safety Core rests on all of them. Default taken: **no projected dates while the test is paused, because nobody knows when the protocol goes on; `protocol` is null for the Safety Core, and b10 needs a second wording for it**. b4 part 2 applies the first point.
+
+## M05 b1 part 1: the tables of rules, preparations and the planner setting (2027-01-01)
+
+**Q3622** · Can a monitoring rule or a preparation be stored while it still waits for its review? The shared table of MVP 1 design 3 allows it, for rows older than the reviews. Default taken: **no: these tables start empty and M05 says "never empty", so the database refuses a row without a verdict. A contested row is stored, and not used**.
+
+**Q3623** · What happens to a rule when its substance or its analyte is deleted? The designs do not say it. Default taken: **the deletion is refused. If the substance were only cleared, the rule would become a Safety Core item for everybody; if the rule went too, a check would disappear in silence**.
+
+**Q3624** · May an interval be zero days, and is there a maximum? M05 design 2 gives no bounds for a rule. Default taken: **at least one day; no maximum, because the number is the one of the source**. The limit of 366 days holds only for the interval a person chooses.
+
+**Q3625** · May a time window pass midnight, for example from 22:00 to 06:00? Design 2 says "start before end". Default taken: **as written: such a window is refused. A source that asks for one is stored as an `instruction`, with its words, until a design says how to compare it with other windows**.
+
+**Q3626** · May a rule be for the sex "Prefer not to say"? A rule has the same values as a range, but Q3529 counts that answer as not known, so such a rule would never apply. Default taken: **the table accepts the same values as a range; the loader (b2) should refuse this one**.
+
+**Q3627** · `awaiting_resolution()` gives only the identity of a rule. MVP 1 design 3 adds its `review_text`, which the page shows (M05 6.6). Default taken: **only the identity in this part, as for the other reviewed tables; b3 part 2, the first to read contested rules, adds the text of the review**.
+
+**Q3628** · What does "not blank" mean for the database, and must the older reviewed tables (ranges, conversions, thresholds) follow? Default taken: **in the tables of the planner, a text made only of spaces, tabs or line breaks is refused, also for the name of who resolved a contested row, and the SHA-256 has 64 characters. The older tables keep their constraints: the check of the seed file already refuses those rows**.

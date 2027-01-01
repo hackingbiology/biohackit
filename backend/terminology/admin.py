@@ -5,6 +5,7 @@
 from typing import Any
 
 from django import forms
+from django.apps import apps
 from django.contrib import admin
 from django.http import HttpRequest
 from django.utils import timezone
@@ -15,6 +16,7 @@ from .models import (
     BiomarkerSynonym,
     OptimalRange,
     ReferenceRange,
+    ReviewedModel,
     SafetyThreshold,
     Source,
     UnitConversion,
@@ -48,7 +50,12 @@ class ReviewedRowAdmin(admin.ModelAdmin):  # type: ignore[type-arg]  # not gener
 
 
 def _cited_by_a_reviewed_table(source: Source) -> bool:
-    return any(m.objects.filter(source=source).exists() for m in REVIEWED_MODELS)
+    """The reviewed tables of every app count; apps above this one are not imported."""
+    return any(
+        model._default_manager.filter(source=source).exists()
+        for model in apps.get_models()
+        if issubclass(model, ReviewedModel)
+    )
 
 
 @admin.register(Source)

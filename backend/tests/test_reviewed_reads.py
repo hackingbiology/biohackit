@@ -19,7 +19,7 @@ from django.apps import apps
 from terminology.models import ReviewedModel
 
 BACKEND = Path(__file__).resolve().parents[1]
-EXEMPT = {"terminology/seed_loader.py", "terminology/admin.py"}
+EXEMPT = {"terminology/seed_loader.py", "terminology/admin.py", "planning/admin.py"}
 SKIPPED_DIRS = {"tests", "migrations", ".venv"}
 QUERIES = {"in_use", "awaiting_resolution"}
 MANAGERS = {"objects", "_default_manager", "_base_manager"}
@@ -35,7 +35,7 @@ RELATIONS = [
 ]
 REVERSE_SETS = {r.get_accessor_name() for r in RELATIONS}
 LOOKUPS = {r.field.related_query_name() for r in RELATIONS} | REVERSE_SETS
-STRINGS = {f"terminology.{n}".casefold() for n in MODEL_NAMES} | {
+STRINGS = {m._meta.label.casefold() for m in REVIEWED} | {
     n.casefold() for n in MODEL_NAMES
 }
 
@@ -122,6 +122,7 @@ def test_every_read_goes_through_one_of_the_two_queries() -> None:
 
 
 IMPORT = "from terminology.models import ReferenceRange\n"
+RULE = "from planning.models import SafetyRule\n"
 
 
 @pytest.mark.parametrize(
@@ -145,6 +146,14 @@ IMPORT = "from terminology.models import ReferenceRange\n"
         "Biomarker.objects.prefetch_related('referencerange_set')",
         "apps.get_model('terminology', 'ReferenceRange').objects.all()",
         "apps.get_model('terminology.UnitConversion')",
+        RULE + "SafetyRule.objects.filter(pk=1)",
+        "from planning import models\nmodels.PreparationRequirement.objects.first()",
+        "substance.safetyrule_set.all()",
+        "biomarker.preparationrequirement_set.all()",
+        "Substance.objects.filter(safetyrule__interval_days__gt=1)",
+        "apps.get_model('planning', 'SafetyRule')",
+        "apps.get_model('planning.SafetyRule')",
+        "apps.get_model('planning.PreparationRequirement')",
     ],
 )
 def test_the_guard_fails_on_a_planted_read(planted: str) -> None:
@@ -156,6 +165,8 @@ def test_the_guard_fails_on_a_planted_read(planted: str) -> None:
     [
         IMPORT + "ReferenceRange.objects.in_use().filter(pk=1)",
         IMPORT + "ReferenceRange.objects.awaiting_resolution()",
+        RULE + "SafetyRule.objects.in_use().filter(pk=1)",
+        RULE + "SafetyRule.objects.awaiting_resolution()",
         "biomarker.referencerange_set.in_use().exclude(unit_id=1)",
         IMPORT + "def f(row: ReferenceRange) -> ReferenceRange | None: ...",
         IMPORT + "class S:\n    class Meta:\n        model = ReferenceRange",

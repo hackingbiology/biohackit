@@ -21,7 +21,9 @@ from core.models import (
     LabResult,
     Measurement,
 )
+from planning.models import PlannerSetting, SafetyRule
 from terminology.models import Source, Unit
+from tests.reviewed import REVIEW
 
 URL = "/api/auth/me/erase/"
 PW = "correct-horse-9"
@@ -147,6 +149,20 @@ def test_delete_everything_removes_data_and_file(private_root):
     assert stored(private_root) == [other_file]
     assert User.objects.filter(pk=other.pk).exists()
     assert LabReport.objects.filter(owner=other).count() == 1
+
+
+@pytest.mark.django_db
+def test_erasure_removes_the_planner_setting_and_leaves_the_rules(private_root):
+    user, other = make_user("a@example.com"), make_user("b@example.com")
+    for owner in (user, other):
+        PlannerSetting.objects.create(owner=owner, window_days=7)
+    _, biomarker = make_biomarker()
+    rule = SafetyRule.objects.create(
+        biomarker=biomarker, source=biomarker.source, reason="INVENTED", **REVIEW
+    )
+    assert client_for(user).post(URL, DELETE, format="json").status_code == 200
+    assert PlannerSetting.objects.get().owner == other
+    assert SafetyRule.objects.get() == rule
 
 
 @pytest.mark.django_db
