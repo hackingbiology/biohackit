@@ -73,6 +73,125 @@
    "issues": [
     "biohackit#733"
    ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Your protocol fills your day",
+    "text": "When you start a protocol and say when you take each thing, it now appears in your list for today, where you can mark it with one tap or clear a mark made by mistake."
+   },
+   "commits": [
+    "biohackit@db78569"
+   ],
+   "issues": [
+    "biohackit#428",
+    "biohackit#8",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "First blood tests with a checked code",
+    "text": "The first common blood tests now have a standard code checked in the official list and a unit, and a test whose code is not clear is left out and named; this prepares ranges and reminders that come with their source."
+   },
+   "commits": [
+    "biohackit@f380410"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "The test planner can be tried with example people",
+    "text": "Open the demo as one of three invented people and see which blood tests they chose to repeat, when each was last done and when the next one is due."
+   },
+   "commits": [
+    "biohackit@d6b3a2b"
+   ],
+   "issues": [
+    "biohackit#715",
+    "biohackit#670"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Checks for monitoring rules",
+    "text": "This prepares the plan of tests: a rule on how often to repeat a test will be accepted only if its source really says so, word for word."
+   },
+   "commits": [
+    "biohackit@954f1de"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "More blood tests checked against the official list",
+    "text": "We looked up 23 more common blood tests in the official list of codes, and any test whose code is not clear is left out and named; this prepares ranges and reminders that come with their source."
+   },
+   "commits": [
+    "biohackit@a77d64d"
+   ],
+   "issues": [
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Lab results say what was not checked",
+    "text": "When we have no range or critical limit with a source for a result, the page now says so and why, so a missing check is never mistaken for a good result."
+   },
+   "commits": [
+    "biohackit@3e25ef4"
+   ],
+   "issues": [
+    "biohackit#719",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Change your plan without losing your day",
+    "text": "If you change a dose or pause your protocol after ticking something off, what you marked stays as you took it and you are not asked for it a second time."
+   },
+   "commits": [
+    "biohackit@442c080"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Ready for sourced test reminders",
+    "text": "The site can now load rules on which tests go with a substance, each with its source and exact quotation, which prepares plans that explain why a test is listed."
+   },
+   "commits": [
+    "biohackit@fbf4738"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
   }
  ]
 }
