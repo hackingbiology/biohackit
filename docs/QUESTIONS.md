@@ -1463,3 +1463,32 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3724** · Age in completed years is already computed in `backend/dashboards/subject.py`, but M05 design D7 does not list `dashboards` among the apps that `planning` may import. Default taken: **it is reused, not written again, so that the age is the same everywhere; that file imports only `accounts` and `terminology`, so there is no circle when the dashboard starts to read the plan**. Should it move to `accounts`, below both?
 
 **Q3725** · A preparation whose review raised a doubt: does the plan say that it exists? The contract has the gap `rule_contested` only for rules. Default taken: **it is not used and not named; an empty list already means "none is stored", and never "none is needed"**. Should b6 or b12 name it, as the plan does for a rule?
+## M05 b10 part 1: the page of the plan (2027-01-01)
+
+**Q3747** · Q3524 asks that the first gap say "in use". Does the sentence on the Safety Core follow? Default taken: **yes, both say "in use yet": a contested Safety Core item is stored too, but not used**.
+
+**Q3748** · What does the page say for `missing_profile_field`? Default taken: **"Your date of birth is not known, so the rules that depend on age were not used." and the same for the sex. "Not known" is true also for "Prefer not to say" (Q3529). No link, because no page lets a person change these two fields yet**.
+
+**Q3749** · What does the page say for `no_rule_for_person`? The code comes both when the rules are for other people and when the age or sex is unknown (Q3523). Default taken: **one sentence true in both cases, "could not be matched to your age or sex", with a wording for an ingredient and one for the Safety Core**.
+
+**Q3750** · Words of `no_interval` and `no_phase` after Q3527. The same marker can have two reasons, one with an interval. Default taken: **the sentence on the interval names the reason in brackets. "We use the shorter interval" is shown only when the plan holds an interval for that intervention; otherwise "no rule gives an interval for it"**.
+
+**Q3751** · Two rules of one substance can be under review, and the sentence of 6.6 would be the same for both. Default taken: **it names the marker too, and the Safety Core has its own wording. For whom the rule would be (`applies_to`) is not shown yet, in the gap and in "Why"**. Should it be?
+
+**Q3752** · Order and words of the lines under "Why". The specification asks for the verdict, and 6.6 has no word for it. Default taken: **those now in 6.6; the verdict is "confirmed" or "in doubt". Stored text (reason, quotation, review, preparation) is shown as it is, as plain text, without a language mark, because the API does not say its language**.
+
+**Q3753** · Words of the preparation in the planner. Default taken: **a neutral name of the kind, then the stored text; a wash-out is "Time without ‹substance›", which tells nobody to stop anything. With none stored, the sentence of 6.8**.
+
+**Q3754** · Second wording for a paused Safety Core test (Q3652). Default taken: **"Paused: no protocol is active."**.
+
+**Q3755** · What does the page show for a code it does not know, for example when the server is newer than the page kept by the phone? Default taken: **a sentence that gives the code, in the place of the word; "Everything is on time." is then not shown**.
+
+**Q3756** · Do the filters also act on "Do this first"? 6.6 does not say. Default taken: **no: a filter never hides an overdue test at the top of the page. An unknown word in the address counts as "All"**.
+
+**Q3757** · The plan is empty and the only declared tests have unknown codes: "Your protocol declares no test." would be false. Default taken: **"None of the tests you declared can be planned.", under the gap that names the code. With several active protocols, "Add a test" opens the list of protocols**.
+
+**Q3758** · The specification says that what could not be checked comes "before any status", while 6.6 puts "Do this first" above it, and those cards have a status. Default taken: **the order of 6.6: first what to do, then the gaps, then the table**. Should the gaps go to the very top?
+
+**Q3759** · A person whose only result has no date reads "you have never measured ‹marker›", because 6.6 has one sentence for `to_do_now`. Default taken: **the sentence of 6.6 stays; the gap on the same page says that a result without a date exists**. Should the sentence say "we have no dated result" in that case?
+
+**Q3760** · Two rules for one substance and marker can apply, and the plan uses the interval of only one. 6.6 asked for the status sentence of every reason, so under "Why" the other rule said "To measure. We do not know when." beside a known date. Default taken: **that sentence is left out for a reason whose interval is not used, when another reason with the same code, protocol, measure position, intervention and substance gives the interval. The line that says so stays. Two declared tests of one marker have different positions, so each keeps its sentence**.

@@ -175,17 +175,22 @@ Month picker with "Previous month" and "Next month"; choice of protocol, "All pr
 Tabs "Table", "Calendar", "Year"; links "Blood draws" and "Appointments". Filters, kept in the address: "Type" (All, Safety, Efficacy, Baseline, Optional) and "Status" (All, Overdue, To do now, Past its date, Due, Coming up, Planned, Paused, No date, Done).
 0. **Do this first** (only when there is something): the `overdue` rows, then the `to_do_now` rows, as cards with a heading, a red or orange edge, an icon and the word "Overdue" or "To do now", and the button "Plan the test" (opens the appointment form filled in). The same rows are also in the table.
 1. **What we could not check** (only when there is something):
-   - "No safety rule is stored yet. This plan shows only the tests you declared. It is not a safety check."
-   - "No Safety Core test is stored yet, so this plan does not include any."
+   - "No safety rule is in use yet. This plan shows only the tests you declared. It is not a safety check." ("in use": Q3747)
+   - "No Safety Core test is in use yet, so this plan does not include any."
+   - `missing_profile_field`: "Your date of birth is not known, so the rules that depend on age were not used." / "Your sex is not known, so the rules that depend on it were not used." (Q3748)
    - "No safety rule is stored for ‹substance›, so it was not checked." For an ingredient: "No safety rule is stored for ‹substance› (in ‹name›), so it was not checked."
+   - `no_rule_for_person`: "The safety rules for ‹substance› could not be matched to your age or sex, so it was not checked.", with "(in ‹name›)" for an ingredient. Safety Core: "The Safety Core tests could not be matched to your age or sex, so this plan does not include any." (Q3749)
    - "‹name› is not linked to the catalog, so no safety rule was looked up for it." — "Link it"
-   - "The phase of ‹name› is not declared. We use the shorter interval." — "Declare it"
-   - "We do not know how often to repeat ‹marker›."
+   - "The phase of ‹name› is not declared. We use the shorter interval." — "Declare it". When no rule of it gives an interval: "The phase of ‹name› is not declared, and no rule gives an interval for it." (Q3750)
+   - "We do not know how often to repeat ‹marker› (‹reason›)." (Q3750)
    - "The code ‹code› is not in our list of markers, so it is not planned."
    - "‹marker› has a result without a date. We cannot use it."
    - `unconfirmed_result`, by `flag`: `ai_read` "The last result of ‹marker› (‹date›) was read by an AI model and you have not confirmed it. The plan rests on it."; `may_be_ai_read` "The last result of ‹marker› (‹date›) may have been read by an AI model and you have not confirmed it. The plan rests on it."; `origin_not_shown` and `origin_unknown` "We do not know how the last result of ‹marker› (‹date›) was read, and you have not confirmed it. The plan rests on it." — "Check it against your report" (`/labs/reports/‹id›`)
 2. **Table**: marker and code, type, status, date, last result (its date, and "not confirmed" when it has the gap above), why. Type: "Safety", "Efficacy", "Baseline", "Optional", all that apply. Under the date, when there are projected dates, a closed list that a button opens: "Later dates (projected)", each "‹date› — projected" with its type and reason, after the sentence "These dates assume that each test is done on its date, or today if that date has passed." "Why" opens the reasons: "Safety Core", "Safety rule for ‹substance›", "You declared it: ‹safety|efficacy|baseline›", "Optional"; the interval; the source with its date and quotation; then "Fixed rule, computed by the algorithm. Reviewed by AI (‹tool›) on ‹date›: ‹review text›", and for a resolved one "Doubt resolved by ‹name› on ‹date›."
-   - `rule_contested`: "A rule for ‹substance› is under review, so it was not used: ‹review text›"
+   - `rule_contested`, in the list of point 1: "A rule for ‹substance› (‹marker›) is under review, so it was not used: ‹review text›"; Safety Core: "A Safety Core rule (‹marker›) is under review, so it was not used: ‹review text›" (Q3751)
+   - Lines of a reason, in this order: its name (an ingredient: "Safety rule for ‹substance› (‹name›)"), its own status sentence (left out for a reason without a date whose interval is not used, when another reason with the same code, protocol, measure position, intervention and substance gives the interval; each declared test of a marker has its own position, so it keeps its sentence: Q3760), "Protocol: ‹protocol›.", the interval, "Reason stored with the rule: ‹text›", "Words of the source:" and the quotation, "Source:" and its name (a link only for http or https), "Version: ‹version›.", "Read on ‹date›. Licence: ‹licence›.", "Proposed by a person." or "Proposed by AI (‹tool›).", the review, "Result of the review: confirmed." or "in doubt.", who resolved it (Q3752)
+   - Interval: "Interval: ‹n› days."; none: "No interval is given."; baseline: "Asked once, so it has no interval."; when another rule gives it: "The plan uses the interval of another rule for the same substance." (Q3752)
+   - Preparation, after the reasons: "Preparation, as the source states it", then the kind ("Fasting", "Not fasting", "Time of day: ‹start›–‹end›", "Time without ‹substance›", "Instruction"), the stored text and the same lines on source, origin and review. None stored: "No preparation is recorded here. Ask the laboratory." (Q3753)
 3. **Grouping**: "Group tests due within ‹n› days". Help: "A test is only ever brought forward, never put off." Not chosen: "Choose a number of days to have fewer blood draws." Error: "Give a whole number of days, 0 to 366."
 
 Status sentences:
@@ -200,11 +205,14 @@ Status sentences:
 | `late` | "‹marker› is ‹m› days past its planned date." |
 | `due` | "Due today." |
 | `coming_up`, `planned` | "Due on ‹date›, in ‹n› days." |
-| `paused` | "Paused with ‹protocol›." |
+| `paused` | "Paused with ‹protocol›." Safety Core, which names no protocol: "Paused: no protocol is active." (Q3754) |
 | `no_date` | "To measure. We do not know when." |
 | `done` | "Measured on ‹date›." |
 
-- No active protocol: "The planner starts from an active protocol. You have none." — "Describe your protocol". Active, but nothing to measure: "Your protocol declares no test." — "Add a test". Filter without results: "No test matches this filter."
+- One day is singular: "active for 1 day", "1 day past its planned date", "in 1 day". Chinese has one form.
+- A code that the page does not know: "The plan holds something that this page does not understand (code: ‹code›)." in its place (Q3755).
+- "Plan for ‹date›." under the heading. Without a date: "No date"; without a result: "No result with a date". Above the table: "Tests shown: ‹n› of ‹total›." The filters act on the table only (Q3756).
+- No active protocol: "The planner starts from an active protocol. You have none." — "Describe your protocol". Active, but nothing to measure: "Your protocol declares no test." — "Add a test"; with an `unknown_code` gap instead: "None of the tests you declared can be planned." (Q3757). Filter without results: "No test matches this filter."
 - "Everything is on time." only when there is no gap and no `overdue`, `to_do_now`, `late` or `due`.
 
 ### 6.7 `/planner/calendar`

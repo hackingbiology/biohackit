@@ -85,6 +85,12 @@
   { "route": "/offline", "path": "/offline" },
   { "route": "/onboarding", "path": "/onboarding" },
   {
+    "route": "/planner",
+    "path": "/planner",
+    "fixture": "planner.json",
+    "expect": "main table details"
+  },
+  {
     "route": "/products",
     "path": "/products",
     "fixture": "products.json",
