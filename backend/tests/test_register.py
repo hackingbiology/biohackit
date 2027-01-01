@@ -30,7 +30,9 @@ def test_entry_in_two_languages_with_its_proof():
 
 def test_the_other_repository_is_its_own_work_stream():
     found = register.entry(
-        "biomarkers-range", "abc1234", "Table (#2)\n\nNews: Table — It grows."
+        "biomarkers-range",
+        "abc1234",
+        "Table (#2, hackingbiology/biohackit#7)\n\nNews: Table — It grows.",
     )
     assert found["stream"] == "biomarkers"
     assert found["issues"] == ["biomarkers-range#2", "biohackit#7"]
