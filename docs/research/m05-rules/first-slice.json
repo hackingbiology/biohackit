@@ -1,0 +1,310 @@
+{
+  "about": "Proposals written by an AI. No row is reviewed, loaded or in use. Method, and what each reference area says: docs/research/m05-reference-data.md. Check: tools/reference/check_proposals.py.",
+  "rows": [
+    {
+      "model": "safety_rule",
+      "source": {
+        "name": "Label of metformin hydrochloride tablets, Westminster Pharmaceuticals (DailyMed)",
+        "version": "3, effective 2026-12-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/583dac53-65e7-4710-912a-ecd89d07ad03.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "fields": {
+        "substance": "metformin",
+        "biomarker": "2132-9",
+        "reason": "Metformin may lower vitamin B12 levels.",
+        "interval_start": null,
+        "interval": {
+          "number": "2",
+          "to": "3",
+          "unit": "year"
+        },
+        "age_from": null,
+        "age_from_included": null,
+        "age_to": null,
+        "age_to_included": null,
+        "sex": null,
+        "quote": "Measure hematologic parameters on an annual basis and vitamin B12 at 2 to 3 year intervals in patients on metformin hydrochloride tablets and manage any abnormalities [see Adverse Reactions (6.1)]."
+      },
+      "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4",
+      "origin": "ai",
+      "origin_tool": "Claude Code, claude-opus-5-6"
+    }
+  ],
+  "waiting": [
+    {
+      "substance": "metformin",
+      "waits_for": "analyte: eGFR",
+      "source": {
+        "name": "Label of metformin hydrochloride tablets, Westminster Pharmaceuticals (DailyMed)",
+        "version": "3, effective 2026-12-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/583dac53-65e7-4710-912a-ecd89d07ad03.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Before initiating metformin hydrochloride tablets, obtain an estimated glomerular filtration rate (eGFR).",
+      "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4"
+    },
+    {
+      "substance": "metformin",
+      "waits_for": "analyte: eGFR",
+      "source": {
+        "name": "Label of metformin hydrochloride tablets, Westminster Pharmaceuticals (DailyMed)",
+        "version": "3, effective 2026-12-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/583dac53-65e7-4710-912a-ecd89d07ad03.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Obtain an eGFR at least annually in all patients taking metformin hydrochloride tablets. In patients at risk for the development of renal impairment (e.g., the elderly), renal function should be assessed more frequently.",
+      "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4"
+    },
+    {
+      "substance": "metformin",
+      "waits_for": "analyte: HbA1c",
+      "source": {
+        "name": "Label of metformin hydrochloride tablets, Westminster Pharmaceuticals (DailyMed)",
+        "version": "3, effective 2026-12-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/583dac53-65e7-4710-912a-ecd89d07ad03.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Your healthcare provider will check your diabetes with regular blood tests, including your blood sugar levels and your hemoglobin A1C.",
+      "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4"
+    },
+    {
+      "substance": "metformin",
+      "waits_for": "analyte: blood glucose",
+      "source": {
+        "name": "Label of metformin hydrochloride tablets, Westminster Pharmaceuticals (DailyMed)",
+        "version": "3, effective 2026-12-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/583dac53-65e7-4710-912a-ecd89d07ad03.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Your healthcare provider will check your diabetes with regular blood tests, including your blood sugar levels and your hemoglobin A1C.",
+      "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4"
+    },
+    {
+      "substance": "metformin",
+      "waits_for": "analyte: blood count (Q3547)",
+      "source": {
+        "name": "Label of metformin hydrochloride tablets, Westminster Pharmaceuticals (DailyMed)",
+        "version": "3, effective 2026-12-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/583dac53-65e7-4710-912a-ecd89d07ad03.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Measure hematologic parameters on an annual basis and vitamin B12 at 2 to 3 year intervals in patients on metformin hydrochloride tablets and manage any abnormalities [see Adverse Reactions (6.1)].",
+      "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: blood fats",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Any patient who is administered sirolimus should be monitored for hyperlipidemia.",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: protein in urine",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Periodic quantitative monitoring of urinary protein excretion is recommended.",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: renal function (eGFR)",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Renal function should be closely monitored during the co-administration of sirolimus with cyclosporine, because long-term administration of the combination has been associated with deterioration of renal function.",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: sirolimus in blood, not in the first set",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Therapeutic drug monitoring is recommended for all patients (2.5, 5.17).",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: sirolimus in blood, not in the first set",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Sirolimus whole blood trough concentrations should be measured in 10–20 days, with dosage adjustment to maintain concentrations between 5–15 ng/mL [see Dosage and Administration (2.5) ].",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: sirolimus in blood, not in the first set",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Once a stable dose is achieved, therapeutic drug monitoring should be performed at least every three months.",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "rapamycin",
+      "waits_for": "analyte: sirolimus in blood, not in the first set",
+      "source": {
+        "name": "Label of sirolimus tablets, Mylan Pharmaceuticals (DailyMed)",
+        "version": "22, effective 2026-03-26",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/5908cd1a-fc5a-462f-99ed-1d8983e253c9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Sirolimus trough concentrations should be monitored at least 3 to 4 days after a loading dose(s).",
+      "text_sha256": "93dd708f1f21351a39a4d3b6b58f74ad0a8ac9c994b813563b090557b73ca3aa"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "answer: Q3972",
+      "source": {
+        "name": "Label of lovastatin tablets, Lupin Pharmaceuticals (DailyMed)",
+        "version": "18, effective 2026-11-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/df7ddf4f-d569-431e-81f1-9129d7043150.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Periodic CK determinations may be considered in patients starting therapy with lovastatin or whose dose is being increased, but there is no assurance that such monitoring will prevent myopathy.",
+      "text_sha256": "62154d5137a5bd5966df37a1b8b1990325e0cef62e4644c26f0f1f84d1b64ea5"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: ALT and AST; answer: Q3972",
+      "source": {
+        "name": "Label of lovastatin tablets, Lupin Pharmaceuticals (DailyMed)",
+        "version": "18, effective 2026-11-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/df7ddf4f-d569-431e-81f1-9129d7043150.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "It is recommended that liver enzyme tests be obtained prior to initiating therapy with lovastatin and repeated as clinically indicated.",
+      "text_sha256": "62154d5137a5bd5966df37a1b8b1990325e0cef62e4644c26f0f1f84d1b64ea5"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: blood fats; answer: Q3972",
+      "source": {
+        "name": "Label of lovastatin tablets, Lupin Pharmaceuticals (DailyMed)",
+        "version": "18, effective 2026-11-03",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/df7ddf4f-d569-431e-81f1-9129d7043150.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Cholesterol levels should be monitored periodically and consideration should be given to reducing the dosage of lovastatin tablets if cholesterol levels fall significantly below the targeted range.",
+      "text_sha256": "62154d5137a5bd5966df37a1b8b1990325e0cef62e4644c26f0f1f84d1b64ea5"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: ALT and AST; answer: Q3972",
+      "source": {
+        "name": "Label of Lipitor (atorvastatin), Viatris (DailyMed)",
+        "version": "8, effective 2024-04-15",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a60cc18b-0631-4cf0-b021-9f52224ece65.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Consider liver enzyme testing before LIPITOR initiation and when clinically indicated thereafter.",
+      "text_sha256": "26f3bcba8e3f6089f5999aa1569df6b3e7015fed43ca669e0cac236b39b92f67"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: ALT and AST; answer: Q3972",
+      "source": {
+        "name": "Label of Crestor (rosuvastatin), AstraZeneca (DailyMed)",
+        "version": "19, effective 2026-09-23",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/325a5d0e-9a72-4015-9fcd-1655fb504cee.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Consider liver enzyme testing before CRESTOR initiation and when clinically indicated thereafter.",
+      "text_sha256": "fb1abb49443556bb1257f22641eef984d20ac2477e198a1f87dc9e6456977c67"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: ALT and AST; answer: Q3972",
+      "source": {
+        "name": "Label of Zocor (simvastatin), Organon (DailyMed)",
+        "version": "11, effective 2025-03-28",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8f55d5de-5a4f-4a39-8c84-c53976dd6af9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Consider liver enzyme testing before ZOCOR initiation and when clinically indicated thereafter.",
+      "text_sha256": "b29660d8f5e255e732f8edeabd7d982f0d99a58807878a768c719918fff3ddff"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: blood fats; answer: Q3972",
+      "source": {
+        "name": "Label of Lipitor (atorvastatin), Viatris (DailyMed)",
+        "version": "8, effective 2024-04-15",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a60cc18b-0631-4cf0-b021-9f52224ece65.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Assess LDL-C when clinically appropriate, as early as 4 weeks after initiating LIPITOR, and adjust the dosage if necessary.",
+      "text_sha256": "26f3bcba8e3f6089f5999aa1569df6b3e7015fed43ca669e0cac236b39b92f67"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: blood fats; answer: Q3972",
+      "source": {
+        "name": "Label of Crestor (rosuvastatin), AstraZeneca (DailyMed)",
+        "version": "19, effective 2026-09-23",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/325a5d0e-9a72-4015-9fcd-1655fb504cee.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Assess LDL-C when clinically appropriate, as early as 4 weeks after initiating CRESTOR, and adjust the dosage if necessary.",
+      "text_sha256": "fb1abb49443556bb1257f22641eef984d20ac2477e198a1f87dc9e6456977c67"
+    },
+    {
+      "substance": "statins",
+      "waits_for": "analyte: blood fats; answer: Q3972",
+      "source": {
+        "name": "Label of Zocor (simvastatin), Organon (DailyMed)",
+        "version": "11, effective 2025-03-28",
+        "licence": "unknown: the text is written by the company, and NLM guarantees the copyright status of no item (https://www.nlm.nih.gov/web_policies.html)",
+        "url": "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8f55d5de-5a4f-4a39-8c84-c53976dd6af9.xml",
+        "retrieved_at": "2027-01-01"
+      },
+      "quote": "Assess LDL-C when clinically appropriate, as early as 4 weeks after initiating ZOCOR, and adjust the dosage if necessary.",
+      "text_sha256": "b29660d8f5e255e732f8edeabd7d982f0d99a58807878a768c719918fff3ddff"
+    }
+  ]
+}

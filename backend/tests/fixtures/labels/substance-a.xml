@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Invented for the tests: no such substance, marker or label exists. -->
+<document xmlns="urn:hl7-org:v3">
+   <id root="00000000-0000-0000-0000-00000000000a"/>
+   <title>INVENTED LABEL of Substance A <br/> for tests only</title>
+   <effectiveTime value="20260102"/>
+   <versionNumber value="7"/>
+   <author><assignedEntity><name>NOT A WORD OF THE LABEL</name></assignedEntity></author>
+   <component>
+      <section>
+         <effectiveTime value="20250101"/>
+         <title>1 INVENTED WARNINGS</title>
+         <text>
+            <paragraph>Substance A may lower <content styleCode="bold">Marker B</content>.
+               Measure Marker B every 5 to 7
+               months in all persons.</paragraph>
+            <list>
+               <item>First invented item</item>
+               <item>Dose per 1.73 m<sup>2</sup> and H<sub>2</sub>O</item>
+            </list>
+            <table><tbody><tr><td>11</td><td>22</td></tr></tbody></table>
+         </text>
+      </section>
+   </component>
+</document>

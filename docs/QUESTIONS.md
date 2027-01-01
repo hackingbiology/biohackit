@@ -1629,3 +1629,22 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q4026** · Design 8 asks for one intervention without a schedule in the demo and gives no name. Default taken: **the Self-tracker has "Herbal tea", "some evenings, before bed": invented, letters only, with no product, dose, catalog entry or intakes. It adds one `not_linked` gap to the plan of that persona**.
 
 **Q4027** · Where is the notice of `/today`, and when does it go? Design 6.2 gives the words only. Default taken: **below the lists of the day, as the section on `/intakes`; it stays as long as an active protocol has such an intervention, and cannot be closed**.
+## M05 r1 part 1: the first proposed monitoring rules (2027-01-01)
+
+What the sources say is in `docs/research/m05-reference-data.md`.
+
+**Q3972** · The catalog entry `statins` is a class, and each label is of one drug. Of four labels of the United States read, only that of lovastatin says that periodic CK "may be considered"; those of atorvastatin, rosuvastatin and simvastatin do not. All four speak of liver enzyme tests before the start and when clinically indicated. May the label of one statin support a rule on the class (Q2854, Q3498)? Default taken: **no: no row is proposed, and the sentences of the four labels wait**. A yes would show a sentence of one drug to people who take another. The other way is an entry for each statin.
+
+**Q3973** · For vitamin B12 with metformin, the label of the United States says every 2 to 3 years for all patients; the text of the European Union gives no interval and speaks of a suspicion or of risk factors. China was not read. The rules are never to be averaged or chosen in silence, but `SafetyRule` holds one active rule for a substance and an analyte, without the area it comes from. Default taken: **the row of the United States is proposed with its source, the difference is on the research page, and the row is not loaded before this is answered**. Should a rule name its area, and the plan show one line for each?
+
+**Q3974** · DailyMed publishes labels written by the companies. NLM says that works of the government are free, and that it "cannot guarantee the copyright status for any item". Is a label free to copy? Default taken: **unknown: the texts stay outside the repository, and only the sentences quoted are committed, with their source**. EMA allows reproduction if it is named as the source.
+
+**Q3975** · The product information of the European Union was found only as PDF, and reading a PDF by code needs a new dependency or a program on the host. Default taken: **neither is added: the AI read the pages and copied the sentences, the research page says that code did not check them, and no row comes from them**. May a PDF reader be added? Without it no rule can come from the European Union.
+
+**Q3976** · The sites of the Chinese authorities (NMPA, National Health Commission, SAMR), NIH ODS and EFSA refused the program or asked for a browser. Default taken: **no block is bypassed; the source is written as "not read", never as "not found"**. Can a person download those documents, or is there another official address?
+
+**Q3977** · Omega-3 and vitamin D are supplements in the catalog, and the labels found with a sentence on tests are of prescription medicines, with another dose and for a disease. Default taken: **no row and no waiting sentence: the sentences are only on the research page**.
+
+**Q3978** · DailyMed holds many labels for one drug (564 answers for metformin) and each changes in time. Which one is the source? Default taken: **the label of the product that a demo persona takes; otherwise one of a company that makes the tablets. The address gives the version in force, so a new version makes the check fail until somebody reads the sentence again**.
+
+**Q3979** · The labels of sirolimus ask to monitor "renal function" when it is taken with ciclosporin. Creatinine is loaded, eGFR is not. Is creatinine meant? Default taken: **it is not assumed: the sentence waits. A rule also cannot say "only together with another drug", so it would be shown to everybody who takes sirolimus**.
