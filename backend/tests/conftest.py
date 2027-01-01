@@ -6,12 +6,30 @@
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from django.core.cache import cache
 from django.core.files.storage import FileSystemStorage
+from django.db.models.signals import pre_save
+from django.utils import timezone
 
+from accounts.models import User
 from core.models import LabReport
+
+
+@pytest.fixture
+def public_after_trial(settings: Any) -> Iterator[None]:
+    """For the tests of public answers: the trial is over, and every account that the test
+    creates has accepted that its data are public. Without it nothing is public (MVP1 1.0)."""
+
+    def accept(instance: User, **kwargs: Any) -> None:
+        instance.public_accepted_at = instance.public_accepted_at or timezone.now()
+
+    settings.BIOHACKIT_TRIAL = False
+    pre_save.connect(accept, sender=User)
+    yield
+    pre_save.disconnect(accept, sender=User)
 
 
 @pytest.fixture(autouse=True)

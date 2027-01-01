@@ -61,6 +61,7 @@ def test_refresh_token(client):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_after_trial")
 def test_public_profile_readable_without_auth(client):
     register(client, display_name="alice")
     r = client.get("/api/profiles/alice/")
@@ -69,6 +70,7 @@ def test_public_profile_readable_without_auth(client):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_after_trial")
 def test_profile_biological_attributes(client):
     register(client, display_name="bob")
     Profile.objects.filter(display_name="bob").update(
@@ -82,6 +84,7 @@ def test_profile_biological_attributes(client):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_after_trial")
 def test_social_handles_created(client):
     register(client, display_name="carol")
     p = Profile.objects.get(display_name="carol")
@@ -111,6 +114,7 @@ def test_me_with_token(client):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_after_trial")
 def test_non_public_profile_hidden(client):
     register(client, display_name="dan")
     Profile.objects.filter(display_name="dan").update(is_public=False)

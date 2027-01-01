@@ -1430,3 +1430,26 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3575** · The API accepts a first day with "Every day" and weekdays too, but the form shows the field with "Every few days" only. Default taken: **such a stored day is kept unchanged until the person picks another schedule, and is not shown**.
 
 **Q3576** · Words that design 6.1 does not give. Default taken: **"Days of the week" for the group of days; "Saved link (catalog number ‹id›)" for a link whose name is not in the list; "We could not load the catalog. A link you already saved is kept." with "Try again"**.
+## MVP1 1.0: the visibility rule of the trial (2027-01-01)
+
+**Q3672** · Can a person open their own public profile address during the trial? That route reads no sign-in, so it cannot tell who asks. Default taken: **no: it answers "not found" to everybody, and the person reads their own data in the signed-in pages**.
+
+**Q3673** · The protocol pages still say that publishing makes a protocol public. During the trial publishing is stored and shows nothing to others. The pages belong to another lane and were not edited. Default taken: **they need a text for the trial, in three languages: "Saved as published. During the trial only you can see it. It becomes public only if you agree after the trial."** To add when that lane is merged.
+
+**Q3674** · The welcome page says that the profile is public by default, and the library page speaks of published protocols, while the library is empty during the trial. Default taken: **the words of the pages change with c1e, which writes the trial text; the user guide already says how it is now**. No invited person should enter before that.
+
+**Q3675** · Sign-up says when an e-mail address or a display name is already taken, so a visitor can learn that an account exists. It did so before this task. Default taken: **left as it is: it shows no other data of the person. To be looked at before task 3.5**.
+
+**Q3676** · After the trial, what does the "public" mark of the account (`User.is_public`) cover? Before, it closed the profile only, and published protocols stayed readable. Default taken: **it closes everything of that person: an account that is not public shows no profile and no protocol, also after an acceptance**.
+
+**Q3677** · A person who copied a protocol before this rule still sees, in their own copy, the number of the source and its version. Default taken: **kept: it is part of their own record and opens nothing, because the source answers "not found"**. The public view of a copy does not name a source that the reader cannot read.
+
+**Q3678** · In demo mode `/demo` lists the names of the three invented personas to visitors. Default taken: **kept: they are not real people. Their profiles and protocols follow the same rule as everybody's, so a visitor sees them only by entering as that persona**.
+
+**Q3679** · How does the trial end? Default taken: **the operator sets `BIOHACKIT_TRIAL=false`; without the setting the trial is on. Turning it off publishes nothing: the data of each person stay closed until their acceptance is stored, and no route stores it before s02 t3. `User.public_accepted_at` is written only by a new, explicit acceptance of the public text after the trial. The acceptance of the trial text (c1e, mvp1 3.3) is stored in a separate field or record, which `backend/accounts/visibility.py` never reads as public consent**.
+
+**Q3680** · After the trial the public profile would hold the date of birth, as its contract says today, but `AGENTS.md` says that it is never sent out. This task changes no answer shape. Default taken: **nobody sees it during the trial; it must leave the public answer, in the contract first, before s02 t3 lets anybody accept**.
+
+**Q3681** · Staff can read the rows in the administration pages, and the unknown substance names that people typed, without who typed them. "Visible to that person only" does not say whether this counts. Default taken: **kept for whoever runs the site; staging does not serve the administration pages. The trial text (c1e) should say it**.
+
+**Q3682** · s02 t3 refuses to store personal data without the acceptance. Which acceptance counts during the trial, when nobody can accept the public text yet? Default taken: **the one of the trial text; it lets the person record their data and never makes them public**. To settle in c1e.

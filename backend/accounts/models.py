@@ -37,6 +37,9 @@ class User(AbstractUser):
     username = models.CharField(max_length=30, null=True, blank=True)
     email = models.EmailField(unique=True)
     is_public = models.BooleanField(default=True)
+    # A new, explicit acceptance of the public text after the trial (written by s02 t3; empty:
+    # never public). The acceptance of the trial text must be stored elsewhere (Q3679).
+    public_accepted_at = models.DateTimeField(null=True, blank=True)
     is_demo = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

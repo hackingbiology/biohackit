@@ -134,6 +134,7 @@ def test_every_account_route_and_method_is_in_the_contract():
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.usefixtures("public_after_trial")
 def test_removed_response_property_names_the_endpoint_and_the_property():
     make_profile(make_user(), "alice")
     drifted = copy.deepcopy(CONTRACT)
@@ -441,6 +442,7 @@ def test_known_defect_refresh_after_erasure_is_a_500_the_contract_does_not_list(
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.usefixtures("public_after_trial")
 def test_public_profile_follows_the_contract():
     make_profile(make_user(username="alice1"), "alice")
     Profile.objects.create(user=make_user("b@example.com"), display_name="bare")

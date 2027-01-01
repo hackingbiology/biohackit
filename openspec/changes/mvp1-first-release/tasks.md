@@ -28,7 +28,7 @@ Scenarios of this stage belong to `terminology-reference-data`.
 - [ ] 0.6 Loading on staging at each start, with the report of design 7. After e01 t8
 
 ## Stage 1 — Entering
-- [ ] 1.0 The visibility rule on every route that returns a person's data, before any new page. Until 3.0b nobody can share. Scenarios of `accounts-and-profiles`: `trial-data-are-not-shown-to-others`, `nothing-is-public-during-the-trial`, `the-end-of-the-trial-publishes-nothing`
+- [x] 1.0 The visibility rule on every route that returns a person's data, before any new page. Until 3.0b nobody can share. Scenarios of `accounts-and-profiles`: `trial-data-are-not-shown-to-others`, `nothing-is-public-during-the-trial`, `the-end-of-the-trial-publishes-nothing`
 - [ ] 1.1 Catalog links on staging. Uses e01 t8 (t4a, t4b, t4c are done)
 - [ ] 1.2 About me, with weight, waist and blood pressure. After c1b
 - [ ] 1.3 What I take. After c1b. Uses m05 a1, a2

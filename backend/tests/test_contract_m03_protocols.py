@@ -95,7 +95,10 @@ FULL = {
     "goals": ["Test goal"],
 }
 
-pytestmark = pytest.mark.django_db
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.usefixtures("public_after_trial"),
+]
 
 
 @pytest.fixture(autouse=True)

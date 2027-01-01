@@ -51,4 +51,4 @@ Open to anyone, but only when `BIOHACKIT_DEMO_MODE` is on; otherwise `404`. Send
 
 ## `GET /api/profiles/<display_name>/`
 
-Open to anyone, no credentials read. Returns the profile with the same fields as `profile` above. The profile is returned only when both the profile and its account are public; otherwise `404` (a private profile and an unknown name look the same).
+Open to anyone, no credentials read. Returns the profile with the same fields as `profile` above. During the trial of the first release (setting `BIOHACKIT_TRIAL`, on unless it is set to `false`) every profile is `404`, also for its owner, who reads it at `GET /api/auth/me/`. After the trial the profile is returned only when the person accepted that their data are public (no route stores this yet) and both the profile and its account are public; otherwise `404`. A profile that is not shown and an unknown name look the same. The rule is in `backend/accounts/visibility.py`.

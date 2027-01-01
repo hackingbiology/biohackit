@@ -13,6 +13,7 @@ from django.contrib.auth.models import AbstractBaseUser
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
+from accounts.visibility import readable_owners
 from substances.models import Product
 
 from .models import Origin, Protocol, Publication
@@ -44,11 +45,13 @@ def _own_products(actor: AbstractBaseUser, interventions: list[Any]) -> list[Any
 
 
 def fork(actor: AbstractBaseUser, source_id: int) -> Protocol:
-    """404 unless the source has an active publication (no hint that it exists otherwise)."""
+    """404 unless the source has an active publication that the actor may read (no hint that
+    it exists otherwise). During the trial that is only the actor's own."""
     pub = get_object_or_404(
         Publication.objects.select_related("protocol", "version"),
         protocol_id=source_id,
         published=True,
+        protocol__owner__in=readable_owners(actor),
     )
     snap = pub.version.snapshot
     items = {f: _copied(f, snap, pub.withheld) for f in ITEM_FACETS}

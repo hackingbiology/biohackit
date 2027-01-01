@@ -825,7 +825,7 @@
     },
     "/api/protocols/": {
       "get": {
-        "summary": "The signed-in user's own protocols in id order, as one list without pages (backend/protocols/views.py:131).",
+        "summary": "The signed-in user's own protocols in id order, as one list without pages (backend/protocols/views.py:134).",
         "responses": {
           "200": {
             "description": "The list; empty when the user has none.",
@@ -842,7 +842,7 @@
         }
       },
       "post": {
-        "summary": "Create a protocol in Draft, or import one that is already running (backend/protocols/views.py:135, backend/protocols/services.py:create).",
+        "summary": "Create a protocol in Draft, or import one that is already running (backend/protocols/views.py:138, backend/protocols/services.py:create).",
         "requestBody": {
           "required": true,
           "content": {
@@ -893,7 +893,7 @@
         }
       ],
       "get": {
-        "summary": "One protocol of the signed-in user (backend/protocols/views.py:144).",
+        "summary": "One protocol of the signed-in user (backend/protocols/views.py:147).",
         "responses": {
           "200": {
             "description": "The protocol.",
@@ -908,7 +908,7 @@
         }
       },
       "patch": {
-        "summary": "Edit a protocol (backend/protocols/views.py:147, backend/protocols/services.py:edit). A Draft is edited in place; any later change is a new version and needs a reason.",
+        "summary": "Edit a protocol (backend/protocols/views.py:150, backend/protocols/services.py:edit). A Draft is edited in place; any later change is a new version and needs a reason.",
         "requestBody": {
           "required": true,
           "content": {
@@ -953,7 +953,7 @@
         }
       ],
       "get": {
-        "summary": "Every version of the protocol, oldest first, as one list (backend/protocols/views.py:163).",
+        "summary": "Every version of the protocol, oldest first, as one list (backend/protocols/views.py:166).",
         "responses": {
           "200": {
             "description": "The versions; empty for a Draft that has none.",
@@ -993,7 +993,7 @@
         }
       ],
       "get": {
-        "summary": "One version of the protocol (backend/protocols/views.py:175). Read only.",
+        "summary": "One version of the protocol (backend/protocols/views.py:178). Read only.",
         "responses": {
           "200": {
             "description": "The version.",
@@ -1021,7 +1021,7 @@
         }
       ],
       "get": {
-        "summary": "Label-contents totals of the protocol as it stands now (backend/protocols/views.py:183).",
+        "summary": "Label-contents totals of the protocol as it stands now (backend/protocols/views.py:186).",
         "responses": {
           "200": {
             "description": "The totals.",
@@ -1049,7 +1049,7 @@
         }
       ],
       "post": {
-        "summary": "Publish the latest version, or publish it again (backend/protocols/views.py:218, backend/protocols/publication.py:publish). A Draft cannot be published.",
+        "summary": "Publish the latest version, or publish it again (backend/protocols/views.py:221, backend/protocols/publication.py:publish). A Draft cannot be published. During the trial of the first release the publication is stored and shown to nobody else.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1094,7 +1094,7 @@
         }
       ],
       "post": {
-        "summary": "Take the publication down (backend/protocols/views.py:239, backend/protocols/publication.py:unpublish).",
+        "summary": "Take the publication down (backend/protocols/views.py:242, backend/protocols/publication.py:unpublish).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1139,7 +1139,7 @@
         }
       ],
       "post": {
-        "summary": "Copy a published protocol as the signed-in user's own Draft (backend/protocols/views.py:232, backend/protocols/forking.py:fork). Any signed-in user; the body is not read.",
+        "summary": "Copy a published protocol as the signed-in user's own Draft (backend/protocols/views.py:235, backend/protocols/forking.py:fork). Any signed-in user; the body is not read. During the trial of the first release only the owner of the source can copy it; after it, also others if that owner accepted that their data are public (backend/accounts/visibility.py).",
         "responses": {
           "201": {
             "description": "The new Draft, with its lineage in `forked_from`.",
@@ -1152,7 +1152,7 @@
           "401": { "$ref": "#/components/responses/Unauthorized" },
           "403": { "$ref": "#/components/responses/CsrfRefused" },
           "404": {
-            "description": "No protocol with this id has a live publication. The same answer for a missing, a private and an unpublished protocol, so nothing shows that it exists.",
+            "description": "No protocol with this id has a live publication that the caller may read. The same answer for a missing, a private, an unpublished and, during the trial, any other person's protocol, so nothing shows that it exists.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1193,7 +1193,7 @@
         }
       ],
       "get": {
-        "summary": "Compare two versions of the protocol (backend/protocols/views.py:194).",
+        "summary": "Compare two versions of the protocol (backend/protocols/views.py:197).",
         "responses": {
           "200": {
             "description": "The comparison.",
@@ -1218,10 +1218,10 @@
     },
     "/api/public/protocols/": {
       "get": {
-        "summary": "Every published protocol in id order, as one list without pages (backend/protocols/views.py:265, mounted at backend/biohackit/api_urls.py:17). Anonymous: no credential is read, so no owner data is reachable. No 401 exists.",
+        "summary": "Every published protocol in id order, as one list without pages (backend/protocols/views.py:268, mounted at backend/biohackit/api_urls.py:17). Anonymous: no credential is read, so no owner data is reachable. No 401 exists. Only protocols of people who accepted that their data are public; none during the trial of the first release (backend/accounts/visibility.py).",
         "responses": {
           "200": {
-            "description": "The public views; empty when nothing is published.",
+            "description": "The public views; empty when nothing is published, and always during the trial.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1232,7 +1232,7 @@
             }
           },
           "429": {
-            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:257). The `Retry-After` header is not checked by the contract tests.",
+            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:260). The `Retry-After` header is not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1255,7 +1255,7 @@
         }
       ],
       "get": {
-        "summary": "One published protocol (backend/protocols/views.py:271). Anonymous.",
+        "summary": "One published protocol (backend/protocols/views.py:274). Anonymous. During the trial of the first release every id answers 404 (backend/accounts/visibility.py).",
         "responses": {
           "200": {
             "description": "The public view.",
@@ -1266,7 +1266,7 @@
             }
           },
           "404": {
-            "description": "No live publication has this protocol id; a private, a draft and an unpublished protocol all give the same answer.",
+            "description": "No live publication that everybody may read has this protocol id; a private, a draft, an unpublished and, during the trial, a published protocol all give the same answer.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1274,7 +1274,7 @@
             }
           },
           "429": {
-            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:257). The `Retry-After` header is not checked by the contract tests.",
+            "description": "An anonymous client sent more requests than the rate allows (60 per minute by default, PUBLIC_PROTOCOLS_THROTTLE_RATE, backend/biohackit/settings.py:260). The `Retry-After` header is not checked by the contract tests.",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/Error" }
@@ -1328,7 +1328,7 @@
         }
       },
       "ProtocolNotFound": {
-        "description": "No protocol of the signed-in user has the id in the path, or (on a version route) the protocol has no such version. Another user's protocol and a missing one get the same answer (_mine, backend/protocols/views.py:119).",
+        "description": "No protocol of the signed-in user has the id in the path, or (on a version route) the protocol has no such version. Another user's protocol and a missing one get the same answer (_mine, backend/protocols/views.py:122).",
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" }
@@ -2140,7 +2140,7 @@
       "Intervention": {
         "type": "object",
         "x-omop": "DRUG_EXPOSURE",
-        "description": "One intervention of a protocol as the owner routes return it (_intervention_data, backend/protocols/views.py:31): the stored item exactly as stored, with the posology keys always present. OMOP mapping as stated in docs/omop/drug-exposure-mapping.md: an intervention is an export target of DRUG_EXPOSURE through intervention_to_omop_drug_exposure (backend/protocols/omop.py); that function has no HTTP route and nothing is stored in that form. Name, unit and route go to drug_source_value, dose_unit_source_value and route_source_value as stored; the amount, the schedule, the formulation and the product link go to no column (lines 18-22 and the column table of that file) (Q1795). The planning keys (`cadence`, `cadence_start`, `as_needed`, `substance_id`, `phase`) are present only when set (M05 design 2). They go to no column of the export.",
+        "description": "One intervention of a protocol as the owner routes return it (_intervention_data, backend/protocols/views.py:34): the stored item exactly as stored, with the posology keys always present. OMOP mapping as stated in docs/omop/drug-exposure-mapping.md: an intervention is an export target of DRUG_EXPOSURE through intervention_to_omop_drug_exposure (backend/protocols/omop.py); that function has no HTTP route and nothing is stored in that form. Name, unit and route go to drug_source_value, dose_unit_source_value and route_source_value as stored; the amount, the schedule, the formulation and the product link go to no column (lines 18-22 and the column table of that file) (Q1795). The planning keys (`cadence`, `cadence_start`, `as_needed`, `substance_id`, `phase`) are present only when set (M05 design 2). They go to no column of the export.",
         "required": [
           "name",
           "amount",
@@ -2445,7 +2445,7 @@
       "Lineage": {
         "type": "object",
         "x-mapping": "none",
-        "description": "Where a fork comes from (_lineage, backend/protocols/views.py:49): the source protocol and the exact version copied. The owner of the fork sees it even when the source was taken down.",
+        "description": "Where a fork comes from (_lineage, backend/protocols/views.py:52): the source protocol and the exact version copied. The owner of the fork sees it even when the source was taken down.",
         "required": ["protocol", "version", "version_id"],
         "properties": {
           "protocol": {
@@ -2464,7 +2464,7 @@
       "PublicLineage": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The lineage of the public view (backend/protocols/publication.py:_public_lineage): shown only while the source is itself published.",
+        "description": "The lineage of the public view (backend/protocols/publication.py:_public_lineage): shown only while the source is itself published and the reader may read it (backend/accounts/visibility.py).",
         "required": ["protocol", "version"],
         "properties": {
           "protocol": {
@@ -2478,7 +2478,7 @@
       "Protocol": {
         "type": "object",
         "x-mapping": "none",
-        "description": "A protocol of the signed-in user (_protocol_data, backend/protocols/views.py:60; model backend/protocols/models.py:75). No FHIR or OMOP mapping of the protocol itself is stated in the repository; only its interventions have one (see Intervention) (Q1795).",
+        "description": "A protocol of the signed-in user (_protocol_data, backend/protocols/views.py:63; model backend/protocols/models.py:75). No FHIR or OMOP mapping of the protocol itself is stated in the repository; only its interventions have one (see Intervention) (Q1795).",
         "required": [
           "id",
           "title",
@@ -2580,7 +2580,7 @@
       "ProtocolChange": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The protocol after a create or an edit (_result, backend/protocols/views.py:123): the Protocol fields, plus `version` when the change made a new version (a Draft edited in place makes none) and `notes` on an import of a running protocol.",
+        "description": "The protocol after a create or an edit (_result, backend/protocols/views.py:126): the Protocol fields, plus `version` when the change made a new version (a Draft edited in place makes none) and `notes` on an import of a running protocol.",
         "required": [
           "id",
           "title",
@@ -2683,7 +2683,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Present only on a create that imports a protocol already running: an invitation to add history (BACKFILL_NOTE, backend/protocols/views.py:25)."
+            "description": "Present only on a create that imports a protocol already running: an invitation to add history (BACKFILL_NOTE, backend/protocols/views.py:28)."
           }
         }
       },
@@ -3005,7 +3005,7 @@
       "ProtocolVersion": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One immutable version (_version_data, backend/protocols/views.py:90; model backend/protocols/models.py:119). Read only: no update or delete route exists. No mapping is stated for a version (Q1795).",
+        "description": "One immutable version (_version_data, backend/protocols/views.py:93; model backend/protocols/models.py:119). Read only: no update or delete route exists. No mapping is stated for a version (Q1795).",
         "required": [
           "number",
           "origin",
@@ -3267,7 +3267,7 @@
       "PublicProtocol": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The public view of the pinned version (public_data, backend/protocols/publication.py:159): no owner data, no withheld or genomic item, no product link. Returned by publish too. No mapping is stated (Q1795).",
+        "description": "The public view of the pinned version (public_data, backend/protocols/publication.py:165): no owner data, no withheld or genomic item, no product link. Returned by publish too. No mapping is stated (Q1795).",
         "required": [
           "id",
           "title",

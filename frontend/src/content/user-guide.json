@@ -80,7 +80,7 @@
       "step": "Sign in"
     },
     {
-      "action": "If you start from \"Get started\" and sign in with an email code or a passkey, a welcome page opens. It explains that your profile is public by default. If you sign in with a provider button, you go to the dashboard address instead.",
+      "action": "If you start from \"Get started\" and sign in with an email code or a passkey, a welcome page opens. It explains that your profile is public by default. During the trial of the first release this is not so yet: only you can see your data. If you sign in with a provider button, you go to the dashboard address instead.",
       "route": "frontend/src/app/onboarding/page.tsx",
       "step": "Read about sharing"
     },
@@ -95,7 +95,7 @@
       "step": "See what we build on"
     },
     {
-      "action": "Open \"Protocol library\" from the More page, or /library. You do not need to sign in. Each published protocol shows its title, whether it is curated or community, its level (research level is marked as experimental) and its published version. Open one to see its goals, cycles, interventions and measures, only the items its author shares, and the protocol it was copied from. Signed in, press \"Copy as my draft\" to make your own private draft; signed out, a \"Sign in to copy\" link brings you back to the same protocol.",
+      "action": "Open \"Protocol library\" from the More page, or /library. You do not need to sign in. During the trial of the first release the library is empty, because only you can see your protocols. After it, each published protocol shows its title, whether it is curated or community, its level (research level is marked as experimental) and its published version. Open one to see its goals, cycles, interventions and measures, only the items its author shares, and the protocol it was copied from. Signed in, press \"Copy as my draft\" to make your own private draft; signed out, a \"Sign in to copy\" link brings you back to the same protocol.",
       "route": "frontend/src/app/library/page.tsx",
       "step": "Browse the protocol library"
     },

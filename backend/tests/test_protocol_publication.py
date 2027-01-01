@@ -14,6 +14,8 @@ from rest_framework.throttling import ScopedRateThrottle
 from accounts.models import User
 from protocols.models import ChangeEvent, Protocol, ProtocolVersion, Publication
 
+pytestmark = pytest.mark.usefixtures("public_after_trial")
+
 URL = "/api/protocols/"
 PUBLIC = "/api/public/protocols/"
 SECRET = "Secret LOINC 99999-9"

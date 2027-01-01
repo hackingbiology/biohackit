@@ -96,6 +96,9 @@ accepts a password on staging was not checked (Q1552).
   process serves the pages, `/api` and `/_allauth` on the same address and runs
   the background jobs. `DEBUG=false`, `NOINDEX=true`,
   `BIOHACKIT_HIDE_SERVER_PAGES=true`, `BIOHACKIT_DEMO_MODE=true`.
+- `BIOHACKIT_TRIAL` is not set, so the trial is on: visitors see no profile and no
+  protocol, those of the demo personas included. Setting it to `false` publishes nothing
+  by itself (`backend/accounts/visibility.py`, Q3679).
 - If `migrate` or `seed_demo` fails, the container stops. If `link_substances` or
   `load_demo` fails, its error is in the container log and the site starts with the
   data it had.

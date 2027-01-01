@@ -126,6 +126,7 @@ def test_social_user_can_override_and_suggestion_is_offered(client):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_after_trial")
 def test_username_can_be_changed_later_and_is_shown_publicly(client):
     # scenario: accounts-and-profiles::override-later
     user = make("e@example.com", "first")
@@ -199,6 +200,7 @@ def test_username_problem_accepts_a_good_name(db):
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_after_trial")
 def test_public_profile_slug_never_derives_from_the_email():
     # scenario: accounts-and-profiles::e-mail-sign-in-without-username
     from accounts.social import ensure_profile

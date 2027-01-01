@@ -163,6 +163,8 @@ BIOHACKIT_FRONTEND_DIR = env("BIOHACKIT_FRONTEND_DIR", default="")
 # Demo mode (x05 b1): sign-up closed, only is_demo users allowed.
 BIOHACKIT_DEMO_MODE = env.bool("BIOHACKIT_DEMO_MODE", default=False)
 BIOHACKIT_DEMO_PASSWORD = env("BIOHACKIT_DEMO_PASSWORD", default="")
+# Trial of the first release: each person's data are for that person only (accounts/visibility.py).
+BIOHACKIT_TRIAL = env.bool("BIOHACKIT_TRIAL", default=True)
 ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
 SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
 

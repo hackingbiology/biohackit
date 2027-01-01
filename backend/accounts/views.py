@@ -17,6 +17,7 @@ from rest_framework.views import APIView
 from .models import Profile, User
 from .serializers import MeSerializer, ProfileSerializer, RegisterSerializer
 from .usernames import MESSAGES, unique_username, username_problem
+from .visibility import public_owners
 
 
 class RegisterView(APIView):
@@ -142,7 +143,7 @@ class PublicProfileView(APIView):
 
     def get(self, request, display_name):
         profile = get_object_or_404(
-            Profile, display_name=display_name, is_public=True, user__is_public=True
+            Profile, display_name=display_name, is_public=True, user__in=public_owners()
         )
         return Response(ProfileSerializer(profile).data)
 

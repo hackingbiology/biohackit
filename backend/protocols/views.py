@@ -6,6 +6,7 @@
 
 from typing import Any
 
+from django.contrib.auth.models import AnonymousUser
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status  # type: ignore[import-untyped]  # DRF ships no stubs
@@ -15,6 +16,8 @@ from rest_framework.request import Request  # type: ignore[import-untyped]  # DR
 from rest_framework.response import Response  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
+
+from accounts.visibility import public_owners
 
 from . import forking, publication, services
 from .diffing import diff_snapshots
@@ -225,7 +228,7 @@ class PublishView(APIView):
             pub = publication.publish(
                 protocol, request.user, body.get("withheld_items"), reason
             )
-        return Response(publication.public_data(pub))
+        return Response(publication.public_data(pub, request.user))
 
 
 class ForkView(APIView):
@@ -256,18 +259,18 @@ class PublicProtocolView(APIView):
 
     @staticmethod
     def published() -> Any:
-        return Publication.objects.filter(published=True).select_related(
-            "protocol", "version"
-        )
+        return Publication.objects.filter(
+            published=True, protocol__owner__in=public_owners()
+        ).select_related("protocol", "version")
 
 
 class PublicProtocolListView(PublicProtocolView):
     def get(self, request: Request) -> Response:
         pubs = self.published().order_by("protocol_id")
-        return Response([publication.public_data(p) for p in pubs])
+        return Response([publication.public_data(p, AnonymousUser()) for p in pubs])
 
 
 class PublicProtocolDetailView(PublicProtocolView):
     def get(self, request: Request, pk: int) -> Response:
         pub = get_object_or_404(self.published(), protocol_id=pk)
-        return Response(publication.public_data(pub))
+        return Response(publication.public_data(pub, AnonymousUser()))

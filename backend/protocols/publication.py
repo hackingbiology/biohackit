@@ -5,15 +5,19 @@
 """Publish a protocol (M03 TG-k, Q112): a draft is private; a published protocol is public
 except the items the owner withholds. The publication pins one version, so later versions stay
 private until the owner publishes again. Genomic items are never public (fail closed: no
-genomics heightened consent exists yet)."""
+genomics heightened consent exists yet). Who may read a published protocol is decided in
+accounts/visibility.py: during the trial only its owner, so publishing is stored and shows
+nothing."""
 
 from typing import Any
 
-from django.contrib.auth.models import AbstractBaseUser
+from django.contrib.auth.models import AbstractBaseUser, AnonymousUser
 from django.utils import timezone
 from rest_framework.exceptions import (  # type: ignore[import-untyped]  # DRF ships no stubs
     ValidationError,
 )
+
+from accounts.visibility import can_read
 
 from .models import ChangeEvent, Protocol, ProtocolVersion, Publication, State
 
@@ -142,22 +146,27 @@ def _public_item(facet: str, item: dict[str, Any]) -> dict[str, Any]:
     return dict(item)
 
 
-def _public_lineage(protocol: Protocol) -> dict[str, Any] | None:
-    """Shown only while the source is itself published, so a fork never reveals a source that
-    was taken down."""
-    version = protocol.forked_from_version
+def _public_lineage(
+    protocol: Protocol, viewer: AbstractBaseUser | AnonymousUser
+) -> dict[str, Any] | None:
+    """Shown only while the source is itself published and the viewer may read it, so a fork
+    never reveals a source that was taken down or that is not public."""
+    source, version = protocol.forked_from_protocol, protocol.forked_from_version
     if (
-        version is None
-        or not Publication.objects.filter(
-            protocol_id=protocol.forked_from_protocol_id, published=True
-        ).exists()
+        source is None
+        or version is None
+        or not Publication.objects.filter(protocol=source, published=True).exists()
+        or not can_read(viewer, source.owner)
     ):
         return None
-    return {"protocol": protocol.forked_from_protocol_id, "version": version.number}
+    return {"protocol": source.pk, "version": version.number}
 
 
-def public_data(pub: Publication) -> dict[str, Any]:
-    """The public view of the pinned version: no owner data, no withheld or genomic item."""
+def public_data(
+    pub: Publication, viewer: AbstractBaseUser | AnonymousUser
+) -> dict[str, Any]:
+    """The public view of the pinned version: no owner data, no withheld or genomic item.
+    `viewer` decides only whether the source of a fork is named."""
     snap = pub.version.snapshot
     out: dict[str, Any] = {
         "id": pub.protocol_id,
@@ -169,7 +178,7 @@ def public_data(pub: Publication) -> dict[str, Any]:
         "cycles": snap["cycles"],
         "goals": snap["goals"],
     }
-    out["forked_from"] = _public_lineage(pub.protocol)
+    out["forked_from"] = _public_lineage(pub.protocol, viewer)
     for facet in ITEM_FACETS:
         out[facet] = [
             _public_item(facet, item)

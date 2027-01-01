@@ -326,6 +326,7 @@ def test_a_stored_protocol_without_the_keys_reads_and_diffs_as_before(client):
 
 
 # scenario: daily-log-and-adherence::a-copied-protocol-leaves-out-the-first-day-and-the-phase
+@pytest.mark.usefixtures("public_after_trial")
 def test_the_public_view_holds_the_first_day_and_the_phase_and_a_copy_does_not(
     client, substance
 ):

@@ -16,6 +16,8 @@ from accounts.models import User
 from protocols.models import ChangeEvent, Protocol, ProtocolVersion, Publication
 from substances.models import Product
 
+pytestmark = pytest.mark.usefixtures("public_after_trial")
+
 URL = "/api/protocols/"
 PUBLIC = "/api/public/protocols/"
 
