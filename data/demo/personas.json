@@ -437,6 +437,35 @@
       "protocol": {
         "level": "research",
         "in_effect_since": "2026-01-13",
+        "measures": [
+          {
+            "loinc_code": "1989-3",
+            "purpose": "efficacy",
+            "interval_days": 91,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "30522-7",
+            "purpose": "efficacy",
+            "interval_days": 84,
+            "optional": true,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "4548-4",
+            "purpose": "baseline",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ],
         "interventions": [
           {
             "product": "vitamin-d3",
@@ -1516,6 +1545,52 @@
       "protocol": {
         "level": "medical",
         "in_effect_since": "2026-01-09",
+        "measures": [
+          {
+            "loinc_code": "13457-7",
+            "purpose": "efficacy",
+            "interval_days": 63,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "4548-4",
+            "purpose": "efficacy",
+            "interval_days": 63,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "1742-6",
+            "purpose": "safety",
+            "interval_days": 63,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "2160-0",
+            "purpose": "safety",
+            "interval_days": 77,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "1884-6",
+            "purpose": "baseline",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ],
         "interventions": [
           {
             "product": "metformin",
@@ -2322,6 +2397,42 @@
       "protocol": {
         "level": "research",
         "in_effect_since": "2026-01-06",
+        "measures": [
+          {
+            "loinc_code": "1989-3",
+            "purpose": "efficacy",
+            "interval_days": 70,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "718-7",
+            "purpose": "safety",
+            "interval_days": 70,
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "2276-4",
+            "purpose": "safety",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          },
+          {
+            "loinc_code": "3016-3",
+            "purpose": "baseline",
+            "provenance": {
+              "kind": "synthetic",
+              "note": "synthetic demo data, invented: not a measurement of any person"
+            }
+          }
+        ],
         "interventions": [
           {
             "product": "creatine",

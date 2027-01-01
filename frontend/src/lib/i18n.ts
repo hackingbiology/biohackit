@@ -2537,6 +2537,7 @@ const moreEn: MoreStrings = {
     { href: "/products", label: "Products" },
     { href: "/labs", label: "Lab reports" },
     { href: "/labs/completeness", label: "Lab completeness" },
+    { href: "/planner", label: "Your planner" },
     { href: "/intakes", label: "Intakes" },
     { href: "/exercise", label: "Exercise" },
     { href: "/nutrition", label: "Nutrition" },

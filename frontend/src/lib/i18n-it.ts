@@ -1042,6 +1042,10 @@ export const moreIt: MoreStrings = {
       label: "Completezza degli esami",
     },
     {
+      href: "/planner",
+      label: "Il tuo piano degli esami",
+    },
+    {
       href: "/intakes",
       label: "Assunzioni",
     },

@@ -1042,6 +1042,10 @@ export const moreZh: MoreStrings = {
       label: "化验完整度",
     },
     {
+      href: "/planner",
+      label: "您的检查计划",
+    },
+    {
       href: "/intakes",
       label: "服用记录",
     },

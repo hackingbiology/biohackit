@@ -20,7 +20,9 @@ The invented dataset (x05 b3c, Fabio 2026-12-28) is a ``personas.json`` file wit
 Only in that file a persona may hold products, a protocol and intakes (x05 b3c2a): closed
 keys, dates inside its lab dates, references that exist, and for each dose the label it was
 read from (address on a label site, day of reading, quoted sentence). An intervention may
-name its entry of the evidence catalog by slug (e01 t8a). The file may also hold
+name its entry of the evidence catalog by slug (e01 t8a). A protocol may declare the tests
+the persona repeats (m05 b10): a code of its own labs, a purpose and its own rhythm in days,
+never a guideline. The file may also hold
 nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
 therapy is a plain name and a rhythm, never a setting.
 A record is defined by position:
@@ -154,7 +156,13 @@ PRODUCT_KEYS = {
     "provenance",
 }
 INGREDIENT_KEYS = {"substance_name", "amount_per_unit", "ucum"}
-PROTOCOL_KEYS = {"level", "in_effect_since", "interventions"}
+PROTOCOL_KEYS = {"level", "in_effect_since", "interventions", "measures"}
+PROTOCOL_OPTIONAL = {"measures"}
+MEASURE_KEYS = {"loinc_code", "purpose", "interval_days", "optional", "provenance"}
+MEASURE_OPTIONAL = {"interval_days", "optional"}
+# The same purposes and limit as backend/protocols/facets.py (a test compares them).
+MEASURE_PURPOSES = ("efficacy", "safety", "baseline")
+MEASURE_MAX_DAYS = 366
 INTERVENTION_KEYS = {
     "product",
     "substance_name",
@@ -276,6 +284,43 @@ def _intervention_errors(
     return errors
 
 
+def _measure_errors(item: dict[str, object], codes: set[str]) -> list[str]:
+    """A test the persona declares: a code of its own labs, a purpose and a rhythm."""
+    code = item.get("loinc_code")
+    what = f"measure {code}"
+    errors = _object_errors(item, MEASURE_KEYS, "a protocol measure", MEASURE_OPTIONAL)
+    if not isinstance(code, str) or code not in codes:
+        errors.append(f"{what} is not among the labs of the persona")
+    if item.get("purpose") not in MEASURE_PURPOSES:
+        errors.append(f"{what} has an unknown purpose: {item.get('purpose')}")
+    days = item.get("interval_days", 1)
+    if type(days) is not int or not 1 <= days <= MEASURE_MAX_DAYS:
+        errors.append(
+            f"{what}: interval_days is not a whole number from 1 to {MEASURE_MAX_DAYS}"
+        )
+    if item.get("optional", True) is not True:
+        errors.append(f"{what}: optional can only be true, or left out")
+    return errors
+
+
+def _declared_errors(
+    persona: dict[str, object], protocol: dict[str, object]
+) -> list[str]:
+    """The declared tests of a synthetic protocol (m05 b10), when it has any."""
+    if "measures" not in protocol:
+        return []
+    codes = {str(lab.get("loinc_code")) for lab in _objects(persona, "labs")}
+    items = _objects(protocol, "measures")
+    errors = _list_errors(protocol, "measures")
+    errors += [e for item in items for e in _measure_errors(item, codes)]
+    pairs = [(str(i.get("loinc_code")), str(i.get("purpose"))) for i in items]
+    return errors + [
+        f"measure {code} is declared twice with the purpose {purpose}"
+        for code, purpose in dict.fromkeys(pairs)
+        if pairs.count((code, purpose)) > 1
+    ]
+
+
 def _state_error(state: object, states: set[str | None], what: str) -> list[str]:
     if (state is None or isinstance(state, str)) and state in states:
         return []
@@ -342,7 +387,8 @@ def _routine_errors(persona: dict[str, object]) -> list[str]:
     protocol = persona.get("protocol")
     if not isinstance(protocol, dict) or ROUTINE_KEYS - set(persona):
         return ["a persona has only a part of products, protocol and intakes"]
-    errors = _closed(protocol, PROTOCOL_KEYS, "a persona protocol")
+    errors = _closed(protocol, PROTOCOL_KEYS, "a persona protocol", PROTOCOL_OPTIONAL)
+    errors += _declared_errors(persona, protocol)
     if persona.get("therapies"):
         errors.append("a persona has both therapies and a protocol")
     for node, key in (

@@ -1525,3 +1525,8 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3852** · Where must the LOINC notice be shown? Section 10 of `LoincLicense_5.8.txt` asks for it in the licence or the terms of use of an online service. Default taken: **it is in the seed file and in `docs/research/mvp1-reference-data.md`; no page of the site shows it yet, because this task changes no frontend file**. A task should add it to the site.
 
 **Q3853** · `seed_reference` finds a stored analyte that comes neither from the demo nor from its own source. Default taken: **it refuses the file and names the analyte; nothing is overwritten**.
+## M05 b10 part 2: the plan of the demo personas (2027-01-01)
+
+**Q3822** · The last lab dates of the personas are in December 2026 and the plan is computed for today, so from February 2027 staging shows more and more tests as late or overdue. Default taken: **left so: it is what the page does for a person who stops testing, and `docs/DEMO-DATA.md` says it. The dates of the file are not moved by the loader**. Should new invented lab dates be added to the file from time to time?
+
+**Q3823** · Does a declared test need a provenance row of its own, as an intervention has? It would need a migration. Default taken: **no: the file marks each one as synthetic, and on screen the demo banner covers it. If the demo user edits the tests of the protocol, nothing says which ones came from the file, until the next load**.

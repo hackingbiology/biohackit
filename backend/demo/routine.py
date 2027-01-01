@@ -30,6 +30,7 @@ from substances.models import Product
 from substances.products import add_ingredient, create_product
 from substances.services import SubstanceError
 
+from .declared_tests import declared_tests
 from .load_common import (
     BATCH,
     PENDING_DAYS,
@@ -178,6 +179,7 @@ def _start_protocol(
                     _intervention(i, plan["in_effect_since"], products, registry)
                     for i in items
                 ],
+                "measures": declared_tests(plan),
             },
         )
     except ServiceValidationError as exc:

@@ -120,6 +120,11 @@
       "step": "Download a report or ask for PhenoAge"
     },
     {
+      "action": "Signed in, open \"Your planner\" from the More page, or /planner. It starts from the tests you declared in your active protocol. First it shows what to do now and what could not be checked. Then it lists each test with its status, date and last result, and \"Why\" shows the reason and the interval. While no safety rule is stored it is not a safety check, and the page says so. On a demo site you can try it as one of the three invented people.",
+      "route": "frontend/src/app/planner/page.tsx",
+      "step": "See which tests to do and when"
+    },
+    {
       "action": "The documentation index links to the AI surfaces map, the architecture page and this guide.",
       "route": "frontend/src/app/docs/page.tsx",
       "step": "Read the documentation"

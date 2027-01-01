@@ -352,7 +352,7 @@ def test_the_route_is_rate_limited(monkeypatch: pytest.MonkeyPatch):
 def test_each_demo_persona_has_a_plan_that_says_no_rule_is_stored(
     settings: Any, monkeypatch: pytest.MonkeyPatch
 ):
-    """The personas as they are: none declares a test yet (g1), so no line is asserted."""
+    """The tests they declare are checked in test_demo_declared_tests.py."""
     # A label of the file was read on this day, so DAY would be before it.
     load_day = datetime(2026, 12, 31, 12, tzinfo=UTC)
     monkeypatch.setattr(timezone, "now", lambda: load_day)

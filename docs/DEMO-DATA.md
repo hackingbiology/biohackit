@@ -142,6 +142,51 @@ They come from no source and are not a recommendation.
 - Notes on a deviated day: free text could carry a name, a link or a food.
 - Any claim that a habit changed a lab value, and any detail from a forum post.
 
+### Declared tests
+
+`measures` in the protocol of a persona holds the tests that this person chose to repeat.
+`load_demo` stores them with the protocol, and the page `/planner` makes the plan from them.
+
+**The rhythm is invented and is not a recommendation.** Each number of days is a distance
+between two lab dates of the same persona, not the interval of a guideline. The purpose is
+invented too: it is why this person says they do the test.
+
+`self-tracker`:
+
+| Test | LOINC | Purpose | Repeated every (days) |
+| --- | --- | --- | --- |
+| Vitamin D3 (25-OH) | 1989-3 | efficacy | 91 |
+| hs-CRP (sign of inflammation) | 30522-7 | efficacy, optional | 84 |
+| HbA1c (long-term blood sugar) | 4548-4 | baseline | none |
+
+`clinician-guided-protocol`:
+
+| Test | LOINC | Purpose | Repeated every (days) |
+| --- | --- | --- | --- |
+| LDL cholesterol (calculated) | 13457-7 | efficacy | 63 |
+| HbA1c (long-term blood sugar) | 4548-4 | efficacy | 63 |
+| ALT (liver enzyme) | 1742-6 | safety | 63 |
+| Blood creatinine | 2160-0 | safety | 77 |
+| ApoB | 1884-6 | baseline | none |
+
+`n-of-1-researcher`:
+
+| Test | LOINC | Purpose | Repeated every (days) |
+| --- | --- | --- | --- |
+| Vitamin D3 (25-OH) | 1989-3 | efficacy | 70 |
+| Haemoglobin (blood count) | 718-7 | safety | 70 |
+| Ferritin (iron stores) | 2276-4 | safety | none |
+| TSH (thyroid) | 3016-3 | baseline | none |
+
+- A test with the purpose `baseline` is asked once, so it has no rhythm. Ferritin has none on
+  purpose: the plan then says that it does not know how often to repeat it.
+- No safety rule is stored, so each plan also says that it is not a safety check.
+- **The statuses move with the calendar.** The last lab dates are 3 and 14 December 2026, and
+  the plan is computed for the day it is opened. From February 2027 the tests pass their date,
+  one after the other, and the page shows them as late or overdue (Q3822).
+- The file marks each declared test as synthetic. The database has no provenance row for it:
+  the mark of the file and the demo banner cover it (Q3823).
+
 ## How to edit it
 
 1. Edit `data/demo/personas.json` by hand. Write values as text (`"5.6"`, not `5.6`).
@@ -161,9 +206,13 @@ They come from no source and are not a recommendation.
 7. For a `catalog_entry`, open the review first. Write the slug only when the review gives
    the name of the file and is about that one substance. Add the row to "Catalog entries",
    also for a name without an entry.
-8. Run `python3 tools/demo/check_dataset.py` and the tests
+8. For a declared test (`measures`), use a code that the persona already has in `labs`, and as
+   `interval_days` a distance between two of its own lab dates, never a number from a
+   guideline. Leave the key out when there is no rhythm. Change the table in "Declared tests".
+9. Run `python3 tools/demo/check_dataset.py` and the tests
    `backend/tests/test_committed_demo_dataset.py`,
    `backend/tests/test_demo_catalog_links.py`,
+   `backend/tests/test_demo_declared_tests.py`,
    `backend/tests/test_synthetic_demo_data.py` and
    `backend/tests/test_synthetic_demo_habits.py`.
 
