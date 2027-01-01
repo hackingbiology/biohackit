@@ -128,6 +128,8 @@ PERSONAL = {
     "api/protocols/therapies/<int:pk>/sessions/": ("therapy",),
     "api/protocols/therapy-sessions/<int:pk>/state/": ("session",),
     "api/daily-log/intakes/<int:pk>/state/": ("intake",),
+    "api/daily-log/intakes/<int:protocol>/<int:version>/<int:key>/<str:day>"
+    "/<int:occurrence>/": ("protocol", "number", "key", "day", "occurrence"),
     "api/substances/products/<int:pk>/": ("product",),
     "api/substances/products/<int:pk>/ingredients/": ("product",),
     "api/substances/products/<int:pk>/ingredients/<int:ingredient_id>/": (
@@ -284,7 +286,14 @@ def published(client: APIClient) -> int:
     body = {
         "title": "Invented title",
         "level": "medical",
-        "interventions": [{"name": "Invented item", "amount": "1", "unit": "u-test"}],
+        "interventions": [
+            {
+                "name": "Invented item",
+                "amount": "1",
+                "unit": "u-test",
+                "cadence": {"mode": "daily", "times_per_day": 1},
+            }
+        ],
         "measures": [{"loinc_code": "0000-A", "purpose": "efficacy"}],
     }
     made = client.post(PROTOCOLS, body, format="json")
@@ -416,11 +425,15 @@ def prepared_rows(owner: User) -> dict[str, int]:
 
 
 @pytest.fixture
-def hidden(owner: User, protocol: int) -> dict[str, int]:
+def hidden(owner: User, protocol: int) -> dict[str, Any]:
     return {
         **lab_rows(owner),
         **taken_rows(owner, protocol),
         **prepared_rows(owner),
+        # With the protocol and its version: the address of an intake that is due today.
+        "key": 0,
+        "day": timezone.localdate().isoformat(),
+        "occurrence": 1,
     }
 
 
@@ -499,7 +512,10 @@ def test_another_account_gets_the_404_of_an_absent_row(
 ) -> None:
     allowed = methods(served()[route])
     target = filled(route, [hidden[name] for name in PERSONAL[route]])
-    absent = filled(route, [ABSENT for _ in PERSONAL[route]])
+    # A day names no row: an absent address holds a real day too.
+    absent = filled(
+        route, [hidden[n] if n == "day" else ABSENT for n in PERSONAL[route]]
+    )
     client = signed_in(other)
     for method in allowed:
         refused = getattr(client, method)(target, {}, format="json")

@@ -5,7 +5,7 @@ The system SHALL store each intake or session event in exactly one of four state
 
 #### Scenario: A pending event has no state
 - **WHEN** an intake is due and the user has not marked it
-- **THEN** the event is stored without a state
+- **THEN** the intake has no state, and no stored event is needed for it (M05, Q2630)
 - **AND** it is not counted as done, skipped or missed by any export
 
 ### Requirement: Intake events export only what was taken

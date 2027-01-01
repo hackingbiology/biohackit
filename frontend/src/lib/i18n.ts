@@ -1334,6 +1334,8 @@ export interface IntakesStrings {
   dateLabel: string;
   unscheduled: string;
   slotLabel: string;
+  /** Tells apart the intakes of a day that share a name; {n} counts from 1 in list order. */
+  occurrence: string;
   doseLabel: string;
   noDose: string;
   notMarked: string;
@@ -1346,9 +1348,13 @@ export interface IntakesStrings {
   chooseFirst: string;
   perBodyWeight: string;
   saved: string;
+  clear: string;
+  cleared: string;
   needUnit: string;
   badAmount: string;
   badDate: string;
+  dayTooOld: string;
+  dayNotYet: string;
   gone: string;
   tooMany: string;
   saveError: string;
@@ -1365,6 +1371,7 @@ const intakesEn: IntakesStrings = {
   dateLabel: "Day",
   unscheduled: "No set time of day",
   slotLabel: "Slot",
+  occurrence: "intake {n}",
   doseLabel: "Dose",
   noDose: "No dose in the plan",
   notMarked: "Not marked",
@@ -1382,9 +1389,13 @@ const intakesEn: IntakesStrings = {
   chooseFirst: "Choose what happened first.",
   perBodyWeight: "per body weight",
   saved: "Saved",
+  clear: "Clear",
+  cleared: "Cleared",
   needUnit: "Give a unit with the amount, for example mg.",
   badAmount: "Give the amount as a plain number such as 2 or 0.5.",
   badDate: "Choose a valid day.",
+  dayTooOld: "You can mark a day up to 366 days back.",
+  dayNotYet: "This day has not come yet.",
   gone: "This intake no longer exists. Reload the day.",
   tooMany: "Too many requests in a short time. Please wait a minute and try again.",
   saveError: "We could not save that. Please try again.",

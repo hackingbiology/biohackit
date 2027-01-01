@@ -1492,3 +1492,22 @@ The first two add a code that M05 design 4 does not list; design 4 and the words
 **Q3759** · A person whose only result has no date reads "you have never measured ‹marker›", because 6.6 has one sentence for `to_do_now`. Default taken: **the sentence of 6.6 stays; the gap on the same page says that a result without a date exists**. Should the sentence say "we have no dated result" in that case?
 
 **Q3760** · Two rules for one substance and marker can apply, and the plan uses the interval of only one. 6.6 asked for the status sentence of every reason, so under "Why" the other rule said "To measure. We do not know when." beside a known date. Default taken: **that sentence is left out for a reason whose interval is not used, when another reason with the same code, protocol, measure position, intervention and substance gives the interval. The line that says so stays. Two declared tests of one marker have different positions, so each keeps its sentence**.
+## M05 a4 part 1: due intakes from the protocol, and their marks (2027-01-01)
+
+**Q3772** · In the address of an intake, is `{version}` the number of the version or its database id? Design 5 does not say. Default taken: **the number, as in the address of a version of a protocol; together with the protocol it names one version**.
+
+**Q3773** · A person marks an intake and changes its dose on the same day. Design 3.2 shows it once, with the mark; that is task a5. What happens until then? Default taken: **the mark is never dropped: it stays listed with the dose it was made for. The new version asks the intake again, so that day can show it twice, and marking both stores two intakes. After a pause the marks of the day stay listed too**. a5 should come soon after this part, because an export of such a day can hold two intakes.
+
+**Q3774** · A reminder of the intake list named the stored row (`event_id`), and an unmarked intake has no row now. Default taken: **the key is replaced by `mark_url`, which is the address where the intake is marked**. No page reads the reminders today.
+
+**Q3775** · What does `DELETE` answer for an intake that is due and not marked? Design 5 gives a 404 only "when neither due nor marked". Default taken: **204, and nothing changes**. The same call for an exercise session answers 404.
+
+**Q3776** · Do the bounds of a mark (366 days back, one day ahead) hold for clearing too? Design 5 gives one rule for both methods. Default taken: **yes: an older mark can be read but not cleared by its address**. The older route by id has no bounds and is unchanged.
+
+**Q3777** · When does `/intakes` say "You can mark a day up to 366 days back." and "This day has not come yet."? Design 6.3 gives the words only. Default taken: **beside the intake, when the server refuses the mark or the clearing. The day can still be read, for example to see what is due next week**.
+
+**Q3778** · Days are UTC dates (Q2633). A person west of Greenwich who starts a protocol in the evening, when it is already the next day in UTC, sees its first intakes from their next day. Default taken: **left as the design says; no time zone of a person is stored**. Is this acceptable for the trial?
+
+**Q3779** · The demo loader still stores rows without a mark for the load day and the next 14 days. The lists ignore them, because the schedule now gives the same intakes, and also those between the last date of the file and the load day, as due and unmarked. Default taken: **the rows stay in this part, so that the stored demo does not change; part 2 removes them together with `generate_intake_events`**.
+
+**Q3780** · Intakes of one day can share a name: a thing taken more than once a day, two interventions with the same name in one protocol (a morning row and an evening row), or the same intervention in two protocols. `/today` and `/intakes` add "intake 1", "intake 2" to each name that appears more than once among the intakes of the day, in the order of the list, so every row and button has its own name and a mark does not change the numbers. The number is the position in the list, not the time of day: slots are free text and are listed in alphabetical order, so "evening" comes before "morning"; each row shows its slot. The lists do not show which protocol an intake comes from. Default taken: **number the names in list order and show no protocol. Should the lists also show the title of the protocol when two protocols hold the same intervention?**

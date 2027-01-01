@@ -10,5 +10,9 @@ urlpatterns = [
     path("today/", daily_log_views.TodayView.as_view()),
     path("intakes/", daily_log_views.DailyIntakesView.as_view()),
     path("intakes/<int:pk>/state/", daily_log_views.IntakeStateView.as_view()),
+    path(
+        "intakes/<int:protocol>/<int:version>/<int:key>/<str:day>/<int:occurrence>/",
+        daily_log_views.IntakeMarkView.as_view(),
+    ),
     path("therapy-sessions/", daily_log_views.DailyTherapySessionsView.as_view()),
 ]

@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useBrowserLocale } from "@/lib/browser-locale";
 import { intakesStrings, todayStrings, type TodayStrings } from "@/lib/i18n";
+import { intakeNames } from "@/lib/intakes";
 import {
   fetchToday,
   localDate,
@@ -24,12 +25,14 @@ type Load = "loading" | "signedOut" | "error" | "ready";
 
 function TodayRow({
   item,
+  name,
   t,
   failed,
   pending,
   onDone,
 }: {
   item: TodayItem;
+  name: string;
   t: TodayStrings;
   failed: boolean;
   pending: boolean;
@@ -37,8 +40,6 @@ function TodayRow({
 }) {
   const statusRef = useRef<HTMLParagraphElement>(null);
   const state = item.state ? (t.states[item.state] ?? item.state) : t.notMarked;
-  const name =
-    item.kind === "exercise_session" ? (t.exerciseKinds[item.name] ?? item.name) : item.name;
   return (
     <li className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
       <p className="font-semibold">{name}</p>
@@ -116,6 +117,16 @@ export default function TodayPage() {
     return true;
   }
 
+  const names = intakeNames(
+    items.filter((i) => i.kind === "intake"),
+    intakesStrings[locale].occurrence,
+  );
+
+  function nameOf(item: TodayItem): string {
+    if (item.kind === "exercise_session") return t.exerciseKinds[item.name] ?? item.name;
+    return names.get(item.mark_url) ?? item.name;
+  }
+
   return (
     <main className="mx-auto max-w-xl px-4 py-6">
       <h1 className="mb-4 text-2xl font-bold">{t.title}</h1>
@@ -147,6 +158,7 @@ export default function TodayPage() {
                   <TodayRow
                     key={item.mark_url}
                     item={item}
+                    name={nameOf(item)}
                     t={t}
                     failed={failedUrl === item.mark_url}
                     pending={pending.includes(item.mark_url)}

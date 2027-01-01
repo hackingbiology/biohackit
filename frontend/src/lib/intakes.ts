@@ -3,9 +3,10 @@
 // Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 
-// Client for GET /api/daily-log/intakes/?date= and POST /api/daily-log/intakes/<id>/state/
-// (backend/protocols/daily_schedule.py, daily_log_views.py). The dose and slot are read from the
-// plan; the POST body holds the state and, for a partial intake only, an amount and a unit.
+// Client for GET /api/daily-log/intakes/?date= and for PUT (mark) and DELETE (clear) on the
+// `mark_url` of each intake (backend/protocols/daily_schedule.py, daily_log_views.py). The dose and
+// slot are read from the plan; the PUT body holds the state and, for a partial intake only, an
+// amount and a unit.
 
 import { csrfToken } from "@/lib/allauth";
 import { isObject } from "@/lib/nutrition";
@@ -23,7 +24,9 @@ export interface IntakeDose {
 }
 
 export interface Intake {
-  id: number;
+  /** The id of the stored mark; null until the intake is marked. `mark_url` names the row. */
+  id: number | null;
+  mark_url: string;
   intervention: string;
   slot: string;
   dose: IntakeDose;
@@ -63,7 +66,8 @@ function isDose(value: unknown): value is IntakeDose {
 function isIntake(value: unknown): value is Intake {
   return (
     isObject(value) &&
-    typeof value.id === "number" &&
+    (value.id === null || typeof value.id === "number") &&
+    typeof value.mark_url === "string" &&
     typeof value.intervention === "string" &&
     typeof value.slot === "string" &&
     isDose(value.dose) &&
@@ -111,6 +115,26 @@ function refusalOf(body: unknown): string {
   return "";
 }
 
+/**
+ * The name to show for each intake of a day, by `mark_url`. Intakes that share a name are numbered
+ * in list order ("Item A, intake 2"), whatever intervention or protocol they come from; the order
+ * does not depend on the marks. `pattern` is the translated text with {n}.
+ */
+export function intakeNames(
+  rows: { mark_url: string; name: string }[],
+  pattern: string,
+): Map<string, string> {
+  const urls = new Map<string, string[]>();
+  for (const { name, mark_url } of rows) urls.set(name, [...(urls.get(name) ?? []), mark_url]);
+  return new Map(
+    rows.map(({ name, mark_url }) => {
+      const same = urls.get(name) ?? [];
+      const number = String(same.indexOf(mark_url) + 1);
+      return [mark_url, same.length > 1 ? `${name}, ${pattern.replace("{n}", number)}` : name];
+    }),
+  );
+}
+
 /** Due intakes of one day (YYYY-MM-DD), grouped by slot, with the dose and unit of the plan. */
 export async function fetchIntakes(date: string): Promise<Fetched<IntakeDay>> {
   const res = await fetch(`${API_URL}/api/daily-log/intakes/?date=${encodeURIComponent(date)}`, {
@@ -133,27 +157,38 @@ export interface StateInput {
   unit?: string;
 }
 
+function send(method: "PUT" | "DELETE", url: string, payload?: Record<string, string>) {
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-CSRFToken": csrfToken(),
+  };
+  if (payload) headers["Content-Type"] = "application/json";
+  return fetch(`${API_URL}${url}`, {
+    method,
+    credentials: "include",
+    headers,
+    body: payload && JSON.stringify(payload),
+  });
+}
+
 /** Mark one intake. Only `state`, `amount` and `unit` are ever sent: the dose is never typed again. */
-export async function setIntakeState(id: number, input: StateInput): Promise<Fetched<SavedState>> {
+export async function setIntakeState(url: string, input: StateInput): Promise<Fetched<SavedState>> {
   const payload: Record<string, string> = { state: input.state };
   if (input.amount !== undefined && input.unit !== undefined) {
     payload.amount = input.amount;
     payload.unit = input.unit;
   }
-  const res = await fetch(`${API_URL}/api/daily-log/intakes/${id}/state/`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
-      "X-CSRFToken": csrfToken(),
-    },
-    body: JSON.stringify(payload),
-  });
+  const res = await send("PUT", url, payload);
   const body = await readBody(res);
   return {
     status: res.status,
     data: res.status === 200 && isSaved(body) ? body : null,
     detail: res.status === 400 ? refusalOf(body) : "",
   };
+}
+
+/** Clear the mark of one intake. The answer has no body: 204 means that it has no mark now. */
+export async function clearIntakeState(url: string): Promise<{ status: number; detail: string }> {
+  const res = await send("DELETE", url);
+  return { status: res.status, detail: res.status === 400 ? refusalOf(await readBody(res)) : "" };
 }

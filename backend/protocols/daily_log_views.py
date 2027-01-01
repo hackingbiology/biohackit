@@ -2,11 +2,15 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Owner-only, read-only daily log: due intakes and due therapy sessions (M04 TG-e)."""
+"""Owner-only daily log: the due intakes with their marks, and the due therapy sessions
+(M04 TG-e, M05 a4)."""
 
 from datetime import date
+from typing import Any
 
+from django.http import Http404
 from django.shortcuts import get_object_or_404
+from rest_framework import status  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.request import Request  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.response import Response  # type: ignore[import-untyped]  # DRF ships no stubs
@@ -14,8 +18,10 @@ from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
 
 from .daily_schedule import daily_intake_schedule
+from .due_intakes import IntakeAddress, clear_intake, mark_intake
 from .intake import set_intake_state
 from .models import IntakeEvent
+from .nutrition_views import _path_date
 from .therapy_schedule import due_therapy_sessions, page_payload
 from .therapy_views import TherapySessionPagination, _body, _or_400
 from .today import today_items
@@ -60,8 +66,60 @@ class TodayView(APIView):
         return Response(today_items(request.user, _date(request, "date")))
 
 
+def _mark_body(request: Request) -> dict[str, Any]:
+    body = _body(request)
+    unknown = sorted(k for k in body if k not in ("state", "amount", "unit"))
+    if unknown:
+        raise ValidationError({"detail": f"unknown key: {unknown[0]}"})
+    return body
+
+
+def _state_data(event: IntakeEvent) -> dict[str, Any]:
+    amount = event.entered_amount
+    return {
+        "id": event.pk,
+        "state": event.state,
+        "amount": None if amount is None else str(amount),
+        "unit": event.entered_unit,
+    }
+
+
+class IntakeMarkView(APIView):
+    """Mark or clear one intake by its address; one that is neither due nor marked, or is
+    of another person, is a 404."""
+
+    http_method_names = ["put", "delete", "options"]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "intake_state"
+
+    def put(self, request: Request, day: str, **names: int) -> Response:
+        address = IntakeAddress(day=_path_date(day), **names)
+        body = _mark_body(request)
+        try:
+            event = _or_400(
+                lambda: mark_intake(
+                    request.user,
+                    address,
+                    body.get("state"),
+                    body.get("amount"),
+                    body.get("unit"),
+                )
+            )
+        except LookupError:
+            raise Http404
+        return Response(_state_data(event))
+
+    def delete(self, request: Request, day: str, **names: int) -> Response:
+        address = IntakeAddress(day=_path_date(day), **names)
+        try:
+            _or_400(lambda: clear_intake(request.user, address))
+        except LookupError:
+            raise Http404
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class IntakeStateView(APIView):
-    """Mark one intake of the signed-in user; another user's id is a 404."""
+    """Change the mark of one stored intake; another user's id is a 404."""
 
     http_method_names = ["post", "options"]
     throttle_classes = [ScopedRateThrottle]
@@ -69,10 +127,7 @@ class IntakeStateView(APIView):
 
     def post(self, request: Request, pk: int) -> Response:
         event = get_object_or_404(IntakeEvent, pk=pk, owner=request.user)
-        body = _body(request)
-        unknown = sorted(k for k in body if k not in ("state", "amount", "unit"))
-        if unknown:
-            raise ValidationError({"detail": f"unknown key: {unknown[0]}"})
+        body = _mark_body(request)
         updated = _or_400(
             lambda: set_intake_state(
                 event,
@@ -82,16 +137,7 @@ class IntakeStateView(APIView):
                 body.get("unit"),
             )
         )
-        return Response(
-            {
-                "id": updated.pk,
-                "state": updated.state,
-                "amount": None
-                if updated.entered_amount is None
-                else str(updated.entered_amount),
-                "unit": updated.entered_unit,
-            }
-        )
+        return Response(_state_data(updated))
 
 
 class DailyTherapySessionsView(APIView):

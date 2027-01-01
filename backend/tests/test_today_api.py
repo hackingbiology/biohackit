@@ -15,8 +15,7 @@ from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import User
 from core.cadence import Cadence
-from protocols.intake import generate_intake_events
-from protocols.models import IntakeEvent, ProtocolVersion, TherapySessionEvent
+from protocols.models import IntakeEvent, Protocol, TherapySessionEvent
 from protocols.therapy import (
     configure_therapy,
     create_therapy_type,
@@ -65,23 +64,35 @@ def _client(user: User) -> APIClient:
     return client
 
 
-def _intakes(user: User, names: list[str]) -> list[IntakeEvent]:
+def _intakes(user: User, names: list[str]) -> list[str]:
+    """Daily intakes of a protocol in effect since DAY; the address of each on DAY."""
     client = _client(user)
+    daily = {"mode": "daily", "times_per_day": 1}
     body = {
         "title": "Synthetic",
         "level": "medical",
-        "interventions": [{"name": n, "schedule": "morning"} for n in names],
+        "interventions": [
+            {"name": n, "schedule": "morning", "cadence": daily} for n in names
+        ],
     }
     pid = client.post("/api/protocols/", body, format="json").json()["id"]
     client.patch(
         f"/api/protocols/{pid}/", {"state": "active", "reason": "go"}, format="json"
     )
-    version = ProtocolVersion.objects.get(protocol_id=pid, number=1)
-    cadence = Cadence(mode="daily", times_per_day=1)
+    # Tracked since DAY, as the demo loader does; the services start a protocol today.
+    Protocol.objects.filter(pk=pid).update(in_effect_since=DAY, tracked_since=DAY)
     return [
-        generate_intake_events(version, str(i), cadence, DAY, DAY, DAY)[0]
+        f"/api/daily-log/intakes/{pid}/1/{i}/{DAY.isoformat()}/1/"
         for i in range(len(names))
     ]
+
+
+def _stored(user: User) -> IntakeEvent:
+    """One intake, already marked as skipped."""
+    (url,) = _intakes(user, ["Alpha"])
+    r = _client(user).put(url, {"state": "skipped"}, format="json")
+    assert r.status_code == 200, r.content
+    return IntakeEvent.objects.get(pk=r.json()["id"])
 
 
 def _therapy(user: User) -> TherapySessionEvent:
@@ -92,8 +103,8 @@ def _therapy(user: User) -> TherapySessionEvent:
     return generate_therapy_sessions(therapy, DAY, DAY)[0]
 
 
-def _setup(user: User, names: list[str]) -> list[IntakeEvent]:
-    events = _intakes(user, names)
+def _setup(user: User, names: list[str]) -> list[str]:
+    addresses = _intakes(user, names)
     _therapy(user)
     assert (
         _client(user)
@@ -101,7 +112,7 @@ def _setup(user: User, names: list[str]) -> list[IntakeEvent]:
         .status_code
         == 200
     )
-    return events
+    return addresses
 
 
 def _today(user: User) -> list[dict]:
@@ -126,10 +137,11 @@ def test_due_items_are_listed_and_marked_in_one_tap(owner, stranger) -> None:
     assert all(i["state"] is None for i in items)
     assert items[0]["time"] == "morning"
     assert items[2]["time"] is None
-    assert items[0]["mark_url"] == f"/api/daily-log/intakes/{first.pk}/state/"
+    assert [i["mark_url"] for i in items[:2]] == [first, second]
+    assert [i["mark_method"] for i in items] == ["PUT", "PUT", "POST", "PUT"]
     assert "Gamma" not in str(items)
 
-    r = _client(owner).post(items[0]["mark_url"], {"state": "done"}, format="json")
+    r = _client(owner).put(items[0]["mark_url"], {"state": "done"}, format="json")
     assert r.status_code == 200, r.content
     assert r.json()["state"] == "done"
     states = {i["name"]: i["state"] for i in _today(owner)}
@@ -139,23 +151,18 @@ def test_due_items_are_listed_and_marked_in_one_tap(owner, stranger) -> None:
         "Synthetic therapy": None,
         "strength": None,
     }
-    assert IntakeEvent.objects.get(pk=second.pk).state is None
+    assert IntakeEvent.objects.get().intervention_key == "0"
     assert all(i["state"] is None for i in _today(stranger) if i["name"] != "Gamma")
 
 
-def test_the_other_marks_still_work_from_the_listed_urls(owner) -> None:
+def test_every_item_is_marked_with_its_own_method_and_address(owner) -> None:
     _setup(owner, ["Alpha"])
-    items = _today(owner)
     client = _client(owner)
-    assert (
-        client.post(items[1]["mark_url"], {"state": "done"}, format="json").status_code
-        == 200
-    )
-    assert (
-        client.put(items[2]["mark_url"], {"state": "done"}, format="json").status_code
-        == 200
-    )
-    assert [i["state"] for i in _today(owner)] == [None, "done", "done"]
+    for item in _today(owner):
+        mark = getattr(client, item["mark_method"].lower())
+        r = mark(item["mark_url"], {"state": "done"}, format="json")
+        assert r.status_code == 200, r.content
+    assert [i["state"] for i in _today(owner)] == ["done", "done", "done"]
 
 
 def test_an_empty_day_lists_nothing(owner) -> None:
@@ -182,16 +189,16 @@ def test_today_needs_a_signed_in_user(db) -> None:
     ],
 )
 def test_a_wrong_mark_is_refused_and_changes_nothing(owner, body) -> None:
-    (event,) = _intakes(owner, ["Alpha"])
+    event = _stored(owner)
     r = _client(owner).post(
         f"/api/daily-log/intakes/{event.pk}/state/", body, format="json"
     )
     assert r.status_code == 400
-    assert IntakeEvent.objects.get(pk=event.pk).state is None
+    assert IntakeEvent.objects.get(pk=event.pk).state == "skipped"
 
 
 def test_an_amount_with_a_unit_is_stored(owner) -> None:
-    (event,) = _intakes(owner, ["Alpha"])
+    event = _stored(owner)
     r = _client(owner).post(
         f"/api/daily-log/intakes/{event.pk}/state/",
         {"state": "done", "amount": "2", "unit": "mg"},
@@ -202,12 +209,12 @@ def test_an_amount_with_a_unit_is_stored(owner) -> None:
 
 
 def test_another_users_intake_is_a_404(owner, stranger) -> None:
-    (event,) = _intakes(owner, ["Alpha"])
+    event = _stored(owner)
     r = _client(stranger).post(
         f"/api/daily-log/intakes/{event.pk}/state/", {"state": "done"}, format="json"
     )
     assert r.status_code == 404
-    assert IntakeEvent.objects.get(pk=event.pk).state is None
+    assert IntakeEvent.objects.get(pk=event.pk).state == "skipped"
     assert (
         _client(owner)
         .post("/api/daily-log/intakes/0/state/", {"state": "done"}, format="json")
@@ -228,18 +235,20 @@ def test_today_is_rate_limited(owner, monkeypatch) -> None:
 def test_marking_is_rate_limited(owner, monkeypatch) -> None:
     assert settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["intake_state"]
     rates = {**ScopedRateThrottle.THROTTLE_RATES, "intake_state": "2/min"}
+    (url,) = _intakes(owner, ["Alpha"])
     monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", rates)
-    (event,) = _intakes(owner, ["Alpha"])
     client = _client(owner)
-    url = f"/api/daily-log/intakes/{event.pk}/state/"
-    codes = [
-        client.post(url, {"state": "done"}, format="json").status_code for _ in range(3)
-    ]
-    assert codes == [200, 200, 429]
+    marked = client.put(url, {"state": "done"}, format="json")
+    assert marked.status_code == 200
+    assert client.delete(url).status_code == 204
+    assert client.put(url, {"state": "done"}, format="json").status_code == 429
+    by_id = f"/api/daily-log/intakes/{marked.json()['id']}/state/"
+    assert client.post(by_id, {"state": "done"}, format="json").status_code == 429
+    assert not IntakeEvent.objects.exists()
 
 
 def test_marking_is_post_only(owner) -> None:
-    (event,) = _intakes(owner, ["Alpha"])
+    event = _stored(owner)
     assert (
         _client(owner).get(f"/api/daily-log/intakes/{event.pk}/state/").status_code
         == 405

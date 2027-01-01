@@ -2,7 +2,8 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""Read-only daily intake schedule and in-app reminders (M04 TG-e part 1). Synthetic values only."""
+"""Read-only daily intake schedule and in-app reminders (M04 TG-e part 1). Synthetic values
+only. What is due is computed from the declared schedules (test_due_intakes.py)."""
 
 import sys
 from datetime import date
@@ -12,12 +13,12 @@ from django.core import mail
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from core.cadence import Cadence
-from protocols.intake import generate_intake_events, set_intake_state
-from protocols.models import IntakeEvent, ProtocolVersion
+from protocols.intake import set_intake_state
+from protocols.models import IntakeEvent, Protocol, ProtocolVersion
 
 DAY = date(2026, 1, 5)
 URL = "/api/daily-log/intakes/"
+DAILY = {"mode": "daily", "times_per_day": 1}
 
 
 def _client(user: User) -> APIClient:
@@ -26,21 +27,33 @@ def _client(user: User) -> APIClient:
     return client
 
 
-def _version(owner: User, interventions: list[dict]) -> ProtocolVersion:
+def _version(owner: User, interventions: list[dict], times: int = 1) -> ProtocolVersion:
+    """A protocol in effect since DAY, with each intervention due `times` a day."""
     client = _client(owner)
-    body = {"title": "Synthetic", "level": "medical", "interventions": interventions}
+    cadence = {**DAILY, "times_per_day": times}
+    items = [{**item, "cadence": cadence} for item in interventions]
+    body = {"title": "Synthetic", "level": "medical", "interventions": items}
     pid = client.post("/api/protocols/", body, format="json").json()["id"]
     r = client.patch(
         f"/api/protocols/{pid}/", {"state": "active", "reason": "go"}, format="json"
     )
     assert r.status_code == 200, r.content
+    # Tracked since DAY, as the demo loader does; the services start a protocol today.
+    Protocol.objects.filter(pk=pid).update(in_effect_since=DAY, tracked_since=DAY)
     return ProtocolVersion.objects.get(protocol_id=pid, number=1)
 
 
-def _generate(version: ProtocolVersion, key: str, times: int = 1):
-    return generate_intake_events(
-        version, key, Cadence(mode="daily", times_per_day=times), DAY, DAY, DAY
+def _mark(version: ProtocolVersion, state: str) -> None:
+    """The owner's mark of the first intervention on DAY."""
+    event = IntakeEvent(
+        owner_id=version.protocol.owner_id,
+        protocol_id=version.protocol_id,
+        version=version,
+        intervention_key="0",
+        due_date=DAY,
+        occurrence_index=1,
     )
+    set_intake_state(event, version.protocol.owner, state)
 
 
 @pytest.fixture
@@ -68,9 +81,7 @@ def test_pending_intake_becomes_in_app_reminder_only(owner) -> None:
             {"name": "beta", "amount": "2", "unit": "g", "schedule": "morning"},
         ],
     )
-    done = _generate(version, "0")[0]
-    pending = _generate(version, "1")[0]
-    set_intake_state(done, owner, "done")
+    _mark(version, "done")
     modules_before = set(sys.modules)
     data = _get(owner)
     rows = {r["intervention"]: r for g in data["groups"] for r in g["intakes"]}
@@ -78,7 +89,7 @@ def test_pending_intake_becomes_in_app_reminder_only(owner) -> None:
     assert (dose["amount"], dose["unit"], dose["basis"]) == ("5", "mg", "absolute")
     assert rows["alpha"]["slot"] == "morning" and rows["alpha"]["state"] == "done"
     assert rows["beta"]["state"] is None
-    assert [r["event_id"] for r in data["reminders"]] == [pending.pk]
+    assert [r["mark_url"] for r in data["reminders"]] == [rows["beta"]["mark_url"]]
     assert "beta" in data["reminders"][0]["message"]
     assert mail.outbox == []
     new = set(sys.modules) - modules_before
@@ -87,8 +98,7 @@ def test_pending_intake_becomes_in_app_reminder_only(owner) -> None:
 
 def test_reading_never_changes_a_state(owner) -> None:
     version = _version(owner, [{"name": "alpha"}, {"name": "beta"}])
-    set_intake_state(_generate(version, "0")[0], owner, "skipped")
-    _generate(version, "1")
+    _mark(version, "skipped")
 
     def snapshot():
         return list(
@@ -98,6 +108,7 @@ def test_reading_never_changes_a_state(owner) -> None:
         )
 
     before = snapshot()
+    assert len(before) == 1
     _get(owner)
     assert snapshot() == before
 
@@ -112,10 +123,7 @@ def test_130_intakes_grouped_deterministic_and_bounded_queries(
         {"name": f"item{n:02d}", "amount": "1", "unit": "mg", "schedule": slots[n % 4]}
         for n in range(13)
     ]
-    version = _version(owner, items)
-    for n in range(13):
-        _generate(version, str(n), times=10)
-    assert IntakeEvent.objects.count() == 130
+    _version(owner, items, times=10)
     client = _client(owner)
     with django_assert_max_num_queries(3):
         first = client.get(URL, {"date": DAY.isoformat()}).json()
@@ -127,7 +135,7 @@ def test_130_intakes_grouped_deterministic_and_bounded_queries(
 
 
 def test_other_users_events_and_anonymous(owner, stranger) -> None:
-    _generate(_version(owner, [{"name": "alpha"}]), "0")
+    _version(owner, [{"name": "alpha"}])
     assert _get(stranger) == {"date": DAY.isoformat(), "groups": [], "reminders": []}
     assert APIClient().get(URL, {"date": DAY.isoformat()}).status_code in (401, 403)
     assert _client(owner).get(URL, {"date": "nope"}).status_code == 400
@@ -135,8 +143,7 @@ def test_other_users_events_and_anonymous(owner, stranger) -> None:
 
 
 def test_dose_comes_only_from_the_snapshot(owner) -> None:
-    version = _version(owner, [{"name": "plain"}])
-    _generate(version, "0")
+    _version(owner, [{"name": "plain"}])
     row = _get(owner)["groups"][0]["intakes"][0]
     assert row["dose"] == {
         "amount": "",
@@ -149,7 +156,7 @@ def test_dose_comes_only_from_the_snapshot(owner) -> None:
 
 
 def test_per_weight_dose_is_not_shown_as_absolute(owner) -> None:
-    version = _version(
+    _version(
         owner,
         [
             {
@@ -162,7 +169,6 @@ def test_per_weight_dose_is_not_shown_as_absolute(owner) -> None:
             }
         ],
     )
-    _generate(version, "0")
     dose = _get(owner)["groups"][0]["intakes"][0]["dose"]
     assert dose["basis"] == "per_body_weight"
     assert dose["absolute_dose"] is None

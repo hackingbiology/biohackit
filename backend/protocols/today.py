@@ -7,7 +7,8 @@
 Nothing is computed a second way: intakes come from `daily_intake_schedule`, therapy
 sessions from `due_therapy_sessions` and exercise sessions from `exercise.due_sessions`.
 Reading writes nothing and sets no state. Planned measurements are left out until M05
-exists. `time` is the slot text the owner's protocol gives (Q162), or null.
+exists. `time` is the slot text the owner's protocol gives (Q162), or null. Each item
+says with which method and at which address it is marked.
 """
 
 from datetime import date
@@ -35,9 +36,11 @@ def _intakes(owner: AbstractBaseUser, day: date) -> list[dict[str, Any]]:
             "kind": INTAKE,
             "id": row["id"],
             "name": row["intervention"],
+            "occurrence_index": row["occurrence_index"],
             "time": None if row["slot"] == UNSCHEDULED else row["slot"],
             "state": row["state"],
-            "mark_url": f"/api/daily-log/intakes/{row['id']}/state/",
+            "mark_url": row["mark_url"],
+            "mark_method": "PUT",
         }
         for row in rows
     ]
@@ -52,6 +55,7 @@ def _therapy_sessions(owner: AbstractBaseUser, day: date) -> list[dict[str, Any]
             "time": None,
             "state": event.state,
             "mark_url": f"/api/protocols/therapy-sessions/{event.pk}/state/",
+            "mark_method": "POST",
         }
         for event in due_therapy_sessions(owner, day, day)
     ]
@@ -69,6 +73,7 @@ def _exercise_sessions(owner: AbstractBaseUser, day: date) -> list[dict[str, Any
                 f"/api/protocols/exercise/sessions/{row['date']}/{row['kind']}"
                 f"/{row['occurrence_index']}/"
             ),
+            "mark_method": "PUT",
         }
         for row in exercise.due_sessions(owner, day, day)
     ]

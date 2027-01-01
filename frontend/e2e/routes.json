@@ -44,7 +44,7 @@
     "route": "/intakes",
     "path": "/intakes",
     "fixture": "intakes.json",
-    "expect": "main ul li fieldset input[type='radio']"
+    "expect": "main ul li button[aria-label^='Clear']"
   },
   {
     "route": "/labs",

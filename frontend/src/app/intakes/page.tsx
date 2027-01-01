@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { intakesStrings } from "@/lib/i18n";
-import { fetchIntakes, type IntakeGroup } from "@/lib/intakes";
+import { fetchIntakes, intakeNames, type IntakeGroup } from "@/lib/intakes";
 import { localDate } from "@/lib/today";
 import { IntakeRow } from "./IntakeRow";
 
@@ -21,8 +21,9 @@ export default function IntakesPage() {
   const [date, setDate] = useState(() => localDate());
   const [load, setLoad] = useState<Load>("loading");
   const [groups, setGroups] = useState<IntakeGroup[]>([]);
-  // States saved in this session. A read that finishes later must not overwrite them.
-  const saved = useRef(new Map<number, string>());
+  // States saved or cleared (null) in this session, by `mark_url`. A read that finishes later
+  // must not overwrite them.
+  const saved = useRef(new Map<string, string | null>());
 
   useEffect(() => {
     let live = true;
@@ -34,7 +35,10 @@ export default function IntakesPage() {
           setGroups(
             res.data.groups.map((g) => ({
               ...g,
-              intakes: g.intakes.map((i) => ({ ...i, state: saved.current.get(i.id) ?? i.state })),
+              intakes: g.intakes.map((i) => {
+                const mine = saved.current.get(i.mark_url);
+                return mine === undefined ? i : { ...i, state: mine };
+              }),
             })),
           );
           setLoad("ready");
@@ -46,12 +50,20 @@ export default function IntakesPage() {
     };
   }, [date]);
 
-  function onSaved(id: number, state: string) {
-    saved.current.set(id, state);
+  function onSaved(url: string, state: string | null) {
+    saved.current.set(url, state);
     setGroups((all) =>
-      all.map((g) => ({ ...g, intakes: g.intakes.map((i) => (i.id === id ? { ...i, state } : i)) })),
+      all.map((g) => ({
+        ...g,
+        intakes: g.intakes.map((i) => (i.mark_url === url ? { ...i, state } : i)),
+      })),
     );
   }
+
+  const names = intakeNames(
+    groups.flatMap((g) => g.intakes.map((i) => ({ mark_url: i.mark_url, name: i.intervention }))),
+    t.occurrence,
+  );
 
   return (
     <main lang={t.lang} className="mx-auto max-w-xl space-y-4 px-4 py-6 pb-20">
@@ -78,7 +90,13 @@ export default function IntakesPage() {
             </h2>
             <ul className="space-y-2">
               {g.intakes.map((i) => (
-                <IntakeRow key={i.id} t={t} intake={i} onSaved={onSaved} />
+                <IntakeRow
+                  key={i.mark_url}
+                  t={t}
+                  intake={i}
+                  name={names.get(i.mark_url) ?? i.intervention}
+                  onSaved={onSaved}
+                />
               ))}
             </ul>
           </section>

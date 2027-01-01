@@ -14,11 +14,13 @@ import { BottomNav, NavLinks } from "@/components/BottomNav";
 const ITEMS = [
   {
     kind: "intake",
-    id: 1,
+    id: null,
     name: "Creatine",
+    occurrence_index: 1,
     time: "08:00",
     state: null,
-    mark_url: "/api/daily-log/intakes/1/state/",
+    mark_url: "/api/daily-log/intakes/1/1/0/2026-11-30/1/",
+    mark_method: "PUT",
   },
   {
     kind: "therapy_session",
@@ -27,6 +29,7 @@ const ITEMS = [
     time: null,
     state: null,
     mark_url: "/api/protocols/therapy-sessions/2/state/",
+    mark_method: "POST",
   },
   {
     kind: "exercise_session",
@@ -35,6 +38,7 @@ const ITEMS = [
     time: null,
     state: null,
     mark_url: "/api/protocols/exercise/sessions/2026-11-30/run/0/",
+    mark_method: "PUT",
   },
 ];
 
@@ -79,14 +83,57 @@ test("one tap marks only that item, with one request to its mark_url", async () 
   await waitFor(() => expect(screen.getAllByText("Not marked")).toHaveLength(2));
   const marks = calls.filter((c) => c.method !== "GET");
   expect(marks).toHaveLength(1);
-  expect(marks[0].url).toMatch(/\/api\/daily-log\/intakes\/1\/state\/$/);
-  expect(marks[0].method).toBe("POST");
+  expect(marks[0].url).toMatch(/\/api\/daily-log\/intakes\/1\/1\/0\/2026-11-30\/1\/$/);
+  expect(marks[0].method).toBe("PUT");
   expect(marks[0].body).toBe(JSON.stringify({ state: "done" }));
   const row = screen.getByText("Creatine").closest("li") as HTMLElement;
   expect(within(row).getByRole("status")).toHaveTextContent("Done");
   expect(within(row).queryByRole("button")).toBeNull();
   expect(document.activeElement).not.toBe(document.body);
   expect(row.contains(document.activeElement)).toBe(true);
+});
+
+// scenario: daily-log-and-adherence::one-tap-logging
+test("two intakes of the same thing have their own names, and one tap marks the chosen one", async () => {
+  const second = { ...ITEMS[0], occurrence_index: 2, mark_url: "/api/daily-log/intakes/1/1/0/2026-11-30/2/" };
+  const once = { ...ITEMS[0], name: "Item B", mark_url: "/api/daily-log/intakes/1/1/1/2026-11-30/1/" };
+  mockApi({ status: 200, body: { items: [ITEMS[0], second, once] } });
+  render(<TodayPage />);
+  expect(await screen.findByText("Creatine, intake 1")).toBeInTheDocument();
+  expect(screen.getByText("Creatine, intake 2")).toBeInTheDocument();
+  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+    "Mark as done: Creatine, intake 1",
+    "Mark as done: Creatine, intake 2",
+    "Mark as done: Item B",
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "Mark as done: Creatine, intake 2" }));
+  await waitFor(() => expect(screen.getAllByText("Not marked")).toHaveLength(2));
+  const marks = calls.filter((c) => c.method !== "GET");
+  expect(marks.map((c) => c.url.endsWith(second.mark_url))).toEqual([true]);
+  expect(screen.getByRole("button", { name: "Mark as done: Creatine, intake 1" })).toBeInTheDocument();
+});
+
+// scenario: daily-log-and-adherence::one-tap-logging
+test("two interventions with one name, each taken once, have their own names, kept after a mark", async () => {
+  const evening = { ...ITEMS[0], time: "evening" };
+  const morning = { ...ITEMS[0], time: "morning", mark_url: "/api/daily-log/intakes/1/1/1/2026-11-30/1/" };
+  const session = { ...ITEMS[1], name: "Creatine" };
+  expect([evening.occurrence_index, morning.occurrence_index]).toEqual([1, 1]);
+  mockApi({ status: 200, body: { items: [evening, morning, session] } });
+  render(<TodayPage />);
+  const first = (await screen.findByText("Creatine, intake 1")).closest("li") as HTMLElement;
+  expect(within(first).getByText("evening")).toBeInTheDocument();
+  expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual([
+    "Mark as done: Creatine, intake 1",
+    "Mark as done: Creatine, intake 2",
+    "Mark as done: Creatine",
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "Mark as done: Creatine, intake 1" }));
+  await waitFor(() => expect(within(first).getByRole("status")).toHaveTextContent("Done"));
+  const marks = calls.filter((c) => c.method !== "GET");
+  expect(marks.map((c) => c.url.endsWith(evening.mark_url))).toEqual([true]);
+  expect(within(first).getByText("Creatine, intake 1")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Mark as done: Creatine, intake 2" })).toBeInTheDocument();
 });
 
 // scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap
@@ -135,13 +182,16 @@ test("an exercise session shows a translated kind name", async () => {
 });
 
 // scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap
-test("an exercise session is marked with PUT", async () => {
+test("each item is marked with the method and the address it gives", async () => {
   mockApi({ status: 200, body: { items: ITEMS } });
   render(<TodayPage />);
-  await userEvent.click(
-    await screen.findByRole("button", { name: "Mark as done: run" }),
-  );
-  await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
+  for (const { name } of ITEMS) {
+    await userEvent.click(await screen.findByRole("button", { name: `Mark as done: ${name}` }));
+  }
+  await waitFor(() => expect(screen.queryByText("Not marked")).toBeNull());
+  const marks = calls.filter((c) => c.method !== "GET");
+  expect(marks.map((c) => c.method)).toEqual(ITEMS.map((i) => i.mark_method));
+  ITEMS.forEach((item, n) => expect(marks[n].url.endsWith(item.mark_url)).toBe(true));
 });
 
 // scenario: mobile-experience::due-items-are-listed-and-marked-in-one-tap

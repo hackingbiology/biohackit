@@ -5,9 +5,10 @@
 """The daily routine of a synthetic persona (x05 b3c2a): its products, its running protocol
 and its intakes, written through the same services as the API.
 
-A state is set only where the file gives one. The load day and the PENDING_DAYS after it
-get due intakes with no state, so the Today list is not empty after the last date of the
-file. Only this loader dates a mark or the tracking in the past. The shape of the file, its
+Each intervention carries its typed schedule, counted from the start of the protocol, so
+the site works out its due intakes on every day after the load too. A state is set only
+where the file gives one; the rows of the load day and of the PENDING_DAYS after it have
+none. Only this loader dates a mark or the tracking in the past. The shape of the file, its
 dates and its cross-references were checked by tools/demo/check_dataset.py.
 """
 
@@ -135,7 +136,10 @@ def _create_product(user: User, item: Mapping[str, Any], registry: Registry) -> 
 
 
 def _intervention(
-    item: Mapping[str, Any], products: Mapping[str, Product], registry: Registry
+    item: Mapping[str, Any],
+    first_day: str,
+    products: Mapping[str, Product],
+    registry: Registry,
 ) -> dict[str, Any]:
     wording = timing_wording(item["timing"])
     if wording is None:
@@ -149,6 +153,8 @@ def _intervention(
         "schedule": wording,
         "product_id": products[item["product"]].pk,
         "units_per_day": item["units_per_day"],
+        "cadence": _cadence(item["timing"]).to_dict(),
+        "cadence_start": first_day,
         **({} if linked is None else {"substance_id": linked}),
     }
 
@@ -168,7 +174,10 @@ def _start_protocol(
                 "in_effect_since": plan["in_effect_since"],
                 "already_running": True,
                 "acknowledge": True,
-                "interventions": [_intervention(i, products, registry) for i in items],
+                "interventions": [
+                    _intervention(i, plan["in_effect_since"], products, registry)
+                    for i in items
+                ],
             },
         )
     except ServiceValidationError as exc:

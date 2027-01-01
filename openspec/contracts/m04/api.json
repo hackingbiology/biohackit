@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M04 API: therapies, the daily log, nutrition and exercise",
     "version": "1",
-    "description": "Contract of sixteen routes (twenty-five methods): the five therapy routes of backend/protocols/urls.py:10-17, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the four daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:18-30 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
+    "description": "Contract of seventeen routes (twenty-seven methods): the five therapy routes of backend/protocols/urls.py:10-17, mounted under /api/protocols/ (backend/biohackit/api_urls.py:15), and the five daily-log routes of backend/protocols/daily_log_urls.py, mounted under /api/daily-log/ (backend/biohackit/api_urls.py:16), and the seven nutrition and exercise routes of backend/protocols/urls.py:18-30 (nutrition_views.py, exercise_views.py), also under /api/protocols/. Written by hand from backend/protocols/therapy_views.py, nutrition_views.py, exercise_views.py, nutrition.py, exercise.py, daily_log_views.py, therapy.py, intake.py, due_intakes.py, today.py, daily_schedule.py and therapy_schedule.py and from the responses the tests in backend/tests/test_contract_m04.py receive. Every route needs a signed-in user and shows only the user's own rows: another user's row is a 404. Every 400 body holds one message, as text, under one key (Q1822). No schema states a FHIR or OMOP mapping, because no repository file states one for a therapy, a session or an intake route (Q1820); the cadence does not follow FHIR Timing (Q1821). The nutrition and exercise schemas state no mapping either: the repository exports no meal, adherence, TDEE or exercise record (docs/omop/drug-exposure-mapping.md:55, Q147; Q1845 to Q1849). Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m04.md."
   },
   "paths": {
     "/api/protocols/therapy-types/": {
@@ -343,7 +343,7 @@
     },
     "/api/daily-log/intakes/": {
       "get": {
-        "summary": "The intakes due on one date, grouped by slot, with in-app reminders (backend/protocols/daily_log_views.py:DailyIntakesView). Writes nothing.",
+        "summary": "The intakes of one date, grouped by slot, with in-app reminders (backend/protocols/daily_log_views.py:DailyIntakesView). Computed from the protocol version in effect on that day and the typed schedule of each intervention (backend/protocols/due_intakes.py). Writes nothing.",
         "parameters": [
           {
             "name": "date",
@@ -389,14 +389,14 @@
           "name": "pk",
           "in": "path",
           "required": true,
-          "description": "The id of the intake event (Django int converter, backend/protocols/daily_log_urls.py:11).",
+          "description": "The id of a stored intake (Django int converter, backend/protocols/daily_log_urls.py:11).",
           "schema": {
             "type": "integer"
           }
         }
       ],
       "post": {
-        "summary": "Mark one intake of the signed-in user, with an optional entered amount and unit (backend/protocols/intake.py:set_intake_state). Rate limited per user (scope intake_state, 60 per minute by default).",
+        "summary": "Change the mark of one stored intake of the signed-in user, with an optional entered amount and unit (backend/protocols/intake.py:set_intake_state). Rate limited per user (scope intake_state, 60 per minute by default).",
         "responses": {
           "200": {
             "description": "The intake after it was marked.",
@@ -426,6 +426,133 @@
           },
           "404": {
             "$ref": "#/components/responses/OwnerNotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
+    "/api/daily-log/intakes/{protocol}/{version}/{key}/{day}/{occurrence}/": {
+      "parameters": [
+        {
+          "name": "protocol",
+          "in": "path",
+          "required": true,
+          "description": "The id of the protocol.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "version",
+          "in": "path",
+          "required": true,
+          "description": "The number of the protocol version the intake belongs to, not its id (Q3772).",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "key",
+          "in": "path",
+          "required": true,
+          "description": "The position of the intervention in the snapshot of that version, from 0.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "day",
+          "in": "path",
+          "required": true,
+          "description": "The day, such as 2026-01-31.",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        {
+          "name": "occurrence",
+          "in": "path",
+          "required": true,
+          "description": "Which intake of the day, from 1.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "summary": "Mark one intake by its address, or change its mark (backend/protocols/due_intakes.py:mark_intake). Only an intake that is due on that day, or already marked, can be marked. Marking it again changes the same row. Rate limited per user (scope intake_state, 60 per minute by default).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeStateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The intake after it was marked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The day is not a date (key `date`), or it is more than 366 days back or has not come yet, the body is not a JSON object, has a key other than state, amount and unit, `state` is not one of the four names, or the amount or unit is refused (key `detail`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/IntakeNotListed"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Clear the mark of one intake, so it has no state again (backend/protocols/due_intakes.py:clear_intake). An intake that is due and not marked stays as it is and gets the same answer. Rate limited per user (scope intake_state).",
+        "responses": {
+          "204": {
+            "description": "The intake has no mark. No body."
+          },
+          "400": {
+            "description": "The day is not a date (key `date`), or it is more than 366 days back or has not come yet (key `detail`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refusal"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/IntakeNotListed"
           },
           "429": {
             "$ref": "#/components/responses/Throttled"
@@ -1134,6 +1261,16 @@
             }
           }
         }
+      },
+      "IntakeNotListed": {
+        "description": "The signed-in user has no such intake: it is neither due on that day nor marked. Another person's intake gets the same answer.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     },
     "schemas": {
@@ -1552,7 +1689,7 @@
       "IntakeStateRequest": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The body of POST /api/daily-log/intakes/{pk}/state/ (not checked against a response). An amount needs a unit and is allowed only with done or partial; any other key is refused.",
+        "description": "The body of PUT /api/daily-log/intakes/{protocol}/{version}/{key}/{day}/{occurrence}/ and of POST /api/daily-log/intakes/{pk}/state/ (not checked against a response). An amount needs a unit and is allowed only with done or partial; any other key is refused.",
         "required": [
           "state"
         ],
@@ -1579,7 +1716,7 @@
       "IntakeState": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The intake after it was marked (backend/protocols/daily_log_views.py:IntakeStateView). `amount` is a decimal string or null; `unit` is empty text without an amount. An intake event maps to OMOP DRUG_EXPOSURE only through `intake_event_to_omop_drug_exposure` (docs/omop/drug-exposure-mapping.md:55), which no route calls, so this response states no mapping (Q1820).",
+        "description": "The intake after it was marked (backend/protocols/daily_log_views.py:_state_data). `amount` is a decimal string or null; `unit` is empty text without an amount. An intake event maps to OMOP DRUG_EXPOSURE only through `intake_event_to_omop_drug_exposure` (docs/omop/drug-exposure-mapping.md:55), which no route calls, so this response states no mapping (Q1820).",
         "required": [
           "id",
           "state",
@@ -1654,7 +1791,7 @@
       "DailyIntake": {
         "type": "object",
         "x-mapping": "none",
-        "description": "One due intake (backend/protocols/daily_schedule.py:_row). `intervention_key` is the position of the intervention in the version snapshot, as text. `slot` is the schedule text of the snapshot, empty when it has none. No mapping is stated (Q1820).",
+        "description": "One intake that is due, or that was marked on that day and is no longer due (backend/protocols/daily_schedule.py:_row). The dose is the one of the version the intake belongs to. `intervention_key` is the position of the intervention in the version snapshot, as text. `slot` is the schedule text of the snapshot, empty when it has none. No mapping is stated (Q1820).",
         "required": [
           "id",
           "protocol",
@@ -1663,11 +1800,16 @@
           "occurrence_index",
           "dose",
           "slot",
-          "state"
+          "state",
+          "mark_url"
         ],
         "properties": {
           "id": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The id of the stored mark; null until the intake is marked."
           },
           "protocol": {
             "type": "integer"
@@ -1700,6 +1842,10 @@
               null
             ],
             "description": "done, partial, skipped or missed once the owner marked it; null while pending. No rule or default ever sets one (backend/protocols/models.py:IntakeState)."
+          },
+          "mark_url": {
+            "type": "string",
+            "description": "The address of the intake, for PUT (mark) and DELETE (clear)."
           }
         }
       },
@@ -1728,14 +1874,15 @@
         "x-mapping": "none",
         "description": "A reminder shown in the app for a due intake that is not marked. Nothing is pushed or mailed (Q144).",
         "required": [
-          "event_id",
+          "mark_url",
           "intervention",
           "slot",
           "message"
         ],
         "properties": {
-          "event_id": {
-            "type": "integer"
+          "mark_url": {
+            "type": "string",
+            "description": "The address of the intake, for PUT (mark) and DELETE (clear)."
           },
           "intervention": {
             "type": "string"
@@ -1751,7 +1898,7 @@
       "DailyIntakes": {
         "type": "object",
         "x-mapping": "none",
-        "description": "The intakes due on one date, grouped by slot (backend/protocols/daily_schedule.py:daily_intake_schedule).",
+        "description": "The intakes due or marked on one date, grouped by slot (backend/protocols/daily_schedule.py:daily_intake_schedule).",
         "required": [
           "date",
           "groups",
@@ -1784,9 +1931,11 @@
           "kind",
           "id",
           "name",
+          "occurrence_index",
           "time",
           "state",
-          "mark_url"
+          "mark_url",
+          "mark_method"
         ],
         "properties": {
           "kind": {
@@ -1794,10 +1943,18 @@
             "const": "intake"
           },
           "id": {
-            "type": "integer"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The id of the stored mark; null until the intake is marked."
           },
           "name": {
             "type": "string"
+          },
+          "occurrence_index": {
+            "type": "integer",
+            "description": "Which intake of the day this is for the same intervention, from 1."
           },
           "time": {
             "type": [
@@ -1821,6 +1978,11 @@
           },
           "mark_url": {
             "type": "string"
+          },
+          "mark_method": {
+            "type": "string",
+            "const": "PUT",
+            "description": "The method that marks this item at `mark_url`."
           }
         }
       },
@@ -1834,7 +1996,8 @@
           "name",
           "time",
           "state",
-          "mark_url"
+          "mark_url",
+          "mark_method"
         ],
         "properties": {
           "kind": {
@@ -1866,6 +2029,11 @@
           },
           "mark_url": {
             "type": "string"
+          },
+          "mark_method": {
+            "type": "string",
+            "const": "POST",
+            "description": "The method that marks this item at `mark_url`."
           }
         }
       },
@@ -1879,7 +2047,8 @@
           "name",
           "time",
           "state",
-          "mark_url"
+          "mark_url",
+          "mark_method"
         ],
         "properties": {
           "kind": {
@@ -1911,6 +2080,11 @@
           },
           "mark_url": {
             "type": "string"
+          },
+          "mark_method": {
+            "type": "string",
+            "const": "PUT",
+            "description": "The method that marks this item at `mark_url`."
           }
         }
       },

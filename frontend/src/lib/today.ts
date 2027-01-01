@@ -18,6 +18,7 @@ export interface TodayItem {
   time: string | null;
   state: string | null;
   mark_url: string;
+  mark_method: "POST" | "PUT";
 }
 
 export interface TodayResult {
@@ -52,7 +53,8 @@ function isItem(value: unknown): value is TodayItem {
   return (
     typeof item.kind === "string" &&
     typeof item.name === "string" &&
-    typeof item.mark_url === "string"
+    typeof item.mark_url === "string" &&
+    (item.mark_method === "POST" || item.mark_method === "PUT")
   );
 }
 
@@ -65,12 +67,8 @@ export async function fetchToday(date: string): Promise<TodayResult> {
   return { status: res.status, items };
 }
 
-/**
- * Marks one item done with body {"state": "done"}. Intakes and therapy sessions
- * take POST; an exercise session takes PUT (protocols/exercise_views.py).
- */
+/** Marks one item done with body {"state": "done"}, with the method and address the item gives. */
 export async function markDone(item: TodayItem): Promise<boolean> {
-  const method = item.kind === "exercise_session" ? "PUT" : "POST";
-  const res = await send(method, item.mark_url, JSON.stringify({ state: "done" }));
+  const res = await send(item.mark_method, item.mark_url, JSON.stringify({ state: "done" }));
   return res.ok;
 }

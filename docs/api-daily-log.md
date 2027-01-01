@@ -1,26 +1,41 @@
 # Daily log API
 
-Read-only endpoints under `/api/daily-log/`. Source: `backend/protocols/daily_log_views.py`, `backend/protocols/daily_schedule.py`, `backend/protocols/therapy_schedule.py`, `backend/protocols/daily_log_urls.py`. Default API authentication (JWT or session cookie): no valid credentials gives `401`. Only your own events are ever returned.
+Endpoints under `/api/daily-log/`: the lists of a day, and the marks of its intakes. Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.py`, `backend/protocols/daily_schedule.py`, `backend/protocols/therapy_schedule.py`, `backend/protocols/daily_log_urls.py`. Default API authentication (JWT or session cookie): no valid credentials gives `401`. Only your own events are ever returned.
 
 ## `GET /api/daily-log/intakes/?date=YYYY-MM-DD`
 
-Lists the intake events due on `date`, grouped by slot. A missing or invalid `date` gives `400` with a message under `date`. Reading never changes a state and sends no push, email or other message.
+Lists the intakes due on `date`, grouped by slot. They are computed from your protocols each time: nothing has to be created first. An intake is due when
 
-- `groups`: a list of `{slot, intakes}`. `slot` is the `schedule` text the intervention carries in its protocol version snapshot; intakes whose snapshot has none are in the last group with `slot` empty. Groups and rows are in a fixed order, so two calls return identical JSON. The query count does not depend on the number of events.
-- Each intake has `id`, `protocol`, `intervention_key`, `intervention` (name), `occurrence_index`, `dose` (`amount`, `unit`, `basis` (default `absolute`), `provenance` and `provenance_source` exactly as in the snapshot; empty text when the snapshot has none, never a default. A `per_body_weight` dose also has `absolute_dose: null`: no absolute dose is derived from it), `slot` and `state` (`null` while pending).
-- `reminders`: one entry per due event whose `state` is `null`, with `event_id`, `intervention`, `slot` and a plain `message`. They are shown in the app only.
+- the protocol version in effect on that day is active, and the day is not before the first day of the protocol;
+- the intervention has a typed schedule (`cadence`) that falls on that day, counted from `cadence_start`, or from the first day of the protocol when there is none.
+
+An intervention with only a free-text schedule, or with `as_needed`, is never due. The dose is the one of the version in effect on that day, so an earlier day keeps its earlier dose. An intake you already marked stays listed with the dose it was marked for, also when the plan changed on the same day; the new dose is then asked too (Q3773). A missing or invalid `date` gives `400` with a message under `date`. Reading never changes a state and sends no push, email or other message.
+
+- `groups`: a list of `{slot, intakes}`. `slot` is the `schedule` text the intervention carries in its protocol version snapshot; intakes whose snapshot has none are in the last group with `slot` empty. Groups and rows are in a fixed order, so two calls return identical JSON. The query count does not depend on the number of protocols or intakes.
+- Each intake has `id` (the stored mark; `null` until you mark it), `mark_url` (its address, for the two calls below), `protocol`, `intervention_key` (position in the version, from 0), `intervention` (name), `occurrence_index`, `dose` (`amount`, `unit`, `basis` (default `absolute`), `provenance` and `provenance_source` exactly as in the snapshot; empty text when the snapshot has none, never a default. A `per_body_weight` dose also has `absolute_dose: null`: no absolute dose is derived from it), `slot` and `state` (`null` until you mark it).
+- `reminders`: one entry per due intake whose `state` is `null`, with `mark_url`, `intervention`, `slot` and a plain `message`. They are shown in the app only.
 
 ## `GET /api/daily-log/today/?date=YYYY-MM-DD`
 
 Source: `backend/protocols/today.py`. Everything due for you on `date`, in one list. A missing or invalid `date` gives `400`. Reading writes nothing and sets no state. It reuses the intake schedule, the therapy session list and the exercise session computation; no schedule is computed a second way. Planned measurements are not listed until M05 exists.
 
 - `date`: the date read.
-- `items`: intakes first, then therapy sessions, then exercise sessions, each in the order of its own list. Each has `kind` (`intake`, `therapy_session` or `exercise_session`), `id` (intakes and therapy sessions) or `key` (exercise sessions, `date/kind/occurrence`), `name`, `time` (the intake's slot text, or `null`), `state` (`null` until you mark it) and `mark_url`.
-- `mark_url`: an intake is marked with `POST` on its URL (below), a therapy session with `POST /api/protocols/therapy-sessions/<id>/state/`, an exercise session with `PUT` on `/api/protocols/exercise/sessions/<date>/<kind>/<occurrence>/`.
+- `items`: intakes first, then therapy sessions, then exercise sessions, each in the order of its own list. Each has `kind` (`intake`, `therapy_session` or `exercise_session`), `id` (therapy sessions, and intakes once they are marked; `null` before) or `key` (exercise sessions, `date/kind/occurrence`), `name`, `occurrence_index` (intakes only: which intake of the day it is for that intervention, from 1), `time` (the intake's slot text, or `null`), `state` (`null` until you mark it), `mark_url` and `mark_method`.
+- `mark_url` and `mark_method`: where and how the item is marked. An intake takes `PUT` on its address (below), a therapy session `POST` on `/api/protocols/therapy-sessions/<id>/state/`, an exercise session `PUT` on `/api/protocols/exercise/sessions/<date>/<kind>/<occurrence>/`.
+
+## `PUT|DELETE /api/daily-log/intakes/<protocol>/<version>/<key>/<day>/<occurrence>/`
+
+Source: `backend/protocols/daily_log_views.py`, `backend/protocols/due_intakes.py`. Marks one intake, or clears its mark. Use the `mark_url` of the lists: it names the protocol, the number of its version, the position of the intervention in that version (from 0), the day and which intake of the day it is (from 1).
+
+- `PUT` takes `{state, amount?, unit?}`, with the rules of the next section, and answers `{id, state, amount, unit}`. The first mark stores one row; marking again changes that row.
+- `DELETE` removes the mark and answers `204`. The intake is then without a state again. An intake that is due and not marked stays as it is and also gives `204` (Q3775).
+- `404`: the intake is neither due on that day nor marked, or is of another person. Nothing is stored.
+- `400`: a day more than 366 days back, or more than one day after the server's date (Q2621), a day that is not a date, or a wrong body. Nothing is stored.
+- `429`: over the rate limit that this route shares with the next one (scope `intake_state`, 60 per minute by default).
 
 ## `POST /api/daily-log/intakes/<id>/state/`
 
-Source: `backend/protocols/daily_log_views.py`, `backend/protocols/intake.py`. Marks one of your intakes. Body: `{state, amount?, unit?}` with `state` one of `done`, `partial`, `skipped`, `missed`; an amount needs a unit and is allowed only with `done` or `partial`. Any other key, an unknown state or a bad amount gives `400` with the reason; another user's id gives `404`. The answer is `{id, state, amount, unit}`. Only that event changes.
+Source: `backend/protocols/daily_log_views.py`, `backend/protocols/intake.py`. Changes the mark of one stored intake, by the `id` of the lists. Body: `{state, amount?, unit?}` with `state` one of `done`, `partial`, `skipped`, `missed`; an amount needs a unit and is allowed only with `done` or `partial`. Any other key, an unknown state or a bad amount gives `400` with the reason; another user's id gives `404`. The answer is `{id, state, amount, unit}`. Only that intake changes.
 
 ## `GET /api/daily-log/therapy-sessions/?date=YYYY-MM-DD` or `?from=YYYY-MM-DD&to=YYYY-MM-DD`
 

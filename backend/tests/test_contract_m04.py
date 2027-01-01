@@ -4,7 +4,7 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M04 contract (x05 d03 part 4): openspec/contracts/m04/api.json.
 
-The five therapy routes of backend/protocols/urls.py:10-17 and the four routes of
+The five therapy routes of backend/protocols/urls.py:10-17 and the five routes of
 backend/protocols/daily_log_urls.py are called through the Django test client and the
 real response is checked against the contract, for each status the contract lists.
 PENDING (shared with test_contract_m03_protocols.py) is empty: the seven nutrition and
@@ -29,11 +29,10 @@ from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import User
-from core.cadence import MODES, Cadence
+from core.cadence import MODES
 from protocols import daily_log_urls, therapy_views
 from protocols import urls as protocol_urls
-from protocols.intake import generate_intake_events
-from protocols.models import IntakeEvent, IntakeState, ProtocolVersion
+from protocols.models import IntakeEvent, IntakeState, Protocol
 from tests.contracts import assert_matches_contract, check, load_contract
 from tests.test_contract_m03_protocols import (
     PENDING,
@@ -55,6 +54,7 @@ SESSION_STATE = PREFIX + "therapy-sessions/{pk}/state/"
 TODAY = DAILY_PREFIX + "today/"
 INTAKES = DAILY_PREFIX + "intakes/"
 INTAKE_STATE = DAILY_PREFIX + "intakes/{pk}/state/"
+INTAKE_MARK = DAILY_PREFIX + "intakes/{protocol}/{version}/{key}/{day}/{occurrence}/"
 DAILY_SESSIONS = DAILY_PREFIX + "therapy-sessions/"
 DESCRIBED = {
     PREFIX + "nutrition/plan/",
@@ -72,6 +72,7 @@ DESCRIBED = {
     TODAY,
     INTAKES,
     INTAKE_STATE,
+    INTAKE_MARK,
     DAILY_SESSIONS,
 }
 UNKNOWN = 999999
@@ -125,12 +126,17 @@ def other() -> APIClient:
     return signed_in(User.objects.create_user(email="other@example.com", password=None))
 
 
-def url(template: str, **ids: int) -> str:
+def url(template: str, **ids: int | str) -> str:
     return template.format(**ids)
 
 
 def post(client: APIClient, target: str, body: Any = None) -> Response:
     response: Response = client.post(target, body, format="json")
+    return response
+
+
+def put(client: APIClient, target: str, body: Any = None) -> Response:
+    response: Response = client.put(target, body, format="json")
     return response
 
 
@@ -178,20 +184,42 @@ def some_sessions(client: APIClient, days: int = 2) -> tuple[int, list[dict[str,
     return tid, matches("POST", target, post(client, target, window), 200)
 
 
-def some_intakes(
-    client: APIClient, owner_user: User, names: list[str]
-) -> list[IntakeEvent]:
+def started(client: APIClient, interventions: list[dict[str, Any]]) -> int:
+    """A protocol in effect and tracked since DAY."""
     body = {
         "title": "TEST protocol",
         "level": "medical",
-        "interventions": [{"name": n, "schedule": "morning"} for n in names],
+        "interventions": interventions,
     }
-    pid = client.post(PREFIX, body, format="json").json()["id"]
+    pid: int = client.post(PREFIX, body, format="json").json()["id"]
     client.patch(f"{PREFIX}{pid}/", {"state": "active", "reason": "go"}, format="json")
-    version = ProtocolVersion.objects.get(protocol_id=pid, number=1)
+    Protocol.objects.filter(pk=pid).update(in_effect_since=DAY, tracked_since=DAY)
+    return pid
+
+
+def some_intakes(client: APIClient, names: list[str]) -> list[str]:
+    """The address of one daily intake on DAY for each name."""
+    pid = started(
+        client, [{"name": n, "schedule": "morning", "cadence": DAILY} for n in names]
+    )
     return [
-        generate_intake_events(version, str(i), Cadence(**DAILY), DAY, DAY, DAY)[0]
-        for i in range(len(names))
+        url(
+            INTAKE_MARK,
+            protocol=pid,
+            version=1,
+            key=key,
+            day=DAY.isoformat(),
+            occurrence=1,
+        )
+        for key in range(len(names))
+    ]
+
+
+def some_marks(client: APIClient, names: list[str]) -> list[int]:
+    """The ids of stored intakes, all marked as missed."""
+    return [
+        matches("PUT", target, put(client, target, {"state": "missed"}), 200)["id"]
+        for target in some_intakes(client, names)
     ]
 
 
@@ -276,7 +304,7 @@ def test_every_route_and_method_is_in_the_contract_or_pending():
     assert (
         len(served_routes()[0][1]) == 5 + 7
     )  # five therapy, seven nutrition, exercise
-    assert len(served_routes()[1][1]) == 4
+    assert len(served_routes()[1][1]) == 5
     assert len(PENDING) == 0
 
 
@@ -388,8 +416,8 @@ def test_added_required_property_names_the_endpoint_and_the_property(owner):
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_changed_property_type_names_the_endpoint_and_the_property(owner, owner_user):
-    some_intakes(owner, owner_user, ["TEST item"])
+def test_changed_property_type_names_the_endpoint_and_the_property(owner):
+    some_marks(owner, ["TEST item"])
     drifted = copy.deepcopy(CONTRACT)
     drifted["components"]["schemas"]["DailyIntake"]["properties"]["id"] = {
         "type": "string"
@@ -585,14 +613,15 @@ def test_session_state_follows_the_contract(owner, other):
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_daily_intakes_follow_the_contract(owner, owner_user, other):
+def test_daily_intakes_follow_the_contract(owner, other):
     day = {"date": DAY.isoformat()}
     empty = matches("GET", INTAKES, owner.get(INTAKES, day), 200)
     assert empty["groups"] == [] and empty["reminders"] == []
-    events = some_intakes(owner, owner_user, ["TEST first", "TEST second"])
+    targets = some_intakes(owner, ["TEST first", "TEST second"])
     body = matches("GET", INTAKES, owner.get(INTAKES, day), 200)
-    assert [i["id"] for i in body["groups"][0]["intakes"]] == [e.pk for e in events]
-    assert len(body["reminders"]) == 2
+    rows = body["groups"][0]["intakes"]
+    assert [(i["id"], i["mark_url"]) for i in rows] == [(None, t) for t in targets]
+    assert [r["mark_url"] for r in body["reminders"]] == targets
     assert body["groups"][0]["intakes"][0]["dose"]["basis"] == "absolute"
     assert matches("GET", INTAKES, other.get(INTAKES, day), 200)["groups"] == []
     refused("GET", INTAKES, owner.get(INTAKES), "date")
@@ -600,43 +629,56 @@ def test_daily_intakes_follow_the_contract(owner, owner_user, other):
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_a_per_body_weight_dose_has_a_null_absolute_dose(owner, owner_user):
-    body = {
-        "title": "TEST protocol",
-        "level": "medical",
-        "interventions": [
-            {
-                "name": "TEST weight",
-                "amount": "1",
-                "unit": "mg/kg",
-                "basis": "per_body_weight",
-                "provenance": "human-derived",
-                "provenance_source": "TEST-SOURCE",
-            }
-        ],
+def test_a_per_body_weight_dose_has_a_null_absolute_dose(owner):
+    weight = {
+        "name": "TEST weight",
+        "amount": "1",
+        "unit": "mg/kg",
+        "basis": "per_body_weight",
+        "provenance": "human-derived",
+        "provenance_source": "TEST-SOURCE",
+        "cadence": DAILY,
     }
-    pid = owner.post(PREFIX, body, format="json").json()["id"]
-    owner.patch(f"{PREFIX}{pid}/", {"state": "active", "reason": "go"}, format="json")
-    version = ProtocolVersion.objects.get(protocol_id=pid, number=1)
-    generate_intake_events(version, "0", Cadence(**DAILY), DAY, DAY, DAY)
+    started(owner, [weight])
     result = matches("GET", INTAKES, owner.get(INTAKES, {"date": DAY.isoformat()}), 200)
     dose = result["groups"][0]["intakes"][0]["dose"]
     assert dose["absolute_dose"] is None and dose["provenance"] == "human-derived"
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_intake_state_follows_the_contract(owner, owner_user, other):
-    first, second, third = some_intakes(
-        owner, owner_user, ["TEST a", "TEST b", "TEST c"]
-    )
-    target = url(INTAKE_STATE, pk=first.pk)
+def test_an_intake_is_marked_and_cleared_by_its_address(owner, other):
+    (target,) = some_intakes(owner, ["TEST a"])
+    body = {"state": "partial", "amount": "2", "unit": "TEST-unit"}
+    made = matches("PUT", target, put(owner, target, body), 200)
+    assert (made["amount"], made["unit"]) == ("2", "TEST-unit")
+    again = matches("PUT", target, put(owner, target, {"state": "skipped"}), 200)
+    assert again == {"id": made["id"], "state": "skipped", "amount": None, "unit": ""}
+    cleared = owner.delete(target)
+    assert (cleared.status_code, cleared.content) == (204, b"")
+    for wrong in ({"state": "late"}, {"state": "done", "x": 1}, []):
+        refused("PUT", target, put(owner, target, wrong), "detail")
+    for day, key in (("x", "date"), ("2026-02-03", "detail"), ("2024-01-01", "detail")):
+        moved = target.replace(DAY.isoformat(), day)
+        refused("PUT", moved, put(owner, moved, {"state": "done"}), key)
+        refused("DELETE", moved, owner.delete(moved), key)
+    not_due = target.replace(DAY.isoformat(), "2026-01-04")
+    for client, missing in ((other, target), (owner, not_due)):
+        matches("PUT", missing, put(client, missing, {"state": "done"}), 404)
+        matches("DELETE", missing, client.delete(missing), 404)
+    assert not IntakeEvent.objects.exists()
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_intake_state_follows_the_contract(owner, other):
+    first, second, third = some_marks(owner, ["TEST a", "TEST b", "TEST c"])
+    target = url(INTAKE_STATE, pk=first)
     plain = matches("POST", target, post(owner, target, {"state": "skipped"}), 200)
-    assert plain == {"id": first.pk, "state": "skipped", "amount": None, "unit": ""}
-    target = url(INTAKE_STATE, pk=second.pk)
+    assert plain == {"id": first, "state": "skipped", "amount": None, "unit": ""}
+    target = url(INTAKE_STATE, pk=second)
     body = {"state": "partial", "amount": "2", "unit": "TEST-unit"}
     with_amount = matches("POST", target, post(owner, target, body), 200)
     assert with_amount["unit"] == "TEST-unit" and with_amount["amount"] is not None
-    target = url(INTAKE_STATE, pk=third.pk)
+    target = url(INTAKE_STATE, pk=third)
     refused("POST", target, post(owner, target, {"state": "late"}), "detail")
     refused("POST", target, post(owner, target, {"state": "done", "x": 1}), "detail")
     refused(
@@ -652,14 +694,14 @@ def test_intake_state_follows_the_contract(owner, owner_user, other):
     matches("POST", target, post(other, target, {"state": "done"}), 404)
     missing = url(INTAKE_STATE, pk=UNKNOWN)
     matches("POST", missing, post(owner, missing, {"state": "done"}), 404)
-    assert IntakeEvent.objects.get(pk=third.pk).state is None
+    assert IntakeEvent.objects.get(pk=third).state == "missed"
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_today_follows_the_contract(owner, owner_user, other):
+def test_today_follows_the_contract(owner, other):
     day = {"date": DAY.isoformat()}
     assert matches("GET", TODAY, owner.get(TODAY, day), 200)["items"] == []
-    some_intakes(owner, owner_user, ["TEST item"])
+    some_intakes(owner, ["TEST item"])
     _, made = some_sessions(owner, days=1)
     assert (
         owner.put(PREFIX + "exercise/profile/", EXERCISE, format="json").status_code
@@ -729,6 +771,8 @@ ANONYMOUS_CASES = [
     ("GET", TODAY),
     ("GET", INTAKES),
     ("POST", INTAKE_STATE),
+    ("PUT", INTAKE_MARK),
+    ("DELETE", INTAKE_MARK),
     ("GET", DAILY_SESSIONS),
 ]
 
@@ -736,15 +780,19 @@ ANONYMOUS_CASES = [
 # scenario: product-walkthrough::api-drifts-from-its-contract
 @pytest.mark.parametrize(("method", "template"), ANONYMOUS_CASES)
 def test_anonymous_requests_are_401(method, template):
-    target = url(template, pk=1)
-    client = APIClient()
-    response = client.get(target) if method == "GET" else post(client, target, {})
-    body = matches(method, target, response, 401)
+    names = {"protocol": 1, "version": 1, "key": 0, "occurrence": 1}
+    target = url(template, pk=1, day=DAY.isoformat(), **names)
+
+    def asked(client: APIClient) -> Response:
+        response: Response = getattr(client, method.lower())(target, {}, format="json")
+        return response
+
+    body = matches(method, target, asked(APIClient()), 401)
     assert set(body) == {"detail"}
     bad = APIClient()
     bad.credentials(HTTP_AUTHORIZATION="Bearer not-a-token")
-    invalid = bad.get(target) if method == "GET" else post(bad, target, {})
-    assert {"detail", "code", "messages"} <= set(matches(method, target, invalid, 401))
+    invalid = matches(method, target, asked(bad), 401)
+    assert {"detail", "code", "messages"} <= set(invalid)
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -752,20 +800,27 @@ def test_a_browser_session_without_a_csrf_token_is_403_before_anything_is_read(
     owner, owner_user
 ):
     _, made = some_sessions(owner, days=1)
-    event = some_intakes(owner, owner_user, ["TEST item"])[0]
+    (marked,) = some_marks(owner, ["TEST item"])
+    (target,) = some_intakes(owner, ["TEST other"])
     browser = session_client(owner_user)
     cases = [
         (TYPES, 1, {"name": "TEST csrf"}),
         (THERAPIES, 1, {}),
         (SESSIONS, UNKNOWN, {}),
         (SESSION_STATE, made[0]["id"], {"state": "done"}),
-        (INTAKE_STATE, event.pk, {"state": "done"}),
+        (INTAKE_STATE, marked, {"state": "done"}),
     ]
+    for method, response in (
+        ("PUT", put(browser, target, {"state": "done"})),
+        ("DELETE", browser.delete(target)),
+    ):
+        refusal = matches(method, target, response, 403)
+        assert refusal["detail"].startswith("CSRF")
     for template, pk, body in cases:
         target = url(template, pk=pk)
         response = matches("POST", template, post(browser, target, body), 403)
         assert response["detail"].startswith("CSRF")
-    assert IntakeEvent.objects.get(pk=event.pk).state is None
+    assert IntakeEvent.objects.get().state == "missed"
 
 
 def throttle(monkeypatch, scope: str) -> None:
@@ -786,20 +841,23 @@ def test_creating_sessions_is_rate_limited_per_user(owner, monkeypatch):
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
-def test_marking_an_intake_is_rate_limited_per_user(owner, owner_user, monkeypatch):
-    first, second = some_intakes(owner, owner_user, ["TEST a", "TEST b"])
+def test_marking_an_intake_is_rate_limited_per_user(owner, monkeypatch):
+    first, second = some_marks(owner, ["TEST a", "TEST b"])
+    (target,) = some_intakes(owner, ["TEST c"])
+    cache.clear()
     throttle(monkeypatch, "intake_state")
-    matches(
-        "POST",
-        url(INTAKE_STATE, pk=first.pk),
-        post(owner, url(INTAKE_STATE, pk=first.pk), {"state": "done"}),
-        200,
-    )
-    target = url(INTAKE_STATE, pk=second.pk)
-    limited = post(owner, target, {"state": "done"})
-    assert set(matches("POST", target, limited, 429)) == {"detail"}
-    assert limited["Retry-After"].isdigit()
-    assert IntakeEvent.objects.get(pk=second.pk).state is None
+    by_id = url(INTAKE_STATE, pk=first)
+    matches("POST", by_id, post(owner, by_id, {"state": "done"}), 200)
+    by_id = url(INTAKE_STATE, pk=second)
+    for method, tried, limited in (
+        ("POST", by_id, post(owner, by_id, {"state": "done"})),
+        ("PUT", target, put(owner, target, {"state": "done"})),
+        ("DELETE", target, owner.delete(target)),
+    ):
+        assert set(matches(method, tried, limited, 429)) == {"detail"}
+        assert limited["Retry-After"].isdigit()
+    states = IntakeEvent.objects.order_by("pk").values_list("state", flat=True)
+    assert list(states) == ["done", "missed"]
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -879,6 +937,18 @@ CALLED = {
     ("POST", INTAKE_STATE, 403),
     ("POST", INTAKE_STATE, 404),
     ("POST", INTAKE_STATE, 429),
+    ("PUT", INTAKE_MARK, 200),
+    ("PUT", INTAKE_MARK, 400),
+    ("PUT", INTAKE_MARK, 401),
+    ("PUT", INTAKE_MARK, 403),
+    ("PUT", INTAKE_MARK, 404),
+    ("PUT", INTAKE_MARK, 429),
+    ("DELETE", INTAKE_MARK, 204),
+    ("DELETE", INTAKE_MARK, 400),
+    ("DELETE", INTAKE_MARK, 401),
+    ("DELETE", INTAKE_MARK, 403),
+    ("DELETE", INTAKE_MARK, 404),
+    ("DELETE", INTAKE_MARK, 429),
     ("GET", DAILY_SESSIONS, 200),
     ("GET", DAILY_SESSIONS, 400),
     ("GET", DAILY_SESSIONS, 401),

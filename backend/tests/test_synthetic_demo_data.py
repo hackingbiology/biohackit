@@ -566,8 +566,21 @@ def test_products_and_protocol_loaded_from_the_file(db, tmp_path):
         "schedule": "daily",
         "product_id": product.pk,
         "units_per_day": "1",
+        "cadence": {
+            "mode": "daily",
+            "times_per_day": 1,
+            "days_of_week": None,
+            "interval_days": None,
+        },
+        "cadence_start": "2026-01-05",
     }
-    assert protocol.interventions[1]["schedule"] == "every other day"
+    second = protocol.interventions[1]
+    assert second["schedule"] == "every other day"
+    assert (second["cadence"]["mode"], second["cadence"]["interval_days"]) == (
+        "interval",
+        2,
+    )
+    assert second["cadence_start"] == "2026-01-05"
     assert ActivationAcknowledgment.objects.get().level == "research"
 
 
@@ -608,6 +621,29 @@ def test_pending_intakes_from_the_load_day_are_never_marked(db, tmp_path):
     # Nothing is made up between the last date of the file and the load day.
     gap = IntakeEvent.objects.filter(due_date__gt="2026-01-16", due_date__lt=today)
     assert not gap.exists()
+
+
+# scenario: product-walkthrough::demo-today-list-is-not-empty
+def test_the_due_intakes_are_the_stored_days_of_the_file_and_go_on_after_it(
+    db, tmp_path
+):
+    """The computed list and the rows of the loader come from the same cadence."""
+    run(write(tmp_path, routine_dataset()))
+    client = APIClient()
+    client.force_authenticate(User.objects.get())
+    today = timezone.localdate()
+
+    def shown(day: date) -> list[tuple[str, str | None]]:
+        answer = client.get("/api/daily-log/intakes/", {"date": day.isoformat()})
+        rows = [i for g in answer.json()["groups"] for i in g["intakes"]]
+        return sorted((i["intervention_key"], i["state"]) for i in rows)
+
+    last = date(2026, 1, 9)  # the last day on which the file has both interventions
+    for day in (*(last - timedelta(days=n) for n in range(5)), today):
+        stored = IntakeEvent.objects.filter(due_date=day)
+        assert shown(day) == sorted(stored.values_list("intervention_key", "state"))
+    later = [shown(today + timedelta(days=n)) for n in (20, 21)]
+    assert sorted(map(len, later)) == [1, 2]
 
 
 # scenario: product-walkthrough::synthetic-protocol-products-and-intakes-loaded

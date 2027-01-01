@@ -1,5 +1,5 @@
 {
-  "description": "One due intake in one slot for /intakes, so the mobile gate renders the check-off list instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
+  "description": "One item due twice in the day and one marked intake, in one slot, for /intakes, so the mobile gate renders the check-off list and the Clear button instead of the empty state. Placeholder values: the name, dose and slot are not real data.",
   "responses": [
     {
       "pathname": "/api/daily-log/intakes/",
@@ -11,19 +11,55 @@
             "slot": "morning",
             "intakes": [
               {
-                "id": 1,
+                "id": null,
                 "protocol": 1,
                 "intervention_key": "0",
                 "intervention": "Example item",
-                "occurrence_index": 0,
+                "occurrence_index": 1,
                 "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
                 "slot": "morning",
-                "state": null
+                "state": null,
+                "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/1/"
+              },
+              {
+                "id": null,
+                "protocol": 1,
+                "intervention_key": "0",
+                "intervention": "Example item",
+                "occurrence_index": 2,
+                "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+                "slot": "morning",
+                "state": null,
+                "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/2/"
+              },
+              {
+                "id": 1,
+                "protocol": 1,
+                "intervention_key": "1",
+                "intervention": "Second example item",
+                "occurrence_index": 1,
+                "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+                "slot": "morning",
+                "state": "done",
+                "mark_url": "/api/daily-log/intakes/1/1/1/2026-01-02/1/"
               }
             ]
           }
         ],
-        "reminders": []
+        "reminders": [
+          {
+            "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/1/",
+            "intervention": "Example item",
+            "slot": "morning",
+            "message": "Example item is due and not marked yet."
+          },
+          {
+            "mark_url": "/api/daily-log/intakes/1/1/0/2026-01-02/2/",
+            "intervention": "Example item",
+            "slot": "morning",
+            "message": "Example item is due and not marked yet."
+          }
+        ]
       }
     }
   ]

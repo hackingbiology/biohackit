@@ -4,7 +4,7 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """Read-only daily intake schedule for one owner and day (M04 TG-e part 1).
 
-Nothing here writes: a state is only ever set by `protocols.intake.set_intake_state`. The
+Nothing here writes, and what is due is computed by `protocols.due_intakes`. The
 dose is copied from the version snapshot; absent in the snapshot, it stays empty. The slot is
 the snapshot's own `schedule` text (Q162); nothing is invented. A reminder is data for the
 app to show: nothing is pushed or mailed (Q144).
@@ -15,8 +15,8 @@ from typing import Any
 
 from django.contrib.auth.models import AbstractBaseUser
 
+from .due_intakes import Intake, intakes_on
 from .facets import is_per_weight
-from .models import IntakeEvent
 
 UNSCHEDULED = ""
 
@@ -35,36 +35,44 @@ def _dose(item: dict[str, Any]) -> dict[str, Any]:
     return dose
 
 
-def _row(event: IntakeEvent) -> dict[str, Any]:
-    item = event.version.snapshot["interventions"][int(event.intervention_key)]
+def _slot(intake: Intake) -> str:
+    slot: str = intake.item.get("schedule", UNSCHEDULED)
+    return slot
+
+
+def _row(intake: Intake) -> dict[str, Any]:
+    mark = intake.mark
     return {
-        "id": event.pk,
-        "protocol": event.protocol_id,
-        "intervention_key": event.intervention_key,
-        "intervention": item["name"],
-        "occurrence_index": event.occurrence_index,
-        "dose": _dose(item),
-        "slot": item.get("schedule", UNSCHEDULED),
-        "state": event.state,
+        "id": None if mark is None else mark.pk,
+        "protocol": intake.version.protocol_id,
+        "intervention_key": str(intake.key),
+        "intervention": intake.item["name"],
+        "occurrence_index": intake.occurrence,
+        "dose": _dose(intake.item),
+        "slot": _slot(intake),
+        "state": None if mark is None else mark.state,
+        "mark_url": intake.address.url,
     }
 
 
-def _sort_key(row: dict[str, Any]) -> tuple[Any, ...]:
-    # A named slot sorts before the unscheduled bucket; ties broken by stable ids.
+def _sort_key(intake: Intake) -> tuple[Any, ...]:
+    # A named slot sorts before the unscheduled bucket; ties broken by the address, so
+    # that marking an intake never moves it.
+    slot = _slot(intake)
     return (
-        row["slot"] == UNSCHEDULED,
-        row["slot"],
-        row["intervention"],
-        row["protocol"],
-        int(row["intervention_key"]),
-        row["occurrence_index"],
-        row["id"],
+        slot == UNSCHEDULED,
+        slot,
+        intake.item["name"],
+        intake.version.protocol_id,
+        intake.key,
+        intake.occurrence,
+        intake.version.number,
     )
 
 
 def _reminder(row: dict[str, Any]) -> dict[str, Any]:
     return {
-        "event_id": row["id"],
+        "mark_url": row["mark_url"],
         "intervention": row["intervention"],
         "slot": row["slot"],
         "message": f"{row['intervention']} is due and not marked yet.",
@@ -72,11 +80,8 @@ def _reminder(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def daily_intake_schedule(owner: AbstractBaseUser, day: date) -> dict[str, Any]:
-    """Due intakes of `owner` on `day`, grouped by slot, plus a reminder per unmarked one."""
-    events = IntakeEvent.objects.filter(owner=owner, due_date=day).select_related(
-        "version"
-    )
-    rows = sorted((_row(e) for e in events), key=_sort_key)
+    """The intakes of `owner` on `day`, grouped by slot, plus a reminder per unmarked one."""
+    rows = [_row(intake) for intake in sorted(intakes_on(owner, day), key=_sort_key)]
     groups: list[dict[str, Any]] = []
     for row in rows:
         if not groups or groups[-1]["slot"] != row["slot"]:

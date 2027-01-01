@@ -196,10 +196,12 @@ the linking adds them.
 
 The protocol starts as already running. Marks are dated at noon (UTC) of the due day, and
 the protocol is tracked since its start; its version 1 keeps the load date, because a
-version cannot be changed. The command adds the intakes of the load day and of the next 14
-days and never marks them. So the Today page is empty from the 15th day after a load: run
-the command again. The days between the last date in the file and the load day have no
-intakes (Q2875). The intakes in the file must end before the load day.
+version cannot be changed. Each intervention carries its typed schedule, counted from that
+start, so the site works out the due intakes of every day: the Today page does not empty
+some days after a load, and the days between the last date in the file and the load day are
+shown as due and unmarked (Q3779). The command also stores rows without a mark for the load
+day and the next 14 days; no list reads them (Q3779). The intakes in the file must end
+before the load day.
 
 Nutrition, exercise and therapy records go through the same services as the site
 (`backend/demo/habits.py`). Marks are dated at noon (UTC) of their day. Therapy sessions of

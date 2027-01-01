@@ -5,12 +5,21 @@
 
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { IntakesStrings } from "@/lib/i18n";
-import { INTAKE_STATES, isIntakeState, setIntakeState, type Intake, type IntakeState } from "@/lib/intakes";
+import {
+  clearIntakeState,
+  INTAKE_STATES,
+  isIntakeState,
+  setIntakeState,
+  type Intake,
+  type IntakeState,
+} from "@/lib/intakes";
 
 const PLAIN_AMOUNT = /^\d+(\.\d+)?$/;
 const INPUT = "mt-1 block min-h-11 w-full rounded border border-slate-700 dark:border-slate-400 px-2";
+const BUTTON =
+  "min-h-11 min-w-11 rounded border border-slate-700 dark:border-slate-400 px-3 aria-disabled:opacity-50";
 
 function refusalText(t: IntakesStrings, status: number, detail: string): string {
   if (status === 404) return t.gone;
@@ -18,6 +27,8 @@ function refusalText(t: IntakesStrings, status: number, detail: string): string 
   if (status !== 400) return t.saveError;
   if (detail.startsWith("an amount needs") || detail.startsWith("a unit needs")) return t.needUnit;
   if (detail.startsWith("amount ")) return t.badAmount;
+  if (detail.startsWith("a day can be logged")) return t.dayTooOld;
+  if (detail.startsWith("a day that has not come")) return t.dayNotYet;
   return t.saveError;
 }
 
@@ -32,19 +43,23 @@ function doseText(t: IntakesStrings, intake: Intake): string {
 export function IntakeRow({
   t,
   intake,
+  name,
   onSaved,
 }: {
   t: IntakesStrings;
   intake: Intake;
-  onSaved: (id: number, state: string) => void;
+  /** The intervention, with a number when other intakes of the day have the same name. */
+  name: string;
+  onSaved: (url: string, state: string | null) => void;
 }) {
   const uid = useId();
+  const statusRef = useRef<HTMLParagraphElement>(null);
   const [choice, setChoice] = useState<string | null>(intake.state);
   const [amount, setAmount] = useState("");
   const [unit, setUnit] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const [justSaved, setJustSaved] = useState(false);
+  const [notice, setNotice] = useState("");
 
   async function save(state: IntakeState, entered?: { amount: string; unit: string }) {
     if (busy) return;
@@ -52,18 +67,41 @@ export function IntakeRow({
     setChoice(state);
     setBusy(true);
     setProblem("");
-    setJustSaved(false);
+    setNotice("");
     try {
-      const res = await setIntakeState(intake.id, { state, ...entered });
+      const res = await setIntakeState(intake.mark_url, { state, ...entered });
       if (res.data) {
-        onSaved(intake.id, state);
-        setJustSaved(true);
+        onSaved(intake.mark_url, state);
+        setNotice(t.saved);
       } else {
         setChoice(before);
         setProblem(refusalText(t, res.status, res.detail));
       }
     } catch {
       setChoice(before);
+      setProblem(t.saveError);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function clear() {
+    if (busy) return;
+    setBusy(true);
+    setProblem("");
+    setNotice("");
+    try {
+      const res = await clearIntakeState(intake.mark_url);
+      if (res.status === 204) {
+        // The Clear button unmounts: keep the focus in the row (WCAG 2.4.3).
+        statusRef.current?.focus();
+        onSaved(intake.mark_url, null);
+        setChoice(null);
+        setAmount("");
+        setUnit("");
+        setNotice(t.cleared);
+      } else setProblem(refusalText(t, res.status, res.detail));
+    } catch {
       setProblem(t.saveError);
     } finally {
       setBusy(false);
@@ -85,20 +123,20 @@ export function IntakeRow({
   const saved = intake.state === null ? t.notMarked : (t.states[intake.state] ?? intake.state);
   return (
     <li className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
-      <p className="font-semibold">{intake.intervention}</p>
+      <p className="font-semibold">{name}</p>
       <p className="text-sm">
         {t.doseLabel}: {doseText(t, intake)}
       </p>
       <p className="text-sm">
         {t.slotLabel}: {intake.slot === "" ? t.unscheduled : intake.slot}
       </p>
-      <p role="status" className="text-sm">
+      <p ref={statusRef} tabIndex={-1} role="status" className="text-sm">
         {saved}
-        {justSaved && ` — ${t.saved}`}
+        {notice && ` — ${notice}`}
       </p>
       <fieldset className="mt-2 space-y-1" aria-busy={busy}>
         <legend className="text-sm font-medium">
-          {t.stateLegend}: {intake.intervention}
+          {t.stateLegend}: {name}
         </legend>
         {INTAKE_STATES.map((s) => (
           <label key={s} className="flex min-h-11 items-center gap-2">
@@ -135,14 +173,22 @@ export function IntakeRow({
           <p className="text-sm">{t.amountHint}</p>
         </div>
       )}
-      <button
-        type="button"
-        aria-disabled={busy}
-        onClick={saveChoice}
-        className="mt-2 min-h-11 min-w-11 rounded border border-slate-700 dark:border-slate-400 px-3 aria-disabled:opacity-50"
-      >
-        {t.save}
-      </button>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" aria-disabled={busy} onClick={saveChoice} className={BUTTON}>
+          {t.save}
+        </button>
+        {intake.state !== null && (
+          <button
+            type="button"
+            aria-label={`${t.clear}: ${name}`}
+            aria-disabled={busy}
+            onClick={clear}
+            className={BUTTON}
+          >
+            {t.clear}
+          </button>
+        )}
+      </div>
       {problem && (
         <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">
           {problem}

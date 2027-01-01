@@ -212,6 +212,41 @@ def test_each_committed_persona_has_a_routine_and_something_due_today(db):
     assert set(states) == {("done",), ("partial",), ("skipped",), ("missed",), (None,)}
 
 
+# scenario: product-walkthrough::demo-today-list-is-not-empty
+@pytest.mark.parametrize("days", [0, 20])
+def test_each_committed_persona_marks_and_clears_an_intake_after_the_load(
+    db, monkeypatch, days
+):
+    load_committed()
+    history = list(
+        IntakeEvent.objects.exclude(state=None)
+        .order_by("pk")
+        .values_list("pk", "state", "state_set_at", "demo_provenance__kind")
+    )
+    assert {row[3] for row in history} == {"synthetic"}
+    day = timezone.localdate() + timedelta(days=days)
+    monkeypatch.setattr(timezone, "localdate", lambda: day)
+    client = APIClient()
+
+    def intakes() -> dict[str, str | None]:
+        answer = client.get("/api/daily-log/today/", {"date": day.isoformat()})
+        items = answer.json()["items"]
+        return {i["mark_url"]: i["state"] for i in items if i["kind"] == "intake"}
+
+    for user in User.objects.all():
+        client.force_authenticate(user)
+        due = intakes()
+        assert due and set(due.values()) == {None}, user.username
+        first = next(iter(due))
+        assert client.put(first, {"state": "done"}, format="json").status_code == 200
+        assert intakes() == {**due, first: "done"}
+        assert client.delete(first).status_code == 204
+        assert intakes() == due
+    kept = IntakeEvent.objects.exclude(state=None).order_by("pk")
+    fields = ("pk", "state", "state_set_at", "demo_provenance__kind")
+    assert list(kept.values_list(*fields)) == history
+
+
 # scenario: product-walkthrough::demo-dose-without-a-read-source-refused
 def test_each_committed_dose_has_its_label_in_the_docs():
     """The address, the day and the quoted sentence of each label, also in DEMO-DATA.md."""
