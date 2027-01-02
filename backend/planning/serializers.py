@@ -2,15 +2,18 @@
 # biohack.it — open-source biohacking platform
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-"""The plan in the shape of openspec/contracts/m05/api.json: codes, never sentences. A
-missing value is null, never a left-out key."""
+"""The plan and its setting in the shape of openspec/contracts/m05/api.json: codes, never
+sentences. A missing value is null, never a left-out key."""
 
 from dataclasses import asdict
 from datetime import date, time
 from typing import Any
 
+from rest_framework.exceptions import ValidationError  # type: ignore[import-untyped]  # DRF ships no stubs
+
 from .due import DatedReason, DueItem, ResultGap
 from .inputs import Analyte, AppliesTo, Result, Review, Rule, Source, Substance
+from .models import MAX_WINDOW_DAYS
 from .panel import Gap, InterventionRef
 from .projection import TYPES, projected_dates, type_of
 from .selectors import Requirement
@@ -171,3 +174,24 @@ def plan_body(plan: Plan) -> Json:
         ],
         "items": [_item(item, plan) for item in plan.due.items],
     }
+
+
+def setting_body(window_days: int | None) -> Json:
+    return {"window_days": window_days}
+
+
+def stated_window_days(body: Json) -> int:
+    """The days of a request body. Null is refused: nobody goes back to "not chosen"
+    (Q3649). An unknown key is not repeated in the answer: it can hold any character."""
+    if set(body) - {"window_days"}:
+        raise ValidationError({"detail": "the only key is window_days."})
+    days = body.get("window_days")
+    if isinstance(days, str) and "\x00" in days:
+        raise ValidationError({"detail": "must not contain NUL characters."})
+    # `True` is an `int` in Python.
+    if isinstance(days, int) and not isinstance(days, bool):
+        if 0 <= days <= MAX_WINDOW_DAYS:
+            return days
+    raise ValidationError(
+        {"window_days": f"must be a whole number from 0 to {MAX_WINDOW_DAYS}."}
+    )

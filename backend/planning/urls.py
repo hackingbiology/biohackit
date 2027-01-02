@@ -8,4 +8,5 @@ from . import views
 
 urlpatterns = [
     path("plan/", views.PlanView.as_view()),
+    path("setting/", views.SettingView.as_view()),
 ]

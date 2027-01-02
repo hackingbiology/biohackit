@@ -192,6 +192,9 @@ Tabs "Table", "Calendar", "Year"; links "Blood draws" and "Appointments". Filter
    - Interval: "Interval: ‹n› days."; none: "No interval is given."; baseline: "Asked once, so it has no interval."; when another rule gives it: "The plan uses the interval of another rule for the same substance." (Q3752)
    - Preparation, after the reasons: "Preparation, as the source states it", then the kind ("Fasting", "Not fasting", "Time of day: ‹start›–‹end›", "Time without ‹substance›", "Instruction"), the stored text and the same lines on source, origin and review. None stored: "No preparation is recorded here. Ask the laboratory." (Q3753)
 3. **Grouping**: "Group tests due within ‹n› days". Help: "A test is only ever brought forward, never put off." Not chosen: "Choose a number of days to have fewer blood draws." Error: "Give a whole number of days, 0 to 366."
+   - It stands after the table, with the heading "Grouping" and the button "Save". Until b6 proposes draws, after the help: "For now, this number only decides which tests are called “Coming up”. This page does not propose blood draws yet." b6 removes this sentence (Q4047).
+   - After a save the page reads the plan again: "Saved. The plan on this page now uses this number." When the plan does not come, the earlier one stays: "Your number is saved, but we could not read the plan again. This page still shows the earlier plan." — "Try again" (Q4049).
+   - The setting cannot be read: "We could not load your number of days." — "Try again", without the field; the plan stays (Q4050).
 
 Status sentences:
 | Code | Text |

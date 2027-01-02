@@ -65,6 +65,11 @@ The system SHALL pool analytes due within a near window into a single blood draw
 - **THEN** only analytes due on the same day are pooled
 - **AND** the page invites the owner to choose
 
+#### Scenario: The grouping choice is kept
+- **WHEN** the owner chooses a number of days
+- **THEN** it is stored for that owner only and shown again at the next visit
+- **AND** the next plan uses it
+
 #### Scenario: A missed appointment keeps no test out
 - **WHEN** the day of an appointment has passed, no report is linked to it, and one of its analytes is still due
 - **THEN** that analyte is in a proposed draw again

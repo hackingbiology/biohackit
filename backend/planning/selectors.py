@@ -198,10 +198,10 @@ def _results(owner: User) -> tuple[Result, ...]:
     )
 
 
-def _window_days(owner: User) -> int:
-    """No row counts as zero (Q3647)."""
+def chosen_window_days(owner: User) -> int | None:
+    """Within how many days the owner groups tests; None when nothing was chosen."""
     chosen = PlannerSetting.objects.filter(owner=owner).first()
-    return 0 if chosen is None else chosen.window_days
+    return None if chosen is None else chosen.window_days
 
 
 def _contested(
@@ -251,9 +251,10 @@ def stored_inputs(owner: User, day: date) -> StoredInputs:
     """Everything the plan of `owner` for `day` rests on, except the preparations."""
     protocols = Protocol.objects.filter(owner=owner).prefetch_related("versions")
     histories = _histories(protocols)
+    window_days = chosen_window_days(owner) or 0  # nothing chosen counts as 0 (Q3647)
     return StoredInputs(
         plan=_plan_inputs(owner, day, histories),
-        due=DueInputs(day, histories, _results(owner), _window_days(owner)),
+        due=DueInputs(day, histories, _results(owner), window_days),
         titles={protocol.pk: protocol.title for protocol in protocols},
     )
 

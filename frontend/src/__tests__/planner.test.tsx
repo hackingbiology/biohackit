@@ -37,7 +37,8 @@ type Reply = [status: number, body?: unknown];
 let asked: string[];
 
 /** Answers by path; a path with several answers gives them in order. Status 0: the server is not reached. */
-function server(answers: Record<string, Reply[]>) {
+function server(given: Record<string, Reply[]>) {
+  const answers: Record<string, Reply[]> = { "/api/planner/setting/": [[200, { window_days: null }]], ...given };
   asked = [];
   global.fetch = jest.fn(async (url: string) => {
     const { pathname, search } = new URL(url);
@@ -52,6 +53,7 @@ async function open(plan: Plan, protocols: unknown = []) {
   server({ "/api/planner/plan/": [[200, plan]], "/api/protocols/": [[200, protocols]] });
   const view = render(<PlannerView />);
   await screen.findByText(/^Plan for|^Piano per|的计划。$/);
+  await screen.findByRole("textbox");
   return view;
 }
 
@@ -379,8 +381,8 @@ describe("the page", () => {
 
   test("the page has no button for a function that does not exist, and asks for the plan without a day", async () => {
     await open(PLAN);
-    expect(screen.queryAllByRole("button")).toEqual([]);
-    expect(asked).toEqual(["/api/planner/plan/"]);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual([t.save]);
+    expect(asked).toEqual(["/api/planner/plan/", "/api/planner/setting/"]);
   });
 
   test("a code the page does not know is shown as not understood, never hidden", async () => {
@@ -406,7 +408,7 @@ describe("filters", () => {
     window.history.replaceState(null, "", "/planner?type=safety&status=overdue");
     await open(PLAN);
     expect(screen.getAllByRole("rowheader")).toHaveLength(1);
-    expect(screen.getByRole("status")).toHaveTextContent("Tests shown: 1 of 9.");
+    expect(within(section(t.tableTitle)).getByRole("status")).toHaveTextContent("Tests shown: 1 of 9.");
     choose(t.filterStatus, "");
     expect(window.location.search).toBe("?type=safety");
     expect(screen.getAllByRole("rowheader")).toHaveLength(6);
@@ -421,7 +423,7 @@ describe("filters", () => {
     expect(screen.getAllByRole("rowheader")).toHaveLength(9);
     choose(t.filterType, "baseline");
     choose(t.filterStatus, "overdue");
-    expect(screen.getByRole("status")).toHaveTextContent(t.noMatch);
+    expect(within(section(t.tableTitle)).getByRole("status")).toHaveTextContent(t.noMatch);
     expect(screen.queryByRole("table")).toBeNull();
     expect(section(t.first)).toBeVisible();
   });
@@ -461,7 +463,7 @@ describe("other states", () => {
     expect(screen.getByRole("link", { name: t.describe })).toHaveAttribute("href", "/protocols/new");
     expect(section(t.gapsTitle)).toBeVisible();
     expect(screen.queryByText(t.allOnTime)).toBeNull();
-    expect(asked).toEqual(["/api/planner/plan/", "/api/protocols/"]);
+    expect(asked).toEqual(["/api/planner/plan/", "/api/protocols/", "/api/planner/setting/"]);
   });
 
   test("an active protocol without tests leads to the protocol", async () => {
@@ -487,5 +489,8 @@ describe("other states", () => {
 });
 
 test("the mobile gate opens the page with the example of the contract", () => {
-  expect(loadFixture("planner.json")).toEqual([{ pathname: "/api/planner/plan/", status: 200, body: PLAN }]);
+  expect(loadFixture("planner.json")).toEqual([
+    { pathname: "/api/planner/setting/", status: 200, body: { window_days: null } },
+    { pathname: "/api/planner/plan/", status: 200, body: PLAN },
+  ]);
 });

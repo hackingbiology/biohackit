@@ -70,6 +70,19 @@ const page = texts({
   preparation: ["Preparation, as the source states it", "Preparazione, come la indica la fonte", "检查前准备（按来源所述）"],
   noPreparation: ["No preparation is recorded here. Ask the laboratory.", "Qui non è registrata nessuna preparazione. Chiedi al laboratorio.", "此处没有记录检查前准备。请咨询化验室。"],
   unknown: ["The plan holds something that this page does not understand (code: {code}).", "Il piano contiene qualcosa che questa pagina non capisce (codice: {code}).", "计划中有此页面无法理解的内容（代码：{code}）。"],
+  grouping: ["Grouping", "Raggruppamento", "分组"],
+  // The field stands in the place of {n}.
+  groupWithin: ["Group tests due within {n} days", "Raggruppa gli esami previsti entro {n} giorni", "把 {n} 天内到期的检查归为一组"],
+  groupHelp: ["A test is only ever brought forward, never put off.", "Un esame viene solo anticipato, mai rimandato.", "检查只会提前，绝不会推迟。"],
+  groupNotChosen: ["Choose a number of days to have fewer blood draws.", "Scegli un numero di giorni per avere meno prelievi di sangue.", "选择一个天数，以减少抽血次数。"],
+  groupForNow: ["For now, this number only decides which tests are called “{status}”. This page does not propose blood draws yet.", "Per ora questo numero decide solo quali esami sono chiamati «{status}». Questa pagina non propone ancora prelievi di sangue.", "目前，此天数只决定哪些检查显示为“{status}”。此页面还不会提出抽血安排。"],
+  groupError: ["Give a whole number of days, 0 to 366.", "Indica un numero intero di giorni, da 0 a 366.", "请填写 0 到 366 之间的整数天数。"],
+  groupFailed: ["We could not load your number of days.", "Non siamo riusciti a caricare il tuo numero di giorni.", "无法加载您的天数。"],
+  save: ["Save", "Salva", "保存"],
+  saving: ["Saving…", "Salvataggio…", "正在保存…"],
+  saved: ["Saved. The plan on this page now uses this number.", "Salvato. Il piano in questa pagina ora usa questo numero.", "已保存。此页面上的计划现在使用此天数。"],
+  saveFailed: ["We could not save that. Please try again.", "Non siamo riusciti a salvare. Riprova.", "无法保存。请重试。"],
+  savedOldPlan: ["Your number is saved, but we could not read the plan again. This page still shows the earlier plan.", "Il tuo numero è salvato, ma non siamo riusciti a rileggere il piano. Questa pagina mostra ancora il piano di prima.", "您的天数已保存，但我们无法重新读取计划。此页面仍显示之前的计划。"],
 });
 
 const types = texts({

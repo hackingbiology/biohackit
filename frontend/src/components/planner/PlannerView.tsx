@@ -4,22 +4,22 @@
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 "use client";
 
-// The plan of the signed-in person (M05 design 6.6), read-only: what to do first, what could not be
-// checked, then every test. All the sentences are built by code from the codes of the API.
+// The plan of the signed-in person (M05 design 6.6): what to do first, what could not be checked, every
+// test, then within how many days tests are grouped, the only thing that can be changed here. All the sentences are built by code from the codes of the API.
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatDate } from "@/components/dashboard/marker-format";
+import { PlannerGrouping, Trouble } from "@/components/planner/PlannerGrouping";
 import { PlannerTable } from "@/components/planner/PlannerTable";
 import { StatusText, Why } from "@/components/planner/PlannerWhy";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { fill } from "@/lib/catalog-strings";
-import { fetchPlan, isAllOnTime, type Gap, type Plan, type PlanOutcome } from "@/lib/planner";
+import { fetchPlan, isAllOnTime, type Gap, type Plan, type PlanOutcome, type Problem } from "@/lib/planner";
 import { gapSentence, plannerStrings, type PlannerText } from "@/lib/planner-strings";
 import type { Protocol } from "@/lib/protocols";
 
 const LINK = "inline-flex min-h-11 items-center underline underline-offset-4";
-const BUTTON = "min-h-11 rounded border border-current px-4 py-2 font-semibold";
 
 const FIRST = [
   { status: "overdue", icon: "⚠", edge: "border-red-700 dark:border-red-400" },
@@ -162,29 +162,29 @@ export function PlannerView() {
     heading.current?.focus();
   }
 
+  /** The plan on the page stays until the new one is there, and also when it does not come. */
+  async function readAgain(): Promise<Problem | null> {
+    const outcome = await fetchPlan().catch((): PlanOutcome => ({ kind: "error" }));
+    if (outcome.kind !== "ok") return outcome.kind;
+    setLoad(outcome);
+    return null;
+  }
+
   return (
     <main lang={t.lang} className="mx-auto max-w-5xl space-y-6 break-words p-4 pb-20 sm:p-8">
       <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold">
         {t.title}
       </h1>
       {load.kind === "loading" && <p role="status">{t.loading}</p>}
-      {load.kind === "signIn" && (
-        <p role="alert">
-          {t.signedOut}{" "}
-          <Link href="/sign-in?next=%2Fplanner" className={LINK}>
-            {t.signIn}
-          </Link>
-        </p>
+      {load.kind !== "loading" && load.kind !== "ok" && (
+        <Trouble kind={load.kind} failed={t.failed} onRetry={retry} t={t} />
       )}
-      {(load.kind === "error" || load.kind === "tooMany") && (
-        <div role="alert" className="space-y-3">
-          <p>{load.kind === "error" ? t.failed : t.tooMany}</p>
-          <button type="button" onClick={retry} className={BUTTON}>
-            {t.retry}
-          </button>
-        </div>
+      {load.kind === "ok" && (
+        <>
+          <PlanText plan={load.plan} protocols={load.protocols} t={t} />
+          <PlannerGrouping readPlan={readAgain} t={t} />
+        </>
       )}
-      {load.kind === "ok" && <PlanText plan={load.plan} protocols={load.protocols} t={t} />}
     </main>
   );
 }

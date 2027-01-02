@@ -1,6 +1,13 @@
 {
-  "description": "The invented plan of backend/tests/fixtures/m05/plan.json, so that the mobile gate renders every status, gap and reason. frontend/src/__tests__/planner.test.tsx keeps the two equal.",
+  "description": "The invented plan of backend/tests/fixtures/m05/plan.json, so that the mobile gate renders every status, gap and reason, and the setting of a person who chose no number of days. frontend/src/__tests__/planner.test.tsx keeps the two equal.",
   "responses": [
+    {
+      "pathname": "/api/planner/setting/",
+      "status": 200,
+      "body": {
+        "window_days": null
+      }
+    },
     {
       "pathname": "/api/planner/plan/",
       "status": 200,

@@ -2,9 +2,10 @@
 // biohack.it — open-source biohacking platform
 // Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 // Full license text: https://www.gnu.org/licenses/agpl-3.0.html
-// Client for the plan of openspec/contracts/m05/api.json. The days and the dates come from the API.
+// Client for the plan and its setting (openspec/contracts/m05/api.json). The days and the dates come from the API.
 // A code is typed as a string: one that the page does not know is shown as not understood, never hidden.
 
+import { callOwner } from "@/lib/nutrition";
 import { fetchProtocols, get, isObject, type Protocol } from "@/lib/protocols";
 
 export const TYPES = ["safety", "efficacy", "baseline", "optional"] as const;
@@ -135,10 +136,12 @@ export interface Plan {
   items: Item[];
 }
 
+export type Problem = "signIn" | "tooMany" | "error";
+
 export type PlanOutcome =
   /** `protocols` is read only when the plan holds no test, to say why (Q3651). */
   | { kind: "ok"; plan: Plan; protocols: Protocol[] }
-  | { kind: "signIn" | "tooMany" | "error" };
+  | { kind: Problem };
 
 const isPlan = (body: unknown): boolean => {
   if (!isObject(body)) return false;
@@ -146,7 +149,7 @@ const isPlan = (body: unknown): boolean => {
   return typeof plan.as_of === "string" && Array.isArray(plan.gaps) && Array.isArray(plan.items);
 };
 
-const problemOf = (status: number): PlanOutcome => ({
+const problemOf = (status: number): { kind: Problem } => ({
   kind: status === 401 ? "signIn" : status === 429 ? "tooMany" : "error",
 });
 
@@ -157,6 +160,38 @@ export async function fetchPlan(): Promise<PlanOutcome> {
   if (plan.items.length > 0) return { kind: "ok", plan, protocols: [] };
   const list = await fetchProtocols();
   return list.data ? { kind: "ok", plan, protocols: list.data } : problemOf(list.status);
+}
+
+/** `days` null: the person has chosen nothing (Q3647). `invalid`: the server refused the number. */
+export type SettingOutcome = { kind: "ok"; days: number | null } | { kind: Problem | "invalid" };
+
+interface Setting {
+  window_days: number | null;
+}
+
+const isSetting = (body: unknown): boolean => {
+  if (!isObject(body)) return false;
+  const { window_days: days } = body as Setting;
+  return days === null || Number.isInteger(days);
+};
+
+async function askSetting(method: "GET" | "PUT", payload?: Setting): Promise<SettingOutcome> {
+  // The message of a 400 is for developers: the page has its own words.
+  const { status, data } = await callOwner<Setting>("/api/planner", () => "", method, "/setting/", isSetting, payload);
+  if (data) return { kind: "ok", days: data.window_days };
+  return status === 400 ? { kind: "invalid" } : problemOf(status);
+}
+
+/** Both reject when the server is not reached. */
+export const fetchSetting = () => askSetting("GET");
+export const saveSetting = (days: number) => askSetting("PUT", { window_days: days });
+
+const MAX_WINDOW_DAYS = 366;
+
+/** The typed days, or null when the text is not a whole number from 0 to 366. */
+export function daysTyped(text: string): number | null {
+  const days = /^[0-9]+$/.test(text.trim()) ? Number(text) : NaN;
+  return days <= MAX_WINDOW_DAYS ? days : null;
 }
 
 /** Calendar days from one YYYY-MM-DD to another. */

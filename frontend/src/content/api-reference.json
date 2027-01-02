@@ -707,6 +707,22 @@
           ],
           "heading": "`GET /api/planner/plan/`",
           "level": 2
+        },
+        {
+          "anchor": "api-planner-get-put-api-planner-setting",
+          "body": "Within how many days the signed-in person groups tests. No user id is in the path: each person reads and changes only their own number. The plan uses it from the next request: a test due inside that many days is `coming_up`, a later one is `planned`. No due date changes. Blood draws are not proposed yet.\n\n`GET` always answers `200` with `{\"window_days\": <number or null>}`. `null` means that the person has chosen nothing; the plan then counts zero days. Reading stores nothing.\n\n`PUT` takes `{\"window_days\": <number>}`, a whole number from 0 to 366, replaces the earlier choice and returns the stored one. There is no way back to `null`. A refusal is a `400` with one message, and nothing is stored:\n\n- under `window_days`: the key is missing, or its value is `null`, `true`, `false`, text, a decimal (also `7.0`) or outside the limits;\n- under `detail`: the body is not a JSON object, holds another key, or the value holds a NUL character.\n\nWith a browser session, `PUT` needs the CSRF token (`403` without it).",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/planner/setting/"
+            },
+            {
+              "method": "PUT",
+              "path": "/api/planner/setting/"
+            }
+          ],
+          "heading": "`GET|PUT /api/planner/setting/`",
+          "level": 2
         }
       ],
       "title": "Planner API"
@@ -1611,6 +1627,16 @@
       "anchor": "api-planner-get-api-planner-plan",
       "method": "GET",
       "path": "/api/planner/plan/"
+    },
+    {
+      "anchor": "api-planner-get-put-api-planner-setting",
+      "method": "GET",
+      "path": "/api/planner/setting/"
+    },
+    {
+      "anchor": "api-planner-get-put-api-planner-setting",
+      "method": "PUT",
+      "path": "/api/planner/setting/"
     },
     {
       "anchor": "api-accounts-get-api-profiles-display-name",

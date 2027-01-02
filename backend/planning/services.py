@@ -3,7 +3,7 @@
 # Copyright (C) 2026 Associazione Hacking Biology — https://biohack.it
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The plan of one person for one day (M05 design 5): read the rows, compute, store
-nothing."""
+nothing. The one thing stored here is within how many days the person groups tests."""
 
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -12,6 +12,7 @@ from datetime import date
 from accounts.models import User
 
 from .due import DuePlan, compute_due
+from .models import PlannerSetting
 from .panel import Gap, compute_panel
 from .selectors import Requirement, requirements, stored_inputs
 
@@ -35,3 +36,8 @@ def plan_for(owner: User, day: date) -> Plan:
         titles=stored.titles,
         requirements=requirements(item.analyte.loinc_code for item in panel.items),
     )
+
+
+def choose_window_days(owner: User, days: int) -> None:
+    """One row for each person, also when two requests arrive at once."""
+    PlannerSetting.objects.update_or_create(owner=owner, defaults={"window_days": days})

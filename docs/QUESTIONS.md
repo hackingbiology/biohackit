@@ -1662,3 +1662,13 @@ What the sources say is in `docs/research/m05-reference-data.md`.
 **Q4076** · Words that design 6.2 does not give. Default taken: **after the undo "‹n› no longer marked."; when an intake was marked, cleared or replaced elsewhere in the meantime, "The list had changed. We reloaded it." A failed action uses the words of a failed mark, and a 429 those of `/intakes`. The button names read by a screen reader end with the time of day ("Mark all 2 as taken: morning")**.
 
 **Q4077** · Where is the link "Your planner", and what of "How are you today?" Default taken: **the link is below the lists of the day, also on an empty day. "How are you today?" is left out until `/log/wellness` exists (a9)**.
+
+## M05 b5 part 2 and b10 part 3a: within how many days tests are grouped (2027-01-01)
+
+**Q4047** · Design 6.6 invites the person to choose a number of days "to have fewer blood draws", but no draw is proposed before b6. What does the page say until then? Default taken: **the invitation stays as the design writes it, and under the field: "For now, this number only decides which tests are called “Coming up”. This page does not propose blood draws yet." b6 removes this sentence**.
+
+**Q4048** · What does a new `load_demo` do to a number of days that a visitor chose as a demo persona on staging? Read in the code: the loader keeps the demo user and replaces reports, protocols, products, therapies, nutrition and exercise; it never touches `PlannerSetting`, so the choice stays, for every later visitor of that persona too. Default taken: **left so, with a test that says it; g1, which stores the window of the Clinician-guided persona, decides whether each load puts the three personas back to their own value**. Should it?
+
+**Q4049** · The number is saved, but the plan cannot be read again. Design 6.6 does not say what the page shows. Default taken: **the earlier plan stays, and the page says that the number is saved and that the plan is the earlier one, with "Try again"**. A successful save says "Saved. The plan on this page now uses this number."
+
+**Q4050** · The setting cannot be read. Default taken: **"We could not load your number of days." with "Try again" and without the field, because an empty field would look like "not chosen"; the plan stays on the page**.

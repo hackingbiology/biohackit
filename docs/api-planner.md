@@ -1,7 +1,6 @@
 # Planner API
 
-Routes under `/api/planner/`. Source: `backend/planning/views.py`, `backend/planning/selectors.py`, `backend/planning/serializers.py`. Default API authentication (JWT or browser session cookie): no valid credentials gives `401`. Throttled per user under scope `planner` (default `60/min`, `PLANNER_THROTTLE_RATE`): over the limit `429`. Contract: `openspec/contracts/m05/api.json`, with notes in `docs/contracts/m05.md`. The route of the grouping setting does not exist yet.
-
+Routes under `/api/planner/`. Source: `backend/planning/views.py`, `backend/planning/selectors.py`, `backend/planning/serializers.py`. Default API authentication (JWT or browser session cookie): no valid credentials gives `401`. Throttled per user under scope `planner` (default `60/min`, `PLANNER_THROTTLE_RATE`): over the limit `429`. Contract: `openspec/contracts/m05/api.json`, with notes in `docs/contracts/m05.md`.
 ## `GET /api/planner/plan/`
 
 Returns the plan of tests of the signed-in person for one day: which tests belong in it, why, when each is due, and what could not be checked. No user id is in the path: only the caller's own protocols and results are read. The plan is computed at each request by fixed rules. Nothing is stored and no AI model is called.
@@ -24,3 +23,16 @@ The answer holds codes, never sentences. A missing value is `null`, never a left
 A rule whose review raised a doubt is not used. The gap `rule_contested` names it with the text of the review, without its interval or its quotation.
 
 No safety rule is stored yet, so today every plan says `no_safety_rules` and lists only the tests the person declared in a protocol.
+
+## `GET|PUT /api/planner/setting/`
+
+Within how many days the signed-in person groups tests. No user id is in the path: each person reads and changes only their own number. The plan uses it from the next request: a test due inside that many days is `coming_up`, a later one is `planned`. No due date changes. Blood draws are not proposed yet.
+
+`GET` always answers `200` with `{"window_days": <number or null>}`. `null` means that the person has chosen nothing; the plan then counts zero days. Reading stores nothing.
+
+`PUT` takes `{"window_days": <number>}`, a whole number from 0 to 366, replaces the earlier choice and returns the stored one. There is no way back to `null`. A refusal is a `400` with one message, and nothing is stored:
+
+- under `window_days`: the key is missing, or its value is `null`, `true`, `false`, text, a decimal (also `7.0`) or outside the limits;
+- under `detail`: the body is not a JSON object, holds another key, or the value holds a NUL character.
+
+With a browser session, `PUT` needs the CSRF token (`403` without it).

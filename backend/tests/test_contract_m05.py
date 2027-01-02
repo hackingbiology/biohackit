@@ -5,8 +5,8 @@
 """The M05 contract, part 1: the plan and its setting (openspec/contracts/m05/api.json).
 
 Its closed lists and its keys are compared with the engine in backend/planning/, and the
-two invented answers in fixtures/m05/ and the real answers of the plan route with the
-contract. The setting has no route yet (b5 part 2).
+two invented answers in fixtures/m05/ and the real answers of both routes with the
+contract. What the setting does is tested in test_planner_setting.py.
 """
 
 from __future__ import annotations
@@ -58,9 +58,9 @@ SCHEMAS = CONTRACT["components"]["schemas"]
 EXAMPLES = Path(__file__).parent / "fixtures" / "m05"
 PLAN = "/api/planner/plan/"
 SETTING = "/api/planner/setting/"
-SERVED = {PLAN: {"get"}}
-# A path here waits for its route (b5 part 2), which moves it to SERVED.
-PENDING = {SETTING: {"get", "put"}}
+SERVED = {PLAN: {"get"}, SETTING: {"get", "put"}}
+# A path here waits for its route, which moves it to SERVED.
+PENDING: dict[str, set[str]] = {}
 STATUSES = {
     (PLAN, "get"): {"200", "400", "401", "429"},
     (SETTING, "get"): {"200", "401", "429"},
@@ -448,3 +448,56 @@ def test_the_real_refusals_match_the_contract(
     rates = {**ScopedRateThrottle.THROTTLE_RATES, "planner": "1/min"}
     monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", rates)
     answer(owner, 429)
+
+
+# --- the real answers of the setting route ----------------------------------------------- #
+
+
+def setting_answer(
+    client: APIClient, method: str, status: int, body: Any = None
+) -> Any:
+    """The body of a real answer, after its comparison with the contract."""
+    if method == "GET":
+        response = client.get(SETTING)
+    else:
+        response = client.put(SETTING, body, format="json")
+    assert response.status_code == status, response.content
+    assert_matches_contract(CONTRACT, method, SETTING, status, response.json())
+    return response.json()
+
+
+def _as(user: User) -> APIClient:
+    client = APIClient()
+    client.force_authenticate(user)
+    return client
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_the_real_settings_match_the_contract(db: None):
+    client = _as(person())
+    assert setting_answer(client, "GET", 200) == {"window_days": None}
+    for days in (0, 366, 7):
+        chosen = {"window_days": days}
+        assert setting_answer(client, "PUT", 200, chosen) == chosen
+        assert setting_answer(client, "GET", 200) == chosen
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_the_real_refusals_of_the_setting_match_the_contract(
+    db: None, monkeypatch: pytest.MonkeyPatch
+):
+    chosen = {"window_days": 7}
+    for method in ("GET", "PUT"):
+        setting_answer(APIClient(), method, 401, chosen)
+    owner = person()
+    browser = APIClient(enforce_csrf_checks=True)
+    assert browser.login(email=owner.email, password="invented-pass-9")
+    setting_answer(browser, "PUT", 403, chosen)
+    client = _as(owner)
+    setting_answer(client, "PUT", 400, {"window_days": 367})
+    setting_answer(client, "PUT", 400, [])
+    assert setting_answer(client, "GET", 200) == {"window_days": None}
+    rates = {**ScopedRateThrottle.THROTTLE_RATES, "planner": "1/min"}
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", rates)
+    for method in ("GET", "PUT"):
+        setting_answer(client, method, 429, chosen)
