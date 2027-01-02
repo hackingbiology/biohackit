@@ -4,7 +4,7 @@
 # Full license text: https://www.gnu.org/licenses/agpl-3.0.html
 """The M03 protocol contract (x05 d03 part 3): openspec/contracts/m03/api.json.
 
-The eleven protocol routes (nine owner routes of backend/protocols/urls.py and the two
+The twelve protocol routes (ten owner routes of backend/protocols/urls.py and the two
 public routes of backend/protocols/public_urls.py) are called through the Django test
 client and the real response is checked against the contract, for each status the
 contract lists. The therapy and daily-log routes belong to the M04 contract
@@ -25,6 +25,7 @@ from django.core.cache import cache
 from django.db import connection, transaction
 from django.forms.models import model_to_dict
 from django.urls import Resolver404, URLPattern, path, resolve
+from django.utils import timezone
 from rest_framework.response import Response
 from rest_framework.test import APIClient
 from rest_framework.throttling import ScopedRateThrottle
@@ -49,6 +50,7 @@ DETAIL = PREFIX + "{pk}/"
 VERSIONS = PREFIX + "{pk}/versions/"
 VERSION = PREFIX + "{pk}/versions/{number}/"
 TOTALS = PREFIX + "{pk}/ingredient-totals/"
+TAKING = PREFIX + "taking/"
 PUBLISH = PREFIX + "{pk}/publish/"
 UNPUBLISH = PREFIX + "{pk}/unpublish/"
 FORK = PREFIX + "{pk}/fork/"
@@ -61,6 +63,7 @@ DESCRIBED = {
     VERSIONS,
     VERSION,
     TOTALS,
+    TAKING,
     PUBLISH,
     UNPUBLISH,
     FORK,
@@ -373,13 +376,13 @@ def test_every_protocol_route_and_method_is_in_the_contract_or_pending():
         if target.startswith((PREFIX, PUBLIC_PREFIX))
     }
     assert scoped == DESCRIBED
-    assert len(protocol_urls.urlpatterns) == 9 + 12  # nine owner routes, twelve M04
+    assert len(protocol_urls.urlpatterns) == 10 + 12  # ten owner routes, twelve M04
     assert PENDING == {}
     assert len(public_urls.urlpatterns) == 2
     owner = served_routes()[0][1]
     assert (
-        len(owner) == 9
-    )  # the nine owner routes; the other twelve are the M04 contract's
+        len(owner) == 10
+    )  # the ten owner routes; the other twelve are the M04 contract's
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -1080,6 +1083,35 @@ def test_ingredient_totals_follow_the_contract(owner, owner_user, other):
     matches("GET", target, APIClient().get(target), 401)
 
 
+# --- what a person takes ------------------------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_what_a_person_takes_follows_the_contract(owner, owner_user):
+    """More cases, each checked against the contract too: test_taking.py."""
+    day = {"date": timezone.localdate().isoformat()}
+    empty = matches("GET", TAKING, owner.get(TAKING, day), 200)
+    assert empty["in_use"] == empty["totals"] == []
+    product = own_product(owner_user)
+    substance = Substance.objects.create(name="Test counted")
+    blank = Substance.objects.create(name="Test blank")
+    for found, amount, unit in ((substance, "2.5", "mg"), (blank, None, None)):
+        ProductIngredient.objects.create(
+            product=product,
+            substance=found,
+            amount_per_unit=amount,
+            unit=unit,
+            label_source=SOURCE,
+        )
+    box = {"name": "Test box", "product_id": product.pk, "units_per_day": "2"}
+    active(owner, interventions=[{**box, "substance_id": substance.pk}])
+    body = matches("GET", TAKING, owner.get(TAKING, day), 200)
+    assert body["totals"][0]["amounts"][0]["amount"] == "5"
+    assert [row["reason"] for row in body["not_counted"]] == ["no_label_amount"]
+    refused("GET", TAKING, owner.get(TAKING), "date")
+    matches("GET", TAKING, APIClient().get(TAKING, day), 401)
+
+
 # --- publish, unpublish, fork -------------------------------------------------------
 
 
@@ -1523,6 +1555,9 @@ CALLED = {
     ("GET", TOTALS, 200),
     ("GET", TOTALS, 401),
     ("GET", TOTALS, 404),
+    ("GET", TAKING, 200),
+    ("GET", TAKING, 400),
+    ("GET", TAKING, 401),
     ("POST", PUBLISH, 200),
     ("POST", PUBLISH, 400),
     ("POST", PUBLISH, 401),

@@ -20,10 +20,12 @@ from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF 
 from accounts.visibility import public_owners
 
 from . import forking, publication, services
+from .daily_log_views import _date
 from .diffing import diff_snapshots
 from .facets import is_per_weight, missing_in_draft
 from .ingredient_totals import ingredient_totals
 from .models import Protocol, ProtocolVersion, Publication, State
+from .taking import taking
 
 BACKFILL_NOTE = (
     "You can add past measurements and earlier changes as history if you remember them. "
@@ -191,6 +193,13 @@ class IngredientTotalsView(APIView):
                 **ingredient_totals(protocol.owner, protocol.interventions),
             }
         )
+
+
+class TakingView(APIView):
+    """Everything the signed-in user takes on one date, with the label totals; read-only."""
+
+    def get(self, request: Request) -> Response:
+        return Response(taking(request.user, _date(request, "date")))
 
 
 class DiffView(APIView):

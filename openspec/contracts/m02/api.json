@@ -14,11 +14,15 @@
             "description": "Every stored panel; an empty list when no panel is stored.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Completeness" }
+                "schema": {
+                  "$ref": "#/components/schemas/Completeness"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       }
     },
@@ -26,18 +30,29 @@
       "get": {
         "summary": "List the caller's own lab reports, newest collected date first then highest id, one page at a time (LabReportCreateView.get, backend/core/views.py). Another user's report is never listed.",
         "parameters": [
-          { "name": "page", "in": "query", "required": false, "schema": { "type": "integer" } }
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
         ],
         "responses": {
           "200": {
             "description": "One page of report summaries.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LabReportPage" }
+                "schema": {
+                  "$ref": "#/components/schemas/LabReportPage"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
         }
       },
       "post": {
@@ -47,7 +62,9 @@
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/LabReportInput" }
+              "schema": {
+                "$ref": "#/components/schemas/LabReportInput"
+              }
             }
           }
         },
@@ -56,7 +73,9 @@
             "description": "The stored report with its results.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LabReport" }
+                "schema": {
+                  "$ref": "#/components/schemas/LabReport"
+                }
               }
             }
           },
@@ -66,50 +85,80 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/Error" },
-                    { "$ref": "#/components/schemas/LabReportInputError" }
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LabReportInputError"
+                    }
                   ]
                 }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
         }
       }
     },
     "/api/labs/reports/{pk}/": {
       "get": {
         "summary": "One report of the caller with its results in id order (LabReportDetailView, backend/core/views.py:369).",
-        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The report.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LabReport" }
+                "schema": {
+                  "$ref": "#/components/schemas/LabReport"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ReportNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ReportNotFound"
+          }
         }
       },
       "delete": {
         "summary": "Roll back an import: the report and its results are deleted (backend/core/views.py:356). A typed report cannot be rolled back.",
-        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportId"
+          }
+        ],
         "responses": {
           "204": {
             "description": "The imported report and its results are deleted. No body (backend/core/views.py:367)."
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" },
-          "404": { "$ref": "#/components/responses/ReportNotFound" },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/ReportNotFound"
+          },
           "409": {
             "description": "The report was typed in (origin `manual`), not imported; nothing is deleted (backend/core/views.py:359).",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" }
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
               }
             }
           }
@@ -119,54 +168,84 @@
     "/api/labs/reports/{pk}/fhir/": {
       "get": {
         "summary": "The caller's report as a FHIR R4 collection Bundle (LabReportFhirView, backend/core/views.py:374). Elements and their sources: docs/fhir/lab-report-mapping.md.",
-        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The Bundle, served with the content type application/fhir+json (backend/core/views.py:383). The contract-test helper reads only application/json, so the test reads this schema through a copy of the contract and checks the content type itself (Q1698).",
             "content": {
               "application/fhir+json": {
-                "schema": { "$ref": "#/components/schemas/FhirBundle" }
+                "schema": {
+                  "$ref": "#/components/schemas/FhirBundle"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ReportNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ReportNotFound"
+          }
         }
       }
     },
     "/api/labs/reports/{pk}/omop/": {
       "get": {
         "summary": "The results of the caller's report that are not retracted, in id order, as OMOP CDM v5.4 MEASUREMENT rows (LabReportOmopView, backend/core/views.py:387). Columns and their sources: docs/omop/measurement-mapping.md.",
-        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The rows; an empty list when every result is retracted.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/OmopExport" }
+                "schema": {
+                  "$ref": "#/components/schemas/OmopExport"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ReportNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ReportNotFound"
+          }
         }
       }
     },
     "/api/labs/reports/{pk}/calculated/": {
       "get": {
         "summary": "Every stored ratio definition, ordered by name, computed from the results of the caller's report (LabReportCalculatedView, backend/core/views.py:404). Nothing is stored.",
-        "parameters": [{ "$ref": "#/components/parameters/ReportId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "One marker per stored definition; a marker that cannot be computed says why and has no value.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CalculatedMarkers" }
+                "schema": {
+                  "$ref": "#/components/schemas/CalculatedMarkers"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ReportNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ReportNotFound"
+          }
         }
       }
     },
@@ -174,13 +253,17 @@
       "get": {
         "summary": "PhenoAge computed from the results of the caller's report (LabReportPhenoAgeView, backend/core/views.py:452). Nothing is stored. No LOINC code of the nine analytes is written in the code yet (backend/core/phenoage_binding.py:45), so today every answer with status 200 is the refusal `analyte_not_mapped`.",
         "parameters": [
-          { "$ref": "#/components/parameters/ReportId" },
+          {
+            "$ref": "#/components/parameters/ReportId"
+          },
           {
             "name": "age_years",
             "in": "query",
             "required": true,
             "description": "The age in years, a finite decimal number (backend/core/views.py:440). Not stored.",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -190,8 +273,12 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/PhenoAgeResult" },
-                    { "$ref": "#/components/schemas/PhenoAgeRefused" }
+                    {
+                      "$ref": "#/components/schemas/PhenoAgeResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PhenoAgeRefused"
+                    }
                   ]
                 }
               }
@@ -201,12 +288,18 @@
             "description": "`age_years` is missing or is not a finite number (backend/core/views.py:448). An unknown report is answered first, with 404.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/AgeError" }
+                "schema": {
+                  "$ref": "#/components/schemas/AgeError"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ReportNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ReportNotFound"
+          }
         }
       }
     },
@@ -214,13 +307,17 @@
       "get": {
         "summary": "One result shown in another UCUM unit (LabResultConvertView, backend/core/views.py:508). Only a stored, sourced conversion is used; nothing is written and the reported value and unit are always returned.",
         "parameters": [
-          { "$ref": "#/components/parameters/ResultId" },
+          {
+            "$ref": "#/components/parameters/ResultId"
+          },
           {
             "name": "unit",
             "in": "query",
             "required": true,
             "description": "The target unit: the UCUM code of a stored unit, at most 64 characters, no NUL (backend/core/views.py:493). Not checked by the contract tests.",
-            "schema": { "type": "string" }
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -228,7 +325,9 @@
             "description": "The result in the target unit when a stored conversion applies, else as reported with the reason. A retracted result can still be converted (backend/core/views.py:511). Asking for the reported unit is a 200 with `same_unit` (backend/core/views.py:534).",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ResultConversion" }
+                "schema": {
+                  "$ref": "#/components/schemas/ResultConversion"
+                }
               }
             }
           },
@@ -236,43 +335,65 @@
             "description": "`unit` is missing, longer than 64 characters, holds a NUL character or is not a stored UCUM unit: one message under `unit`, as text (backend/core/views.py:498). An unknown result is answered first, with 404.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/UnitError" }
+                "schema": {
+                  "$ref": "#/components/schemas/UnitError"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ResultNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResultNotFound"
+          }
         }
       }
     },
     "/api/labs/results/{pk}/ranges/": {
       "get": {
         "summary": "One result against its reference range, optimal range and safety threshold, kept apart (LabResultRangesView, backend/core/views.py:580; rules in backend/core/result_ranges.py:198). Age, sex and ancestry come from the stored profile, at the UTC day of `collected_at`, else the entry date of a get-based import, else the UTC day of `reported_at`; without a date the age is unknown, and a field the profile does not hold matches only ranges without that condition (Q3872). Nothing is converted or written.",
-        "parameters": [{ "$ref": "#/components/parameters/ResultId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResultId"
+          }
+        ],
         "responses": {
           "200": {
             "description": "The three ranges, each with its source and a computed status, and the value they were compared with.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/ResultRanges" }
+                "schema": {
+                  "$ref": "#/components/schemas/ResultRanges"
+                }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "404": { "$ref": "#/components/responses/ResultNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResultNotFound"
+          }
         }
       }
     },
     "/api/labs/results/{pk}/validation/": {
       "patch": {
         "summary": "The owner changes the validation state of one result (LabResultValidationView, backend/core/views.py:614). The answer is the whole result; eligibility for aggregation is recomputed by the model.",
-        "parameters": [{ "$ref": "#/components/parameters/ResultId" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResultId"
+          }
+        ],
         "requestBody": {
           "required": true,
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/ValidationStateInput" }
+              "schema": {
+                "$ref": "#/components/schemas/ValidationStateInput"
+              }
             }
           }
         },
@@ -281,7 +402,9 @@
             "description": "The result with its new state (backend/core/views.py:642). Setting the state it already has is a 200 too.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LabResult" }
+                "schema": {
+                  "$ref": "#/components/schemas/LabResult"
+                }
               }
             }
           },
@@ -291,16 +414,26 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/ValidationStateError" },
-                    { "$ref": "#/components/schemas/Error" }
+                    {
+                      "$ref": "#/components/schemas/ValidationStateError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
                   ]
                 }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" },
-          "404": { "$ref": "#/components/responses/ResultNotFound" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "404": {
+            "$ref": "#/components/responses/ResultNotFound"
+          }
         }
       }
     },
@@ -312,7 +445,9 @@
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
           "content": {
             "multipart/form-data": {
-              "schema": { "$ref": "#/components/schemas/CsvImportForm" }
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportForm"
+              }
             }
           }
         },
@@ -321,7 +456,9 @@
             "description": "Every data row with its status and the redaction report. A row that is not recognised is a 200 here; the confirm step refuses it.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/CsvPreview" }
+                "schema": {
+                  "$ref": "#/components/schemas/CsvPreview"
+                }
               }
             }
           },
@@ -331,17 +468,29 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/CsvImportRefusedFile" },
-                    { "$ref": "#/components/schemas/CsvImportRefusedRedactterms" },
-                    { "$ref": "#/components/schemas/CsvImportRefusedLaboratory" },
-                    { "$ref": "#/components/schemas/Error" }
+                    {
+                      "$ref": "#/components/schemas/CsvImportRefusedFile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CsvImportRefusedRedactterms"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CsvImportRefusedLaboratory"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
                   ]
                 }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
         }
       }
     },
@@ -353,7 +502,9 @@
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
           "content": {
             "multipart/form-data": {
-              "schema": { "$ref": "#/components/schemas/CsvImportForm" }
+              "schema": {
+                "$ref": "#/components/schemas/CsvImportForm"
+              }
             }
           }
         },
@@ -362,7 +513,9 @@
             "description": "The stored report. The original file is kept unless `redact_terms` was sent; then `original_not_retained_reason` says so (backend/core/lab_import.py:401).",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/LabReport" }
+                "schema": {
+                  "$ref": "#/components/schemas/LabReport"
+                }
               }
             }
           },
@@ -372,18 +525,32 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/CsvRowsRefused" },
-                    { "$ref": "#/components/schemas/CsvImportRefusedFile" },
-                    { "$ref": "#/components/schemas/CsvImportRefusedRedactterms" },
-                    { "$ref": "#/components/schemas/CsvImportRefusedLaboratory" },
-                    { "$ref": "#/components/schemas/Error" }
+                    {
+                      "$ref": "#/components/schemas/CsvRowsRefused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CsvImportRefusedFile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CsvImportRefusedRedactterms"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CsvImportRefusedLaboratory"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
                   ]
                 }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
         }
       }
     },
@@ -395,7 +562,9 @@
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
           "content": {
             "multipart/form-data": {
-              "schema": { "$ref": "#/components/schemas/GetbasedImportForm" }
+              "schema": {
+                "$ref": "#/components/schemas/GetbasedImportForm"
+              }
             }
           }
         },
@@ -406,8 +575,12 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/GetbasedPreview" },
-                    { "$ref": "#/components/schemas/GetbasedChooseProfile" }
+                    {
+                      "$ref": "#/components/schemas/GetbasedPreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetbasedChooseProfile"
+                    }
                   ]
                 }
               }
@@ -419,16 +592,26 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/GetbasedImportRefusedFile" },
-                    { "$ref": "#/components/schemas/GetbasedImportRefusedProfileid" },
-                    { "$ref": "#/components/schemas/Error" }
+                    {
+                      "$ref": "#/components/schemas/GetbasedImportRefusedFile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetbasedImportRefusedProfileid"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
                   ]
                 }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
         }
       }
     },
@@ -440,7 +623,9 @@
           "description": "Request bodies are described here but not checked: the contract tests validate response bodies only.",
           "content": {
             "multipart/form-data": {
-              "schema": { "$ref": "#/components/schemas/GetbasedImportForm" }
+              "schema": {
+                "$ref": "#/components/schemas/GetbasedImportForm"
+              }
             }
           }
         },
@@ -449,7 +634,9 @@
             "description": "The new report id, the number of values stored and the rows left out. Every result is stored as `entered`. Read the report with `GET /api/labs/reports/{pk}/`.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/GetbasedStored" }
+                "schema": {
+                  "$ref": "#/components/schemas/GetbasedStored"
+                }
               }
             }
           },
@@ -459,17 +646,29 @@
               "application/json": {
                 "schema": {
                   "oneOf": [
-                    { "$ref": "#/components/schemas/GetbasedRowsRefused" },
-                    { "$ref": "#/components/schemas/GetbasedImportRefusedFile" },
-                    { "$ref": "#/components/schemas/GetbasedImportRefusedProfileid" },
-                    { "$ref": "#/components/schemas/Error" }
+                    {
+                      "$ref": "#/components/schemas/GetbasedRowsRefused"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetbasedImportRefusedFile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GetbasedImportRefusedProfileid"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
                   ]
                 }
               }
             }
           },
-          "401": { "$ref": "#/components/responses/Unauthorized" },
-          "403": { "$ref": "#/components/responses/CsrfRefused" }
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          }
         }
       }
     }
@@ -481,14 +680,18 @@
         "in": "path",
         "required": true,
         "description": "The id of the report: digits only (Django int converter, backend/core/urls.py:12). Any other text matches no route and gets the HTML 404 page of the site, which is not described here.",
-        "schema": { "type": "integer" }
+        "schema": {
+          "type": "integer"
+        }
       },
       "ResultId": {
         "name": "pk",
         "in": "path",
         "required": true,
         "description": "The id of the result: digits only (Django int converter, backend/core/urls.py:17). Any other text matches no route and gets the HTML 404 page of the site, which is not described here.",
-        "schema": { "type": "integer" }
+        "schema": {
+          "type": "integer"
+        }
       }
     },
     "responses": {
@@ -496,7 +699,9 @@
         "description": "No credentials were sent, or the token is not valid.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/AuthError" }
+            "schema": {
+              "$ref": "#/components/schemas/AuthError"
+            }
           }
         }
       },
@@ -504,7 +709,9 @@
         "description": "A request signed in by browser session that changes data was sent without a CSRF token (Django REST framework SessionAuthentication, backend/biohackit/settings.py:247). A request signed in with a Bearer token never gets this.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -512,7 +719,9 @@
         "description": "No report with this id belongs to the caller: there is none, or it is another user's. The two cases get the same answer.",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -520,7 +729,9 @@
         "description": "No result with this id belongs to the caller: there is none, or it is another user's. The two cases get the same answer (`get_object_or_404` on `report__owner`).",
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/Error" }
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       }
@@ -530,28 +741,48 @@
         "type": "object",
         "x-mapping": "none",
         "description": "An error with one plain-English message.",
-        "required": ["detail"],
+        "required": [
+          "detail"
+        ],
         "properties": {
-          "detail": { "type": "string" }
+          "detail": {
+            "type": "string"
+          }
         }
       },
       "AuthError": {
         "type": "object",
         "x-mapping": "none",
         "description": "A 401 body. Without credentials only `detail` is present; a Bearer token that is not valid adds `code` and `messages` (rest_framework_simplejwt).",
-        "required": ["detail"],
+        "required": [
+          "detail"
+        ],
         "properties": {
-          "detail": { "type": "string" },
-          "code": { "type": "string" },
+          "detail": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
           "messages": {
             "type": "array",
             "items": {
               "type": "object",
-              "required": ["token_class", "token_type", "message"],
+              "required": [
+                "token_class",
+                "token_type",
+                "message"
+              ],
               "properties": {
-                "token_class": { "type": "string" },
-                "token_type": { "type": "string" },
-                "message": { "type": "string" }
+                "token_class": {
+                  "type": "string"
+                },
+                "token_type": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -561,19 +792,28 @@
         "type": "object",
         "x-mapping": "none",
         "description": "Why `?age_years=` was refused: one message under `age_years`, as text, not as a list (backend/core/views.py:448).",
-        "required": ["age_years"],
+        "required": [
+          "age_years"
+        ],
         "properties": {
-          "age_years": { "type": "string" }
+          "age_years": {
+            "type": "string"
+          }
         }
       },
       "LabReportInput": {
         "type": "object",
         "x-mapping": "none",
         "description": "The body of POST /api/labs/reports/ (backend/core/views.py:318). Not checked by the contract tests. Keys that are not listed are ignored. Limits written in the code and not expressible here: at most 200 results (backend/core/views.py:59); `laboratory`, `method` and `device` at most 200 characters and `reported_unit` at most 64 (backend/core/views.py:60); no NUL character in a text. A request body is not an export, so no mapping is written (Q1696).",
-        "required": ["results"],
+        "required": [
+          "results"
+        ],
         "properties": {
           "laboratory": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "The laboratory of the report; a result without its own laboratory takes it (backend/core/models.py:344)."
           },
           "results": {
@@ -581,7 +821,11 @@
             "description": "At least one result.",
             "items": {
               "type": "object",
-              "required": ["loinc_code", "reported_value", "reported_unit"],
+              "required": [
+                "loinc_code",
+                "reported_value",
+                "reported_unit"
+              ],
               "properties": {
                 "loinc_code": {
                   "type": "string",
@@ -597,16 +841,37 @@
                   "type": "string",
                   "description": "The unit as the laboratory wrote it. Kept as given; it need not be a UCUM code."
                 },
-                "laboratory": { "type": ["string", "null"] },
-                "method": { "type": ["string", "null"] },
-                "device": { "type": ["string", "null"] },
+                "laboratory": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "device": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "collected_at": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "format": "date-time",
                   "description": "ISO 8601 date and time with a UTC offset (backend/core/views.py:77)."
                 },
                 "reported_at": {
-                  "type": ["string", "null"],
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "format": "date-time",
                   "description": "ISO 8601 date and time with a UTC offset."
                 }
@@ -624,7 +889,9 @@
             "type": "string",
             "description": "The body is JSON but not an object."
           },
-          "laboratory": { "type": "string" },
+          "laboratory": {
+            "type": "string"
+          },
           "results": {
             "oneOf": [
               {
@@ -638,7 +905,9 @@
                   "type": "object",
                   "additionalProperties": {
                     "type": "array",
-                    "items": { "type": "string" }
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -650,31 +919,59 @@
         "type": "object",
         "x-mapping": "none",
         "description": "Where a stored row comes from, as written by `_source_data` (backend/core/views.py:91). The repository states no FHIR or OMOP mapping for it (Q1696).",
-        "required": ["id", "name", "version", "licence", "url", "retrieved_at"],
+        "required": [
+          "id",
+          "name",
+          "version",
+          "licence",
+          "url",
+          "retrieved_at"
+        ],
         "properties": {
-          "id": { "type": "integer" },
-          "name": { "type": "string" },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
           "version": {
             "type": "string",
             "description": "Empty when the source has no version."
           },
-          "licence": { "type": "string" },
-          "url": { "type": "string", "format": "uri" },
-          "retrieved_at": { "type": "string", "format": "date" }
+          "licence": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "retrieved_at": {
+            "type": "string",
+            "format": "date"
+          }
         }
       },
       "SourceName": {
         "type": "object",
         "x-mapping": "none",
         "description": "The short form of a source, as written by `_source_dict` (backend/core/calculated_markers.py:40). The repository states no FHIR or OMOP mapping for it (Q1696).",
-        "required": ["name", "version", "url"],
+        "required": [
+          "name",
+          "version",
+          "url"
+        ],
         "properties": {
-          "name": { "type": "string" },
+          "name": {
+            "type": "string"
+          },
           "version": {
             "type": "string",
             "description": "Empty when the source has no version."
           },
-          "url": { "type": "string", "format": "uri" }
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
         }
       },
       "GetbasedProvenance": {
@@ -694,7 +991,12 @@
         "properties": {
           "flag": {
             "type": "string",
-            "enum": ["ai_read", "may_be_ai_read", "origin_not_shown", "origin_unknown"],
+            "enum": [
+              "ai_read",
+              "may_be_ai_read",
+              "origin_not_shown",
+              "origin_unknown"
+            ],
             "description": "GetbasedFlag (backend/core/models.py:451). A list of local values; no code system is named for it, so it is not marked as coded (Q1697)."
           },
           "flag_text": {
@@ -702,28 +1004,58 @@
             "description": "The flag in plain English (backend/core/getbased_import.py:53)."
           },
           "edited_label": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A fixed English label when the value was edited in get-based after the import; null otherwise."
           },
-          "manually_edited": { "type": "boolean" },
+          "manually_edited": {
+            "type": "boolean"
+          },
           "entry_date": {
             "type": "string",
             "format": "date",
             "description": "The sample date of the get-based entry. It has no time zone, so `collected_at` of the result stays null."
           },
-          "has_marker_sources": { "type": "boolean" },
+          "has_marker_sources": {
+            "type": "boolean"
+          },
           "marker_sources": {
             "type": "object",
             "description": "The `markerSources` of get-based, kept as they were; all four are null when `has_marker_sources` is false.",
-            "required": ["reported", "file", "at", "snapshot_id"],
+            "required": [
+              "reported",
+              "file",
+              "at",
+              "snapshot_id"
+            ],
             "properties": {
-              "reported": { "type": ["boolean", "null"] },
-              "file": { "type": ["string", "null"] },
+              "reported": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "file": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "at": {
-                "type": ["string", "null"],
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "description": "Kept as the text of the archive, not parsed as a date."
               },
-              "snapshot_id": { "type": ["string", "null"] }
+              "snapshot_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
             }
           },
           "imported_with": {
@@ -731,7 +1063,11 @@
             "oneOf": [
               {
                 "type": "object",
-                "required": ["model_id", "provider", "qualifier"],
+                "required": [
+                  "model_id",
+                  "provider",
+                  "qualifier"
+                ],
                 "properties": {
                   "model_id": {
                     "type": "string",
@@ -747,7 +1083,9 @@
                   }
                 }
               },
-              { "type": "null" }
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -775,7 +1113,9 @@
           "getbased_provenance"
         ],
         "properties": {
-          "id": { "type": "integer" },
+          "id": {
+            "type": "integer"
+          },
           "loinc_code": {
             "type": "string",
             "x-coded": true,
@@ -783,18 +1123,37 @@
             "description": "The LOINC code of the analyte (system URI: backend/core/fhir.py:22)."
           },
           "laboratory": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "The laboratory of the result, else the one of the report, else null."
           },
-          "method": { "type": ["string", "null"] },
-          "device": { "type": ["string", "null"] },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "device": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "collected_at": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time",
             "description": "When the sample was taken, in UTC."
           },
           "reported_at": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time",
             "description": "When the laboratory reported the value, in UTC."
           },
@@ -807,30 +1166,48 @@
             "description": "The unit as reported. Free text: it is a UCUM code only when it equals a stored one, so it is not marked as coded (Q1697)."
           },
           "normalised_value": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "The value in the unit of the analyte: a decimal written as text with twelve decimal places; null when no stored conversion applies (backend/core/models.py:425)."
           },
           "normalised_unit": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
             "description": "The UCUM code of the analyte's unit (backend/core/models.py:439; system URI: backend/core/fhir.py:23); null when `normalised_value` is null."
           },
           "validation_state": {
             "type": "string",
-            "enum": ["entered", "user_confirmed", "source_verified", "disputed", "retracted"],
+            "enum": [
+              "entered",
+              "user_confirmed",
+              "source_verified",
+              "disputed",
+              "retracted"
+            ],
             "description": "LabResultValidation (backend/core/models.py:204). A list of local values; no code system is named for it, so it is not marked as coded (Q1697)."
           },
           "aggregation_eligible": {
             "type": "boolean",
             "description": "True when laboratory and method are set and the state is user_confirmed or source_verified (backend/core/models.py:350)."
           },
-          "plausibility": { "$ref": "#/components/schemas/Plausibility" },
+          "plausibility": {
+            "$ref": "#/components/schemas/Plausibility"
+          },
           "getbased_provenance": {
             "description": "Null for a result that was not imported from get-based.",
             "oneOf": [
-              { "$ref": "#/components/schemas/GetbasedProvenance" },
-              { "type": "null" }
+              {
+                "$ref": "#/components/schemas/GetbasedProvenance"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -839,27 +1216,69 @@
         "type": "object",
         "description": "One entry of the report list. `collected_at` is the latest collected_at among the report's results, null when none has one.",
         "x-mapping": "none",
-        "required": ["id", "collected_at", "laboratory", "origin", "result_count"],
+        "required": [
+          "id",
+          "collected_at",
+          "laboratory",
+          "origin",
+          "result_count"
+        ],
         "properties": {
-          "id": { "type": "integer" },
-          "collected_at": { "type": ["string", "null"], "format": "date-time" },
-          "laboratory": { "type": ["string", "null"] },
-          "origin": { "type": "string" },
-          "result_count": { "type": "integer" }
+          "id": {
+            "type": "integer"
+          },
+          "collected_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "laboratory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "result_count": {
+            "type": "integer"
+          }
         }
       },
       "LabReportPage": {
         "type": "object",
         "description": "Page-number pagination of the caller's reports (page size 20, `page` query parameter).",
         "x-mapping": "none",
-        "required": ["count", "next", "previous", "results"],
+        "required": [
+          "count",
+          "next",
+          "previous",
+          "results"
+        ],
         "properties": {
-          "count": { "type": "integer" },
-          "next": { "type": ["string", "null"] },
-          "previous": { "type": ["string", "null"] },
+          "count": {
+            "type": "integer"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "results": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/LabReportSummary" }
+            "items": {
+              "$ref": "#/components/schemas/LabReportSummary"
+            }
           }
         }
       },
@@ -882,10 +1301,15 @@
           "results"
         ],
         "properties": {
-          "id": { "type": "integer" },
+          "id": {
+            "type": "integer"
+          },
           "origin": {
             "type": "string",
-            "enum": ["manual", "import"],
+            "enum": [
+              "manual",
+              "import"
+            ],
             "description": "LabReportOrigin (backend/core/models.py:188)."
           },
           "import_name": {
@@ -894,7 +1318,10 @@
           },
           "import_source": {
             "type": "string",
-            "enum": ["", "getbased"],
+            "enum": [
+              "",
+              "getbased"
+            ],
             "description": "LabReportImportSource (backend/core/models.py:193); empty for a typed report and for a CSV import."
           },
           "import_format": {
@@ -902,21 +1329,38 @@
             "description": "The format of a get-based archive (backend/core/models.py:197); empty when `import_source` is empty."
           },
           "import_format_version": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "description": "Null when `import_source` is empty."
           },
-          "laboratory": { "type": ["string", "null"] },
-          "created_at": { "type": "string", "format": "date-time" },
+          "laboratory": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
           "original_retained": {
             "type": "boolean",
             "description": "Whether the imported file is kept in the private store. The file itself is never served."
           },
           "original_sha256": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "SHA-256 of the imported file as 64 hexadecimal characters; null when there is none."
           },
           "original_size": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "description": "Size of the imported file in bytes; null when there is none."
           },
           "original_not_retained_reason": {
@@ -925,7 +1369,9 @@
           },
           "results": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/LabResult" }
+            "items": {
+              "$ref": "#/components/schemas/LabResult"
+            }
           }
         }
       },
@@ -933,13 +1379,23 @@
         "type": "object",
         "x-fhir": "Bundle",
         "description": "The FHIR R4 collection Bundle written by `lab_report_to_fhir_bundle` (backend/core/fhir.py:73): the DiagnosticReport first, then one Observation per result in id order, then one Organization per distinct laboratory. Mapping as stated in docs/fhir/lab-report-mapping.md, lines 33 and 34.",
-        "required": ["resourceType", "type", "entry"],
+        "required": [
+          "resourceType",
+          "type",
+          "entry"
+        ],
         "properties": {
-          "resourceType": { "const": "Bundle" },
-          "type": { "const": "collection" },
+          "resourceType": {
+            "const": "Bundle"
+          },
+          "type": {
+            "const": "collection"
+          },
           "entry": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/FhirBundleEntry" }
+            "items": {
+              "$ref": "#/components/schemas/FhirBundleEntry"
+            }
           }
         }
       },
@@ -947,7 +1403,10 @@
         "type": "object",
         "x-fhir": "Bundle.entry",
         "description": "One resource of the Bundle (docs/fhir/lab-report-mapping.md:34).",
-        "required": ["fullUrl", "resource"],
+        "required": [
+          "fullUrl",
+          "resource"
+        ],
         "properties": {
           "fullUrl": {
             "type": "string",
@@ -955,9 +1414,15 @@
           },
           "resource": {
             "oneOf": [
-              { "$ref": "#/components/schemas/FhirDiagnosticReport" },
-              { "$ref": "#/components/schemas/FhirObservation" },
-              { "$ref": "#/components/schemas/FhirOrganization" }
+              {
+                "$ref": "#/components/schemas/FhirDiagnosticReport"
+              },
+              {
+                "$ref": "#/components/schemas/FhirObservation"
+              },
+              {
+                "$ref": "#/components/schemas/FhirOrganization"
+              }
             ]
           }
         }
@@ -966,15 +1431,28 @@
         "type": "object",
         "x-fhir": "DiagnosticReport",
         "description": "The report (docs/fhir/lab-report-mapping.md, lines 35 to 38). `status` and `code.text` are fixed values, because nothing stored says them.",
-        "required": ["resourceType", "status", "code", "result"],
+        "required": [
+          "resourceType",
+          "status",
+          "code",
+          "result"
+        ],
         "properties": {
-          "resourceType": { "const": "DiagnosticReport" },
-          "status": { "const": "unknown" },
+          "resourceType": {
+            "const": "DiagnosticReport"
+          },
+          "status": {
+            "const": "unknown"
+          },
           "code": {
             "type": "object",
-            "required": ["text"],
+            "required": [
+              "text"
+            ],
             "properties": {
-              "text": { "const": "Laboratory report" }
+              "text": {
+                "const": "Laboratory report"
+              }
             }
           },
           "result": {
@@ -982,9 +1460,13 @@
             "description": "One reference per result, to the `fullUrl` of its Observation.",
             "items": {
               "type": "object",
-              "required": ["reference"],
+              "required": [
+                "reference"
+              ],
               "properties": {
-                "reference": { "type": "string" }
+                "reference": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -994,22 +1476,38 @@
         "type": "object",
         "x-fhir": "Observation",
         "description": "One result (docs/fhir/lab-report-mapping.md, lines 39 to 48 and 50). An element without a stored source is left out, never filled with a placeholder.",
-        "required": ["resourceType", "status", "code", "valueQuantity"],
+        "required": [
+          "resourceType",
+          "status",
+          "code",
+          "valueQuantity"
+        ],
         "properties": {
-          "resourceType": { "const": "Observation" },
-          "status": { "const": "unknown" },
+          "resourceType": {
+            "const": "Observation"
+          },
+          "status": {
+            "const": "unknown"
+          },
           "code": {
             "type": "object",
-            "required": ["coding"],
+            "required": [
+              "coding"
+            ],
             "properties": {
               "coding": {
                 "type": "array",
                 "description": "Exactly one coding.",
                 "items": {
                   "type": "object",
-                  "required": ["system", "code"],
+                  "required": [
+                    "system",
+                    "code"
+                  ],
                   "properties": {
-                    "system": { "const": "http://loinc.org" },
+                    "system": {
+                      "const": "http://loinc.org"
+                    },
                     "code": {
                       "type": "string",
                       "x-coded": true,
@@ -1026,10 +1524,18 @@
             "oneOf": [
               {
                 "type": "object",
-                "required": ["value", "system", "code"],
+                "required": [
+                  "value",
+                  "system",
+                  "code"
+                ],
                 "properties": {
-                  "value": { "type": "number" },
-                  "system": { "const": "http://unitsofmeasure.org" },
+                  "value": {
+                    "type": "number"
+                  },
+                  "system": {
+                    "const": "http://unitsofmeasure.org"
+                  },
                   "code": {
                     "type": "string",
                     "x-coded": true,
@@ -1039,10 +1545,17 @@
               },
               {
                 "type": "object",
-                "required": ["value", "unit"],
+                "required": [
+                  "value",
+                  "unit"
+                ],
                 "properties": {
-                  "value": { "type": "number" },
-                  "unit": { "type": "string" }
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
                 }
               }
             ]
@@ -1060,9 +1573,13 @@
           "method": {
             "type": "object",
             "description": "Absent when the result has no method.",
-            "required": ["text"],
+            "required": [
+              "text"
+            ],
             "properties": {
-              "text": { "type": "string" }
+              "text": {
+                "type": "string"
+              }
             }
           },
           "performer": {
@@ -1070,9 +1587,13 @@
             "description": "One reference to the `fullUrl` of the Organization of the laboratory; absent when the result has no laboratory.",
             "items": {
               "type": "object",
-              "required": ["reference"],
+              "required": [
+                "reference"
+              ],
               "properties": {
-                "reference": { "type": "string" }
+                "reference": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -1081,9 +1602,13 @@
             "description": "One note saying that the value is invented demo data; absent for every other result.",
             "items": {
               "type": "object",
-              "required": ["text"],
+              "required": [
+                "text"
+              ],
               "properties": {
-                "text": { "type": "string" }
+                "text": {
+                  "type": "string"
+                }
               }
             }
           }
@@ -1093,17 +1618,28 @@
         "type": "object",
         "x-fhir": "Organization",
         "description": "A laboratory, by name only (docs/fhir/lab-report-mapping.md:49).",
-        "required": ["resourceType", "name"],
+        "required": [
+          "resourceType",
+          "name"
+        ],
         "properties": {
-          "resourceType": { "const": "Organization" },
-          "name": { "type": "string" }
+          "resourceType": {
+            "const": "Organization"
+          },
+          "name": {
+            "type": "string"
+          }
         }
       },
       "OmopExport": {
         "type": "object",
         "x-mapping": "none",
         "description": "The wrapper of the OMOP export (`omop_export`, backend/core/omop.py:72, docs/omop/measurement-mapping.md:52). The mapping is on the rows. `synthetic` and `note` are present only when a row is an invented demo value.",
-        "required": ["omop_cdm_version", "columns", "rows"],
+        "required": [
+          "omop_cdm_version",
+          "columns",
+          "rows"
+        ],
         "properties": {
           "omop_cdm_version": {
             "const": "5.4",
@@ -1112,11 +1648,15 @@
           "columns": {
             "type": "array",
             "description": "The 23 column names of MEASUREMENT in the order of the v5.4 DDL (backend/core/omop.py:21).",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           },
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/OmopMeasurementRow" }
+            "items": {
+              "$ref": "#/components/schemas/OmopMeasurementRow"
+            }
           },
           "synthetic": {
             "const": true,
@@ -1162,52 +1702,94 @@
             "type": "integer",
             "description": "The id of the result."
           },
-          "person_id": { "type": "null" },
-          "measurement_concept_id": { "type": "null" },
+          "person_id": {
+            "type": "null"
+          },
+          "measurement_concept_id": {
+            "type": "null"
+          },
           "measurement_date": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date",
             "description": "The UTC date of `collected_at`; null when the result has none. `reported_at` is never used."
           },
           "measurement_datetime": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "`collected_at` in UTC, written without an offset, for example \"2026-01-01T08:00:00\"; null when the result has none."
           },
           "measurement_time": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "The UTC time of `collected_at` as HH:MM:SS; null when the result has none."
           },
-          "measurement_type_concept_id": { "type": "null" },
-          "operator_concept_id": { "type": "null" },
+          "measurement_type_concept_id": {
+            "type": "null"
+          },
+          "operator_concept_id": {
+            "type": "null"
+          },
           "value_as_number": {
-            "type": ["number", "null"],
+            "type": [
+              "number",
+              "null"
+            ],
             "description": "The normalised value as a JSON number; null when the result is not normalised. Unlike every other decimal of this contract it is not text: Django REST framework writes the decimal as a binary floating-point number, so a value with more than about 15 significant digits loses digits here (Q1699). The exact reported value is in `value_source_value`."
           },
-          "value_as_concept_id": { "type": "null" },
-          "unit_concept_id": { "type": "null" },
-          "range_low": { "type": "null" },
-          "range_high": { "type": "null" },
-          "provider_id": { "type": "null" },
-          "visit_occurrence_id": { "type": "null" },
-          "visit_detail_id": { "type": "null" },
+          "value_as_concept_id": {
+            "type": "null"
+          },
+          "unit_concept_id": {
+            "type": "null"
+          },
+          "range_low": {
+            "type": "null"
+          },
+          "range_high": {
+            "type": "null"
+          },
+          "provider_id": {
+            "type": "null"
+          },
+          "visit_occurrence_id": {
+            "type": "null"
+          },
+          "visit_detail_id": {
+            "type": "null"
+          },
           "measurement_source_value": {
             "type": "string",
             "x-coded": true,
             "x-code-system": "http://loinc.org",
             "description": "The LOINC code of the analyte (docs/omop/measurement-mapping.md:42)."
           },
-          "measurement_source_concept_id": { "type": "null" },
+          "measurement_source_concept_id": {
+            "type": "null"
+          },
           "unit_source_value": {
             "type": "string",
             "description": "The normalised unit when `value_as_number` is set, else the unit as reported (docs/omop/measurement-mapping.md:44). The second is free text, so the field is not marked as coded (Q1697)."
           },
-          "unit_source_concept_id": { "type": "null" },
+          "unit_source_concept_id": {
+            "type": "null"
+          },
           "value_source_value": {
             "type": "string",
             "description": "The value as reported, a decimal written as text with six decimal places (docs/omop/measurement-mapping.md:46)."
           },
-          "measurement_event_id": { "type": "null" },
-          "meas_event_field_concept_id": { "type": "null" }
+          "measurement_event_id": {
+            "type": "null"
+          },
+          "meas_event_field_concept_id": {
+            "type": "null"
+          }
         }
       },
       "CalculatedInput": {
@@ -1228,8 +1810,16 @@
           "conversion_source"
         ],
         "properties": {
-          "role": { "type": "string", "enum": ["numerator", "denominator"] },
-          "lab_result_id": { "type": "integer" },
+          "role": {
+            "type": "string",
+            "enum": [
+              "numerator",
+              "denominator"
+            ]
+          },
+          "lab_result_id": {
+            "type": "integer"
+          },
           "loinc_code": {
             "type": "string",
             "x-coded": true,
@@ -1255,11 +1845,17 @@
             "description": "The unit as reported; free text, not marked as coded (Q1697)."
           },
           "collected_at": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time"
           },
           "reported_at": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time"
           },
           "converted": {
@@ -1269,8 +1865,12 @@
           "conversion_source": {
             "description": "The source of the stored conversion factor; null when no factor was used.",
             "oneOf": [
-              { "$ref": "#/components/schemas/SourceName" },
-              { "type": "null" }
+              {
+                "$ref": "#/components/schemas/SourceName"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -1279,15 +1879,29 @@
         "type": "object",
         "x-mapping": "none",
         "description": "A ratio that was computed (backend/core/calculated_markers.py:124). No mapping stated (Q1696).",
-        "required": ["name", "calculated", "source", "status", "value", "unit_note", "inputs"],
+        "required": [
+          "name",
+          "calculated",
+          "source",
+          "status",
+          "value",
+          "unit_note",
+          "inputs"
+        ],
         "properties": {
-          "name": { "type": "string" },
+          "name": {
+            "type": "string"
+          },
           "calculated": {
             "const": true,
             "description": "Always true: the label that this is not a measured value."
           },
-          "source": { "$ref": "#/components/schemas/SourceName" },
-          "status": { "const": "computed" },
+          "source": {
+            "$ref": "#/components/schemas/SourceName"
+          },
+          "status": {
+            "const": "computed"
+          },
           "value": {
             "type": "string",
             "description": "The quotient, a decimal written as text with up to 28 significant digits, never rounded for display (backend/core/calculated_markers.py:30)."
@@ -1299,7 +1913,9 @@
           "inputs": {
             "type": "array",
             "description": "The numerator, then the denominator.",
-            "items": { "$ref": "#/components/schemas/CalculatedInput" }
+            "items": {
+              "$ref": "#/components/schemas/CalculatedInput"
+            }
           }
         }
       },
@@ -1307,13 +1923,30 @@
         "type": "object",
         "x-mapping": "none",
         "description": "A ratio that could not be computed (backend/core/calculated_markers.py:120). No mapping stated (Q1696).",
-        "required": ["name", "calculated", "source", "status", "value", "reasons"],
+        "required": [
+          "name",
+          "calculated",
+          "source",
+          "status",
+          "value",
+          "reasons"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "calculated": { "const": true },
-          "source": { "$ref": "#/components/schemas/SourceName" },
-          "status": { "const": "not_computable" },
-          "value": { "type": "null" },
+          "name": {
+            "type": "string"
+          },
+          "calculated": {
+            "const": true
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceName"
+          },
+          "status": {
+            "const": "not_computable"
+          },
+          "value": {
+            "type": "null"
+          },
           "reasons": {
             "type": "array",
             "description": "One or two reasons, numerator first (backend/core/calculated_markers.py:63).",
@@ -1336,15 +1969,24 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The body of LabReportCalculatedView.get (backend/core/views.py:414).",
-        "required": ["report_id", "markers"],
+        "required": [
+          "report_id",
+          "markers"
+        ],
         "properties": {
-          "report_id": { "type": "integer" },
+          "report_id": {
+            "type": "integer"
+          },
           "markers": {
             "type": "array",
             "items": {
               "oneOf": [
-                { "$ref": "#/components/schemas/CalculatedMarkerComputed" },
-                { "$ref": "#/components/schemas/CalculatedMarkerNotComputable" }
+                {
+                  "$ref": "#/components/schemas/CalculatedMarkerComputed"
+                },
+                {
+                  "$ref": "#/components/schemas/CalculatedMarkerNotComputable"
+                }
               ]
             }
           },
@@ -1358,9 +2000,14 @@
         "type": "object",
         "x-mapping": "none",
         "description": "An expected analyte of a panel (backend/core/completeness.py:43). No mapping stated (Q1696).",
-        "required": ["biomarker_id", "loinc_code"],
+        "required": [
+          "biomarker_id",
+          "loinc_code"
+        ],
         "properties": {
-          "biomarker_id": { "type": "integer" },
+          "biomarker_id": {
+            "type": "integer"
+          },
           "loinc_code": {
             "type": "string",
             "x-coded": true,
@@ -1385,25 +2032,43 @@
           "sparse"
         ],
         "properties": {
-          "name": { "type": "string" },
-          "source": { "$ref": "#/components/schemas/SourceName" },
-          "expected_count": { "type": "integer" },
-          "present_count": { "type": "integer" },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceName"
+          },
+          "expected_count": {
+            "type": "integer"
+          },
+          "present_count": {
+            "type": "integer"
+          },
           "present": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/PanelMarker" }
+            "items": {
+              "$ref": "#/components/schemas/PanelMarker"
+            }
           },
           "missing": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/PanelMarker" }
+            "items": {
+              "$ref": "#/components/schemas/PanelMarker"
+            }
           },
           "last_collected_at": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date-time",
             "description": "The newest `collected_at`, else `reported_at`, of the results that count; null when none has a date."
           },
           "age_days": {
-            "type": ["integer", "null"],
+            "type": [
+              "integer",
+              "null"
+            ],
             "description": "Whole days from `last_collected_at` to now; null when `last_collected_at` is null."
           },
           "sparse": {
@@ -1416,11 +2081,15 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The body of LabCompletenessView.get (backend/core/views.py:432).",
-        "required": ["panels"],
+        "required": [
+          "panels"
+        ],
         "properties": {
           "panels": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/PanelCompleteness" }
+            "items": {
+              "$ref": "#/components/schemas/PanelCompleteness"
+            }
           }
         }
       },
@@ -1428,11 +2097,16 @@
         "type": "object",
         "x-mapping": "none",
         "description": "Why no PhenoAge was computed (backend/core/views.py:463). No mapping stated (Q1696).",
-        "required": ["refusal"],
+        "required": [
+          "refusal"
+        ],
         "properties": {
           "refusal": {
             "type": "object",
-            "required": ["reason", "field"],
+            "required": [
+              "reason",
+              "field"
+            ],
             "properties": {
               "reason": {
                 "type": "string",
@@ -1448,7 +2122,10 @@
                 "description": "backend/core/phenoage_binding.py:24 and backend/core/phenoage.py:48."
               },
               "field": {
-                "type": ["string", "null"],
+                "type": [
+                  "string",
+                  "null"
+                ],
                 "description": "The input the reason is about, by its name in the code (for example `albumin_g_per_l`); null for `mortality_score_out_of_range`."
               }
             }
@@ -1468,8 +2145,12 @@
           "method"
         ],
         "properties": {
-          "phenoage_years": { "type": "number" },
-          "mortality_score": { "type": "number" },
+          "phenoage_years": {
+            "type": "number"
+          },
+          "mortality_score": {
+            "type": "number"
+          },
           "xb": {
             "type": "number",
             "description": "The linear predictor."
@@ -1483,10 +2164,20 @@
             "description": "The nine analytes, in the order of the code.",
             "items": {
               "type": "object",
-              "required": ["field", "lab_result_id", "value", "unit", "converted"],
+              "required": [
+                "field",
+                "lab_result_id",
+                "value",
+                "unit",
+                "converted"
+              ],
               "properties": {
-                "field": { "type": "string" },
-                "lab_result_id": { "type": "integer" },
+                "field": {
+                  "type": "string"
+                },
+                "lab_result_id": {
+                  "type": "integer"
+                },
                 "value": {
                   "type": "number",
                   "description": "The value that entered the computation, in `unit`."
@@ -1497,7 +2188,9 @@
                   "x-code-system": "http://unitsofmeasure.org",
                   "description": "The unit the method asks for, in UCUM spelling (backend/core/phenoage_binding.py:28; system URI: backend/core/fhir.py:23)."
                 },
-                "converted": { "type": "boolean" }
+                "converted": {
+                  "type": "boolean"
+                }
               }
             }
           },
@@ -1511,18 +2204,29 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The value against the one stored reference range that applies without knowing age, sex or ancestry (`_plausibility`, backend/core/views.py:106). Nothing is ever refused for it. Used by a stored result and by a row of a CSV preview. The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["status", "range_source"],
+        "required": [
+          "status",
+          "range_source"
+        ],
         "properties": {
           "status": {
             "type": "string",
-            "enum": ["within", "outside", "not_checked"],
+            "enum": [
+              "within",
+              "outside",
+              "not_checked"
+            ],
             "description": "backend/core/plausibility.py:17."
           },
           "range_source": {
             "description": "The source of the range used; null when the status is not_checked.",
             "oneOf": [
-              { "$ref": "#/components/schemas/Source" },
-              { "type": "null" }
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -1531,11 +2235,17 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The body of PATCH /api/labs/results/{pk}/validation/ (backend/core/views.py:607). Not checked by the contract tests. `source_verified` and `entered` cannot be set by the owner: the first needs an attached original and a check that do not exist yet. A request body is not an export, so no mapping is written (Q1746).",
-        "required": ["validation_state"],
+        "required": [
+          "validation_state"
+        ],
         "properties": {
           "validation_state": {
             "type": "string",
-            "enum": ["user_confirmed", "disputed", "retracted"]
+            "enum": [
+              "user_confirmed",
+              "disputed",
+              "retracted"
+            ]
           }
         }
       },
@@ -1543,18 +2253,26 @@
         "type": "object",
         "x-mapping": "none",
         "description": "Why a validation state was refused: one message under `validation_state`, as text (backend/core/views.py:632).",
-        "required": ["validation_state"],
+        "required": [
+          "validation_state"
+        ],
         "properties": {
-          "validation_state": { "type": "string" }
+          "validation_state": {
+            "type": "string"
+          }
         }
       },
       "UnitError": {
         "type": "object",
         "x-mapping": "none",
         "description": "Why `?unit=` was refused: one message under `unit`, as text (backend/core/views.py:498).",
-        "required": ["unit"],
+        "required": [
+          "unit"
+        ],
         "properties": {
-          "unit": { "type": "string" }
+          "unit": {
+            "type": "string"
+          }
         }
       },
       "ResultConversion": {
@@ -1572,7 +2290,9 @@
           "conversion_source"
         ],
         "properties": {
-          "result_id": { "type": "integer" },
+          "result_id": {
+            "type": "integer"
+          },
           "reported_value": {
             "type": "string",
             "description": "The value as reported: a decimal written as text with six decimal places."
@@ -1589,17 +2309,30 @@
             "type": "string",
             "description": "The requested unit when converted, else the reported unit."
           },
-          "converted": { "type": "boolean" },
+          "converted": {
+            "type": "boolean"
+          },
           "reason": {
-            "type": ["string", "null"],
-            "enum": [null, "same_unit", "no_conversion_known"],
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              null,
+              "same_unit",
+              "no_conversion_known"
+            ],
             "description": "Null when converted. `same_unit`: the requested unit is the reported one (backend/core/views.py:534). `no_conversion_known`: no stored conversion applies (backend/core/views.py:547); nothing is guessed."
           },
           "conversion_source": {
             "description": "The source of the conversion factor; null when not converted.",
             "oneOf": [
-              { "$ref": "#/components/schemas/Source" },
-              { "type": "null" }
+              {
+                "$ref": "#/components/schemas/Source"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -1608,9 +2341,14 @@
         "type": "object",
         "x-mapping": "none",
         "description": "No reference range is used, and why (`_reference`, backend/core/result_ranges.py:131). Never a bound or a quotation. The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "properties": {
-          "status": { "type": "string", "const": "no_range" },
+          "status": {
+            "type": "string",
+            "const": "no_range"
+          },
           "reason": {
             "type": "string",
             "enum": [
@@ -1626,18 +2364,29 @@
         "type": "object",
         "x-mapping": "none",
         "description": "No optimal range is shown (`_optimal`, backend/core/result_ranges.py:161). No code says why yet (Q3876). The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "properties": {
-          "status": { "type": "string", "const": "no_range" }
+          "status": {
+            "type": "string",
+            "const": "no_range"
+          }
         }
       },
       "SafetyThresholdAbsent": {
         "type": "object",
         "x-mapping": "none",
         "description": "No safety threshold is used, so critical values are not checked, and why (`_safety`, backend/core/result_ranges.py:175). Never a bound or a quotation. The repository states no FHIR or OMOP mapping for a range (`docs/fhir/lab-report-mapping.md:53` says the export does not emit `referenceRange`) (Q1746).",
-        "required": ["status", "reason"],
+        "required": [
+          "status",
+          "reason"
+        ],
         "properties": {
-          "status": { "type": "string", "const": "no_range" },
+          "status": {
+            "type": "string",
+            "const": "no_range"
+          },
           "reason": {
             "type": "string",
             "enum": [
@@ -1666,11 +2415,17 @@
         ],
         "properties": {
           "low": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text with six decimal places; null is an open bound."
           },
           "high": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text with six decimal places; null is an open bound."
           },
           "unit": {
@@ -1679,7 +2434,9 @@
             "x-code-system": "http://unitsofmeasure.org",
             "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:73; system URI: backend/core/fhir.py:23)."
           },
-          "source": { "$ref": "#/components/schemas/SourceName" },
+          "source": {
+            "$ref": "#/components/schemas/SourceName"
+          },
           "lab": {
             "type": "string",
             "description": "Empty when the range is not tied to a laboratory."
@@ -1688,19 +2445,31 @@
             "type": "string",
             "description": "Empty when the range is not tied to a method."
           },
-          "population": { "type": "string" },
+          "population": {
+            "type": "string"
+          },
           "evidence_grade": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Free text naming the grading system of the source (Q49)."
           },
           "status": {
             "type": "string",
-            "enum": ["below", "above", "inside", "not_comparable"],
+            "enum": [
+              "below",
+              "above",
+              "inside",
+              "not_comparable"
+            ],
             "description": "See the schema description."
           },
           "reason": {
             "type": "string",
-            "enum": ["no_value_in_analyte_unit"],
+            "enum": [
+              "no_value_in_analyte_unit"
+            ],
             "description": "Only with `not_comparable`."
           }
         }
@@ -1722,11 +2491,17 @@
         ],
         "properties": {
           "low": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text with six decimal places; null is an open bound."
           },
           "high": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text with six decimal places; null is an open bound."
           },
           "unit": {
@@ -1735,19 +2510,37 @@
             "x-code-system": "http://unitsofmeasure.org",
             "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:73; system URI: backend/core/fhir.py:23)."
           },
-          "source": { "$ref": "#/components/schemas/SourceName" },
-          "population": { "type": "string" },
-          "endpoint": { "type": "string" },
-          "evidence_grade": { "type": "string" },
-          "last_reviewed": { "type": "string", "format": "date" },
+          "source": {
+            "$ref": "#/components/schemas/SourceName"
+          },
+          "population": {
+            "type": "string"
+          },
+          "endpoint": {
+            "type": "string"
+          },
+          "evidence_grade": {
+            "type": "string"
+          },
+          "last_reviewed": {
+            "type": "string",
+            "format": "date"
+          },
           "status": {
             "type": "string",
-            "enum": ["below", "above", "inside", "not_comparable"],
+            "enum": [
+              "below",
+              "above",
+              "inside",
+              "not_comparable"
+            ],
             "description": "See the schema description."
           },
           "reason": {
             "type": "string",
-            "enum": ["no_value_in_analyte_unit"],
+            "enum": [
+              "no_value_in_analyte_unit"
+            ],
             "description": "Only with `not_comparable`."
           }
         }
@@ -1756,14 +2549,27 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The one safety threshold of the analyte, with its source and the status of the value against it (backend/core/result_ranges.py:175). `status`: `below` under `low`, `above` over `high`, bounds included; otherwise `inside` when both bounds are stored, `threshold_one_side_only` when one is, because the other side is not checked (backend/core/result_ranges.py:61); `not_comparable` when the result has no value in the analyte's unit, with `reason` (`NO_VALUE_REASON`, backend/core/result_ranges.py:31). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["low", "high", "unit", "source", "status", "unchecked_side"],
+        "required": [
+          "low",
+          "high",
+          "unit",
+          "source",
+          "status",
+          "unchecked_side"
+        ],
         "properties": {
           "low": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text with six decimal places; null: no limit is stored, so this side is not checked."
           },
           "high": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text with six decimal places; null: no limit is stored, so this side is not checked."
           },
           "unit": {
@@ -1772,7 +2578,9 @@
             "x-code-system": "http://unitsofmeasure.org",
             "description": "The UCUM code of the analyte's unit: bounds are never converted (backend/core/result_ranges.py:73; system URI: backend/core/fhir.py:23)."
           },
-          "source": { "$ref": "#/components/schemas/SourceName" },
+          "source": {
+            "$ref": "#/components/schemas/SourceName"
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -1786,12 +2594,21 @@
           },
           "reason": {
             "type": "string",
-            "enum": ["no_value_in_analyte_unit"],
+            "enum": [
+              "no_value_in_analyte_unit"
+            ],
             "description": "Only with `not_comparable`."
           },
           "unchecked_side": {
-            "type": ["string", "null"],
-            "enum": ["low", "high", null],
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "low",
+              "high",
+              null
+            ],
             "description": "The side without a bound, so not checked, whatever the status; null when both bounds are stored."
           }
         }
@@ -1813,7 +2630,9 @@
           "conversion_source"
         ],
         "properties": {
-          "result_id": { "type": "integer" },
+          "result_id": {
+            "type": "integer"
+          },
           "reported_value": {
             "type": "string",
             "description": "The value as reported: a decimal written as text with six decimal places."
@@ -1824,28 +2643,46 @@
           },
           "reference_range": {
             "oneOf": [
-              { "$ref": "#/components/schemas/ReferenceRangeAbsent" },
-              { "$ref": "#/components/schemas/ReferenceRangeFound" }
+              {
+                "$ref": "#/components/schemas/ReferenceRangeAbsent"
+              },
+              {
+                "$ref": "#/components/schemas/ReferenceRangeFound"
+              }
             ]
           },
           "optimal_range": {
             "oneOf": [
-              { "$ref": "#/components/schemas/OptimalRangeAbsent" },
-              { "$ref": "#/components/schemas/OptimalRangeFound" }
+              {
+                "$ref": "#/components/schemas/OptimalRangeAbsent"
+              },
+              {
+                "$ref": "#/components/schemas/OptimalRangeFound"
+              }
             ]
           },
           "safety_threshold": {
             "oneOf": [
-              { "$ref": "#/components/schemas/SafetyThresholdAbsent" },
-              { "$ref": "#/components/schemas/SafetyThresholdFound" }
+              {
+                "$ref": "#/components/schemas/SafetyThresholdAbsent"
+              },
+              {
+                "$ref": "#/components/schemas/SafetyThresholdFound"
+              }
             ]
           },
           "comparison_value": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "A decimal written as text."
           },
           "comparison_unit": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
             "description": "The UCUM code of the analyte's unit when a comparison value exists, else null (system URI: backend/core/fhir.py:23)."
@@ -1857,8 +2694,12 @@
           "conversion_source": {
             "description": "The source of the stored conversion when `converted`, else null.",
             "oneOf": [
-              { "$ref": "#/components/schemas/SourceName" },
-              { "type": "null" }
+              {
+                "$ref": "#/components/schemas/SourceName"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -1867,7 +2708,9 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The multipart form of the two CSV import routes (backend/core/lab_import.py:37). Not checked by the contract tests. Header: columns from `loinc_code,value,unit,collected_at,reported_at,laboratory,method`, the first three required. Limits written in the code and not expressible here: 1 MiB (`MAX_FILE_BYTES`, backend/core/lab_import.py:41), 200 data rows, UTF-8 text, at most 20 redaction terms of at most 200 characters. A request body is not an export, so no mapping is written (Q1746).",
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "properties": {
           "file": {
             "type": "string",
@@ -1880,7 +2723,9 @@
           },
           "redact_terms": {
             "type": "array",
-            "items": { "type": "string" },
+            "items": {
+              "type": "string"
+            },
             "description": "Optional terms to remove from the text columns, repeated or as a JSON list."
           }
         }
@@ -1889,34 +2734,54 @@
         "type": "object",
         "x-mapping": "none",
         "description": "Why a CSV file or an option was refused. Refusal under `file`: one message as text.",
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "properties": {
-          "file": { "type": "string" }
+          "file": {
+            "type": "string"
+          }
         }
       },
       "CsvImportRefusedRedactterms": {
         "type": "object",
         "x-mapping": "none",
         "description": "Why a CSV file or an option was refused. Refusal under `redact_terms`: one message as text.",
-        "required": ["redact_terms"],
+        "required": [
+          "redact_terms"
+        ],
         "properties": {
-          "redact_terms": { "type": "string" }
+          "redact_terms": {
+            "type": "string"
+          }
         }
       },
       "CsvImportRefusedLaboratory": {
         "type": "object",
         "x-mapping": "none",
         "description": "Why a CSV file or an option was refused. Refusal under `laboratory`: one message as text.",
-        "required": ["laboratory"],
+        "required": [
+          "laboratory"
+        ],
         "properties": {
-          "laboratory": { "type": "string" }
+          "laboratory": {
+            "type": "string"
+          }
         }
       },
       "CsvRow": {
         "type": "object",
         "x-mapping": "none",
         "description": "One data row of a CSV file after the shared result rules ran on it (backend/core/lab_import.py:256). `loinc_code`, `value` and `unit` are the cells as the file wrote them (stripped, and with redaction applied), also when the row is recognised, so they are free text and are not marked as coded (Q1747). `reason` is empty for a recognised row, else `<column>: <message>`. The repository states no FHIR or OMOP mapping for an import row (Q1746).",
-        "required": ["row", "status", "reason", "loinc_code", "value", "unit", "plausibility"],
+        "required": [
+          "row",
+          "status",
+          "reason",
+          "loinc_code",
+          "value",
+          "unit",
+          "plausibility"
+        ],
         "properties": {
           "row": {
             "type": "integer",
@@ -1924,17 +2789,32 @@
           },
           "status": {
             "type": "string",
-            "enum": ["recognised", "not_recognised"]
+            "enum": [
+              "recognised",
+              "not_recognised"
+            ]
           },
-          "reason": { "type": "string" },
-          "loinc_code": { "type": "string" },
-          "value": { "type": "string" },
-          "unit": { "type": "string" },
+          "reason": {
+            "type": "string"
+          },
+          "loinc_code": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
           "plausibility": {
             "description": "Null for a row that is not recognised.",
             "oneOf": [
-              { "$ref": "#/components/schemas/Plausibility" },
-              { "type": "null" }
+              {
+                "$ref": "#/components/schemas/Plausibility"
+              },
+              {
+                "type": "null"
+              }
             ]
           }
         }
@@ -1943,36 +2823,62 @@
         "type": "object",
         "x-mapping": "none",
         "description": "One place where a redaction term was replaced (backend/core/redaction.py:17). The removed text is never returned: the term is named by its index. `row` and `column` come from `_redact` (backend/core/lab_import.py:119); `row` is null for the file name and the laboratory of the report. The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["row", "column", "term_index", "start", "end", "line", "replacement"],
+        "required": [
+          "row",
+          "column",
+          "term_index",
+          "start",
+          "end",
+          "line",
+          "replacement"
+        ],
         "properties": {
-          "row": { "type": ["integer", "null"] },
+          "row": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "column": {
             "type": "string",
             "description": "A column of the file, `import_name` or `laboratory`."
           },
-          "term_index": { "type": "integer" },
+          "term_index": {
+            "type": "integer"
+          },
           "start": {
             "type": "integer",
             "description": "Offset in the original text."
           },
-          "end": { "type": "integer" },
+          "end": {
+            "type": "integer"
+          },
           "line": {
             "type": "integer",
             "description": "1-based line of the original text."
           },
-          "replacement": { "type": "string" }
+          "replacement": {
+            "type": "string"
+          }
         }
       },
       "CsvRedaction": {
         "type": "object",
         "x-mapping": "none",
         "description": "Whether redaction ran and where (backend/core/lab_import.py:358). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["applied", "removals"],
+        "required": [
+          "applied",
+          "removals"
+        ],
         "properties": {
-          "applied": { "type": "boolean" },
+          "applied": {
+            "type": "boolean"
+          },
           "removals": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CsvRemoval" }
+            "items": {
+              "$ref": "#/components/schemas/CsvRemoval"
+            }
           }
         }
       },
@@ -1980,20 +2886,30 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The answer of the CSV preview (backend/core/lab_import.py:356). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["rows", "redaction"],
+        "required": [
+          "rows",
+          "redaction"
+        ],
         "properties": {
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CsvRow" }
+            "items": {
+              "$ref": "#/components/schemas/CsvRow"
+            }
           },
-          "redaction": { "$ref": "#/components/schemas/CsvRedaction" }
+          "redaction": {
+            "$ref": "#/components/schemas/CsvRedaction"
+          }
         }
       },
       "CsvRowsRefused": {
         "type": "object",
         "x-mapping": "none",
         "description": "Why a CSV confirm stored nothing: the rows that are not recognised (backend/core/lab_import.py:391). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["detail", "rows"],
+        "required": [
+          "detail",
+          "rows"
+        ],
         "properties": {
           "detail": {
             "type": "string",
@@ -2001,7 +2917,9 @@
           },
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/CsvRow" }
+            "items": {
+              "$ref": "#/components/schemas/CsvRow"
+            }
           }
         }
       },
@@ -2009,7 +2927,9 @@
         "type": "object",
         "x-mapping": "none",
         "description": "The multipart form of the two get-based import routes (backend/core/getbased_views.py:35). Not checked by the contract tests. Limits written in the code and not expressible here: 5 MiB (`MAX_FILE_BYTES`, backend/core/getbased_views.py:26) and a profile id of at most 200 characters. A request body is not an export, so no mapping is written (Q1746).",
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "properties": {
           "file": {
             "type": "string",
@@ -2026,34 +2946,59 @@
         "type": "object",
         "x-mapping": "none",
         "description": "Why a get-based file or `profile_id` was refused. Refusal under `file`: one message as text.",
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "properties": {
-          "file": { "type": "string" }
+          "file": {
+            "type": "string"
+          }
         }
       },
       "GetbasedImportRefusedProfileid": {
         "type": "object",
         "x-mapping": "none",
         "description": "Why a get-based file or `profile_id` was refused. Refusal under `profile_id`: one message as text.",
-        "required": ["profile_id"],
+        "required": [
+          "profile_id"
+        ],
         "properties": {
-          "profile_id": { "type": "string" }
+          "profile_id": {
+            "type": "string"
+          }
         }
       },
       "GetbasedPreviewFlag": {
         "type": "object",
         "x-mapping": "none",
         "description": "One provenance flag of a previewed value (backend/core/getbased_import.py:256). `code` is a `GetbasedFlag` or `edited_after_import`; the model fields are present only for `ai_read`. The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["code", "text"],
+        "required": [
+          "code",
+          "text"
+        ],
         "properties": {
           "code": {
             "type": "string",
-            "enum": ["ai_read", "may_be_ai_read", "origin_not_shown", "origin_unknown", "edited_after_import"]
+            "enum": [
+              "ai_read",
+              "may_be_ai_read",
+              "origin_not_shown",
+              "origin_unknown",
+              "edited_after_import"
+            ]
           },
-          "text": { "type": "string" },
-          "model_id": { "type": "string" },
-          "provider": { "type": "string" },
-          "qualifier": { "type": "string" }
+          "text": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "qualifier": {
+            "type": "string"
+          }
         }
       },
       "GetbasedPreviewRow": {
@@ -2079,40 +3024,73 @@
             "description": "The get-based key of the marker, cut to 200 characters."
           },
           "value": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "The number as text; null when the archive holds no number."
           },
           "date": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date",
             "description": "The entry date; null when it is not in YYYY-MM-DD form."
           },
           "status": {
             "type": "string",
-            "enum": ["matched", "not_recognised", "not_imported"]
+            "enum": [
+              "matched",
+              "not_recognised",
+              "not_imported"
+            ]
           },
-          "reason": { "type": "string" },
+          "reason": {
+            "type": "string"
+          },
           "loinc_code": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "x-coded": true,
             "x-code-system": "http://loinc.org",
             "description": "The LOINC code of the matched analyte (system URI: backend/core/fhir.py:22); null unless matched."
           },
           "unit": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "x-coded": true,
             "x-code-system": "http://unitsofmeasure.org",
             "description": "The UCUM code of the mapping's cited unit (system URI: backend/core/fhir.py:23); null unless matched."
           },
-          "mapping_source": { "type": ["string", "null"] },
-          "mapping_source_url": { "type": ["string", "null"] },
+          "mapping_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mapping_source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "unit_source": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "The file path and the commit of the get-based catalogue where the unit was read."
           },
           "flags": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/GetbasedPreviewFlag" }
+            "items": {
+              "$ref": "#/components/schemas/GetbasedPreviewFlag"
+            }
           }
         }
       },
@@ -2129,24 +3107,50 @@
           "left_out_calculated"
         ],
         "properties": {
-          "total": { "type": "integer" },
-          "matched": { "type": "integer" },
-          "not_recognised": { "type": "integer" },
-          "left_out": { "type": "integer" },
-          "left_out_deleted": { "type": "integer" },
-          "left_out_calculated": { "type": "integer" }
+          "total": {
+            "type": "integer"
+          },
+          "matched": {
+            "type": "integer"
+          },
+          "not_recognised": {
+            "type": "integer"
+          },
+          "left_out": {
+            "type": "integer"
+          },
+          "left_out_deleted": {
+            "type": "integer"
+          },
+          "left_out_calculated": {
+            "type": "integer"
+          }
         }
       },
       "GetbasedPreview": {
         "type": "object",
         "x-mapping": "none",
         "description": "The preview of one profile (backend/core/getbased_import.py:426). `can_confirm` is true when no row is not recognised and at least one is matched. The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["status", "container", "version", "rows", "summary", "can_confirm"],
+        "required": [
+          "status",
+          "container",
+          "version",
+          "rows",
+          "summary",
+          "can_confirm"
+        ],
         "properties": {
-          "status": { "type": "string", "const": "preview" },
+          "status": {
+            "type": "string",
+            "const": "preview"
+          },
           "container": {
             "type": "string",
-            "enum": ["single-client export", "all-clients bundle", "browser backup"]
+            "enum": [
+              "single-client export",
+              "all-clients bundle",
+              "browser backup"
+            ]
           },
           "version": {
             "type": "integer",
@@ -2154,38 +3158,67 @@
           },
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/GetbasedPreviewRow" }
+            "items": {
+              "$ref": "#/components/schemas/GetbasedPreviewRow"
+            }
           },
-          "summary": { "$ref": "#/components/schemas/GetbasedSummary" },
-          "can_confirm": { "type": "boolean" }
+          "summary": {
+            "$ref": "#/components/schemas/GetbasedSummary"
+          },
+          "can_confirm": {
+            "type": "boolean"
+          }
         }
       },
       "GetbasedChooseProfile": {
         "type": "object",
         "x-mapping": "none",
         "description": "Asks the user to choose one profile of a bundle or backup (backend/core/getbased_import.py:433). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["status", "container", "profile_ids", "detail"],
+        "required": [
+          "status",
+          "container",
+          "profile_ids",
+          "detail"
+        ],
         "properties": {
-          "status": { "type": "string", "const": "choose_profile" },
+          "status": {
+            "type": "string",
+            "const": "choose_profile"
+          },
           "container": {
             "type": "string",
-            "enum": ["single-client export", "all-clients bundle", "browser backup"]
+            "enum": [
+              "single-client export",
+              "all-clients bundle",
+              "browser backup"
+            ]
           },
           "profile_ids": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           },
-          "detail": { "type": "string" }
+          "detail": {
+            "type": "string"
+          }
         }
       },
       "GetbasedLeftOut": {
         "type": "object",
         "x-mapping": "none",
         "description": "The counts of rows left out of a stored import (backend/core/getbased_views.py:96). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["calculated", "deleted"],
+        "required": [
+          "calculated",
+          "deleted"
+        ],
         "properties": {
-          "calculated": { "type": "integer" },
-          "deleted": { "type": "integer" }
+          "calculated": {
+            "type": "integer"
+          },
+          "deleted": {
+            "type": "integer"
+          }
         }
       },
       "GetbasedStored": {
@@ -2200,18 +3233,32 @@
           "original_not_retained_reason"
         ],
         "properties": {
-          "report_id": { "type": "integer" },
-          "stored_count": { "type": "integer" },
-          "left_out": { "$ref": "#/components/schemas/GetbasedLeftOut" },
-          "original_retained": { "type": "boolean", "const": false },
-          "original_not_retained_reason": { "type": "string" }
+          "report_id": {
+            "type": "integer"
+          },
+          "stored_count": {
+            "type": "integer"
+          },
+          "left_out": {
+            "$ref": "#/components/schemas/GetbasedLeftOut"
+          },
+          "original_retained": {
+            "type": "boolean",
+            "const": false
+          },
+          "original_not_retained_reason": {
+            "type": "string"
+          }
         }
       },
       "GetbasedRowsRefused": {
         "type": "object",
         "x-mapping": "none",
         "description": "Why a get-based confirm stored nothing: the rows that are not recognised (backend/core/getbased_views.py:81). The repository states no FHIR or OMOP mapping for it (Q1746).",
-        "required": ["detail", "rows"],
+        "required": [
+          "detail",
+          "rows"
+        ],
         "properties": {
           "detail": {
             "type": "string",
@@ -2219,7 +3266,9 @@
           },
           "rows": {
             "type": "array",
-            "items": { "$ref": "#/components/schemas/GetbasedPreviewRow" }
+            "items": {
+              "$ref": "#/components/schemas/GetbasedPreviewRow"
+            }
           }
         }
       }

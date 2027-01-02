@@ -12,6 +12,7 @@ import * as drafts from "@/lib/drafts-strings";
 import * as i18n from "@/lib/i18n";
 import * as planner from "@/lib/planner-strings";
 import * as start from "@/lib/start-strings";
+import * as taking from "@/lib/taking-strings";
 
 type Texts = Record<string, unknown>;
 const SRC = join(__dirname, "..");
@@ -23,7 +24,7 @@ const SAME = new Set([
 
 const SAME_IN_ITALIAN = new Set(["Password", "Link", "Dose", "In {unit}: {value}"]);
 
-const groups = Object.entries({ ...i18n, ...about, ...catalog, ...drafts, ...planner, ...start }).filter(([name]) => /Strings$/.test(name)) as unknown as [
+const groups = Object.entries({ ...i18n, ...about, ...catalog, ...drafts, ...planner, ...start, ...taking }).filter(([name]) => /Strings$/.test(name)) as unknown as [
   string,
   Record<string, Texts>,
 ][];

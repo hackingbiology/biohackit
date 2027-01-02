@@ -130,6 +130,11 @@
       "step": "Mark what you took today"
     },
     {
+      "action": "Signed in, open \"What I take\" from Today or from your protocols, or /taking. It lists everything in your active protocols, with the amount, how often and the first day. What is paused is listed apart. Below, it adds up how much of each substance the labels of your products declare for a day, shows how each total is made, and names what is not counted and why. It is not a recommended dose. To change something, open its protocol. On a demo site you can try it as one of the three invented people.",
+      "route": "frontend/src/app/taking/page.tsx",
+      "step": "See everything you take"
+    },
+    {
       "action": "Signed in, open \"Your planner\" from Today or from the More page, or /planner. It starts from the tests you declared in your active protocol. First it shows what to do now and what could not be checked. Then it lists each test with its status, date and last result, and \"Why\" shows the reason and the interval. Under \"Grouping\", at the end, you can choose a number of days, up to about a year, and press \"Save\": the tests due within those days are then called \"Coming up\". No date changes, and the page does not propose blood draws yet. A rule is shown with the name of the area it comes from: when the United States, the European Union and China say different things, \"Why\" shows each one, says which gives the date, and names the areas for which no rule is shown. While no safety rule is stored it is not a safety check, and the page says so. On a demo site you can try it as one of the three invented people.",
       "route": "frontend/src/app/planner/page.tsx",
       "step": "See which tests to do and when"

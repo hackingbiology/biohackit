@@ -144,6 +144,12 @@
   { "route": "/sign-up", "path": "/sign-up" },
   { "route": "/start", "path": "/start" },
   {
+    "route": "/taking",
+    "path": "/taking",
+    "fixture": "taking.json",
+    "expect": "main:has(section[aria-labelledby='taking-paused']) ul[aria-labelledby='taking-left'] li"
+  },
+  {
     "route": "/therapies",
     "path": "/therapies",
     "fixture": "therapies.json",

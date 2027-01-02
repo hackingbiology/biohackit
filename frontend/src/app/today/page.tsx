@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { useBrowserLocale } from "@/lib/browser-locale";
 import { intakesStrings, todayStrings, type TodayStrings } from "@/lib/i18n";
 import { intakeNames, type NoSchedule } from "@/lib/intakes";
+import { takingStrings } from "@/lib/taking-strings";
 import {
   canJoinGroup,
   fetchToday,
@@ -306,6 +307,10 @@ export default function TodayPage() {
       <p className="mb-4">
         <Link href="/intakes" className="inline-flex min-h-11 items-center underline underline-offset-4">
           {intakesStrings[locale].todayLink}
+        </Link>
+        <br />
+        <Link href="/taking" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          {takingStrings[locale].title}
         </Link>
       </p>
       {message !== null && (

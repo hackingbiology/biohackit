@@ -1730,3 +1730,24 @@ What the sources say is in `docs/research/m05-reference-data.md`.
 **Q4156** · `/start` says "Products and data about you cannot be saved yet". It is about the text that the AI gives, and that is still true (4.2b2). Default taken: **no word changes there. When 4.2b2 is done, `/start` can also name the page About me**.
 
 **Q4157** · `createsuperuser` makes an account without a profile. Default taken: **the page shows three empty fields, and the first save creates the profile, private during the trial like all the others**.
+## MVP1 1.3 part 1: the page "What I take" (2027-01-02)
+
+**Q4197** · From which day is something taken, after a change of dose or a pause? Default taken: **the first day on which the protocol was active, in the unbroken stretch of versions that hold the substance (`timeline.started_day`). A change of dose, of name or a later pause does not move it. So a paused item shows the day it was first taken, not the day of the pause. For an item that was never in use before its pause, see Q4205**.
+
+**Q4198** · Fish oil and the omega-3 it contains are two substances on one label. Default taken: **two lines, never added and never linked, because the label counts them apart**.
+
+**Q4199** · "Units a day" is one number, also for something taken on some days only. Default taken: **the total uses that number as declared, without an average over the week. When the total holds something not taken every day, the page says that for it the total is that of a day when it is taken**.
+
+**Q4200** · Does something taken only when needed count in the total a day? Default taken: **no, also when its units a day are declared. It is named among what is not counted**.
+
+**Q4201** · A linked product may have no ingredient recorded. The task names four reasons and none fits. Default taken: **a fifth code, `no_ingredients`, so that the product does not disappear from the total in silence**.
+
+**Q4202** · Which day is "now"? Default taken: **the date of the person's device, as on `/today`. The days of a protocol are UTC dates (Q2633), so west of Greenwich a protocol started in the evening can appear on the next day, here as on `/today`**.
+
+**Q4203** · No page can link a product to an intervention or set its units a day yet. Default taken: **the page names what has no product and does not offer to link it. Part 2 of 1.3 adds it**.
+
+**Q4204** · The sum of the label totals was rounded to 28 digits at the end (#495). Default taken: **it is now written inside the exact context. The old route `ingredient-totals` gives the same answers, except for a sum with more than 28 digits, which is now exact**.
+
+**Q4205** · A person can give a first day that has not come yet (`cadence_start`). Is the item in use before it? Default taken: **it stays in the list "In use", because its protocol is active, with that first day, and adds nothing to the total (`not_started`) until the day comes. This holds also when the future day is given with a change of something already taken, as `/today` asks nothing until then. From that day, the first day is again the one on which the substance was first taken. When the given day comes during a pause, nothing is in use on it: the first day becomes the day on which the protocol is active again. Until then the paused item shows the given day, or the day it was added when none was given, as the day it is planned from, not as a day on which it was taken**.
+
+**Q4206** · The first day that the person gave may be earlier than the version that holds the substance. Default taken: **the page shows the day of the version (for the first version, `in_effect_since`), because the day on which a rhythm is counted from is not always the day on which the substance was first taken**.

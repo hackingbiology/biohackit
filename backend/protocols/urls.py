@@ -29,6 +29,7 @@ urlpatterns = [
         exercise_views.ExerciseSessionView.as_view(),
     ),
     path("", views.ProtocolListCreateView.as_view()),
+    path("taking/", views.TakingView.as_view()),
     path("<int:pk>/", views.ProtocolDetailView.as_view()),
     path("<int:pk>/versions/", views.VersionListView.as_view()),
     path("<int:pk>/versions/<int:number>/", views.VersionDetailView.as_view()),

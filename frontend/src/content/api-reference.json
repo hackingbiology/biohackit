@@ -835,6 +835,18 @@
           "level": 2
         },
         {
+          "anchor": "api-protocols-get-api-protocols-taking-date-yyyy-mm-dd",
+          "body": "Everything you take on one date, from all your protocols (page `/taking`; design: `openspec/changes/mvp1-first-release/design-taking.md`). Your own rows only; it writes nothing. A missing or wrong `date` is `400`. Response: `{date, in_use, paused, totals, not_counted}`, with codes and no sentence.\n\n- `in_use` and `paused`: the interventions of the version in effect on that day, of the protocols that are active or paused on it. Drafts and completed protocols are left out. Each has `protocol`, `protocol_title`, `position` (its place in that version), `name`, `dose` (as stored; a dose per body weight has `absolute_dose: null`), `schedule` (your text), `cadence` (or `null`), `as_needed`, `product` and `substance` (`{id, name}` or `null`; the substance also has its `catalog_entries`), and `since`: the first day, in the unbroken stretch of versions that hold the substance, on which the protocol was active and the item had started. A change of dose or a later pause does not move it. A paused item that has never been in use has the day it is planned from: `cadence_start`, or the day it was added if that is later or no first day was given.\n- `totals`: for each substance on the labels of the products in use, one amount for each unit, `{unit, amount, contributions}`, computed as in `ingredient-totals` above. Equal units are added, nothing is converted, and each contribution names its item with `protocol` and `position`. It is what the labels declare, not a recommended dose. `units_per_day` is used as you declared it, also for something not taken every day.\n- `not_counted`: what is in use and adds nothing, with the first `reason` that holds: `not_started` (the first day that you gave, `cadence_start`, is after `date`; `since` is then that day), `as_needed`, `no_product`, `no_units_per_day`, `no_ingredients` (nothing of the label is recorded) or `no_label_amount` (the label gives no amount for the `substance` named; the other ingredients count). Paused items are never counted and are not named here.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/protocols/taking/"
+            }
+          ],
+          "heading": "`GET /api/protocols/taking/?date=YYYY-MM-DD`",
+          "level": 2
+        },
+        {
           "anchor": "api-protocols-get-api-protocols-id-diff-from-n-to-m",
           "body": "Deterministic field-level diff of two versions (stdlib `difflib`, no AI). Returns `facets` (`interventions` = name, schedule, route, formulation, product and planning keys, `doses` = amount and unit per intervention, `cycles`, `measures`), each `{changed, unified}` with unified diff lines over the canonical JSON, and `changes`: `[{field, old, new}]`, for example `{\"field\": \"doses[0].amount\", \"old\": \"6\", \"new\": \"8\"}`. Missing or non-numeric `from`/`to` is `400`; an unknown version is `404`.",
           "endpoints": [
@@ -1813,6 +1825,11 @@
       "anchor": "api-protocols-get-api-protocols-nutrition-tdee",
       "method": "GET",
       "path": "/api/protocols/nutrition/tdee/"
+    },
+    {
+      "anchor": "api-protocols-get-api-protocols-taking-date-yyyy-mm-dd",
+      "method": "GET",
+      "path": "/api/protocols/taking/"
     },
     {
       "anchor": "api-protocols-get-post-api-protocols-therapies",

@@ -40,7 +40,9 @@ Scenarios of this stage belong to `terminology-reference-data`.
 - [ ] 1.2 About me, with weight, waist and blood pressure. After c1b
   - [x] 1.2 part 1: route `/api/me/about` and page `/about-me` with date of birth, sex and height, used by the plan and the ranges; invented data of the demo personas. Scenarios of `accounts-and-profiles`: `a-person-gives-birth-date-sex-and-height`, `a-field-left-empty-stays-unknown`, `a-value-that-cannot-be-stored-is-refused-beside-its-field`, `the-plan-and-the-ranges-use-the-saved-profile`, `only-the-owner-reads-and-changes-about-me`. AI entry: not affected
   - [ ] 1.2 part 2: weight, waist and blood pressure (after 0.2 part 2b), ethnicity (after a closed list with a source), the link from the gap of the planner. After c1b part 2
-- [ ] 1.3 What I take. After c1b. Uses m05 a1, a2
+- [ ] 1.3 What I take (`design-taking.md`). Uses m05 a1, a2
+  - [x] 1.3 part 1: the page `/taking`, read only: in use, paused, first day, total a day from the labels and what it leaves out. Scenarios of `protocols`: `everything-in-use-is-on-one-page`, `a-paused-item-is-listed-apart-and-not-counted`, `the-total-a-day-adds-only-equal-units`, `what-the-total-leaves-out-is-named`. AI entry: not affected
+  - [ ] 1.3 part 2: add, change and stop something from the page, and link a product to it. Its design and scenarios come first
 - [ ] 1.4 My tests: quick table, and the range printed on the report. With the code `indicator_not_loaded`. After c1b. Builds on m02 TG-b, TG-c, TG-o
 
 ## Stage 2 — Understanding

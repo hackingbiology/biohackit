@@ -1,0 +1,260 @@
+{
+  "description": "An invented person for /taking: each rhythm, a dose per body weight, a long name, a withdrawn catalog entry, something paused, a total with two parts, a substance in two units, and each reason for not counting. backend/tests/test_taking.py checks the answer against the contract; frontend/src/__tests__/taking.test.tsx reads it. Placeholder values: no name or number is real data.",
+  "responses": [
+    {
+      "pathname": "/api/protocols/taking/",
+      "status": 200,
+      "body": {
+        "date": "2026-03-02",
+        "in_use": [
+          {
+            "protocol": 1,
+            "protocol_title": "Protocol P",
+            "position": 0,
+            "name": "Item A",
+            "dose": { "amount": "2.50", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "with breakfast",
+            "cadence": { "mode": "daily", "times_per_day": 2, "days_of_week": null, "interval_days": null },
+            "as_needed": false,
+            "product": { "id": 11, "name": "Product A" },
+            "substance": {
+              "id": 21,
+              "name": "Substance A",
+              "catalog_entries": [
+                { "slug": "placeholder-a", "name": "Placeholder A", "state": "live" },
+                { "slug": "placeholder-b", "name": "Placeholder B", "state": "withdrawn" }
+              ]
+            },
+            "since": "2026-01-05"
+          },
+          {
+            "protocol": 1,
+            "protocol_title": "Protocol P",
+            "position": 1,
+            "name": "Item B",
+            "dose": {
+              "amount": "1",
+              "unit": "mg/kg",
+              "basis": "per_body_weight",
+              "provenance": "human-derived",
+              "provenance_source": "invented",
+              "absolute_dose": null
+            },
+            "schedule": "",
+            "cadence": { "mode": "interval", "times_per_day": 1, "days_of_week": null, "interval_days": 3 },
+            "as_needed": false,
+            "product": { "id": 12, "name": "Product B" },
+            "substance": null,
+            "since": "2026-02-01"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Protocol with a long invented title to wrap on a small screen",
+            "position": 0,
+            "name": "Itemwithonelonginventednamethatneverbreaksbyitself",
+            "dose": { "amount": "", "unit": "", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "",
+            "cadence": { "mode": "days_of_week", "times_per_day": 1, "days_of_week": [4, 1], "interval_days": null },
+            "as_needed": false,
+            "product": null,
+            "substance": null,
+            "since": "2026-02-10"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Protocol with a long invented title to wrap on a small screen",
+            "position": 1,
+            "name": "Item D",
+            "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "",
+            "cadence": null,
+            "as_needed": true,
+            "product": { "id": 11, "name": "Product A" },
+            "substance": null,
+            "since": "2026-02-10"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Protocol with a long invented title to wrap on a small screen",
+            "position": 2,
+            "name": "Item E",
+            "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "some evenings",
+            "cadence": null,
+            "as_needed": false,
+            "product": { "id": 11, "name": "Product A" },
+            "substance": null,
+            "since": "2026-02-10"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Protocol with a long invented title to wrap on a small screen",
+            "position": 3,
+            "name": "Item F",
+            "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "",
+            "cadence": { "mode": "daily", "times_per_day": 1, "days_of_week": null, "interval_days": null },
+            "as_needed": false,
+            "product": { "id": 13, "name": "Product C" },
+            "substance": null,
+            "since": "2026-02-10"
+          },
+          {
+            "protocol": 2,
+            "protocol_title": "Protocol with a long invented title to wrap on a small screen",
+            "position": 4,
+            "name": "Item G",
+            "dose": { "amount": "1", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "",
+            "cadence": { "mode": "daily", "times_per_day": 1, "days_of_week": null, "interval_days": null },
+            "as_needed": false,
+            "product": { "id": 11, "name": "Product A" },
+            "substance": null,
+            "since": "2026-03-09"
+          }
+        ],
+        "paused": [
+          {
+            "protocol": 3,
+            "protocol_title": "Protocol R",
+            "position": 0,
+            "name": "Item P",
+            "dose": { "amount": "4", "unit": "mg", "basis": "absolute", "provenance": "", "provenance_source": "" },
+            "schedule": "",
+            "cadence": { "mode": "daily", "times_per_day": 1, "days_of_week": null, "interval_days": null },
+            "as_needed": false,
+            "product": { "id": 14, "name": "Product P" },
+            "substance": null,
+            "since": "2025-12-01"
+          }
+        ],
+        "totals": [
+          {
+            "substance": 21,
+            "name": "Substance A",
+            "amounts": [
+              {
+                "unit": "mg",
+                "amount": "5.3",
+                "contributions": [
+                  {
+                    "product": 11,
+                    "product_name": "Product A",
+                    "protocol": 1,
+                    "position": 0,
+                    "units_per_day": "2",
+                    "per_day": "5",
+                    "label_source": "invented label",
+                    "amount_per_unit": "2.5",
+                    "ingredient_label_source": "invented label"
+                  },
+                  {
+                    "product": 12,
+                    "product_name": "Product B",
+                    "protocol": 1,
+                    "position": 1,
+                    "units_per_day": "1",
+                    "per_day": "0.3",
+                    "label_source": "invented label",
+                    "amount_per_unit": "0.3",
+                    "ingredient_label_source": "invented label"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "substance": 22,
+            "name": "Substance B",
+            "amounts": [
+              {
+                "unit": "ug",
+                "amount": "20",
+                "contributions": [
+                  {
+                    "product": 11,
+                    "product_name": "Product A",
+                    "protocol": 1,
+                    "position": 0,
+                    "units_per_day": "2",
+                    "per_day": "20",
+                    "label_source": "invented label",
+                    "amount_per_unit": "10",
+                    "ingredient_label_source": "invented label"
+                  }
+                ]
+              },
+              {
+                "unit": "mg",
+                "amount": "1",
+                "contributions": [
+                  {
+                    "product": 12,
+                    "product_name": "Product B",
+                    "protocol": 1,
+                    "position": 1,
+                    "units_per_day": "1",
+                    "per_day": "1",
+                    "label_source": "invented label",
+                    "amount_per_unit": "1",
+                    "ingredient_label_source": "invented label"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "not_counted": [
+          {
+            "protocol": 1,
+            "position": 0,
+            "name": "Item A",
+            "product": { "id": 11, "name": "Product A" },
+            "substance": { "id": 23, "name": "Substance C" },
+            "reason": "no_label_amount"
+          },
+          {
+            "protocol": 2,
+            "position": 0,
+            "name": "Itemwithonelonginventednamethatneverbreaksbyitself",
+            "product": null,
+            "substance": null,
+            "reason": "no_product"
+          },
+          {
+            "protocol": 2,
+            "position": 1,
+            "name": "Item D",
+            "product": { "id": 11, "name": "Product A" },
+            "substance": null,
+            "reason": "as_needed"
+          },
+          {
+            "protocol": 2,
+            "position": 2,
+            "name": "Item E",
+            "product": { "id": 11, "name": "Product A" },
+            "substance": null,
+            "reason": "no_units_per_day"
+          },
+          {
+            "protocol": 2,
+            "position": 3,
+            "name": "Item F",
+            "product": { "id": 13, "name": "Product C" },
+            "substance": null,
+            "reason": "no_ingredients"
+          },
+          {
+            "protocol": 2,
+            "position": 4,
+            "name": "Item G",
+            "product": { "id": 11, "name": "Product A" },
+            "substance": null,
+            "reason": "not_started"
+          }
+        ]
+      }
+    }
+  ]
+}

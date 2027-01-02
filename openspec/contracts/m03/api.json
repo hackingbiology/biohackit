@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M03 API: substance registry and protocols",
     "version": "1",
-    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:249). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723). Part 3 adds the eleven protocol routes (backend/protocols/urls.py:28-37 and backend/protocols/public_urls.py): nine owner routes, where another user's protocol is a 404, and two anonymous public routes. Only an intervention states a mapping, OMOP DRUG_EXPOSURE as written in docs/omop/drug-exposure-mapping.md (Q1795). The M04 routes of backend/protocols/urls.py and the daily-log routes are in openspec/contracts/m04/api.json."
+    "description": "Contract of the eighteen routes of backend/substances/urls.py, mounted under /api/substances/ (backend/biohackit/api_urls.py:18): the substance registry (substances, their codes, name resolution, synonyms, review queue). Written by hand from backend/substances/views.py, services.py and synonyms.py and from the responses the tests in backend/tests/test_contract_m03.py receive. Format and keys: docs/CONTRACTS.md; notes: docs/contracts/m03.md. Part 2 adds the product and extraction routes (owner-only: another user's row is a 404). Every route needs a signed-in user (backend/biohackit/settings.py:249). No schema states a FHIR or OMOP mapping, because no repository file states one for a substance, a code, a synonym or a review item (Q1720). No field is marked x-coded, because the repository states no system URI for the four kinds of code (Q1721). Every 400 body of these routes holds one message, as text, under one key (Q1723). Part 3 adds the twelve protocol routes (backend/protocols/urls.py:28-37 and backend/protocols/public_urls.py): ten owner routes, where another user's protocol is a 404, and two anonymous public routes. Only an intervention states a mapping, OMOP DRUG_EXPOSURE as written in docs/omop/drug-exposure-mapping.md (Q1795). The M04 routes of backend/protocols/urls.py and the daily-log routes are in openspec/contracts/m04/api.json."
   },
   "paths": {
     "/api/substances/": {
@@ -877,6 +877,39 @@
               }
             }
           }
+        }
+      }
+    },
+    "/api/protocols/taking/": {
+      "get": {
+        "summary": "Everything the signed-in user takes on one date, from all their protocols, and the total a day that the labels of their products declare (backend/protocols/taking.py). Own rows only. Writes nothing.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "description": "The day, such as 2026-01-31: the version in effect on it is read.",
+            "schema": { "type": "string", "format": "date" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What is taken; every list is empty when the user takes nothing.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Taking" }
+              }
+            }
+          },
+          "400": {
+            "description": "`date` is missing or not a date: one message under `date`.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/TakingRefusal" }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
         }
       }
     },
@@ -3197,6 +3230,249 @@
                 }
               }
             }
+          }
+        }
+      },
+      "Taking": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "What one person takes on one date. Codes only, no sentence. Drafts and completed protocols are left out. Lists are in the order of the protocol id, then of the position; `totals` in the order in which the substances are found.",
+        "required": ["date", "in_use", "paused", "totals", "not_counted"],
+        "properties": {
+          "date": { "type": "string", "format": "date" },
+          "in_use": {
+            "type": "array",
+            "description": "The interventions of the protocols that are active on the date.",
+            "items": { "$ref": "#/components/schemas/TakenItem" }
+          },
+          "paused": {
+            "type": "array",
+            "description": "The interventions of the protocols that are paused on the date; never counted in `totals`.",
+            "items": { "$ref": "#/components/schemas/TakenItem" }
+          },
+          "totals": {
+            "type": "array",
+            "description": "What the labels of the products in use declare for a day. Not a recommended dose.",
+            "items": { "$ref": "#/components/schemas/TakingTotal" }
+          },
+          "not_counted": {
+            "type": "array",
+            "description": "What is in use and adds nothing to `totals`, with the reason.",
+            "items": { "$ref": "#/components/schemas/TakingNotCounted" }
+          }
+        }
+      },
+      "TakingRefusal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Why the date was refused.",
+        "required": ["date"],
+        "properties": { "date": { "type": "string" } }
+      },
+      "TakenItem": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One intervention of the version in effect on the date.",
+        "required": [
+          "protocol",
+          "protocol_title",
+          "position",
+          "name",
+          "dose",
+          "schedule",
+          "cadence",
+          "as_needed",
+          "product",
+          "substance",
+          "since"
+        ],
+        "properties": {
+          "protocol": { "type": "integer" },
+          "protocol_title": { "type": "string" },
+          "position": {
+            "type": "integer",
+            "description": "The place of the intervention in the version in effect, from 0."
+          },
+          "name": { "type": "string" },
+          "dose": { "$ref": "#/components/schemas/TakenDose" },
+          "schedule": {
+            "type": "string",
+            "description": "The owner's free text; empty when there is none."
+          },
+          "cadence": {
+            "description": "The typed rhythm; null when there is none.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/Cadence" },
+              { "type": "null" }
+            ]
+          },
+          "as_needed": { "type": "boolean" },
+          "product": {
+            "description": "The user's own product; null when none is linked.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/TakingRef" },
+              { "type": "null" }
+            ]
+          },
+          "substance": {
+            "description": "The substance of the catalog that the owner chose; null when none was chosen.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/TakenSubstance" },
+              { "type": "null" }
+            ]
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day, in the unbroken stretch of versions that hold the substance, on which the protocol was active and the item had started (backend/protocols/timeline.py:started_day). A change of dose or a later pause does not move it. In two cases it is a planned day, not a day on which the item was in use: while the first day that the owner gave (`cadence_start`) is after `date`, it is that day; when a paused item has never been in use, it is that day, or the day the item was added if that is later or no first day was given."
+          }
+        }
+      },
+      "TakenDose": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The dose as stored; empty text when there is none, never a default. The same shape as Dose of the M04 contract. A per_body_weight dose also carries `absolute_dose: null`: no absolute dose is derived.",
+        "required": [
+          "amount",
+          "unit",
+          "basis",
+          "provenance",
+          "provenance_source"
+        ],
+        "properties": {
+          "amount": { "type": "string" },
+          "unit": { "type": "string" },
+          "basis": {
+            "type": "string",
+            "enum": ["absolute", "per_body_weight"]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": ["", "human-derived", "animal-derived"]
+          },
+          "provenance_source": { "type": "string" },
+          "absolute_dose": { "type": "null" }
+        }
+      },
+      "TakingRef": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The id and the name of a product or of a substance.",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        }
+      },
+      "TakenSubstance": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "A substance of the catalog, with its catalog entries that have a page.",
+        "required": ["id", "name", "catalog_entries"],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "catalog_entries": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CatalogEntryRef" }
+          }
+        }
+      },
+      "TakingTotal": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One substance of the labels, with one amount for each unit: units are never converted.",
+        "required": ["substance", "name", "amounts"],
+        "properties": {
+          "substance": { "type": "integer" },
+          "name": { "type": "string" },
+          "amounts": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TakingAmount" }
+          }
+        }
+      },
+      "TakingAmount": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The sum of the contributions in one unit, as an exact decimal string.",
+        "required": ["unit", "amount", "contributions"],
+        "properties": {
+          "unit": { "type": "string" },
+          "amount": { "type": "string" },
+          "contributions": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/TakingContribution" }
+          }
+        }
+      },
+      "TakingContribution": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "One product's share of a total: `amount_per_unit` times `units_per_day` is `per_day`. `protocol` and `position` name the item of `in_use`.",
+        "required": [
+          "protocol",
+          "position",
+          "product",
+          "product_name",
+          "units_per_day",
+          "per_day",
+          "label_source",
+          "amount_per_unit",
+          "ingredient_label_source"
+        ],
+        "properties": {
+          "protocol": { "type": "integer" },
+          "position": { "type": "integer" },
+          "product": { "type": "integer" },
+          "product_name": { "type": "string" },
+          "units_per_day": { "type": "string" },
+          "per_day": { "type": "string" },
+          "label_source": { "type": "string" },
+          "amount_per_unit": { "type": "string" },
+          "ingredient_label_source": { "type": "string" }
+        }
+      },
+      "TakingNotCounted": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "An item of `in_use`, or one ingredient of its product, that adds nothing to the totals. `protocol` and `position` name the item.",
+        "required": [
+          "protocol",
+          "position",
+          "name",
+          "product",
+          "substance",
+          "reason"
+        ],
+        "properties": {
+          "protocol": { "type": "integer" },
+          "position": { "type": "integer" },
+          "name": { "type": "string" },
+          "product": {
+            "oneOf": [
+              { "$ref": "#/components/schemas/TakingRef" },
+              { "type": "null" }
+            ]
+          },
+          "substance": {
+            "description": "The ingredient without an amount; null for every other reason.",
+            "oneOf": [
+              { "$ref": "#/components/schemas/TakingRef" },
+              { "type": "null" }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "as_needed",
+              "no_product",
+              "no_units_per_day",
+              "no_ingredients",
+              "no_label_amount"
+            ],
+            "description": "The first that holds. not_started: the first day that the owner gave is after `date`. no_ingredients: nothing of the label of the product is recorded. no_label_amount: the label gives no amount for `substance`; the other ingredients of the product count."
           }
         }
       },

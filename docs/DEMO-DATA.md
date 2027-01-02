@@ -78,6 +78,20 @@ not: they were read on its label. The label address is the only link the file ma
 **Left out, because no label was read for them:** testosterone, berberine and rapamycin.
 No other statin than lovastatin is in the file.
 
+### What each persona sees on "What I take"
+
+The page `/taking` lists the interventions above and adds up the labels: amount in one unit
+of the product × units a day.
+
+| Persona | Total a day, from the labels | Not in the total |
+| --- | --- | --- |
+| `self-tracker` | vitamin D3 25 ug; fish oil 1000 mg; omega-3 fatty acids 300 mg | Herbal tea: no product |
+| `clinician-guided-protocol` | metformin hydrochloride 1000 mg (2 × 500 mg); lovastatin 10 mg | none |
+| `n-of-1-researcher` | creatine monohydrate 3000 mg (3 × 1000 mg); vitamin D3 25 ug | none |
+
+Fish oil and omega-3 stay two lines, because the label counts them apart (Q4198). No persona
+has a paused protocol. `backend/tests/test_taking.py` compares the totals with the file.
+
 ### Catalog entries
 
 An intervention may hold `catalog_entry`: the slug of its review in the evidence catalog

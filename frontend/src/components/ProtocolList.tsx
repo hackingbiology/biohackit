@@ -17,6 +17,7 @@ import {
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { navStrings, protocolStrings } from "@/lib/i18n";
 import { fetchProtocols } from "@/lib/protocols";
+import { takingStrings } from "@/lib/taking-strings";
 
 export function ProtocolList() {
   const locale = useBrowserLocale();
@@ -38,6 +39,11 @@ export function ProtocolList() {
       <p>
         <Link href="/protocols/new" className="inline-flex min-h-11 items-center rounded border px-4 py-2 font-medium underline">
           {t.newProtocol}
+        </Link>
+      </p>
+      <p>
+        <Link href="/taking" className="inline-flex min-h-11 items-center underline underline-offset-4">
+          {takingStrings[locale].title}
         </Link>
       </p>
       {data.length === 0 ? (

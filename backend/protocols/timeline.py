@@ -137,15 +137,14 @@ def measure_entry_day(
     return None if first is None else effective_day(first, since)
 
 
-def entry_day(
+def _stretch(
     versions: Versions, since: date | None, item: dict[str, Any], day: date
-) -> date | None:
-    """The effective day of the first version of the unbroken stretch, up to the version in
-    effect on `day`, that holds the substance of `item`; None when that version does not.
+) -> Iterator[tuple[ProtocolVersion, list[dict[str, Any]]]]:
+    """The unbroken stretch of versions that hold the substance of `item`, from the version
+    in effect on `day` backwards, each with its interventions of that substance.
 
     Each version is compared with the next one, so an item that was first linked and then
     renamed is still the same substance (Q2923)."""
-    first = None
     held = [item]
     for version in _newest_first(versions, since, day):
         held = [
@@ -154,9 +153,45 @@ def entry_day(
             if any(same_substance(other, known) for known in held)
         ]
         if not held:
-            break
+            return
+        yield version, held
+
+
+def entry_day(
+    versions: Versions, since: date | None, item: dict[str, Any], day: date
+) -> date | None:
+    """The effective day of the first version of the unbroken stretch, up to the version in
+    effect on `day`, that holds the substance of `item`; None when that version does not."""
+    first = None
+    for version, _ in _stretch(versions, since, item, day):
         first = version
     return None if first is None else effective_day(first, since)
+
+
+def start_of(item: dict[str, Any]) -> date | None:
+    """The first day that the owner gave to the schedule of `item`, if any."""
+    start = item.get("cadence_start")
+    return None if start is None else date.fromisoformat(start)
+
+
+def started_day(
+    versions: Versions, since: date | None, item: dict[str, Any], day: date
+) -> date | None:
+    """The first day, up to `day`, of the unbroken stretch of `entry_day` on which the
+    version then in effect was active and had started the substance of `item`; None when
+    none had, as for a first day that came during a pause not yet over.
+
+    So a later first day given by the owner counts, and a new first day given with a
+    change of dose does not move the day on which the substance was first taken (Q4205)."""
+    first = None
+    last = day
+    for version, held in _stretch(versions, since, item, day):
+        effective = effective_day(version, since)
+        begun = min(max(effective, start_of(i) or effective) for i in held)
+        if is_active(version) and begun <= last:
+            first = begun
+        last = min(last, effective - timedelta(days=1))
+    return first
 
 
 def days_active(
