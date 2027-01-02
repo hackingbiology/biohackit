@@ -149,7 +149,7 @@ The system SHALL let the owner link a protocol intervention to a catalog substan
 ### Requirement: Safety rules are static, cited and reviewed by AI
 The evidence process of the project (Evipedia first, then the project's own reading of labels and literature, `evidence-layer`) SHALL propose the safety rules; no user and no implementer types one. The system SHALL store a safety rule as: a catalog substance (none for a Safety Core item), an analyte of the registry, a stated reason, an optional interval in days for initiation and titration, an optional interval for maintenance, a cited source, the sentence of the source that supports it, its origin (a person, or AI with the name of the model or tool), and its AI review: the tool, the day, the verdict `confirmed` or `contested`, and a sentence that says why (Q2605).
 
-A rule SHALL be static: once stored, the plan applies it by deterministic code, the same for everybody, and no AI model is called to compute a plan. A rule SHALL be active only when (1) deterministic code found the quoted sentence in the stored text of the source, and each interval, converted to days by a fixed table, in that sentence; and (2) a review by a second AI run, which does not see the reasoning of the first, gave the verdict `confirmed`. A `contested` rule SHALL NOT be used until a named person of the core team resolves it, and that name and day SHALL be stored. The AI review SHALL NOT write or change an interval. A review SHALL be repeated when the source, the rule or its quotation changes; until the new verdict the rule in use SHALL stay the last confirmed one. The interval for initiation and titration SHALL NOT be longer than the one for maintenance. There SHALL be at most one active rule for the same substance, analyte, age band and sex, and one active Safety Core item for the same analyte, age band and sex (Q2856).
+A rule SHALL be static: once stored, the plan applies it by deterministic code, the same for everybody, and no AI model is called to compute a plan. A rule SHALL be active only when (1) deterministic code found the quoted sentence in the stored text of the source, and each interval, converted to days by a fixed table, in that sentence; and (2) a review by a second AI run, which does not see the reasoning of the first, gave the verdict `confirmed`. A `contested` rule SHALL NOT be used until a named person of the core team resolves it, and that name and day SHALL be stored. The AI review SHALL NOT write or change an interval. A review SHALL be repeated when the source, the rule or its quotation changes; until the new verdict the rule in use SHALL stay the last confirmed one. The interval for initiation and titration SHALL NOT be longer than the one for maintenance. Each rule SHALL name the reference area its source comes from (see "Each area keeps its own rule"). There SHALL be at most one active rule for the same substance, analyte, age band, sex and area, and one active Safety Core item for the same analyte, age band, sex and area (Q2856, Q3973).
 
 #### Scenario: A reason shows its source and its review
 - **WHEN** anyone opens the reason of a marker that comes from a safety rule
@@ -174,9 +174,27 @@ A rule SHALL be static: once stored, the plan applies it by deterministic code, 
 - **THEN** no AI model is called and the same inputs give the same plan
 
 #### Scenario: One rule per substance and analyte
-- **WHEN** a second active rule is stored for the same substance, analyte, age band and sex as an active one
+- **WHEN** a second active rule is stored for the same substance, analyte, age band, sex and area as an active one
 - **THEN** it is refused
-- **AND** a rule for another age band or another sex is accepted
+- **AND** a rule for another age band, another sex or another area is accepted
+
+### Requirement: Each area keeps its own rule
+Every safety rule and Safety Core item SHALL name the reference area its source comes from: the United States, the European Union, China, an international body, or no area (such as a catalog entry). A rule from a national source of another country SHALL be refused. When the areas differ, the plan SHALL show the rule of each area with its name, its interval, its quotation and its source, and SHALL NOT average them or choose one in silence. Each area SHALL choose its interval among its own rules only, by phase and by age and sex, and SHALL NOT lend it to another area. Each rule SHALL give its own date; the date and the status of the analyte SHALL be taken over all its reasons, as for several substances. When the intervals differ, the page SHALL say so and SHALL say which one gives the date shown. For each of the three reference areas without a rule in use for the person, the page SHALL say that none is held, and that this does not mean that the area says nothing. It SHALL say so once for each test, over all its reasons. When rules were left out because the age or the sex of the person is not known, the page SHALL NOT say that no rule applies: it SHALL say that none is shown and that one may depend on age or sex. A contested rule of one area SHALL NOT hide the rule in use of another.
+
+#### Scenario: Rules of two areas stand side by side
+- **WHEN** two areas each have a rule in use for the same substance and analyte, with different intervals
+- **THEN** both are in the plan, each with its area, interval, quotation and source, and no value is an average
+- **AND** the page says that the intervals differ and which one gives the date shown
+
+#### Scenario: An area without a rule is named
+- **WHEN** a test has a rule of the United States and none of the European Union or China
+- **THEN** the page names the two areas and says that no rule of theirs is in use
+- **AND** it says that this does not mean that they say nothing
+- **AND** when rules were left out because the person's age or sex is not known, it says that one may depend on them, and not that none applies
+
+#### Scenario: A rule without an area is refused
+- **WHEN** a file holds a rule without an area, or with one that is not in the list
+- **THEN** the whole file is refused with a message that names the field, and nothing is stored
 
 ### Requirement: Results move the plan
 The system SHALL take the date of the last valid result of an analyte from the owner's lab results. A `disputed` or `retracted` result SHALL NOT count. The date SHALL be the collection date, else the entry date kept with a get-based import, else the report date. A result with no date SHALL NOT set a due date, and the plan SHALL say that one exists. A result the owner has not confirmed (`entered`) SHALL count. When the last result is an unconfirmed import whose value was, or may have been, read by an AI model, or whose origin is not known, the plan SHALL say so, name the analyte and the date of the result, and link to the report where the owner can check it; the plan SHALL return the validation state and the import flag of every last result (Q2639).

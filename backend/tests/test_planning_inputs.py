@@ -30,7 +30,12 @@ from planning.inputs import (
     Result,
     Substance,
 )
-from planning.models import PlannerSetting, PreparationRequirement, SafetyRule
+from planning.models import (
+    PlannerSetting,
+    PreparationRequirement,
+    RuleArea,
+    SafetyRule,
+)
 from planning.selectors import requirements, stored_inputs
 from planning.services import plan_for
 from protocols.models import Protocol, ProtocolVersion
@@ -140,6 +145,7 @@ def rule(about: SubstanceRow | None, analyte: Biomarker, **over: Any) -> SafetyR
         "active_since": on(-500),
         "first_active_on": on(-500),
         "reason": "INVENTED REASON",
+        "area": "us",
         **over,
     }
     return SafetyRule.objects.create(
@@ -318,9 +324,10 @@ def test_only_a_rule_in_use_is_read_with_its_source_and_its_review():
         age_min_years=8,
         age_max_years=9,
         sex="F",
+        area="cn",
         first_active_on=on(-600),
     )
-    resolved = rule(None, mark_b, **RESOLVED)
+    resolved = rule(None, mark_b, area="none", **RESOLVED)
     rule(sub_a, mark_b, active_since=None)  # confirmed, not in use
     rule(sub_a, mark_b, **{**RESOLVED, "active_since": None})  # dropped by a person
 
@@ -332,6 +339,7 @@ def test_only_a_rule_in_use_is_read_with_its_source_and_its_review():
     assert first.analyte == Analyte("0000-A", "Marker A")
     assert (first.interval_days_start, first.interval_days) == (10, 40)
     assert first.applies_to == AppliesTo(8, 9, "F")
+    assert (first.area, second.area) == ("cn", "none")
     assert (first.active_since, first.first_active_on) == (on(-500), on(-600))
     assert (first.quote, first.reason) == (REVIEW["quote"], "INVENTED REASON")
     assert (first.origin, first.origin_tool) == ("ai", "TEST TOOL A")
@@ -347,7 +355,7 @@ def test_a_contested_rule_gives_only_its_identity_and_its_review():
     """Its substance and its marker are named also when nobody takes or declares them."""
     sub_a = substance()
     waiting_rule(sub_a, marker(), interval_days=77, age_min_years=8, sex="F")
-    waiting_rule(None, marker("B"), interval_days=78)
+    waiting_rule(None, marker("B"), interval_days=78, area="eu")
 
     plan = stored_inputs(person(), DAY).plan
 
@@ -356,9 +364,13 @@ def test_a_contested_rule_gives_only_its_identity_and_its_review():
     assert plan.rules == ()
     assert set(plan.contested) == {
         ContestedRule(
-            chosen, Analyte("0000-A", "Marker A"), doubt, AppliesTo(8, None, "F")
+            chosen,
+            Analyte("0000-A", "Marker A"),
+            "us",
+            doubt,
+            AppliesTo(8, None, "F"),
         ),
-        ContestedRule(None, Analyte("0000-B", "Marker B"), doubt),
+        ContestedRule(None, Analyte("0000-B", "Marker B"), "eu", doubt),
     }
 
 
@@ -417,9 +429,9 @@ def test_the_value_of_a_result_is_never_read():
 # --- the number of queries -------------------------------------------------------------- #
 
 
-def _fill(owner: User, letters: str) -> None:
-    """For each letter a protocol, two versions, a product, two rules, a preparation, a
-    marker and two results."""
+def _fill(owner: User, letters: str, *areas: str) -> None:
+    """For each letter a protocol, two versions, a product, two rules of each area, a
+    preparation, a marker and two results."""
     for letter in letters:
         taken, mark = substance(letter), marker(letter)
         product = Product.objects.create(
@@ -439,8 +451,9 @@ def _fill(owner: User, letters: str) -> None:
         row = protocol(owner, *items)
         add_version(row, -100, "paused", *items)
         add_version(row, -50, "active", *items)
-        rule(taken, mark, interval_days=20)
-        waiting_rule(taken, mark, sex="F")
+        for area in areas:
+            rule(taken, mark, interval_days=20, area=area)
+            waiting_rule(taken, mark, sex="F", area=area)
         preparation(mark)
         result(owner, mark, -40)
         from_getbased(result(owner, mark, None), "ai_read", -60)
@@ -448,10 +461,13 @@ def _fill(owner: User, letters: str) -> None:
 
 def test_the_number_of_queries_does_not_grow():
     one, ten = person(), person("two")
-    _fill(one, "A")
+    _fill(one, "A", "us")
     with CaptureQueriesContext(connection) as few:
         assert len(plan_for(one, DAY).due.items) == 1
-    _fill(ten, "BCDEFGHIJK")
+    _fill(ten, "BCDEFGHIJK", *RuleArea.values)
     with CaptureQueriesContext(connection) as many:
-        assert len(plan_for(ten, DAY).due.items) == 10
+        found = plan_for(ten, DAY).due.items
+    assert len(found) == 10
+    areas = {r.reason.rule.area for r in found[0].reasons if r.reason.rule}
+    assert areas == set(RuleArea.values)
     assert len(few) == len(many)

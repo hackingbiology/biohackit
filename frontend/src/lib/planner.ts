@@ -62,8 +62,13 @@ export interface Cited {
   review: Review;
 }
 
+/** The three areas that are always named, also when one has no rule (Q4173). */
+export const REFERENCE_AREAS = ["us", "eu", "cn"] as const;
+
 export interface Rule extends Cited {
   id: number;
+  /** One of `Area` in the contract. */
+  area: string;
   reason: string;
   applies_to: AppliesTo;
 }
@@ -94,6 +99,7 @@ export interface Gap {
   profile_field: string | null;
   review_text: string | null;
   applies_to: AppliesTo | null;
+  area: string | null;
   result: LastResult | null;
 }
 

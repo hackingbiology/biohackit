@@ -66,6 +66,7 @@ def _cited(row: Rule | Requirement) -> Json:
 def _rule(rule: Rule) -> Json:
     return {
         "id": rule.id,
+        "area": rule.area,
         "reason": rule.reason,
         **_cited(rule),
         "applies_to": asdict(rule.applies_to),
@@ -106,6 +107,7 @@ def _panel_gap(gap: Gap) -> Json:
         "profile_field": gap.profile_field or None,
         "review_text": gap.review_text or None,
         "applies_to": _or_null(gap.applies_to),
+        "area": gap.area or None,
         "result": None,
     }
 

@@ -25,6 +25,7 @@ from .inputs import (
     Rule,
     Substance,
 )
+from .models import RuleArea
 
 COUNTED_STATES = (State.ACTIVE, State.PAUSED)
 START_PHASES = ("initiation", "titration")
@@ -78,8 +79,8 @@ class InterventionRef:
 @dataclass(frozen=True)
 class Reason:
     """Why an analyte is in the panel. `interval_days` is what this reason alone states
-    for the phase, if anything. Of the rules of one substance, `gives_interval` marks the
-    one whose interval is used."""
+    for the phase, if anything. Of the rules of one substance and one area,
+    `gives_interval` marks the one whose interval is used."""
 
     code: str
     protocol_id: int | None = None  # None for the Safety Core
@@ -99,7 +100,7 @@ class Reason:
 
     @property
     def subject(self) -> tuple[object, ...]:
-        """What the reason is about; the rules of one subject share one interval."""
+        """What the reason is about, whatever the area of its rule."""
         return (
             self.code,
             self.protocol_id,
@@ -130,6 +131,7 @@ class Gap:
     profile_field: str = ""
     review_text: str = ""
     applies_to: AppliesTo | None = None
+    area: str = ""
 
 
 @dataclass(frozen=True)
@@ -201,12 +203,12 @@ def _rule_reasons(
     rules: Iterable[Rule], person: Person, link: _Link | None
 ) -> Iterator[tuple[Analyte, Reason]]:
     """One reason for each applying rule of a linked substance; without a link, of the
-    Safety Core."""
+    Safety Core. Each area chooses its interval among its own rules only."""
     phase = link.phase if link else None
-    by_analyte: defaultdict[Analyte, list[Rule]] = defaultdict(list)
+    by_area: defaultdict[tuple[Analyte, str], list[Rule]] = defaultdict(list)
     for rule in _applying(rules, person):
-        by_analyte[rule.analyte].append(rule)
-    for analyte, group in by_analyte.items():
+        by_area[(rule.analyte, rule.area)].append(rule)
+    for (analyte, _), group in by_area.items():
         giver = _interval_giver(group, phase)
         for rule in group:
             yield (
@@ -259,6 +261,10 @@ def _links(protocols: Iterable[ProtocolInEffect]) -> Iterator[_Link]:
                 yield _Link(ref, item.phase, substance, True)
 
 
+def _area_order(area: str) -> int:
+    return RuleArea.values.index(area)
+
+
 def _reason_key(reason: Reason) -> tuple[int, ...]:
     return (
         REASONS.index(reason.code),
@@ -266,6 +272,7 @@ def _reason_key(reason: Reason) -> tuple[int, ...]:
         reason.measure_position or 0,
         reason.intervention.position if reason.intervention else 0,
         reason.substance.id if reason.substance else 0,
+        _area_order(reason.rule.area) if reason.rule else 0,
         reason.rule.id if reason.rule else 0,
     )
 
@@ -308,6 +315,7 @@ def _contested_gaps(
             analyte=rule.analyte,
             review_text=rule.review_text,
             applies_to=rule.applies_to,
+            area=rule.area,
         )
         for rule in contested
         if _missing_fields(rule.applies_to, person) is not None
@@ -374,7 +382,8 @@ def _phase_gaps(items: Iterable[PanelItem]) -> Iterator[Gap]:
 
 
 def _interval_gaps(item: PanelItem) -> Iterator[Gap]:
-    """One gap for each kind of reason and substance without an interval (Q3527)."""
+    """One gap for each kind of reason and substance without an interval (Q3527). The
+    interval of one area is enough: the test then has a date (Q4174)."""
     timed = {reason.subject for reason in item.reasons if reason.gives_interval}
     untimed: defaultdict[tuple[str, Substance | None], set[InterventionRef]]
     untimed = defaultdict(set)
@@ -402,6 +411,7 @@ def _gap_key(gap: Gap) -> tuple[object, ...]:
         gap.substance.id if gap.substance else 0,
         gap.analyte.loinc_code if gap.analyte else gap.loinc_code,
         gap.reason,
+        _area_order(gap.area) if gap.area else -1,
         -1 if who.age_min_years is None else who.age_min_years,
         -1 if who.age_max_years is None else who.age_max_years,
         who.sex or "",

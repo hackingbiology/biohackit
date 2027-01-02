@@ -228,6 +228,7 @@ def proposals(labels: Path) -> dict[str, Any]:
             "age_to": None,
             "age_to_included": None,
             "sex": None,
+            "area": "us",
             "quote": QUOTE,
         },
         "text_sha256": digest,
@@ -256,7 +257,7 @@ def test_rows_that_are_in_their_source_pass(
     passed, failed = check_proposals.check(proposals, labels)
     assert failed == []
     assert passed == [
-        "rows 1 (substance-a, 0000-A): found in its source",
+        "rows 1 (substance-a, 0000-A, us): found in its source",
         "waiting 1 (substance-a, analyte: Marker C): found in its source",
     ]
 
@@ -268,7 +269,9 @@ def test_a_quotation_with_one_word_changed_is_refused(
     changed = copy.deepcopy(proposals)
     changed["rows"][0]["fields"]["quote"] = QUOTE.replace("all", "most")
     problem = _only_problem(changed, labels)
-    assert problem.startswith("rows 1 (substance-a, 0000-A): fields.quote is not in")
+    assert problem.startswith(
+        "rows 1 (substance-a, 0000-A, us): fields.quote is not in"
+    )
     proposals["waiting"][0]["quote"] = "Second invented item"
     problem = _only_problem(proposals, labels)
     assert problem.startswith(
@@ -283,7 +286,7 @@ def test_an_interval_that_is_not_in_the_quotation_is_refused(
 ) -> None:
     proposals["rows"][0]["fields"]["interval"].update(wrong)
     problem = _only_problem(proposals, labels)
-    assert problem.startswith("rows 1 (substance-a, 0000-A): fields.interval: ")
+    assert problem.startswith("rows 1 (substance-a, 0000-A, us): fields.interval: ")
 
 
 @pytest.mark.parametrize("kind", ["rows", "waiting"])
@@ -307,6 +310,16 @@ def test_a_verdict_is_refused(proposals: dict[str, Any], labels: Path) -> None:
     assert "review_verdict" in _only_problem(beside, labels)
     proposals["rows"][0]["fields"]["review_verdict"] = "confirmed"
     assert "review_verdict" in _only_problem(proposals, labels)
+
+
+# scenario: measurement-planning::a-rule-without-an-area-is-refused
+def test_a_proposal_names_its_area(proposals: dict[str, Any], labels: Path) -> None:
+    wrong = copy.deepcopy(proposals)
+    wrong["rows"][0]["fields"]["area"] = "zz"
+    assert "fields.area must be one of us, eu, cn" in _only_problem(wrong, labels)
+    del proposals["rows"][0]["fields"]["area"]
+    problem = _only_problem(proposals, labels)
+    assert problem == "rows 1 (substance-a, 0000-A): unknown or missing fields: area"
 
 
 ROW_CHANGES: list[tuple[str, Any, str]] = [
@@ -373,7 +386,9 @@ def test_the_check_command_fails_on_a_problem_and_writes_nothing(
     shown = capsys.readouterr()
     assert "2 passed, 0 with a problem" in shown.out
     assert "1 passed, 1 with a problem" in shown.out
-    assert shown.err.startswith("problem: rows 1 (substance-a, 0000-A): text_sha256")
+    assert shown.err.startswith(
+        "problem: rows 1 (substance-a, 0000-A, us): text_sha256"
+    )
 
 
 # --- the committed file ----------------------------------------------------------------- #
@@ -416,12 +431,12 @@ def test_each_committed_proposal_has_a_source_and_its_numbers_in_the_quotation()
 
 def test_the_committed_proposals_are_of_the_first_slice_and_not_repeated() -> None:
     proposals = _committed()
-    pairs = [
-        (row["fields"]["substance"], row["fields"]["biomarker"])
+    identities = [
+        tuple(row["fields"][name] for name in ("substance", "biomarker", "area"))
         for row in proposals["rows"]
     ]
-    assert len(pairs) == len(set(pairs))
-    slugs = {slug for slug, _ in pairs}
+    assert len(identities) == len(set(identities))
+    slugs = {slug for slug, *_ in identities}
     slugs |= {row["substance"] for row in proposals["waiting"]}
     assert slugs <= _first_slice()
 

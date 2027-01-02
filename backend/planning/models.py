@@ -33,6 +33,7 @@ RULE_IDENTITY: Identity = {
     "age_min_years": -1,
     "age_max_years": -1,
     "sex": "",
+    "area": None,
 }
 PREPARATION_IDENTITY: Identity = {"biomarker": None, "kind": None, "substance": 0}
 
@@ -83,6 +84,18 @@ class PlanningRow(ReviewedModel):
         ]
 
 
+class RuleArea(models.TextChoices):
+    """The reference area a rule comes from (#8, Q3973): the three of the project, an
+    international body such as WHO, or a source of no area such as a catalog entry. A
+    national source of another country has no code, so it is refused (Q4172)."""
+
+    US = "us", "United States"
+    EU = "eu", "European Union"
+    CN = "cn", "China"
+    INTERNATIONAL = "international", "International"
+    NONE = "none", "No area"
+
+
 class SafetyRuleQuerySet[M: ReviewedModel](ReviewedQuerySet[M]):
     def awaiting_resolution(self) -> models.QuerySet[M, dict[str, Any]]:
         """The identity and the text of the review, which the plan shows (Q3627)."""
@@ -93,7 +106,8 @@ class SafetyRuleQuerySet[M: ReviewedModel](ReviewedQuerySet[M]):
 class SafetyRule(PlanningRow):
     """Which analyte to measure with a substance, why, and how often. Without a substance
     it is a Safety Core item. Age band and sex mean what they mean in `StratifiedRange`:
-    whole years, minimum included, maximum excluded, empty = everybody."""
+    whole years, minimum included, maximum excluded, empty = everybody. Each area has its
+    own rule, and none stands for another."""
 
     IDENTITY = RULE_IDENTITY
 
@@ -107,6 +121,9 @@ class SafetyRule(PlanningRow):
     age_min_years = models.PositiveSmallIntegerField(null=True, blank=True)
     age_max_years = models.PositiveSmallIntegerField(null=True, blank=True)
     sex = models.CharField(max_length=1, choices=Sex.choices, null=True, blank=True)
+    area = models.CharField(
+        max_length=16, choices=RuleArea.choices, help_text="Where its source is from."
+    )
     first_active_on = models.DateField(
         null=True,
         blank=True,
@@ -158,6 +175,10 @@ class SafetyRule(PlanningRow):
                 condition=models.Q(active_since__isnull=True)
                 | models.Q(first_active_on__isnull=False),
                 name="planning_safetyrule_active_has_first_day",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(area__in=RuleArea.values),
+                name="planning_safetyrule_known_area",
             ),
         ]
 

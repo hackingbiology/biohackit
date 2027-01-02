@@ -158,7 +158,11 @@ def test_erasure_removes_the_planner_setting_and_leaves_the_rules(private_root):
         PlannerSetting.objects.create(owner=owner, window_days=7)
     _, biomarker = make_biomarker()
     rule = SafetyRule.objects.create(
-        biomarker=biomarker, source=biomarker.source, reason="INVENTED", **REVIEW
+        biomarker=biomarker,
+        source=biomarker.source,
+        reason="INVENTED",
+        area="us",
+        **REVIEW,
     )
     assert client_for(user).post(URL, DELETE, format="json").status_code == 200
     assert PlannerSetting.objects.get().owner == other

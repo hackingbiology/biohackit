@@ -6,9 +6,9 @@
 
 import { formatDate } from "@/components/dashboard/marker-format";
 import { fill } from "@/lib/catalog-strings";
-import { webAddress, type Cited, type Item, type Reason } from "@/lib/planner";
+import { daysBetween, REFERENCE_AREAS, webAddress, type Cited, type Item, type Plan, type Reason } from "@/lib/planner";
 import {
-  countedText, leading, preparationLabel, reasonLabel, statusSentence, wordFor, type PlannerText,
+  areaNames, countedText, leading, preparationLabel, reasonLabel, statusSentence, wordFor, type PlannerText,
 } from "@/lib/planner-strings";
 
 export const SUMMARY = "min-h-11 cursor-pointer py-2.5 font-medium underline underline-offset-4";
@@ -62,13 +62,18 @@ function intervalText(reason: Reason, t: PlannerText): string {
  * Both reasons are about one subject, as the plan counts it: a substance in an intervention, the Safety Core,
  * or one declared test. Two declared tests of a marker have different positions, so they stay apart.
  */
-const sameUse = (a: Reason, b: Reason): boolean =>
-  a.code === b.code &&
-  a.protocol?.id === b.protocol?.id &&
-  a.measure_position === b.measure_position &&
-  a.intervention?.protocol_id === b.intervention?.protocol_id &&
-  a.intervention?.position === b.intervention?.position &&
-  a.substance?.id === b.substance?.id;
+const subjectOf = ({ code, protocol, measure_position, intervention, substance }: Reason): string =>
+  JSON.stringify([code, protocol?.id, measure_position, intervention?.protocol_id, intervention?.position, substance?.id]);
+const sameUse = (a: Reason, b: Reason): boolean => subjectOf(a) === subjectOf(b);
+
+const areaOf = (reason: Reason): string => reason.rule?.area ?? "";
+
+/** Rows with the same key together, both in the order of their first row. */
+function together(reasons: Reason[], key: (reason: Reason) => string): Reason[][] {
+  const groups = new Map<string, Reason[]>();
+  for (const reason of reasons) groups.set(key(reason), [...(groups.get(key(reason)) ?? []), reason]);
+  return [...groups.values()];
+}
 
 /** This reason has no date only because another one gives the interval: the date stands there (Q3760). */
 const datedByAnother = (reason: Reason, { reasons }: Item): boolean =>
@@ -96,8 +101,63 @@ function ReasonText({ reason, item, asOf, t }: { reason: Reason; item: Item; asO
   );
 }
 
-/** Every reason of a test, then its preparation. `id` is that of the first reason, which gives the status. */
-export function Why({ item, asOf, id, t }: { item: Item; asOf: string; id: string; t: PlannerText }) {
+/** Where the date of the test comes from, when the areas of one use give different intervals. */
+function dateText(use: Reason[], { due_on, last_result: last }: Item, t: PlannerText): string {
+  const dating = use.filter((r) => r.gives_interval && r.due_on === due_on);
+  if (!due_on || dating.length === 0) return t.dateElsewhere;
+  const counted = dating.filter((r) => last && daysBetween(last.date, due_on) === r.interval_days);
+  return counted.length > 0 ? fill(t.dateFrom, { areas: areaNames(counted.map(areaOf), t) }) : t.dateIsStart;
+}
+
+/** Says when the areas of one use do not give the same interval. Nothing is averaged or chosen. */
+function DifferentIntervals({ use, areas, item, t }: { use: Reason[]; areas: Reason[][]; item: Item; t: PlannerText }) {
+  const intervals = areas.map((rows) => rows.find((r) => r.gives_interval)?.interval_days ?? null);
+  if (new Set(intervals).size < 2) return null;
+  return (
+    <p>
+      {t.areasDiffer} {dateText(use, item, t)}
+    </p>
+  );
+}
+
+/**
+ * The reference areas with no rule among all the reasons of the test. When the age or the sex of the person is
+ * not known, a rule may have been left out only for that, so the page does not say that none applies (Q4173).
+ */
+function AreasWithoutRule({ item, plan, t }: { item: Item; plan: Plan; t: PlannerText }) {
+  const without = REFERENCE_AREAS.filter((area) => !item.reasons.some((r) => areaOf(r) === area));
+  if (without.length === 0 || !item.reasons.some((r) => r.rule)) return null;
+  const undecided = plan.gaps.some((g) => g.code === "missing_profile_field");
+  return (
+    <div className="mt-4 space-y-2">
+      {without.map((area) => (
+        <p key={area}>{fill(undecided ? t.areaRuleUndecided : t.noAreaRule, { area: t.areas[area] })}</p>
+      ))}
+    </div>
+  );
+}
+
+/** One use of a test: for stored rules, one block for each area. */
+function Use({ use, item, asOf, t }: { use: Reason[]; item: Item; asOf: string; t: PlannerText }) {
+  const areas = together(use, areaOf);
+  return (
+    <>
+      <ul className="space-y-4">
+        {areas.map((rows) => (
+          <li key={areaOf(rows[0])} className="space-y-1">
+            {rows.map((reason, n) => (
+              <ReasonText key={n} reason={reason} item={item} asOf={asOf} t={t} />
+            ))}
+          </li>
+        ))}
+      </ul>
+      {use[0].rule && <DifferentIntervals use={use} areas={areas} item={item} t={t} />}
+    </>
+  );
+}
+
+/** Every reason of a test, then its preparation. `id` is that of the use whose first reason gives the status. */
+export function Why({ item, plan, id, t }: { item: Item; plan: Plan; id: string; t: PlannerText }) {
   return (
     <details>
       <summary className={SUMMARY}>
@@ -105,12 +165,13 @@ export function Why({ item, asOf, id, t }: { item: Item; asOf: string; id: strin
         <span className="sr-only">: {item.analyte.name}</span>
       </summary>
       <ul className="space-y-4">
-        {item.reasons.map((reason, n) => (
-          <li key={n} id={n === 0 ? id : undefined} tabIndex={n === 0 ? -1 : undefined} className="space-y-1">
-            <ReasonText reason={reason} item={item} asOf={asOf} t={t} />
+        {together(item.reasons, subjectOf).map((use, n) => (
+          <li key={n} id={n === 0 ? id : undefined} tabIndex={n === 0 ? -1 : undefined} className="space-y-2">
+            <Use use={use} item={item} asOf={plan.as_of} t={t} />
           </li>
         ))}
       </ul>
+      <AreasWithoutRule item={item} plan={plan} t={t} />
       <p className="mt-4 font-semibold">{t.preparation}</p>
       {item.requirements.length === 0 ? (
         <p>{t.noPreparation}</p>

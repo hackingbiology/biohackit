@@ -26,7 +26,12 @@ from django.urls import reverse
 
 from accounts.models import User
 from core.models import Biomarker, BiomarkerRole
-from planning.models import PlannerSetting, PreparationRequirement, SafetyRule
+from planning.models import (
+    PlannerSetting,
+    PreparationRequirement,
+    RuleArea,
+    SafetyRule,
+)
 from substances.models import Substance
 from terminology.models import Source, Unit
 from tests.reviewed import CONTESTED, RESOLVED, REVIEW
@@ -44,7 +49,7 @@ MORNING = {"window_start": time(7), "window_end": time(9)}
 
 # An id of 1 stands for the stored row; the ORM tests put the real id there.
 CITED = {**REVIEW, "resolved_by": "", "source_id": 1, "biomarker_id": 1}
-RULE = {**CITED, "reason": "INVENTED REASON", "substance_id": 1}
+RULE = {**CITED, "reason": "INVENTED REASON", "substance_id": 1, "area": "us"}
 CORE = {**RULE, "substance_id": None}
 PREPARATION = {**CITED, "text": "INVENTED TEXT", "kind": "fasting"}
 
@@ -97,6 +102,10 @@ RULE_REFUSED: list[dict[str, Any]] = [
     {**RULE, "sex": "Q"},
     {**RULE, "sex": ""},
     {**RULE, "active_since": DAY},
+    {**RULE, "area": None},
+    {**RULE, "area": ""},
+    {**RULE, "area": "zz"},
+    {**RULE, "area": "US"},
 ]
 RULE_ACCEPTED: list[dict[str, Any]] = [
     RULE,
@@ -114,6 +123,7 @@ RULE_ACCEPTED: list[dict[str, Any]] = [
     {**RULE, "age_max_years": 9},
     {**RULE, "sex": "F"},
     {**CORE, **USED},
+    *({**RULE, "area": area} for area in RuleArea.values),
     {**RULE, "first_active_on": DAY},  # out of use, and it keeps its first day
 ]
 PREPARATION_REFUSED: list[dict[str, Any]] = [
@@ -165,6 +175,7 @@ OTHER_IDENTITIES: list[dict[str, Any]] = [
     {"age_max_years": 9},
     {"sex": "F"},
     {"substance_id": None},
+    *({"area": area} for area in RuleArea.values if area != "us"),
 ]
 
 
@@ -303,6 +314,7 @@ def test_a_contested_rule_waits_and_shows_only_its_identity_and_its_review(
             "age_min_years": 8,
             "age_max_years": None,
             "sex": None,
+            "area": "us",
             "review_text": "INVENTED DOUBT, test only",
         }
     ]

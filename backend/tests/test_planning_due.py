@@ -48,6 +48,7 @@ def _day(offset: int) -> date:
 def _rule(id_: int, substance: Substance | None, days: int | None, **over: Any) -> Rule:
     given: dict[str, Any] = {
         "analyte": MARK_A,
+        "area": "us",
         "interval_days": days,
         "active_since": _day(-500),
         "first_active_on": _day(-500),

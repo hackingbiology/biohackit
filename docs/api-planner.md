@@ -15,12 +15,12 @@ The answer holds codes, never sentences. A missing value is `null`, never a left
 - `gaps`: what could not be checked, for example `no_safety_rules` while no safety rule is stored. While this list is not empty, nobody may say that everything is on time. The keys each code fills in are listed in `docs/contracts/m05.md`.
 - `items`: one line for each analyte, in the order of the LOINC codes.
   - `types`, `status`, `due_on`, `days_overdue`: the status and the date come from the first of the `reasons`.
-  - `reasons`: why the test is there, each with its own interval, dates and status. A stored rule comes with its quotation, source, origin and review.
+  - `reasons`: why the test is there, each with its own interval, dates and status. A stored rule comes with its quotation, source, origin and review, and with its `area`: `us`, `eu`, `cn`, `international` or `none` (a source of no area). When two areas have a rule for the same substance and test, both are there, each with its own interval and date. Nothing is averaged, and `gives_interval` is true for at most one rule of each area.
   - `last_result`: date, validation state, get-based import flag and report of the last valid result. The value of the result is never sent.
   - `requirements`: the stored preparations of the test, each with its source. An empty list means that none is stored, not that none is needed.
   - `projected_dates`: later dates, up to 366 days after `as_of`. They repeat the interval of the first reason, counted from the due date or, when that has passed, from `as_of`. None is on or before `as_of`. A paused test, or one without an interval, has none.
 
-A rule whose review raised a doubt is not used. The gap `rule_contested` names it with the text of the review, without its interval or its quotation.
+A rule whose review raised a doubt is not used. The gap `rule_contested` names it with its `area` and the text of the review, without its interval or its quotation. It does not hide a rule in use of another area.
 
 No safety rule is stored yet, so today every plan says `no_safety_rules` and lists only the tests the person declared in a protocol.
 

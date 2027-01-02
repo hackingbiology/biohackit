@@ -34,7 +34,13 @@ from terminology.seed_review import (
 )
 
 from .inputs import AppliesTo
-from .models import PlanningRow, PreparationKind, PreparationRequirement, SafetyRule
+from .models import (
+    PlanningRow,
+    PreparationKind,
+    PreparationRequirement,
+    RuleArea,
+    SafetyRule,
+)
 from .panel import specificity
 
 RULE = "safety_rule"
@@ -50,6 +56,7 @@ OWN_FIELDS = {
             "interval",
             *AGE_FIELDS,
             "sex",
+            "area",
         )
     ),
     PREPARATION: frozenset(
@@ -118,6 +125,8 @@ def _rule_columns(fields: dict[str, Any], quote: str) -> Columns | str:
         return "fields.reason must be a non-blank string"
     if fields["sex"] is not None and fields["sex"] not in RULE_SEXES:
         return f"fields.sex must be null or one of {', '.join(RULE_SEXES)}"
+    if fields["area"] not in RuleArea.values:
+        return f"fields.area must be one of {', '.join(RuleArea.values)}"
     intervals = _intervals(fields, quote)
     if isinstance(intervals, str):
         return intervals
@@ -130,6 +139,7 @@ def _rule_columns(fields: dict[str, Any], quote: str) -> Columns | str:
         "age_min_years": ages[0],
         "age_max_years": ages[1],
         "sex": fields["sex"],
+        "area": fields["area"],
     }
 
 
@@ -278,15 +288,16 @@ def _overlap(one: AppliesTo, two: AppliesTo) -> bool:
 
 
 def _refuse_a_tie(links: Columns, columns: Columns, where: str) -> None:
-    """Of two equally specific rules in use for one person, neither would be the one that
-    gives the interval (MVP1 design 6)."""
+    """Of two equally specific rules of one area in use for one person, neither would be
+    the one that gives the interval (MVP1 design 6). Areas never tie: each gives its own."""
     new = AppliesTo(columns["age_min_years"], columns["age_max_years"], columns["sex"])
-    for row in SafetyRule.objects.in_use().filter(**links):
+    for row in SafetyRule.objects.in_use().filter(**links, area=columns["area"]):
         other = AppliesTo(row.age_min_years, row.age_max_years, row.sex)
         if specificity(new) == specificity(other) and _overlap(new, other):
             raise SeedError(
                 f"{where}: fields.age_from, age_to and sex: one person can match this "
-                f"rule and the equally specific rule {row.pk}, which is in use"
+                f"rule and the equally specific rule {row.pk} of the same area, which is "
+                "in use"
             )
 
 

@@ -131,7 +131,7 @@ function Rows({ item, plan, t }: { item: Item; plan: Plan; t: PlannerText }) {
       </tr>
       <tr role="row" className="block lg:table-row">
         <td role="cell" colSpan={5} className="block lg:table-cell lg:px-3 lg:pb-3">
-          <Why item={item} asOf={plan.as_of} id={whyId} t={t} />
+          <Why item={item} plan={plan} id={whyId} t={t} />
         </td>
       </tr>
     </tbody>

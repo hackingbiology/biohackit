@@ -187,6 +187,33 @@ def test_a_missing_field_refuses_the_whole_file(
     assert refusal(tmp_path) == (f"rules.json row 1: unknown or missing fields: {name}")
 
 
+# scenario: measurement-planning::a-rule-without-an-area-is-refused
+def test_a_rule_without_an_area_refuses_the_whole_file(
+    catalog: None, tmp_path: Path
+) -> None:
+    without = row(RULE)
+    del without["fields"]["area"]
+    write(tmp_path, "rules.json", [row(PREPARATION), without])
+    assert refusal(tmp_path) == "rules.json row 1: unknown or missing fields: area"
+    write(tmp_path, "rules.json", [row(RULE), row(RULE, area="zz")])
+    assert refusal(tmp_path).startswith("rules.json row 1: fields.area must be one of")
+
+
+# scenario: measurement-planning::one-rule-per-substance-and-analyte
+def test_a_second_rule_of_the_same_area_refuses_the_whole_file(
+    catalog: None, tmp_path: Path
+) -> None:
+    second = row(RULE, interval=None)
+    write(tmp_path, "rules.json", [row(RULE), second])
+    message = refusal(tmp_path)
+    assert message.startswith("rules.json row 1: a different row with the same")
+    assert "area" in message
+    second["fields"]["area"] = "eu"
+    write(tmp_path, "rules.json", [row(RULE), second])
+    run(tmp_path)
+    assert SafetyRule.objects.in_use().count() == 2
+
+
 # scenario: terminology-reference-data::a-row-without-a-quotation-is-refused
 @pytest.mark.parametrize(
     ("change", "said"),
@@ -437,14 +464,21 @@ def test_a_loaded_rule_is_in_the_plan_of_a_demo_persona(
     run(tmp_path)
     assert "no_safety_rules" in [gap["code"] for gap in plan()["gaps"]]
 
-    write(tmp_path, "rules.json", [row(RULE, ALPHA, biomarker="9999-1")])
+    weeks = {"number": "2", "to": None, "unit": "weeks"}
+    european = row(RULE, biomarker="9999-1", area="eu", interval=weeks)
+    american = row(RULE, ALPHA, biomarker="9999-1")
+    write(tmp_path, "rules.json", [american, european])
     run(tmp_path)
     body = plan()
     assert "no_safety_rules" not in [gap["code"] for gap in body["gaps"]]
     [item] = body["items"]
     assert item["analyte"]["loinc_code"] == "9999-1"
-    [reason] = item["reasons"]
-    assert reason["interval_days"] == 150
+    found = {reason["rule"]["area"]: reason for reason in item["reasons"]}
+    assert {area: r["interval_days"] for area, r in found.items()} == {
+        "us": 150,
+        "eu": 14,
+    }
+    reason = found["us"]
     assert reason["rule"]["reason"] == "INVENTED REASON"
     assert reason["rule"]["quote"] == QUOTE
     assert reason["rule"]["source"]["url"] == ALPHA

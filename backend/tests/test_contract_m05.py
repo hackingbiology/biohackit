@@ -27,7 +27,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from accounts.models import Sex, User
 from core.models import GetbasedFlag
 from planning import due, inputs, panel, projection, selectors
-from planning.models import PreparationKind
+from planning.models import PreparationKind, RuleArea
 from protocols.facets import PHASES
 from terminology.models import ReviewVerdict, RowOrigin
 from tests.contracts import (
@@ -77,6 +77,7 @@ CLOSED_LISTS: dict[str, tuple[str, ...]] = {
     "Phase": PHASES,
     "RequirementKind": KINDS,
     "Origin": tuple(RowOrigin.values),
+    "Area": tuple(RuleArea.values),
 }
 # (schema, property): the values it may hold; None = null is allowed.
 INLINE_LISTS: dict[tuple[str, str], set[str | None]] = {
@@ -418,6 +419,20 @@ def test_rules_by_age_and_sex_and_without_an_interval(server_day: None):
     body = answer(excluded)
     assert _gap_codes(body) == {"no_safety_core", "no_rule_for_person"}
     assert body["items"] == []
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_rules_of_every_area(server_day: None):
+    owner, sub_a = person(), substance()
+    protocol(owner, take(sub_a))
+    for days, area in enumerate(RuleArea.values, start=20):
+        rule(sub_a, marker(), area=area, interval_days=days)
+        rule(None, marker("B"), area=area, interval_days=days)
+        waiting_rule(sub_a, marker("C"), area=area)
+    body = answer(owner)
+    for item in body["items"]:
+        assert [r["rule"]["area"] for r in item["reasons"]] == RuleArea.values
+    assert [gap["area"] for gap in body["gaps"]] == RuleArea.values
 
 
 def test_a_rule_without_an_interval_gives_no_date(server_day: None):

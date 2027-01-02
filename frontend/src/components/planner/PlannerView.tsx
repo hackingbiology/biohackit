@@ -47,7 +47,7 @@ function DoFirst({ plan, t }: { plan: Plan; t: PlannerText }) {
                 {t.statuses[status]}
               </p>
               <StatusText item={item} asOf={plan.as_of} whyId={whyId} t={t} />
-              <Why item={item} asOf={plan.as_of} id={whyId} t={t} />
+              <Why item={item} plan={plan} id={whyId} t={t} />
             </li>
           );
         })}

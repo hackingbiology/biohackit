@@ -84,7 +84,7 @@ A test fails when any other backend module queries a reviewed table without one 
 | Reference range, optimal range | analyte, age band, sex, ancestry; for a reference range also laboratory and method |
 | Safety threshold | analyte |
 | `IndicatorText` | analyte, language |
-| Rule | substance, analyte, age band, sex |
+| Rule | substance, analyte, age band, sex, area |
 | Preparation | analyte, kind, substance |
 
 - When the loader activates a version, it first clears `active_since` of the active one with the same identity, in the same transaction.
@@ -96,7 +96,7 @@ A test fails when any other backend module queries a reviewed table without one 
 
 **`IndicatorText`:** `biomarker`, `language` (`en`, `it`, `zh`), `name`, `what` (what it is), `why` (why it matters), and the review columns. Unique on biomarker and language among active rows only, so that a contested new version can be stored beside the one in use. The quotation supports the English text; the review of a translation compares it with the English one. When `origin` is `ai`, the text is labelled as written by AI (Q2861). `BiomarkerSynonym` stays what it is: a name that links a marker of the catalog, reviewed by a person.
 
-**Age and sex on a rule.** `SafetyRule` gets `age_min_years`, `age_max_years` and `sex`, with the meaning they have in `StratifiedRange`. M05 allows one active rule for a substance and an analyte; here it is one for the same substance, analyte, age band and sex. A rule without a substance is part of the base for everybody of that age and sex. Task 0.0 corrects the M05 sentence in the same commit (Q2856).
+**Age and sex on a rule.** `SafetyRule` gets `age_min_years`, `age_max_years` and `sex`, with the meaning they have in `StratifiedRange`. M05 allows one active rule for a substance and an analyte; here it is one for the same substance, analyte, age band, sex and reference area (`area`, M05 design 2). A rule without a substance is part of the base for everybody of that age and sex. Task 0.0 corrects the M05 sentence in the same commit (Q2856).
 
 ## 4. What each row must have
 | Row | Besides source, quotation and review |
@@ -146,6 +146,7 @@ The proposals, with every "not found" and every contested row, are in `docs/rese
 ## 6. How rules combine
 The engine is M05 design 3.4 and 3.5; c1c designs the page. For the data:
 - **Several rules of one substance** for an analyte (different age or sex): all those that apply to the person give their sentence. The interval is chosen only among the rules that have one usable for the person's phase by M05 3.4: `interval_days_start` for `initiation` and `titration`, `interval_days` for `maintenance`, the shorter stored one when no phase is declared. Of these the most specific rule wins. So neither a sentence without a number nor an interval for the other phase hides a usable one. If no rule has a usable interval, the code is `no_interval`. Two equally specific active rules that can apply to the same person are refused at loading.
+- **Several areas** (United States, European Union, China; M05 design 3.4): the point above holds inside one area. Each area gives its own sentence and its own interval, with its name, and none is averaged or left out. If no area has a usable interval, the code is `no_interval`.
 - **Several substances** for one analyte: one line, every reason, the shortest interval (#715, section 3).
 - **Age or sex unknown:** only rules without that condition apply, and the plan says what is missing in the profile.
 - **A sentence without a number** in the source ("regularly", "periodically") is stored as a rule without an interval.

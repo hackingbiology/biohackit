@@ -105,6 +105,8 @@ def _name(kind: str, number: int, row: Any) -> str:
     about = row.get("fields", row) if isinstance(row, dict) else {}
     about = about if isinstance(about, dict) else {}
     what = [about.get("substance"), about.get("biomarker") or about.get("waits_for")]
+    if "area" in about:  # two areas may each have a rule for one analyte
+        what.append(about["area"])
     return f"{kind} {number} ({', '.join(str(part) for part in what)})"
 
 

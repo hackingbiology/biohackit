@@ -107,11 +107,12 @@ class Rule:
     None on a stored row that is not in use, such as a contested one that a person
     dropped: such a row is refused here (MVP 1 design 6). `first_active_on` is the day
     its identity first came into use: a new version of a rule does not restart a due date
-    (MVP 1 design 3)."""
+    (MVP 1 design 3). `area` is a code of `RuleArea`."""
 
     id: int
     substance: Substance | None
     analyte: Analyte
+    area: str
     reason: str
     quote: str
     origin: str
@@ -140,6 +141,7 @@ class ContestedRule:
 
     substance: Substance | None
     analyte: Analyte
+    area: str
     review_text: str
     applies_to: AppliesTo = AppliesTo()
 

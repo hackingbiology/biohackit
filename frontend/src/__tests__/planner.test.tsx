@@ -11,7 +11,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import { PlannerView } from "@/components/planner/PlannerView";
 import type { Locale } from "@/lib/i18n";
-import { STATUSES, TYPES, type Gap, type Item, type Plan, type Reason } from "@/lib/planner";
+import { REFERENCE_AREAS, STATUSES, TYPES, type Gap, type Item, type Plan, type Reason } from "@/lib/planner";
 import { gapSentence, leading, plannerStrings, preparationLabel, reasonLabel, statusSentence } from "@/lib/planner-strings";
 import { loadFixture } from "../../e2e/routes";
 
@@ -81,6 +81,7 @@ describe("words for the codes of the contract", () => {
       expect(Object.keys(words.types).sort()).toEqual([...SCHEMAS.ReasonType.enum].sort());
       expect(Object.keys(words.reasons).sort()).toEqual([...SCHEMAS.ReasonCode.enum].sort());
       expect(Object.keys(words.preparations).sort()).toEqual([...SCHEMAS.RequirementKind.enum].sort());
+      expect(Object.keys(words.areas)).toEqual(SCHEMAS.Area.enum);
     }
     expect([...new Set(PLAN.gaps.map((g) => g.code))]).toEqual(SCHEMAS.GapCode.enum);
     expect(PLAN.items.map((i) => i.status).sort()).toEqual([...SCHEMAS.Status.enum].sort());
@@ -109,7 +110,7 @@ describe("words for the codes of the contract", () => {
       "No safety rule is stored for Substance E, so it was not checked.",
       "The safety rules for Substance F could not be matched to your age or sex, so it was not checked.",
       "Substance D is not linked to the catalog, so no safety rule was looked up for it.",
-      "A rule for Substance G (Marker A) is under review, so it was not used: Invented doubt.",
+      "A rule for Substance G (Marker A, European Union) is under review, so it was not used: Invented doubt.",
       "The phase of Product of Substance C is not declared. We use the shorter interval.",
       "We do not know how often to repeat Marker H (Safety rule for Substance A).",
       "The code 0000-Z is not in our list of markers, so it is not planned.",
@@ -159,7 +160,7 @@ describe("words for the codes of the contract", () => {
     expect(sentence("no_rule_for_person", { as_ingredient: true, interventions: product })).toContain("Substance F (in Product E)");
     expect(sentence("no_rule_for_person", { substance: null, interventions: [] })).toMatch(/^The Safety Core tests could not/);
     expect(sentence("rule_contested", { substance: null })).toBe(
-      "A Safety Core rule (Marker A) is under review, so it was not used: Invented doubt.",
+      "A Safety Core rule (Marker A, European Union) is under review, so it was not used: Invented doubt.",
     );
     expect(sentence("no_phase", {}, { ...PLAN, items: [] })).toBe(
       "The phase of Product of Substance C is not declared, and no rule gives an interval for it.",
@@ -286,21 +287,23 @@ describe("the page", () => {
     const a = why("Marker A");
     fireEvent.click(within(a).getByText(t.why));
     for (const text of [
-      "Safety rule for Substance A", "Interval: 100 days.", "Safety Core", "Interval: 125 days.", "Due on 6 Mar 2026, in 4 days.",
-      "Protocol: Protocol P.", "Fasting", "Invented preparation.",
+      "Safety rule for Substance A · United States", "Interval: 100 days.", "Safety Core · an international source",
+      "Interval: 125 days.", "Due on 6 Mar 2026, in 4 days.", "Fasting", "Invented preparation.",
     ]) expect(within(a).getByText(text)).toBeInTheDocument();
     for (const text of [
       "Reason stored with the rule: Invented reason.", "Read on 1 Jan 2026. Licence: Invented licence.", "Proposed by a person.",
       "Fixed rule, computed by the algorithm. Reviewed by AI (invented-tool) on 2 Jan 2026: Invented review.",
     ]) expect(within(a).getAllByText(text).length).toBeGreaterThanOrEqual(2);
-    expect(within(a).getAllByText("Invented quotation.")).toHaveLength(3);
-    expect(within(a).getAllByText("Result of the review: confirmed.")).toHaveLength(3);
+    // Three areas for the substance, the Safety Core and the preparation.
+    expect(within(a).getAllByText("Protocol: Protocol P.")).toHaveLength(3);
+    expect(within(a).getAllByText("Invented quotation.")).toHaveLength(5);
+    expect(within(a).getAllByText("Result of the review: confirmed.")).toHaveLength(5);
     const source = within(a).getAllByRole("link", { name: "Invented source" })[0];
     expect(source).toHaveAttribute("href", "https://example.org/invented");
 
     const c = why("Marker C");
     for (const text of [
-      "Safety rule for Substance C (Product of Substance C)", "Proposed by AI (invented-model).", "Result of the review: in doubt.",
+      "Safety rule for Substance C (Product of Substance C) · European Union", "Proposed by AI (invented-model).", "Result of the review: in doubt.",
       "Doubt resolved by Person X on 3 Jan 2026.", t.noPreparation,
     ]) expect(within(c).getByText(text)).toBeInTheDocument();
     expect(within(why("Marker E")).getByText("You declared it: efficacy · Optional")).toBeInTheDocument();
@@ -368,7 +371,7 @@ describe("the page", () => {
     expect(f.getByText("Planned")).toBeVisible();
     expect(f.getByText("1 Apr 2026")).toBeVisible();
     expect(f.getByText("20 Feb 2026 (not confirmed)")).toBeVisible();
-    const first = f.getByText("11 May 2026 — projected · Safety · Safety rule for Substance B");
+    const first = f.getByText("11 May 2026 — projected · Safety · Safety rule for Substance B · United States");
     expect(first).not.toBeVisible();
     fireEvent.click(f.getByText(t.later));
     expect(first).toBeVisible();
@@ -398,6 +401,144 @@ describe("the page", () => {
     const { container } = await open(PLAN);
     const { violations } = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
     expect(violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
+describe("the areas of the rules", () => {
+  const AREA_NOTE = { en: "we hold no rule in use", it: "non abbiamo nessuna regola in uso", zh: "使用中规则" };
+  const a = itemOf("overdue");
+  const american = a.reasons[0];
+  const from = (area: string, over: Partial<Reason> = {}): Reason => ({
+    ...copy(american), ...over, rule: { ...copy(american.rule!), area },
+  });
+  const whyOf = async (reasons: Reason[], over: Partial<Item> = {}, locale: Locale = "en", gaps: Gap[] = []) => {
+    speak(locale);
+    const view = await open({ ...PLAN, gaps, items: [{ ...a, ...over, due_on: reasons[0].due_on, reasons }] });
+    const label = plannerStrings[locale].why;
+    const why = within(rowsOf("Marker A")).getByText(label).closest("details") as HTMLElement;
+    const texts = [...why.querySelectorAll("p")].map((p) => p.textContent ?? "");
+    view.unmount();
+    return texts;
+  };
+  const later = { interval_days: 150, status: "planned", due_on: "2026-03-31", days_overdue: 0 };
+  const noInterval = { interval_days: null, gives_interval: false, status: "no_date", due_on: null, days_overdue: 0 };
+  const starting = { due_on: "2025-12-01", start: "2025-12-01" };
+
+  // scenario: measurement-planning::rules-of-two-areas-stand-side-by-side
+  test.each<[Locale, string, string, string]>([
+    ["en", "Safety rule for Substance A · United States", "Safety rule for Substance A · European Union", "United States."],
+    ["it", "Regola di sicurezza per Substance A · Stati Uniti", "Regola di sicurezza per Substance A · Unione Europea", "Stati Uniti."],
+    ["zh", "Substance A 的安全规则 · 美国", "Substance A 的安全规则 · 欧盟", "美国。"],
+  ])("in %s each area has its block, they differ, and one gives the date", async (locale, us, eu, giver) => {
+    const words = plannerStrings[locale];
+    const texts = await whyOf([from("us"), from("eu", later)], {}, locale);
+    const interval = (n: number) => words.other.interval.replace("{n}", String(n));
+    // Each name stands before its own interval.
+    const order = [us, interval(100), eu, interval(150)].map((text) => texts.indexOf(text));
+    expect(order).toEqual([...order].sort((x, y) => x - y));
+    expect(order).not.toContain(-1);
+    const [note] = texts.filter((text) => text.startsWith(words.areasDiffer));
+    expect(note.endsWith(giver)).toBe(true);
+    expect(texts.join(" ")).not.toContain("125");
+  });
+
+  test("the blocks of one substance stay together, whatever stands between them", async () => {
+    const texts = await whyOf(copy(a.reasons));
+    const labels = texts.filter((text) => / · /.test(text));
+    expect(labels).toEqual([
+      "Safety rule for Substance A · United States", "Safety rule for Substance A · European Union",
+      "Safety rule for Substance A · China", "Safety Core · an international source",
+    ]);
+    // China gives no interval: said in its block, without "we do not know when", because the test has a date.
+    expect(texts).toContain(t.noInterval);
+    expect(texts).not.toContain(t.sentences.no_date);
+  });
+
+  test("equal intervals are not called different", async () => {
+    const texts = await whyOf([from("us"), from("eu")]);
+    expect(texts.join(" ")).not.toContain(t.areasDiffer);
+  });
+
+  test("an area with an interval and one without are called different", async () => {
+    const texts = await whyOf([from("us"), from("eu", noInterval)]);
+    expect(texts).toContain(`${t.areasDiffer} The date shown comes from the interval of: United States.`);
+  });
+
+  test.each<[Locale, string]>([
+    ["en", "The date shown is the day from which these rules apply to you. It does not come from an interval yet."],
+    ["it", "La data mostrata è il giorno da cui queste regole valgono per te. Non viene ancora da un intervallo."],
+    ["zh", "显示的日期是这些规则开始适用于您的日期，还不是由间隔得出的。"],
+  ])("in %s without a result no interval is said to give the date", async (locale, sentence) => {
+    const reasons = [from("us", starting), from("eu", { ...later, ...starting })];
+    const texts = await whyOf(reasons, { last_result: null }, locale);
+    expect(texts).toContain(`${plannerStrings[locale].areasDiffer} ${sentence}`);
+  });
+
+  test("a date that another reason gives is not said to come from an area", async () => {
+    const core: Reason = { ...from("none", { due_on: "2026-02-01" }), code: "safety_core", substance: null, intervention: null };
+    const texts = await whyOf([core, from("us"), from("eu", later)]);
+    expect(texts).toContain(`${t.areasDiffer} ${t.dateElsewhere}`);
+  });
+
+  // scenario: measurement-planning::an-area-without-a-rule-is-named
+  test.each(LOCALES)("in %s each of the three areas without a rule is named, and not as saying nothing", async (locale) => {
+    const words = plannerStrings[locale];
+    const missing = (texts: string[]) => texts.filter((text) => text.includes(AREA_NOTE[locale]));
+    const sentence = (area: "us" | "eu" | "cn") => words.noAreaRule.replace("{area}", words.areas[area]);
+    expect(missing(await whyOf([from("us")], {}, locale))).toEqual([sentence("eu"), sentence("cn")]);
+    expect(missing(await whyOf([from("international")], {}, locale))).toEqual(REFERENCE_AREAS.map(sentence));
+    expect(missing(await whyOf([from("us"), from("eu"), from("cn")], {}, locale))).toEqual([]);
+  });
+
+  test.each(LOCALES)("in %s an area with a rule in one reason is not called missing because of another", async (locale) => {
+    const words = plannerStrings[locale];
+    const noted = (texts: string[]) => texts.filter((text) => text.includes(AREA_NOTE[locale]));
+    // Marker A of the example, unchanged: three areas for the substance, an international source for the Safety Core.
+    expect(a.reasons.map((r) => r.rule?.area).sort()).toEqual(["cn", "eu", "international", "us"]);
+    expect(noted(await whyOf(copy(a.reasons), {}, locale))).toEqual([]);
+    // Without China, it is named once for the test and not once for each reason.
+    const rest = a.reasons.filter((r) => r.rule?.area !== "cn");
+    expect(noted(await whyOf(copy(rest), {}, locale))).toEqual([words.noAreaRule.replace("{area}", words.areas.cn)]);
+  });
+
+  // A rule for everybody is shown; the engine leaves out one with an age band and names the missing field.
+  test.each(LOCALES)("in %s with the age or the sex unknown, the page does not say that no rule applies", async (locale) => {
+    const words = plannerStrings[locale];
+    const undecided = (["eu", "cn"] as const).map((area) => words.areaRuleUndecided.replace("{area}", words.areas[area]));
+    for (const profile_field of ["date_of_birth", "sex"]) {
+      const texts = await whyOf([from("us")], {}, locale, [{ ...gapOf("missing_profile_field"), profile_field }]);
+      expect(texts.filter((text) => undecided.includes(text))).toEqual(undecided);
+      expect(texts.filter((text) => text.includes(AREA_NOTE[locale]))).toEqual([]);
+    }
+  });
+
+  test("a declared test names no area", async () => {
+    const declared = { ...copy(american), code: "declared_safety", rule: null, substance: null, intervention: null };
+    const texts = await whyOf([declared]);
+    expect(texts.join(" ")).not.toMatch(/United States|European Union|China|we hold no rule/);
+  });
+
+  // scenario: measurement-planning::a-contested-rule-is-not-used
+  test.each<[Locale, string]>([
+    ["en", "A rule for Substance G (Marker A, China) is under review, so it was not used: Invented doubt."],
+    ["it", "Una regola per Substance G (Marker A, Cina) è in revisione, quindi non è stata usata: Invented doubt."],
+    ["zh", "Substance G 的一条规则（Marker A，中国）正在审核，因此没有使用：Invented doubt."],
+  ])("in %s a rule under review names its area", (locale, sentence) => {
+    expect(gapSentence({ ...gapOf("rule_contested"), area: "cn" }, PLAN, plannerStrings[locale])).toBe(sentence);
+  });
+
+  test("an area the page does not know is shown as not understood", async () => {
+    const texts = await whyOf([from("zz")]);
+    expect(texts[0]).toContain(t.unknown.replace("{code}", "zz"));
+  });
+
+  test("no sentence on the areas is advice", () => {
+    for (const locale of LOCALES) {
+      const { areasDiffer, dateFrom, dateIsStart, dateElsewhere, noAreaRule, areaRuleUndecided } = plannerStrings[locale];
+      for (const text of [areasDiffer, dateFrom, dateIsStart, dateElsewhere, noAreaRule, areaRuleUndecided]) {
+        expect(text).not.toMatch(/\b(take|stop|should|must|better|prendi|smetti|devi|meglio)\b|应该|必须|停止|服用/i);
+      }
+    }
   });
 });
 

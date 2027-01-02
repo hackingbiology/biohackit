@@ -43,7 +43,7 @@ ADULT_BAND = AppliesTo(age_min_years=30, age_max_years=40)
 
 def _rule(id_: int, substance: Substance | None, analyte: Analyte, **over: Any) -> Rule:
     texts = {"reason": f"Reason {id_}", "quote": f"Quotation {id_}"}
-    given = {"source": SOURCE, "review": REVIEW, "active_since": DAY}
+    given = {"area": "us", "source": SOURCE, "review": REVIEW, "active_since": DAY}
     fields = {**texts, "origin": "person", "first_active_on": DAY, **given, **over}
     return Rule(id=id_, substance=substance, analyte=analyte, **fields)
 
@@ -280,7 +280,7 @@ def test_an_unknown_code_is_listed_and_the_rest_is_computed():
 
 # scenario: measurement-planning::a-contested-rule-is-not-used
 def test_a_contested_rule_gives_a_gap_with_its_review_and_no_marker():
-    waiting = ContestedRule(SUB_A, MARK_A, "Invented doubt.", ADULT_BAND)
+    waiting = ContestedRule(SUB_A, MARK_A, "cn", "Invented doubt.", ADULT_BAND)
     found = _panel(
         _protocol(_take(0, SUB_A), _take(1, SUB_B)),
         rules=(_rule(1, SUB_B, MARK_B),),
@@ -296,6 +296,7 @@ def test_a_contested_rule_gives_a_gap_with_its_review_and_no_marker():
             analyte=MARK_A,
             review_text="Invented doubt.",
             applies_to=ADULT_BAND,
+            area="cn",
         )
     ]
     assert _gaps(found, "no_rule_for_substance") == []
@@ -329,7 +330,7 @@ def test_a_contested_rule_for_another_age_is_not_this_persons(age, listed):
     found = _panel(
         _protocol(_take(0, SUB_A)),
         rules=(_rule(1, None, MARK_B),),
-        contested=(ContestedRule(SUB_A, MARK_A, "Doubt.", ADULT_BAND),),
+        contested=(ContestedRule(SUB_A, MARK_A, "us", "Doubt.", ADULT_BAND),),
         person=Person(age_years=age),
     )
     assert len(_gaps(found, "rule_contested")) == listed
@@ -337,7 +338,7 @@ def test_a_contested_rule_for_another_age_is_not_this_persons(age, listed):
 
 
 def test_only_contested_rules_are_no_rule_in_use():
-    waiting = (ContestedRule(None, MARK_A, "D"), ContestedRule(SUB_A, MARK_A, "D"))
+    waiting = tuple(ContestedRule(who, MARK_A, "us", "D") for who in (None, SUB_A))
     protocol = _protocol(_take(0, SUB_A), _take(1, SUB_B))
     found = _panel(protocol, contested=waiting)
     codes = [gap.code for gap in found.gaps]
@@ -486,6 +487,126 @@ def test_equally_specific_rules_give_the_shorter_interval():
     assert _used(_panel(_protocol(), rules=rules, person=person), MARK_A) == [(2, 30)]
 
 
+# --- the reference areas ------------------------------------------------------- #
+
+
+def _by_area(panel: Panel) -> list[tuple[str, int | None, bool]]:
+    return [
+        (r.rule.area, r.interval_days, r.gives_interval)
+        for r in _reasons(panel, MARK_A)
+        if r.rule
+    ]
+
+
+# scenario: measurement-planning::rules-of-two-areas-stand-side-by-side
+def test_each_area_gives_its_own_interval_in_a_fixed_order():
+    rules = (
+        _rule(1, SUB_A, MARK_A, area="none"),
+        _rule(2, SUB_A, MARK_A, area="cn", interval_days=90),
+        _rule(3, SUB_A, MARK_A, area="eu", interval_days=30),
+        _rule(4, SUB_A, MARK_A, area="international", interval_days=90),
+        _rule(5, SUB_A, MARK_A, area="us", interval_days=60),
+    )
+    protocol = _protocol(_take(0, SUB_A, phase="maintenance"))
+    found = _panel(protocol, rules=rules)
+    assert _by_area(found) == [
+        ("us", 60, True),
+        ("eu", 30, True),
+        ("cn", 90, True),
+        ("international", 90, True),
+        ("none", None, False),
+    ]
+
+
+def test_an_area_never_lends_its_interval():
+    rules = (
+        _rule(1, SUB_A, MARK_A, interval_days=60),
+        _rule(2, SUB_A, MARK_A, area="eu"),
+    )
+    protocol = _protocol(_take(0, SUB_A, phase="maintenance"))
+    found = _panel(protocol, rules=rules)
+    assert _by_area(found) == [("us", 60, True), ("eu", None, False)]
+    # The test has a date, so nothing is missing (Q4174).
+    assert _gaps(found, "no_interval") == []
+    alone = _panel(protocol, rules=rules[1:])
+    assert [gap.substance for gap in _gaps(alone, "no_interval")] == [SUB_A]
+
+
+@pytest.mark.parametrize(
+    ("phase", "given"),
+    [
+        ("titration", [("us", 10, True), ("eu", None, False)]),
+        ("maintenance", [("us", 60, True), ("eu", 30, True)]),
+        (None, [("us", 10, True), ("eu", 30, True)]),
+    ],
+)
+def test_each_area_follows_the_declared_phase(phase, given):
+    rules = (
+        _rule(1, SUB_A, MARK_A, interval_days_start=10, interval_days=60),
+        _rule(2, SUB_A, MARK_A, area="eu", interval_days=30),
+    )
+    found = _panel(_protocol(_take(0, SUB_A, phase=phase)), rules=rules)
+    assert _by_area(found) == given
+
+
+@pytest.mark.parametrize(
+    ("age", "given"),
+    [
+        (35, [("us", 20, False), ("us", 70, True), ("eu", 50, True)]),
+        (50, [("us", 20, True), ("eu", 50, True)]),
+    ],
+)
+def test_an_age_band_in_one_area_decides_nothing_in_another(age, given):
+    rules = (
+        _rule(1, SUB_A, MARK_A, interval_days=20),
+        _rule(2, SUB_A, MARK_A, interval_days=70, applies_to=ADULT_BAND),
+        _rule(3, SUB_A, MARK_A, area="eu", interval_days=50),
+    )
+    protocol = _protocol(_take(0, SUB_A, phase="maintenance"))
+    found = _panel(protocol, rules=rules, person=Person(age_years=age))
+    assert _by_area(found) == given
+
+
+# scenario: measurement-planning::an-area-without-a-rule-is-named
+def test_an_area_left_out_for_an_unknown_age_comes_with_the_missing_field():
+    """What the page needs in order not to say that no rule of that area applies."""
+    rules = (
+        _rule(1, SUB_A, MARK_A, interval_days=20),
+        _rule(2, SUB_A, MARK_A, area="eu", interval_days=50, applies_to=ADULT_BAND),
+    )
+    protocol = _protocol(_take(0, SUB_A, phase="maintenance"))
+    unknown = _panel(protocol, rules=rules, person=Person())
+    assert _by_area(unknown) == [("us", 20, True)]
+    fields = [g.profile_field for g in _gaps(unknown, "missing_profile_field")]
+    assert fields == ["date_of_birth"]
+    excluded = _panel(protocol, rules=rules, person=Person(age_years=50))
+    assert _by_area(excluded) == [("us", 20, True)]
+    assert _gaps(excluded, "missing_profile_field") == []
+
+
+def test_the_safety_core_has_a_rule_for_each_area_too():
+    rules = (
+        _rule(1, None, MARK_A, area="cn", interval_days=40),
+        _rule(2, None, MARK_A, interval_days=50),
+    )
+    found = _panel(_protocol(), rules=rules)
+    assert _by_area(found) == [("us", 50, True), ("cn", 40, True)]
+
+
+# scenario: measurement-planning::a-contested-rule-is-not-used
+def test_a_contested_rule_of_one_area_does_not_hide_the_rule_of_another():
+    found = _panel(
+        _protocol(_take(0, SUB_A, phase="maintenance")),
+        rules=(_rule(1, SUB_A, MARK_A, interval_days=60),),
+        contested=(
+            ContestedRule(SUB_A, MARK_A, "cn", "Doubt."),
+            ContestedRule(SUB_A, MARK_A, "eu", "Doubt."),
+        ),
+    )
+    assert _by_area(found) == [("us", 60, True)]
+    assert [gap.area for gap in _gaps(found, "rule_contested")] == ["eu", "cn"]
+
+
 def _shuffled(inputs: PlanInputs, rng: random.Random) -> PlanInputs:
     def mix(rows: tuple[Any, ...]) -> tuple[Any, ...]:
         return tuple(rng.sample(rows, len(rows)))
@@ -535,11 +656,15 @@ def test_the_order_of_the_inputs_changes_nothing():
             _rule(2, SUB_A, MARK_A, interval_days=9, applies_to=ADULT_BAND),
             _rule(3, SUB_A, MARK_B, applies_to=AppliesTo(sex="F")),
             _rule(4, None, MARK_A, interval_days=9),
+            _rule(5, SUB_A, MARK_A, area="none", interval_days=8),
+            _rule(6, SUB_A, MARK_A, area="eu", interval_days=7),
         ),
         contested=(
-            ContestedRule(SUB_B, MARK_A, "D", AppliesTo(age_min_years=0)),
-            ContestedRule(SUB_B, MARK_A, "D"),
-            ContestedRule(SUB_B, MARK_A, "D", AppliesTo(sex="F")),
+            ContestedRule(SUB_B, MARK_A, "us", "D", AppliesTo(age_min_years=0)),
+            ContestedRule(SUB_B, MARK_A, "us", "D"),
+            ContestedRule(SUB_B, MARK_A, "cn", "D"),
+            ContestedRule(SUB_B, MARK_A, "eu", "D"),
+            ContestedRule(SUB_B, MARK_A, "us", "D", AppliesTo(sex="F")),
         ),
     )
     expected = compute_panel(everything)

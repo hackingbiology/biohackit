@@ -205,6 +205,50 @@ def test_a_contested_rule_shows_neither_its_interval_nor_its_quotation():
     assert not [word for word in ("7351", "7350", "HIDDEN") if word in text]
 
 
+# scenario: measurement-planning::rules-of-two-areas-stand-side-by-side
+def test_two_areas_are_both_in_the_answer_and_nothing_is_averaged():
+    owner, sub_a, mark = person(), substance(), marker()
+    protocol(owner, take(sub_a))
+    rule(sub_a, mark, interval_days=101, quote="INVENTED US WORDS")
+    rule(sub_a, mark, interval_days=7, area="eu", quote="INVENTED EU WORDS")
+    rule(sub_a, mark, area="cn", quote="INVENTED CN WORDS")
+    result(owner, mark, -20)
+
+    body = _plan(owner)
+
+    [item] = body["items"]
+    seen = [
+        (r["rule"]["area"], r["interval_days"], r["gives_interval"], r["due_on"])
+        for r in item["reasons"]
+    ]
+    # By status and date, as for several substances: the earliest date comes first.
+    assert seen == [
+        ("eu", 7, True, on(-13).isoformat()),
+        ("us", 101, True, on(81).isoformat()),
+        ("cn", None, False, None),
+    ]
+    assert item["due_on"] == on(-13).isoformat()
+    assert [r["rule"]["quote"] for r in item["reasons"]] == [
+        f"INVENTED {area} WORDS" for area in ("EU", "US", "CN")
+    ]
+    assert all(r["rule"]["source"]["name"] for r in item["reasons"])
+    assert ": 54," not in _text(body)  # the average of 7 and 101
+    assert _codes(body) == ["no_safety_core"]
+
+
+def test_a_contested_rule_names_its_area_beside_the_rule_in_use():
+    owner, sub_a, mark = person(), substance(), marker()
+    protocol(owner, take(sub_a))
+    rule(sub_a, mark, interval_days=100)
+    waiting_rule(sub_a, mark, area="eu", interval_days=7351)
+    body = _plan(owner)
+    [item] = body["items"]
+    assert [r["rule"]["area"] for r in item["reasons"]] == ["us"]
+    areas = {gap["code"]: gap["area"] for gap in body["gaps"]}
+    assert areas == {"no_safety_core": None, "rule_contested": "eu"}
+    assert "7351" not in _text(body)
+
+
 def test_the_gaps_of_the_results_come_after_those_of_the_panel():
     owner, mark = person(), marker()
     protocol(owner, {"name": "Something"}, measure("A", "efficacy", interval_days=30))

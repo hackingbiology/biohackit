@@ -331,6 +331,18 @@
           "ai"
         ]
       },
+      "Area": {
+        "type": "string",
+        "description": "The reference area a rule comes from: United States, European Union, China, an international body (such as WHO), or `none`, a source of no area (such as a catalog entry). No other country has a code.",
+        "x-mapping": "none",
+        "enum": [
+          "us",
+          "eu",
+          "cn",
+          "international",
+          "none"
+        ]
+      },
       "Analyte": {
         "type": "object",
         "description": "A marker of the registry.",
@@ -548,6 +560,7 @@
         "x-mapping": "none",
         "required": [
           "id",
+          "area",
           "reason",
           "quote",
           "origin",
@@ -559,6 +572,9 @@
         "properties": {
           "id": {
             "type": "integer"
+          },
+          "area": {
+            "$ref": "#/components/schemas/Area"
           },
           "reason": {
             "type": "string",
@@ -651,6 +667,7 @@
           "profile_field",
           "review_text",
           "applies_to",
+          "area",
           "result"
         ],
         "properties": {
@@ -733,6 +750,17 @@
             "oneOf": [
               {
                 "$ref": "#/components/schemas/AppliesTo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "area": {
+            "description": "Only for `rule_contested`: the area the rule comes from.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Area"
               },
               {
                 "type": "null"
@@ -857,11 +885,11 @@
               "integer",
               "null"
             ],
-            "description": "What this reason states for the phase; null: nothing."
+            "description": "What this reason states for the phase; null: nothing. Never an average of several rules."
           },
           "gives_interval": {
             "type": "boolean",
-            "description": "Of several rules of one substance, true for the one whose interval is used."
+            "description": "Of several rules of one substance and one area, true for the one whose interval is used. Each area has its own."
           },
           "start": {
             "type": "string",

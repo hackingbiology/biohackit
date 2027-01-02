@@ -55,6 +55,12 @@ const page = texts({
   noInterval: ["No interval is given.", "Nessun intervallo è indicato.", "没有给出间隔。"],
   askedOnce: ["Asked once, so it has no interval.", "Richiesto una sola volta, quindi non ha un intervallo.", "只需检查一次，因此没有间隔。"],
   otherInterval: ["The plan uses the interval of another rule for the same substance.", "Il piano usa l'intervallo di un'altra regola per la stessa sostanza.", "计划采用同一物质另一条规则的间隔。"],
+  areasDiffer: ["These sources do not give the same interval. Each one is shown under the name of its area, and we never average them.", "Queste fonti non indicano lo stesso intervallo. Ognuna è mostrata con il nome della sua area, e non facciamo mai una media.", "这些来源给出的间隔不同。我们按地区名称分别显示，从不取平均值。"],
+  dateFrom: ["The date shown comes from the interval of: {areas}.", "La data mostrata viene dall'intervallo di: {areas}.", "显示的日期来自以下间隔：{areas}。"],
+  dateIsStart: ["The date shown is the day from which these rules apply to you. It does not come from an interval yet.", "La data mostrata è il giorno da cui queste regole valgono per te. Non viene ancora da un intervallo.", "显示的日期是这些规则开始适用于您的日期，还不是由间隔得出的。"],
+  dateElsewhere: ["The date shown comes from another reason in this list.", "La data mostrata viene da un altro motivo di questo elenco.", "显示的日期来自此列表中的另一个原因。"],
+  noAreaRule: ["{area}: we hold no rule in use that applies to you. This does not mean that this area says nothing about this test.", "{area}: non abbiamo nessuna regola in uso che valga per te. Questo non significa che quest'area non dica nulla su questo esame.", "{area}：我们没有适用于您的使用中规则。这并不表示该地区对这项检查没有任何说明。"],
+  areaRuleUndecided: ["{area}: no rule is shown. We may hold one that depends on your age or sex, but at least one of these is not known to us. This does not mean that this area says nothing about this test.", "{area}: nessuna regola è mostrata. Potremmo averne una che dipende dalla tua età o dal tuo sesso, ma almeno uno di questi dati non ci è noto. Questo non significa che quest'area non dica nulla su questo esame.", "{area}：没有显示规则。我们可能有一条与您的年龄或性别有关的规则，但这两项信息中至少有一项我们不知道。这并不表示该地区对这项检查没有任何说明。"],
   ruleReason: ["Reason stored with the rule: {text}", "Motivo registrato con la regola: {text}", "规则中记录的原因：{text}"],
   quote: ["Words of the source:", "Parole della fonte:", "来源原文："],
   source: ["Source:", "Fonte:", "来源："],
@@ -112,6 +118,15 @@ const reasons = texts({
   baseline: ["You declared it: baseline", "L'hai dichiarato tu: valore iniziale", "由您声明：基线"],
 });
 
+/** The area of a rule, in the words that stand after its name, in brackets and in a list. */
+const areas = texts({
+  us: ["United States", "Stati Uniti", "美国"],
+  eu: ["European Union", "Unione Europea", "欧盟"],
+  cn: ["China", "Cina", "中国"],
+  international: ["an international source", "una fonte internazionale", "国际来源"],
+  none: ["a source of no area", "una fonte senza area", "不属于任何地区的来源"],
+});
+
 const preparations = texts({
   fasting: ["Fasting", "A digiuno", "空腹"],
   not_fasting: ["Not fasting", "Non a digiuno", "非空腹"],
@@ -132,8 +147,8 @@ const gaps = texts({
   no_rule_for_person_in: ["The safety rules for {substance} (in {name}) could not be matched to your age or sex, so it was not checked.", "Non è stato possibile abbinare le regole di sicurezza per {substance} (in {name}) alla tua età o al tuo sesso, quindi non è stato fatto nessun controllo.", "{substance}（包含在 {name} 中）的安全规则无法与您的年龄或性别对应，因此没有核对。"],
   no_rule_for_person_core: ["The Safety Core tests could not be matched to your age or sex, so this plan does not include any.", "Non è stato possibile abbinare gli esami del Safety Core alla tua età o al tuo sesso, quindi questo piano non ne contiene.", "Safety Core 检查无法与您的年龄或性别对应，因此此计划不包含这类检查。"],
   not_linked: ["{name} is not linked to the catalog, so no safety rule was looked up for it.", "{name} non è collegato al catalogo, quindi non abbiamo cercato regole di sicurezza.", "{name} 没有关联到目录，因此没有为它查找安全规则。"],
-  rule_contested: ["A rule for {substance} ({marker}) is under review, so it was not used: {text}", "Una regola per {substance} ({marker}) è in revisione, quindi non è stata usata: {text}", "{substance} 的一条规则（{marker}）正在审核，因此没有使用：{text}"],
-  rule_contested_core: ["A Safety Core rule ({marker}) is under review, so it was not used: {text}", "Una regola del Safety Core ({marker}) è in revisione, quindi non è stata usata: {text}", "一条 Safety Core 规则（{marker}）正在审核，因此没有使用：{text}"],
+  rule_contested: ["A rule for {substance} ({marker}, {area}) is under review, so it was not used: {text}", "Una regola per {substance} ({marker}, {area}) è in revisione, quindi non è stata usata: {text}", "{substance} 的一条规则（{marker}，{area}）正在审核，因此没有使用：{text}"],
+  rule_contested_core: ["A Safety Core rule ({marker}, {area}) is under review, so it was not used: {text}", "Una regola del Safety Core ({marker}, {area}) è in revisione, quindi non è stata usata: {text}", "一条 Safety Core 规则（{marker}，{area}）正在审核，因此没有使用：{text}"],
   no_phase: ["The phase of {name} is not declared. We use the shorter interval.", "La fase di {name} non è dichiarata. Usiamo l'intervallo più breve.", "没有声明 {name} 的阶段。我们采用较短的间隔。"],
   no_phase_no_interval: ["The phase of {name} is not declared, and no rule gives an interval for it.", "La fase di {name} non è dichiarata, e nessuna regola indica un intervallo.", "没有声明 {name} 的阶段，也没有规则给出间隔。"],
   no_interval: ["We do not know how often to repeat {marker} ({reason}).", "Non sappiamo ogni quanto ripetere {marker} ({reason}).", "我们不知道 {marker} 应多久重复一次（{reason}）。"],
@@ -187,6 +202,7 @@ const words = (lang: Locale, column: number) => ({
   types: pick(types, column),
   statuses: pick(statuses, column),
   reasons: pick(reasons, column),
+  areas: pick(areas, column),
   preparations: pick(preparations, column),
   gaps: pick(gaps, column),
   sentences: pick(sentences, column),
@@ -207,14 +223,21 @@ export function countedText(key: Counted, n: number, t: PlannerText, values: Rec
   return fill((n === 1 ? t.one : t.other)[key], { ...values, n });
 }
 
-/** "You declared it: safety", "Safety rule for Substance C (Product P)": the product that holds it, in brackets. */
-export function reasonLabel(
-  { code, substance, as_ingredient, intervention }: Pick<Reason, "code" | "substance" | "as_ingredient" | "intervention">,
-  t: PlannerText,
-): string {
+/** The names of some areas, as the language joins them. */
+export const areaNames = (codes: string[], t: PlannerText): string =>
+  new Intl.ListFormat(t.lang, { type: "conjunction" }).format(codes.map((code) => wordFor(t.areas, code, t)));
+
+type Labelled = Pick<Reason, "code" | "substance" | "as_ingredient" | "intervention"> & { rule?: Reason["rule"] };
+
+/**
+ * "You declared it: safety", "Safety rule for Substance C (Product P) · China": the product that holds it in
+ * brackets, then the area of the rule.
+ */
+export function reasonLabel({ code, substance, as_ingredient, intervention, rule }: Labelled, t: PlannerText): string {
   const name = substance?.name ?? "";
   const whole = as_ingredient && intervention ? `${name} (${intervention.name})` : name;
-  return fill(wordFor(t.reasons, code, t), { substance: whole });
+  const label = fill(wordFor(t.reasons, code, t), { substance: whole });
+  return rule && code in t.reasons ? `${label} · ${wordFor(t.areas, rule.area, t)}` : label;
 }
 
 export function preparationLabel(r: Requirement, t: PlannerText): string {
@@ -271,6 +294,7 @@ export function gapSentence(gap: Gap, plan: Plan, t: PlannerText): string {
     marker: gap.analyte?.name ?? "",
     code: gap.loinc_code ?? "",
     text: gap.review_text ?? "",
+    area: gap.area ? wordFor(t.areas, gap.area, t) : "",
     date: gap.result ? formatDate(gap.result.date, t.lang) : "",
     reason: reasonLabel(reason, t),
   });

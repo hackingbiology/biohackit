@@ -20,7 +20,7 @@ import planning
 from accounts.models import User
 from catalog.models import CatalogSource, Category, Entry
 from core.models import Biomarker
-from planning.models import PreparationRequirement, SafetyRule
+from planning.models import PreparationRequirement, RuleArea, SafetyRule
 from planning.seed_rules import (
     PREPARATION,
     RULE,
@@ -59,6 +59,7 @@ OWN_RULE: dict[str, Any] = {
     "age_to": None,
     "age_to_included": None,
     "sex": None,
+    "area": "us",
     "quote": QUOTE,
 }
 FROM_41 = {"age_from": "41", "age_from_included": True}
@@ -101,6 +102,8 @@ def _parsed(model: str, **over: Any) -> ParsedRow:
 # --- before the review ------------------------------------------------------------------ #
 
 
+# Nothing, a word, a national source of another country (invented code), a list.
+NO_AREA = (None, "", "US", "European Union", "zz", ["us"])
 RULE_REFUSED: list[tuple[dict[str, Any], str]] = [
     ({"interval": {**LATER, "number": "3"}}, "fields.interval:"),
     ({"interval": {**LATER, "to": None}}, "fields.interval:"),
@@ -123,6 +126,7 @@ RULE_REFUSED: list[tuple[dict[str, Any], str]] = [
     ({"sex": "N"}, "fields.sex"),
     ({"sex": "Q"}, "fields.sex"),
     ({"sex": ""}, "fields.sex"),
+    *(({"area": area}, "fields.area must be one of") for area in NO_AREA),
     ({"reason": " \n"}, "fields.reason"),
     ({"reason": None}, "fields.reason"),
     ({"biomarker": ""}, "fields.biomarker"),
@@ -207,6 +211,16 @@ def test_a_proposal_whose_quotation_is_not_in_the_text_is_refused() -> None:
     assert problem == "fields.quote is not in the text of the source, word for word"
 
 
+# scenario: measurement-planning::a-rule-without-an-area-is-refused
+def test_a_rule_names_its_area() -> None:
+    for area in NO_AREA:
+        problem = parse_row(RULE, _whole(OWN_RULE, area=area))
+        assert problem == ("fields.area must be one of us, eu, cn, international, none")
+    for area in RuleArea.values:
+        assert _parsed(RULE, area=area).columns["area"] == area
+    assert "area" in str(parse_row(PREPARATION, _whole(OWN_PREPARATION, area="us")))
+
+
 def test_a_proposal_holds_no_review_field() -> None:
     problem = proposal_problem(RULE, _whole(OWN_RULE), TEXT)
     assert problem is not None
@@ -257,7 +271,8 @@ def test_a_row_without_a_whole_review_is_refused(over: dict[str, Any]) -> None:
 )
 def test_the_columns_of_a_rule(over: dict[str, Any], stored: tuple[Any, ...]) -> None:
     columns = _parsed(RULE, **over).columns
-    assert tuple(columns.values())[1:] == stored
+    assert tuple(columns.values())[1:-1] == stored
+    assert columns["area"] == "us"
     assert columns["reason"] == "INVENTED REASON"
 
 
@@ -294,6 +309,7 @@ def test_the_example_of_the_document_is_accepted() -> None:
     first, second = parsed
     assert isinstance(first, ParsedRow) and isinstance(second, ParsedRow)
     assert list(first.columns.values())[1:5] == [14, 150, 41, 53]
+    assert first.columns["area"] == "us"
     assert (first.usable, second.usable) == (True, False)
 
 
@@ -367,6 +383,7 @@ def test_a_second_run_on_a_later_day_keeps_the_first_day(
     ("first", "second"),
     [
         ({}, {"interval": None}),
+        ({"area": "eu"}, {"area": "eu", "interval": None}),
         ({}, {"review_text": "ANOTHER REVIEW"}),
         ({}, CONTESTED),
         (CONTESTED, {}),
@@ -409,6 +426,7 @@ def test_another_source_makes_a_different_row(stored: Substance) -> None:
         ({**FROM_41, "sex": "F"}, {**TO_52, "sex": "F"}),
         ({**FROM_41, "substance": None}, {**TO_52, "substance": None}),
         ({**FROM_41, **KEPT}, TO_52),
+        ({**FROM_41, "area": "eu"}, {**TO_52, "area": "eu"}),
     ],
 )
 def test_two_equally_specific_rules_for_one_person_are_refused(
@@ -433,6 +451,9 @@ def test_two_equally_specific_rules_for_one_person_are_refused(
         ({**FROM_41, "substance": None}, TO_52),
         (FROM_41, {**TO_52, **CONTESTED}),  # one is not in use
         ({**FROM_41, **DROPPED}, TO_52),
+        (FROM_41, {**TO_52, "area": "eu"}),  # each area has its own interval
+        ({}, {"area": "eu", "interval": None}),
+        ({"substance": None}, {"substance": None, "area": "cn"}),
     ],
 )
 def test_rules_that_never_tie_are_stored_side_by_side(
@@ -509,6 +530,20 @@ def test_a_stored_rule_and_its_preparation_reach_the_plan(stored: Substance) -> 
     [needed] = item["requirements"]
     assert needed["text"] == "come between 7:00 and 09:30"
     assert [gap["code"] for gap in body["gaps"]] == ["no_safety_core"]
+
+
+# scenario: measurement-planning::rules-of-two-areas-stand-side-by-side
+def test_the_rules_of_two_areas_are_stored_and_both_reach_the_plan(
+    stored: Substance,
+) -> None:
+    owner = person()
+    protocol(owner, take(stored))
+    assert _store() is True
+    assert _store(area="eu", interval=START) is True
+    assert SafetyRule.objects.in_use().count() == 2
+    [item] = _plan(owner)["items"]
+    given = {r["rule"]["area"]: r["interval_days"] for r in item["reasons"]}
+    assert given == {"us": 150, "eu": 14}
 
 
 # scenario: measurement-planning::a-contested-rule-is-not-used

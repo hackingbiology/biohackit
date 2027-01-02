@@ -186,7 +186,9 @@ invented too: it is why this person says they do the test.
 
 - A test with the purpose `baseline` is asked once, so it has no rhythm. Ferritin has none on
   purpose: the plan then says that it does not know how often to repeat it.
-- No safety rule is stored, so each plan also says that it is not a safety check.
+- No safety rule is stored, so each plan also says that it is not a safety check. The page can show
+  the rules of several areas side by side, but staging shows none until the first reviewed rows are
+  loaded (task r1 part 2b). Only tests use invented rules.
 - **The statuses move with the calendar.** The last lab dates are 3 and 14 December 2026, and
   the plan is computed for the day it is opened. From February 2027 the tests pass their date,
   one after the other, and the page shows them as late or overdue (Q3822).

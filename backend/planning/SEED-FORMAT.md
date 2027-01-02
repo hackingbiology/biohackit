@@ -25,7 +25,7 @@ Everything in it is invented: names, code, numbers and source.
               "interval": {"number": "5", "to": "7", "unit": "months"},
               "age_from": "41", "age_from_included": true,
               "age_to": "52", "age_to_included": true,
-              "sex": null,
+              "sex": null, "area": "us",
               "quote": "From 41 to 52 years, test Marker A every 2 weeks at first, then every 5 to 7 months.",
               "text_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
               "quote_checked_on": "2026-01-01",
@@ -69,6 +69,7 @@ Every key is present, also when it is `null`. Another key, or a missing one, is 
 | `age_from`, `age_to` | whole years as quoted, as strings, or `null` |
 | `age_from_included`, `age_to_included` | `true` or `false` with a limit, `null` without one |
 | `sex` | `M`, `F`, `I`, `X`, or `null` for everybody. `N` ("Prefer not to say") is refused (Q3626) |
+| `area` | where the source is from: `us`, `eu`, `cn`, `international` (such as WHO) or `none` (a source of no area, such as a catalog entry). Never `null`. `eu` is a body of the Union or a European society. A national source of another country, also of a single member state, has no code and is refused (Q4172) |
 
 | `preparation_requirement` | |
 |---|---|
@@ -137,6 +138,8 @@ Each message names the field.
   or "aged", is not a count. Any other number there is refused too, as in "adults over 41 every 6
   months": code cannot tell (Q3809).
 - A start interval longer than the maintenance one; an age band that holds no age.
+- A rule without `area`, or with a code that is not in the list. Code cannot tell whether the area is
+  the right one for the source: the review does.
 - A time window that passes midnight, or whose quotation uses am or pm or names a part of the day
   ("morning", "evening", "下午", "晚上"). Store it as an `instruction` (Q3625, Q3802).
 - A quotation that the stored text of the cited catalog entry does not hold.
@@ -144,8 +147,9 @@ Each message names the field.
   created for it.
 - A row that differs from the stored one with the same identity, also in its review only. New versions
   come with part 2 of task 0.0 of `mvp1-first-release`.
-- A usable rule, when an equally specific one in use (same count of age band and sex) can match the same
-  person. This holds between two rows of one file too.
+- A usable rule, when an equally specific one in use of the same area (same count of age band and sex)
+  can match the same person. This holds between two rows of one file too. Rules of two areas never refuse
+  each other: each is stored, and the plan shows both.
 
 Code cannot see everything. The review checks that the numbers mean what the row says: an interval and
 not a duration or an age, years and not months, a limit included or not.

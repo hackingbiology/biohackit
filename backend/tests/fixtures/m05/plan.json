@@ -12,6 +12,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -25,6 +26,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -38,6 +40,7 @@
       "profile_field": "date_of_birth",
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -51,6 +54,7 @@
       "profile_field": "sex",
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -73,6 +77,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -95,6 +100,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -114,6 +120,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -143,6 +150,7 @@
         "age_max_years": null,
         "sex": "F"
       },
+      "area": "eu",
       "result": null
     },
     {
@@ -162,6 +170,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -187,6 +196,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -200,6 +210,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -216,6 +227,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": null
     },
     {
@@ -232,6 +244,7 @@
       "profile_field": null,
       "review_text": null,
       "applies_to": null,
+      "area": null,
       "result": {
         "date": "2026-02-20",
         "validation_state": "entered",
@@ -274,6 +287,7 @@
           "as_ingredient": false,
           "rule": {
             "id": 1,
+            "area": "us",
             "reason": "Invented reason.",
             "quote": "Invented quotation.",
             "origin": "person",
@@ -319,6 +333,7 @@
           "as_ingredient": false,
           "rule": {
             "id": 2,
+            "area": "international",
             "reason": "Invented reason.",
             "quote": "Invented quotation.",
             "origin": "person",
@@ -352,6 +367,118 @@
           "due_on": "2026-03-06",
           "days_overdue": 0,
           "days_active": null
+        },
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 1,
+            "position": 0,
+            "name": "Substance A"
+          },
+          "phase": "maintenance",
+          "substance": {
+            "id": 1,
+            "name": "Substance A"
+          },
+          "as_ingredient": false,
+          "rule": {
+            "id": 7,
+            "area": "eu",
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": 150,
+          "gives_interval": true,
+          "start": "2025-12-01",
+          "status": "planned",
+          "due_on": "2026-03-31",
+          "days_overdue": 0,
+          "days_active": 92
+        },
+        {
+          "code": "safety_rule",
+          "type": "safety",
+          "protocol": {
+            "id": 1,
+            "title": "Protocol P"
+          },
+          "measure_position": null,
+          "intervention": {
+            "protocol_id": 1,
+            "position": 0,
+            "name": "Substance A"
+          },
+          "phase": "maintenance",
+          "substance": {
+            "id": 1,
+            "name": "Substance A"
+          },
+          "as_ingredient": false,
+          "rule": {
+            "id": 8,
+            "area": "cn",
+            "reason": "Invented reason.",
+            "quote": "Invented quotation.",
+            "origin": "person",
+            "origin_tool": null,
+            "source": {
+              "name": "Invented source",
+              "version": null,
+              "licence": "Invented licence",
+              "url": "https://example.org/invented",
+              "retrieved_on": "2026-01-01"
+            },
+            "review": {
+              "tool": "invented-tool",
+              "reviewed_on": "2026-01-02",
+              "verdict": "confirmed",
+              "text": "Invented review.",
+              "resolved_by": null,
+              "resolved_on": null
+            },
+            "applies_to": {
+              "age_min_years": null,
+              "age_max_years": null,
+              "sex": null
+            }
+          },
+          "optional": false,
+          "interval_days": null,
+          "gives_interval": false,
+          "start": "2025-12-01",
+          "status": "no_date",
+          "due_on": null,
+          "days_overdue": 0,
+          "days_active": 92
         }
       ],
       "last_result": {
@@ -508,6 +635,7 @@
           "as_ingredient": true,
           "rule": {
             "id": 3,
+            "area": "eu",
             "reason": "Invented reason.",
             "quote": "Invented quotation.",
             "origin": "ai",
@@ -762,6 +890,7 @@
           "as_ingredient": false,
           "rule": {
             "id": 4,
+            "area": "us",
             "reason": "Invented reason.",
             "quote": "Invented quotation.",
             "origin": "person",
@@ -934,6 +1063,7 @@
           "as_ingredient": false,
           "rule": {
             "id": 5,
+            "area": "cn",
             "reason": "Invented reason.",
             "quote": "Invented quotation.",
             "origin": "person",
@@ -1006,6 +1136,7 @@
           "as_ingredient": false,
           "rule": {
             "id": 6,
+            "area": "none",
             "reason": "Invented reason.",
             "quote": "Invented quotation.",
             "origin": "person",

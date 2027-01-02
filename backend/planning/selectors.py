@@ -112,6 +112,7 @@ def _rule(row: SafetyRule) -> Rule:
         id=row.pk,
         substance=_substance(row.substance),
         analyte=_analyte(row.biomarker),
+        area=row.area,
         reason=row.reason,
         quote=row.quote,
         origin=row.origin,
@@ -213,6 +214,7 @@ def _contested(
     return ContestedRule(
         substance=None if about is None else substances[about],
         analyte=analytes[row["biomarker"]],
+        area=row["area"],
         review_text=row["review_text"],
         applies_to=AppliesTo(row["age_min_years"], row["age_max_years"], row["sex"]),
     )

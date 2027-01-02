@@ -25,6 +25,7 @@
         "age_to": null,
         "age_to_included": null,
         "sex": null,
+        "area": "us",
         "quote": "Measure hematologic parameters on an annual basis and vitamin B12 at 2 to 3 year intervals in patients on metformin hydrochloride tablets and manage any abnormalities [see Adverse Reactions (6.1)]."
       },
       "text_sha256": "22023b39bbf18578752e3797b1ca52d04644f5a7b73dd4a5e7cced049fbf1ea4",

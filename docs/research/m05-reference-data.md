@@ -2,7 +2,7 @@
 
 **No row on this page is reviewed, loaded or in use.** An AI (Claude Code, `claude-opus-5-6`) read the
 sources and wrote the proposals. A separate AI run, which did not write them, gives the verdicts later
-(task r1 part 2). Nothing here is advice.
+(task r1 part 2b). Nothing here is advice.
 
 Task r1 part 1 of `openspec/changes/m05-daily-log-measurement-planning/`, for
 [#8](https://github.com/hackingbiology/biohackit/issues/8) and
@@ -21,9 +21,10 @@ slice. All sources were read on 2027-01-01.
 
 The rows and the waiting sentences are in [`m05-rules/first-slice.json`](m05-rules/first-slice.json).
 
-**The one proposed row has an open question.** For vitamin B12 the United States and the European Union
-say different things (below). The row holds only the sentence of the United States. It must not be loaded
-before Q3973 is answered.
+**The one proposed row holds only the sentence of the United States** (`area`: `us`). For vitamin B12 the
+United States and the European Union say different things (below). Q3973 asked whether a rule names its
+area. It is answered: yes, and the plan shows each area by name. The row is still not reviewed and not
+loaded.
 
 ## Method
 
@@ -59,7 +60,9 @@ test that is already in the tables (kidneys, liver, blood fats, sirolimus in blo
 | blood glucose | the same sentence [U1] | Only together with other medicines, such as glucocorticoids and diuretics: "The patient should be informed and more frequent blood glucose monitoring performed, especially at the beginning of treatment with such medicinal products." [E1]. In the leaflet, on other medicines: "You may need more frequent blood glucose and kidney function tests" [E2]. By eye | not read |
 
 - **They differ on vitamin B12.** The United States give an interval for all patients. The European Union
-  gives none, and speaks of a suspicion or of risk factors. Neither is chosen (Q3973).
+  gives none, and speaks of a suspicion or of risk factors. Neither is chosen: a rule names its area, and
+  the plan shows each one (Q3973). There is no row of the European Union yet, because code did not check
+  its text (Q3975); until then the page says that we hold none.
 - E1 is a tablet with linagliptin and metformin. E2 is the text that EMA asked for in every product
   with metformin. E2 does not speak of vitamin B12.
 - eGFR, the blood count, HbA1c and blood glucose are not loaded, so their sentences wait. The sentence on
