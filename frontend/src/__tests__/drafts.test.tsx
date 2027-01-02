@@ -117,7 +117,7 @@ test("a duplicate is accepted only by its name, and an old version is read again
 test("another value of the same day is named after the save, until the undo", async () => {
   const same_day = [{ line: 6, lab_report: 1, lab_result: 2, value: "9", unit: "unit-z", validation_state: "retracted" }];
   await review([[201, { draft: confirmed([5, 6], 1), same_day }], [200, { draft: DRAFT }]]);
-  screen.getByText(/undo the save first: a new text does not replace it/);
+  screen.getByText(/correct it here\. If you already saved that line, or a result of that report, undo the save first/);
   tickTwo();
   await says("status", t.saved);
   const words = /^Marker B: for the same day, your record also has 9 unit-z\. Its state there: \S+/;

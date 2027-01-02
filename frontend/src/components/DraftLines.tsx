@@ -8,30 +8,31 @@
 // The lines of a draft, as text. Nothing here judges a value: no range is compared.
 
 import { validationText } from "@/components/dashboard/marker-format";
+import { DraftCorrection, type CorrectionProps } from "@/components/DraftCorrection";
 import type { Answers, Draft, DraftLine } from "@/lib/drafts";
 import { placeInWords, wordOf, type DraftsText } from "@/lib/drafts-strings";
 import { labStrings } from "@/lib/i18n";
 
+export { DRAFT_BUTTON } from "@/components/DraftCorrection";
 export const DRAFT_MAIN = "mx-auto max-w-2xl space-y-5 p-4 pb-20 [overflow-wrap:anywhere] sm:p-8";
-export const DRAFT_BUTTON =
-  "inline-flex min-h-11 items-center rounded-lg border border-slate-700 px-4 py-2 text-left font-semibold disabled:opacity-60 dark:border-slate-300";
 export const DRAFT_LINK = "inline-flex min-h-11 items-center underline underline-offset-4";
 const CARD = "space-y-2 rounded-lg border p-3";
 
-interface Props {
+interface Props extends Omit<CorrectionProps, "allowed"> {
   draft: Draft;
   answers: Answers;
   chosen: number[];
   again: number[];
   onChosen: (ids: number[]) => void;
   onAgain: (ids: number[]) => void;
-  t: DraftsText;
 }
 
-/** The name of a result, with its place when the draft holds that name twice; its place when it has none. */
+/** The place of a report. The name of a result, with its place when the draft holds that name twice; its place when it has none. */
 export function lineName(line: DraftLine, draft: Draft, t: DraftsText): string {
   const nameOf = (l: DraftLine) => String(l.values.name || "").trim();
-  const report = draft.lines.filter((l) => l.kind === "lab_report").findIndex((l) => l.id === line.parent);
+  const reportId = line.kind === "lab_report" ? line.id : line.parent;
+  const report = draft.lines.filter((l) => l.kind === "lab_report").findIndex((l) => l.id === reportId);
+  if (line.kind === "lab_report") return placeInWords(`lab_reports[${report}]`, t);
   const result = draft.lines.filter((l) => l.parent === line.parent).indexOf(line);
   const place = placeInWords(`lab_reports[${report}].results[${result}]`, t);
   const name = nameOf(line);
@@ -102,16 +103,15 @@ function Tick({ id, among, onChange, name, label }: {
   );
 }
 
-function ResultLine({ line, draft, answers, chosen, again, onChosen, onAgain, t }: Props & { line: DraftLine }) {
+function ResultLine({ line, draft, answers, chosen, again, onChosen, onAgain, busy, onCorrect, onUnsaved, t }: Props & { line: DraftLine }) {
+  const allowed = draft.state === "open" && !line.confirmation;
   const named = (text: string) => text.replace("{name}", () => lineName(line, draft, t));
   const mine = (row: { line: number }) => row.line === line.id;
   const duplicates = answers.duplicates.filter(mine);
   return (
     <li className={CARD}>
       {line.confirmation && <p className="font-semibold">{named(t.inRecord)}</p>}
-      {!line.confirmation && draft.state === "open" && (
-        <Tick id={line.id} among={chosen} onChange={onChosen} name="line" label={named(t.choose)} />
-      )}
+      {allowed && <Tick id={line.id} among={chosen} onChange={onChosen} name="line" label={named(t.choose)} />}
       <div id={`about-${line.id}`}>
         {answers.blocked.filter(mine).map((row) => <p key={row.code}>{wordOf(t.codes, row.code)}</p>)}
         {duplicates.map((row, i) => (
@@ -121,22 +121,29 @@ function ResultLine({ line, draft, answers, chosen, again, onChosen, onAgain, t 
       </div>
       {duplicates.length > 0 && <Tick id={line.id} among={again} onChange={onAgain} name="again" label={named(t.again)} />}
       <Fields line={line} t={t} />
+      <DraftCorrection {...{ line, allowed, busy, onCorrect, onUnsaved, t }} name={lineName(line, draft, t)} />
     </li>
   );
 }
 
 export function DraftReports(props: Props) {
-  const { draft, t } = props;
+  const { draft, busy, onCorrect, onUnsaved, t } = props;
   const reports = draft.lines.filter((l) => l.kind === "lab_report");
-  return reports.map((report, i) => (
-    <section key={report.id} aria-labelledby={`report-${report.id}`} className="space-y-3">
-      <h2 id={`report-${report.id}`} className="text-lg font-semibold">{t.codes.lab_reports.replace("{n}", String(i + 1))}</h2>
-      <Fields line={report} t={t} />
-      <ul className="space-y-3">
-        {draft.lines.filter((l) => l.parent === report.id).map((line) => <ResultLine key={line.id} line={line} {...props} />)}
-      </ul>
-    </section>
-  ));
+  return reports.map((report) => {
+    const name = lineName(report, draft, t);
+    const results = draft.lines.filter((l) => l.parent === report.id);
+    const allowed = draft.state === "open" && !results.some((l) => l.confirmation);
+    return (
+      <section key={report.id} aria-labelledby={`report-${report.id}`} className="space-y-3">
+        <h2 id={`report-${report.id}`} className="text-lg font-semibold">{name}</h2>
+        <Fields line={report} t={t} />
+        <DraftCorrection line={report} {...{ name, allowed, busy, onCorrect, onUnsaved, t }} />
+        <ul className="space-y-3">
+          {results.map((line) => <ResultLine key={line.id} line={line} {...props} />)}
+        </ul>
+      </section>
+    );
+  });
 }
 
 /** Products or profile: only to look at (design-drafts.md, section 8). */

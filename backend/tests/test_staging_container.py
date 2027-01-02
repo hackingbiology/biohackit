@@ -44,7 +44,11 @@ HOST_PORT = 18800
 ANY_ADDRESS = "0.0.0.0"
 SERVE_MODULE = "biohackit.cli"
 # The only files of data/ and tools/ in the image.
-DEMO_FILES = ("data/demo/personas.json", "tools/demo/check_dataset.py")
+DEMO_FILES = (
+    "data/demo/personas.json",
+    "data/demo/drafts.json",
+    "tools/demo/check_dataset.py",
+)
 
 _spec = importlib.util.spec_from_file_location(
     "staging_smoke", ROOT / "tools/staging/smoke.py"

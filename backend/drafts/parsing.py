@@ -298,6 +298,13 @@ def parse_line_ids(raw: Any, path: str) -> list[int]:
     return found
 
 
+def parse_marker(kind: str, raw: Any) -> str:
+    """The code of the indicator chosen for a line: only a lab result has one."""
+    if kind != LineKind.LAB_RESULT:
+        raise DraftError("unknown_key", "loinc_code")
+    return str(_text(raw, "loinc_code"))
+
+
 def parse_correction(kind: str, raw: Any) -> Values:
     """The fields to change on a line, cleaned as in a block."""
     fields = FIELDS[kind]

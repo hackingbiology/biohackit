@@ -1672,3 +1672,24 @@ What the sources say is in `docs/research/m05-reference-data.md`.
 **Q4049** · The number is saved, but the plan cannot be read again. Design 6.6 does not say what the page shows. Default taken: **the earlier plan stays, and the page says that the number is saved and that the plan is the earlier one, with "Try again"**. A successful save says "Saved. The plan on this page now uses this number."
 
 **Q4050** · The setting cannot be read. Default taken: **"We could not load your number of days." with "Try again" and without the field, because an empty field would look like "not chosen"; the plan stays on the page**.
+## MVP1 4.2 c2 part 2a: correct a lab line and choose its marker (2027-01-02)
+
+**Q4122** · A correction had to hold `values`. May it hold only the chosen marker? Default taken: **yes, `values` may be left out when `loinc_code` is there. Both in one request are one change, all or nothing. A `loinc_code` on a line that is not a lab result is an unknown key**.
+
+**Q4123** · No column says that a marker was chosen by the person. Default taken: **no migration: a line that was already corrected keeps its marker while its name stays the same, also when a name accepted later points to another marker. So a marker found by its name stays too after the first correction, also if that name is withdrawn from the catalog. A changed name is always matched again**. Should a later part store who chose the marker?
+
+**Q4124** · How does a person take back a choice? Default taken: **by choosing another marker or by changing the name; there is no "remove the marker". Nothing enters the record before the confirmation**.
+
+**Q4125** · Which markers are in the list? Default taken: **all the stored ones, by name, each with its code. Also those that need a laboratory and a method: a draft cannot state the method, so the save refuses them with `refused_by_record`. The list does not compare the unit of the line with the unit of the marker**. Should these markers be left out, or the unit be compared?
+
+**Q4126** · The mobile gate opens a page and does not click, and the form opens with a click. Default taken: **`?correct=<line id>` in the address of `/drafts/review` opens the form of that line. No page links to it yet**.
+
+**Q4127** · Another window changes the draft while a form is open. Default taken: **only the fields that the person typed in are sent, so the other change is not undone. The typed text stays in the form, and the person saves again after looking at the line**.
+
+**Q4128** · What does `load_demo` do with a draft that expired, or that a visitor corrected, discarded or confirmed? Default taken: **it deletes all drafts and confirmations of the demo personas and makes the draft again, as it does with their reports and protocols. So each start of staging opens it for 7 days, and text that visitors pasted there goes away**. If staging runs longer than 7 days without a start, the draft is shown as expired. Is that enough?
+
+**Q4129** · The demo draft has a result "already in the record", but no name of a marker is accepted in a new demo database (Q2745). Default taken: **all three results need their marker first; the question about the duplicate comes after that. No accepted name is invented for the demo**.
+
+**Q4130** · The image of staging held only `personas.json` from `data/`. Default taken: **`drafts.json` is added to the `Dockerfile`, to `.dockerignore`, to the dataset check and to the two specifications that said "a single file"; without this the draft would not be on staging**.
+
+**Q4131** · A person ticks a result and saves, while the form of that result or of its report holds a correction that was not saved. Default taken: **nothing is sent and the page leads to each of those forms: the person first saves or cancels the correction. A correction open on a line that is not ticked stops nothing**.

@@ -341,9 +341,9 @@ def test_committed_calculated_ldl_matches_the_other_lipids():
     assert checked > 0
 
 
-def test_demo_directory_holds_only_the_dataset():
+def test_demo_directory_holds_only_the_dataset_and_its_drafts():
     found = sorted(p.name for p in DEMO_DIR.rglob("*") if p.is_file())
-    assert found == ["personas.json"]
+    assert found == ["drafts.json", "personas.json"]
 
 
 def test_the_same_checks_pass_on_a_file_built_from_fixture_records(db, tmp_path):

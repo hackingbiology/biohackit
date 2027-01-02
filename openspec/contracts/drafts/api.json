@@ -103,6 +103,32 @@
         }
       }
     },
+    "/api/drafts/markers/": {
+      "get": {
+        "summary": "Every indicator of the site, by name, so that the person can choose the one of a result.",
+        "responses": {
+          "200": {
+            "description": "The answer. Empty when the site has no indicator.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BiomarkerFound"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
     "/api/drafts/{draft_id}/": {
       "get": {
         "summary": "One draft with its lines.",
@@ -490,7 +516,8 @@
               "not_a_version",
               "not_a_line",
               "unknown_line",
-              "repeated_line"
+              "repeated_line",
+              "unknown_marker"
             ]
           },
           "path": {
@@ -555,11 +582,10 @@
       },
       "Correction": {
         "type": "object",
-        "description": "Changes to one line.",
+        "description": "Changes to one line: `values`, `loinc_code` or both.",
         "x-mapping": "none",
         "required": [
-          "version",
-          "values"
+          "version"
         ],
         "properties": {
           "version": {
@@ -568,9 +594,15 @@
           },
           "values": {
             "type": "object",
-            "description": "Only the fields to change, among those of the kind of the line.",
+            "description": "Only the fields to change, among those of the kind of the line. May be left out when `loinc_code` is there.",
             "x-mapping": "none",
             "additionalProperties": true
+          },
+          "loinc_code": {
+            "type": "string",
+            "description": "Only on a line of kind `lab_result`: the indicator the person chose, one of /api/drafts/markers/. It stays until the person chooses another or changes the name. An unknown one is refused with `unknown_marker`; on another kind of line the key is refused with `unknown_key`.",
+            "x-coded": true,
+            "x-code-system": "http://loinc.org"
           }
         },
         "additionalProperties": false
@@ -771,7 +803,7 @@
       },
       "BiomarkerFound": {
         "type": "object",
-        "description": "The indicator whose reviewed name is exactly the name on the line.",
+        "description": "An indicator. On a line: the one whose reviewed name is exactly the name on the line, or the one the person chose.",
         "x-mapping": "none",
         "required": [
           "loinc_code",

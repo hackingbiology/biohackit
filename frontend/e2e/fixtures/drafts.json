@@ -19,6 +19,13 @@
     { "id": 8, "kind": "lab_result", "parent": 4, "origin": "unreadable", "warnings": [{ "code": "value_unreadable", "field": "value" }], "values": { "name": "Marker C", "value": "" } }
         ]
       }
+    },
+    {
+      "pathname": "/api/drafts/markers/", "status": 200,
+      "body": [
+        { "loinc_code": "0000-A", "name": "Marker A" },
+        { "loinc_code": "0000-B", "name": "Marker B with a long invented name, to see that the list fits a narrow phone" }
+      ]
     }
   ]
 }

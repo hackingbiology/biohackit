@@ -15,6 +15,8 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
+from core.models import Biomarker
+
 from .checks import UNIT_OF, VALUE_FIELD, check_line
 from .models import Draft, DraftLine, LineKind, Origin, Receipt
 from .parsing import (
@@ -24,6 +26,7 @@ from .parsing import (
     Values,
     parse,
     parse_correction,
+    parse_marker,
     read_object,
 )
 
@@ -132,10 +135,31 @@ def take_version(draft: Draft, version: Any) -> None:
         raise DraftConflictError("version_changed")
 
 
+def _marker(kind: str, code: Any) -> Biomarker:
+    """The stored indicator of this code, for a lab result."""
+    marker = Biomarker.objects.filter(loinc_code=parse_marker(kind, code)).first()
+    if marker is None:
+        raise DraftError("unknown_marker", "loinc_code")
+    return marker
+
+
+def _kept_marker(line: DraftLine, values: Values) -> Biomarker | None:
+    """The indicator of a line corrected before, while its name stays the same: it may
+    be the choice of the person, and no column says so (Q4123)."""
+    if line.corrected_at is None or values.get("name") != line.values.get("name"):
+        return None
+    return line.biomarker
+
+
 def correct_line(draft: Draft, line: DraftLine, body: Any) -> None:
-    """Change some fields of a line, then check and match it again."""
-    found = read_object(body, "", {"version", "values"})
-    changes = parse_correction(line.kind, found.get("values"))
+    """Change fields of a line, choose its indicator, or both; then check it again."""
+    found = read_object(body, "", {"version", "values", "loinc_code"})
+    chosen: Biomarker | None = None
+    changes: Values = {}
+    if "loinc_code" in found:
+        chosen = _marker(line.kind, found["loinc_code"])
+    if chosen is None or "values" in found:
+        changes = parse_correction(line.kind, found.get("values"))
     with transaction.atomic():
         take_version(draft, found.get("version"))
         if Receipt.objects.filter(Q(line=line) | Q(line__parent=line)).exists():
@@ -143,7 +167,13 @@ def correct_line(draft: Draft, line: DraftLine, body: Any) -> None:
         line.refresh_from_db()
         values = {**line.values, **changes}
         line.origin = _origin_after(line, values)
-        checked = check_line(line.kind, values, line.origin, line.children.exists())
+        checked = check_line(
+            line.kind,
+            values,
+            line.origin,
+            line.children.exists(),
+            chosen or _kept_marker(line, values),
+        )
         added = len(checked.warnings) - len(line.warnings)
         line.values = checked.values
         line.substance = checked.substance

@@ -23,7 +23,7 @@ A line is `{id, kind, parent, values, original, origin, substance, biomarker, wa
 - `kind`: `profile`, `intake` (a product and how it is taken), `ingredient` (parent: its product), `lab_report`, `lab_result` (parent: its report).
 - `values`: text, as sent; an empty text means "not known". `original`: the values as first sent, never changed.
 - `origin`: `read`, `told`, `unreadable`, or `null` where the format states none.
-- `substance`, `biomarker`: the catalog item, only for an exact match on an accepted name; otherwise `null`.
+- `substance`, `biomarker`: the catalog item, only for an exact match on an accepted name, or the marker that the person chose; otherwise `null`.
 - `warnings`: `{code, field}`, with the codes `name_missing`, `name_not_matched`, `value_missing`, `value_unreadable`, `unit_missing`, `unit_unknown`, `date_missing`, `ingredients_missing`. Nothing is guessed or converted. A value with the origin `unreadable` is emptied.
 - `confirmation`: `null` while the line is open; for a result in the record `{id, confirmed_at, undo_until, lab_report, lab_result}`.
 
@@ -31,7 +31,15 @@ A line is `{id, kind, parent, values, original, origin, substance, biomarker, wa
 
 ## `PATCH /api/drafts/<id>/lines/<line_id>/`
 
-Body `{"version": 1, "values": {"unit": "..."}}`: the version you read and only the fields to change. The line is checked and matched again, and the whole draft comes back with its new version. If the value or its unit changes, `origin` becomes `told`. `409` is `{"code": "expired"}` `{"code": "version_changed"}` (read the draft again first) or `{"code": "already_confirmed"}` (the line, or a result of this report, is in the record: undo the confirmation to change it).
+Body `{"version": 1, "values": {"unit": "..."}}`: the version you read and only the fields to change. The line is checked and matched again, and the whole draft comes back with its new version. If the value or its unit changes, `origin` becomes `told`.
+
+A `lab_result` also takes `"loinc_code": "..."`, the marker that the person chose from the list below; `values` may then be left out. The warning `name_not_matched` goes away; the name stays as sent, `origin` does not change, and the catalog learns no new name. The choice stays when the value or the unit is corrected; a changed name is matched again. `400` is `unknown_marker` for a code that is not in the list, and `unknown_key` on a line of another kind, both with the path `loinc_code`. Do not choose for the person: ask.
+
+`409` is `{"code": "expired"}`, `{"code": "version_changed"}` (read the draft again first) or `{"code": "already_confirmed"}` (the line, or a result of this report, is in the record: undo the confirmation to change it).
+
+## `GET /api/drafts/markers/`
+
+Every marker of the site, by name: `[{"loinc_code": "...", "name": "..."}]`, and nothing else about it. Two markers can have the same name: show the code too.
 
 ## `POST /api/drafts/<id>/confirm/`
 

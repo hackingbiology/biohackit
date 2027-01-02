@@ -15,6 +15,8 @@ from rest_framework.response import Response  # type: ignore[import-untyped]  # 
 from rest_framework.throttling import ScopedRateThrottle  # type: ignore[import-untyped]  # DRF ships no stubs
 from rest_framework.views import APIView  # type: ignore[import-untyped]  # DRF ships no stubs
 
+from core.models import Biomarker
+
 from . import confirm, services
 from .models import Confirmation, Draft, DraftLine, Receipt
 from .parsing import DraftError, read_object
@@ -38,6 +40,10 @@ def _receipt_data(receipt: Receipt | None) -> dict[str, Any] | None:
     }
 
 
+def _marker_data(biomarker: Biomarker) -> dict[str, Any]:
+    return {"loinc_code": biomarker.loinc_code, "name": biomarker.name}
+
+
 def _line_data(line: DraftLine) -> dict[str, Any]:
     substance, biomarker = line.substance, line.biomarker
     return {
@@ -50,11 +56,7 @@ def _line_data(line: DraftLine) -> dict[str, Any]:
         "substance": (
             {"id": substance.pk, "name": substance.name} if substance else None
         ),
-        "biomarker": (
-            {"loinc_code": biomarker.loinc_code, "name": biomarker.name}
-            if biomarker
-            else None
-        ),
+        "biomarker": _marker_data(biomarker) if biomarker else None,
         "warnings": line.warnings,
         "corrected_at": line.corrected_at.isoformat() if line.corrected_at else None,
         "confirmation": _receipt_data(getattr(line, "receipt", None)),
@@ -121,6 +123,12 @@ class DraftListCreateView(_DraftBase):
         draft, created = services.create_draft(request.user, body.get("block"))
         code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
         return Response(_draft_data(draft), status=code)
+
+
+class MarkerListView(_DraftBase):
+    def get(self, request: Request) -> Response:
+        markers = Biomarker.objects.order_by("name", "loinc_code")
+        return Response([_marker_data(marker) for marker in markers])
 
 
 class DraftDetailView(_DraftBase):

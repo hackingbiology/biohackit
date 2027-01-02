@@ -25,6 +25,8 @@ in plain words (m05 a4): then it has no dose, product, link or intake. A protoco
 the tests the persona repeats (m05 b10): a code of its own labs, a purpose and its own
 rhythm in days, never a guideline. The file may also hold nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
 therapy is a plain name and a rhythm, never a setting.
+A ``drafts.json`` file (mvp1 4.2c2a) holds the invented drafts to try: marked synthetic with
+the fixed note, and one block for a persona; ``load_demo`` checks the format of the block.
 A record is defined by position:
 each element of a top-level .json array and each .jsonl line. Standard library
 only.
@@ -123,6 +125,34 @@ THERAPY_KEYS = {
 
 def _unknown(node: dict[str, object], allowed: set[str], what: str) -> list[str]:
     return [f"{what} has an unknown key: {k}" for k in sorted(set(node) - allowed)]
+
+
+DRAFTS = "drafts.json"
+
+
+def _is_draft(item: object) -> bool:
+    return (
+        isinstance(item, dict)
+        and set(item) == {"persona", "block"}
+        and isinstance(item["persona"], str)
+        and isinstance(item["block"], dict)
+    )
+
+
+def draft_errors(text: str) -> list[str]:
+    """A file of drafts to try: closed keys, the synthetic mark, one block a persona."""
+    top = json.loads(text)
+    if not isinstance(top, dict) or not isinstance(top.get("drafts"), list):
+        return ["a drafts file must be an object with a drafts list"]
+    errors = _unknown(top, {"synthetic", "note", "drafts"}, "a drafts file")
+    if top.get("synthetic") is not True or top.get("note") != SYNTHETIC_NOTE:
+        errors.append(f"a drafts file lacks the synthetic mark and '{SYNTHETIC_NOTE}'")
+    if not all(_is_draft(item) for item in top["drafts"]):
+        return [*errors, "a draft must hold only a persona and a block"]
+    personas = [item["persona"] for item in top["drafts"]]
+    if len(set(personas)) < len(personas):
+        errors.append("a persona has more than one draft")
+    return errors
 
 
 def _valued_errors(node: object, allowed: set[str], what: str) -> list[str]:
@@ -726,6 +756,8 @@ def check_file(path: Path, removals: set[str]) -> list[str]:
     try:
         if path.name.endswith(DISTRIBUTIONS):
             return [*errors, *distribution_errors(raw)]
+        if path.name == DRAFTS:
+            return [*errors, *draft_errors(raw)]
         if path.name.endswith(PERSONAS):
             return [*errors, *persona_errors(raw)]
         errors.extend(record_errors(parse(path, raw)))

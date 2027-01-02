@@ -1,10 +1,11 @@
-# Build context of the root Dockerfile: only backend/, frontend/ and the two files
+# Build context of the root Dockerfile: only backend/, frontend/ and the three files
 # that load the invented demo personas are sent.
 # Later lines win; a line starting with "!" brings a path back.
 *
 !backend
 !frontend
 !data/demo/personas.json
+!data/demo/drafts.json
 !tools/demo/check_dataset.py
 
 # Never in an image: local settings, local data, installed or built files.

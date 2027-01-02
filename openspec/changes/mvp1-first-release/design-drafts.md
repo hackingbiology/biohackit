@@ -30,7 +30,7 @@ Limits: 50 results in a report (section 6 of the source page). The others are pa
 
 ## 4. Matching and warnings
 - **Substance:** `resolve_name`, exact match on an accepted name with a code. Nothing is put in the staff review queue: a draft is never sent out, and the queue outlives the account (Q2905).
-- **Indicator:** the rule of E01 for markers: a reviewed `BiomarkerSynonym` that belongs to one indicator only.
+- **Indicator:** the rule of E01 for markers: a reviewed `BiomarkerSynonym` that belongs to one indicator only. The person can choose another one (section 8.1).
 - **Unit:** the exact UCUM code or display text of a stored `Unit`. It is not checked for how a product is taken, where "capsule" is a good answer (Q2906).
 
 | Warning | When |
@@ -104,7 +104,7 @@ A confirmed line shows its `confirmation`. It cannot be corrected or confirmed a
 | a result changed since, for example disputed or retracted | `409` `changed_since`, nothing is removed; the whole report can still be deleted with `DELETE /api/labs/reports/<id>/` (Q3411) |
 | account erased | confirmations and receipts go with it |
 
-A draft whose lines are all confirmed still takes room among the 20 until it is discarded (Q3412). The demo draft of a persona comes with the page c2 (Q3413).
+A draft whose lines are all confirmed still takes room among the 20 until it is discarded (Q3412). The demo draft of a persona is in section 8.2.
 
 ## 8. The two pages (c3 and c2, part 1)
 From sections 5 and 9 of `docs/review/ai-chat-design.md`; open choices: Q3422 to Q3425. No new route, no AI. Words in EN, IT, ZH: `frontend/src/lib/drafts-strings.ts`.
@@ -117,7 +117,33 @@ From sections 5 and 9 of `docs/review/ai-chat-design.md`; open choices: Q3422 to
 - Nothing is ticked at the start. The request holds the ticked lines and the version read. `accept_duplicates` holds a line only after "Save (name) again anyway".
 - A name that is twice in the draft shows its report and result number, on ticks and links.
 - After `version_changed`, a lost answer or an undo with `404` the draft is read again, without ticks; the page says only what is known. Each save shows its undo and the end time.
-- `same_day`: after the save, the page names each line with the value, unit and state of the other result in the record, and links to `/labs`. The advice on corrections says that a new text does not replace a saved line: undo first.
+- `same_day`: after the save, the page names each line with the value, unit and state of the other result in the record, and links to `/labs`. The advice on corrections says that a saved line is corrected only after its undo.
 - A warning on the profile names its field, because a profile has two units.
-- Part 2 (Q3425): correcting a line; the text first sent, `missing` and the report of a duplicate.
+- Part 2a: correcting a lab line (8.1). Part 2b (Q3425): the text first sent, `missing` and the report of a duplicate.
 - No value is judged, compared with its range or coloured.
+
+### 8.1 Correcting a lab line and choosing its marker
+Almost no reviewed name exists yet (Q2745), so nearly every pasted result is `name_not_matched`, which blocks the save. The person chooses the marker. Open choices: Q4122 to Q4127 and Q4131.
+
+**Routes.** `GET /api/drafts/markers/` gives code and name of each stored indicator, by name; signed-in only, throttle `drafts`. `PATCH` of a `lab_result` also takes `loinc_code`; `values` may then be left out. An unknown code is `400` `unknown_marker`, a code on another kind of line `400` `unknown_key`, both at `loinc_code`.
+
+**What a choice does.** The line has that indicator and no `name_not_matched`; the name stays as sent, the origin does not change and no `BiomarkerSynonym` is added. The choice stays while the name stays the same; a changed name is matched again. No column marks a choice: a line that was already corrected keeps its indicator until its name changes (Q4123).
+
+**The form.** "Correct (name)" is on each result that is not in the record and on each report without a saved result, only in an open draft. Result: name, value, unit, marker. Report: date, laboratory. Products and profile have none, because they cannot be saved yet. The list starts at "Not chosen", also when the line has a marker, which is named below it; each option has its code, because two markers may have the same name. Only the fields that the person typed in are sent, as typed.
+
+| State | The page says | Then |
+|---|---|---|
+| saved | corrected in the draft, not in the record yet, all ticks removed | the form closes, the focus goes to the message |
+| refused | reason and place, tied to the field | the form stays |
+| version changed | the draft was loaded again, without ticks | the form stays; it is sent on the new version |
+| expired, already confirmed | why | the text stays, it cannot be sent |
+| no answer | we do not know if it was stored; the draft was loaded again, without ticks | the form stays; the person looks at the line first |
+| signed out, too many requests, not there | why | the form and the draft stay on the page |
+| ticked results saved while the form of one of them, or of its report, holds a change | nothing was saved, with a link to each of those forms | the person first saves or cancels the correction (Q4131) |
+| nothing changed | nothing was sent | the form stays |
+| list loading, not loaded, empty | so; "Load the list again" | the other fields work; after the button, the focus goes to the list or to the message |
+
+After a refusal the focus goes to the message in the form. `?correct=<line id>` in the address opens the form of that line: the mobile gate sees it without a click (Q4126).
+
+### 8.2 The demo draft
+`data/demo/drafts.json`, marked synthetic, has one block for `self-tracker`. `load_demo` sends it through `create_draft` (`backend/demo/drafts.py`). Its three cases: a result to match by hand, one without a unit, one already in the record. In a new demo database no name is matched, so each of them first needs its marker (Q4129). Each load deletes the drafts and confirmations of the personas and makes the draft again, as it does with their other records (Q4128).

@@ -63,11 +63,11 @@ The process SHALL provide a public, password-less staging stack on port 18800 th
 
 #### Scenario: Staging holds only demo data
 - **WHEN** the staging seed runs, once or repeatedly
-- **THEN** `seed_demo` creates at most one demo account from DEMO_USERNAME and BIOHACKIT_DEMO_PASSWORD (DEMO_PASSWORD is still accepted in the compose file) and no health value, `load_demo` adds only the invented personas of `data/demo/personas.json`, marked synthetic (x05), and no account or datum of a real person is created
+- **THEN** `seed_demo` creates at most one demo account from DEMO_USERNAME and BIOHACKIT_DEMO_PASSWORD (DEMO_PASSWORD is still accepted in the compose file) and no health value, `load_demo` adds only the invented personas of `data/demo/personas.json` and their drafts of `data/demo/drafts.json`, marked synthetic (x05), and no account or datum of a real person is created
 
 #### Scenario: Staging opens on the demo personas
 - **WHEN** staging starts with a `.env` that holds only SECRET_KEY, for the first time or again
-- **THEN** demo mode is on, the image holds `data/demo/personas.json` and its check and no other file of `data/` or `tools/`, `/demo` lists the three personas, a visitor can enter as each of them and read at least one lab report, and a second start leaves the same number of users, reports and results
+- **THEN** demo mode is on, the image holds `data/demo/personas.json`, `data/demo/drafts.json` and their check and no other file of `data/` or `tools/`, `/demo` lists the three personas, a visitor can enter as each of them and read at least one lab report, and a second start leaves the same number of users, reports and results
 
 #### Scenario: A visitor cannot erase a shared persona
 - **WHEN** a visitor who entered as a persona asks to erase the account while demo mode is on

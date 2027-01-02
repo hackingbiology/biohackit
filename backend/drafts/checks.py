@@ -114,9 +114,14 @@ def _intake_warnings(
 
 
 def check_line(
-    kind: str, values: Values, origin: str, has_children: bool
+    kind: str,
+    values: Values,
+    origin: str,
+    has_children: bool,
+    chosen: Biomarker | None = None,
 ) -> CheckedLine:
-    """The line as it is kept: values, catalog item and warnings."""
+    """The line as it is kept: values, catalog item and warnings. `chosen`: the
+    indicator that the person gave to a lab result, instead of the one of its name."""
     if origin == Origin.UNREADABLE:
         values = {**values, VALUE_FIELD[LineKind(kind)]: ""}
     substance = biomarker = None
@@ -132,6 +137,7 @@ def check_line(
         if not _blank(name):
             substance = _substance(name) if kind == LineKind.INGREDIENT else None
             biomarker = _biomarker(name) if kind == LineKind.LAB_RESULT else None
+        biomarker = chosen or biomarker
         matched = substance is not None or biomarker is not None
         warnings = _name_warnings(name, matched) + _value_warnings(kind, values, origin)
     return CheckedLine(values, substance, biomarker, warnings)

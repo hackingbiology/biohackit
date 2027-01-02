@@ -48,6 +48,7 @@ class LoadSummary:
     products: int = 0
     active_protocols: int = 0
     intakes: int = 0
+    drafts: int = 0
     # Interventions that name a catalog entry, with and without its substance.
     catalog_links: int = 0
     catalog_links_missing: int = 0

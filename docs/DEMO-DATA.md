@@ -1,6 +1,7 @@
 # Demo dataset (`data/demo/personas.json`)
 
-The demo dataset is one file, `data/demo/personas.json`. **It is invented.** Fabio decided
+The demo dataset is one file, `data/demo/personas.json`, with a draft to try beside it
+(`data/demo/drafts.json`, see "The draft to try"). **It is invented.** Fabio decided
 on 2026-12-28 (#670) that the personal records of the three demo personas are made up,
 realistic and clearly marked as synthetic. No value in it was measured on anyone. Spec:
 `openspec/changes/x05-product-walkthrough/specs/product-walkthrough/spec.md`,
@@ -192,6 +193,25 @@ invented too: it is why this person says they do the test.
 - The file marks each declared test as synthetic. The database has no provenance row for it:
   the mark of the file and the demo banner cover it (Q3823).
 
+## The draft to try
+
+`data/demo/drafts.json` holds one draft for `self-tracker`, as if their own AI had written it.
+Enter as this persona and open "Paste from your AI" on the More page: the draft is listed
+there. It is invented, and the file has the same synthetic mark and note.
+
+| Result | Date | Value | What it shows |
+| --- | --- | --- | --- |
+| Glycated haemoglobin | 28 December 2026 | 5.4 % | a name we do not know: choose the marker by hand (HbA1c) |
+| C-reactive protein, high sensitivity | 28 December 2026 | 0.9, no unit | the unit is missing: write it (mg/L) and choose the marker (hs-CRP) |
+| Glucose, fasting | 14 December 2026 | 90 mg/dL | already in the record of this persona: after you choose the marker (fasting blood sugar), the save asks first |
+
+Markers and units are among those of the persona's own reports. The draft holds no range
+printed on a report. No accepted name of a marker is loaded, so each result needs its marker.
+
+To change it, keep one block for each persona and use the format of
+`skills/biohackit/SKILL.md`. Run `python3 tools/demo/check_dataset.py` and
+`backend/tests/test_demo_drafts.py`, whose cases are those of the table.
+
 ## How to edit it
 
 1. Edit `data/demo/personas.json` by hand. Write values as text (`"5.6"`, not `5.6`).
@@ -272,6 +292,11 @@ and prints the counts, for example `left out 3 nutrition days (more than 366 day
 load day)`; it does not fail (Q3273). It counts the days that would have had a record. An old
 exercise session that was left out is shown as unmarked. Lab values, products and intakes
 have no such limit.
+
+The draft comes from the file `drafts.json` beside the personas file; without it, no persona
+has a draft. Each load deletes the drafts and confirmations of the personas, also those a
+visitor made, and makes the draft again, open for 7 days (Q4128). After that it is shown as
+expired until the next load.
 
 A record that the demo user changes loses its synthetic provenance row, because it is no
 longer the invented one. A reload puts everything back.

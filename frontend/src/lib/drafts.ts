@@ -35,6 +35,23 @@ export interface Draft extends DraftSummary {
   lines: DraftLine[];
 }
 
+/** A marker of the site, that the person can choose for a result. */
+export interface Marker {
+  loinc_code: string;
+  name: string;
+}
+
+/** What the person changes on a line: only the fields that differ. */
+export interface Correction {
+  values?: Record<string, string>;
+  loinc_code?: string;
+}
+
+/** The answer to a correction. `readAgain`: the draft on the page was read after that answer. */
+export interface Corrected extends Outcome {
+  readAgain: boolean;
+}
+
 /** What the server said about single lines. `sameDay`: the record has another value or unit; it stops nothing. */
 export interface Answers {
   blocked: { line: number; code: string }[];
@@ -69,7 +86,7 @@ const isDraft = (body: unknown): body is Draft =>
 const listOf = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 /** Status 0: the server could not be reached. */
-async function call(method: "GET" | "POST" | "DELETE", path: string, data?: unknown): Promise<[number, unknown]> {
+async function call(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, data?: unknown): Promise<[number, unknown]> {
   const res = await fetch(`${API_URL}/api/drafts/${path}`, {
     method,
     credentials: "include",
@@ -113,7 +130,16 @@ export async function fetchDrafts(): Promise<DraftSummary[] | null> {
   return status === 200 && Array.isArray(json) ? json : null;
 }
 
-export const fetchDraft = (id: number) => ask("GET", `${id}/`);
+/** Every marker of the site, or null when the list did not come. */
+export async function fetchMarkers(): Promise<Marker[] | null> {
+  const [status, json] = await call("GET", "markers/");
+  return status === 200 && Array.isArray(json) ? json : null;
+}
+
+export const correctLine = ({ id, version }: Draft, line: number, change: Correction) =>
+  ask("PATCH", `${id}/lines/${line}/`, { version, ...change });
+
+export const fetchDraft =(id: number) => ask("GET", `${id}/`);
 export const sendBlock = (text: string) => ask("POST", "", { block: withoutCodeMarks(text) });
 export const undoConfirmation = (id: number) => ask("POST", `confirmations/${id}/undo/`);
 export const discardDraft = (id: number) => ask("DELETE", `${id}/`);

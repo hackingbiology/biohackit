@@ -65,7 +65,7 @@
       "step": "Open the home page"
     },
     {
-      "action": "Signed in, open \"Paste from your AI\" on the More page and paste. Tick the blood test results you want and save them. You can undo until the next day. The rest cannot be saved yet.",
+      "action": "Signed in, open \"Paste from your AI\" on the More page and paste. If a blood test line is wrong, press \"Correct\" under it. If we do not know the name of a test, choose its marker from our list there. Then tick the results you want and save them. You can undo until the next day. The rest cannot be saved yet.",
       "route": "frontend/src/app/drafts/page.tsx",
       "step": "Paste the text from your AI"
     },

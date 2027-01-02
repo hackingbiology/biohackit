@@ -13,7 +13,8 @@ without ranges, categories or conversions. A persona's therapies
 become one draft `Protocol`, built through `protocols.services`; a therapy whose
 substance, unit or timing is not known is skipped and counted the same way. The products,
 the running protocol and the intakes of a synthetic persona are loaded by `routine`, its
-nutrition, exercise and therapy sessions by `habits`.
+nutrition, exercise and therapy sessions by `habits`, and the draft it can try, from the
+file `drafts.json` beside this one, by `drafts`.
 """
 
 import importlib.util
@@ -43,6 +44,7 @@ from substances.models import Substance, SubstanceCode, normalise_name
 from substances.services import create_substance
 from terminology.models import Source, Unit
 
+from .drafts import DRAFTS_FILE, clear_drafts, load_draft, read_drafts
 from .extract import _substance_names
 from .habits import clear_habits, load_habits
 from .load_common import (
@@ -115,6 +117,19 @@ def read_dataset(path: Path) -> Dataset:
     if repeated:
         raise LoadError("persona ids must be unique; repeated: " + ", ".join(repeated))
     return Dataset(personas, top["analytes"] if "synthetic" in top else None)
+
+
+def _drafts_beside(path: Path, personas: Sequence[Persona]) -> dict[str, Any]:
+    """The draft blocks in the file beside the personas, by persona; without it, none."""
+    drafts_path = path.with_name(DRAFTS_FILE)
+    if not drafts_path.is_file():
+        return {}
+    problems = dataset_problems(drafts_path)
+    if problems:
+        raise LoadError(
+            f"{drafts_path} fails the dataset check: " + "; ".join(problems)
+        )
+    return read_drafts(drafts_path, {str(persona["id"]) for persona in personas})
 
 
 def _no_number(text: str) -> Decimal:
@@ -430,8 +445,9 @@ def _create_missing_substances(names: Sequence[str], summary: LoadSummary) -> No
 @transaction.atomic
 def load_personas(path: Path) -> LoadSummary:
     """Create or update the demo users and replace their lab reports, protocols, products,
-    intakes, nutrition, exercise and therapy sessions, all or nothing."""
+    intakes, nutrition, exercise and therapy sessions and drafts, all or nothing."""
     dataset = read_dataset(path)
+    drafts = _drafts_beside(path, dataset.personas)
     refuse_real_database()
     summary = LoadSummary()
     password = settings.BIOHACKIT_DEMO_PASSWORD
@@ -452,4 +468,6 @@ def load_personas(path: Path) -> LoadSummary:
         load_routine(user, persona, registry, summary)
         clear_habits(user)
         load_habits(user, persona, summary)
+        clear_drafts(user)
+        load_draft(user, drafts.get(str(persona["id"])), summary)
     return summary

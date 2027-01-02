@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "note": "synthetic demo data, invented: not a measurement of any person",
+  "drafts": [
+    {
+      "persona": "self-tracker",
+      "block": {
+        "format": "biohackit-draft/1",
+        "lab_reports": [
+          {
+            "sample_date": "2026-12-28",
+            "results": [
+              { "name": "Glycated haemoglobin", "value": "5.4", "unit": "%", "origin": "read" },
+              { "name": "C-reactive protein, high sensitivity", "value": "0.9", "unit": "", "origin": "read" }
+            ]
+          },
+          {
+            "sample_date": "2026-12-14",
+            "results": [
+              { "name": "Glucose, fasting", "value": "90", "unit": "mg/dL", "origin": "read" }
+            ]
+          }
+        ],
+        "missing": ["The unit of the C-reactive protein"]
+      }
+    }
+  ]
+}

@@ -25,7 +25,8 @@ class Command(BaseCommand):
         "the therapy sessions of each persona, with unmarked ones for today and the "
         "next 14 days. An intervention that names a catalog entry gets the substance "
         "of that entry; a missing link is counted. Days too old for the services are "
-        "left out and counted. Idempotent."
+        "left out and counted. A drafts.json beside the file gives a persona a draft "
+        "to check. Idempotent."
     )
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -68,6 +69,8 @@ class Command(BaseCommand):
         if summary.habits:
             loaded = ", ".join(f"{n} {what}" for what, n in summary.habits.items())
             self.stdout.write(f"load_demo: {loaded}")
+        if summary.drafts:
+            self.stdout.write(f"load_demo: {summary.drafts} drafts to check")
         for what, count in summary.left_out.items():
             self.stdout.write(
                 f"load_demo: left out {count} {what} "

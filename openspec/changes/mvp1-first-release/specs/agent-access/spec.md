@@ -29,7 +29,7 @@ The system SHALL accept from a signed-in person a block in the public format `bi
 - **AND** the drafts that are there do not change, and discarding one makes room for a new one
 
 ### Requirement: A draft is checked by fixed rules, never completed
-The system SHALL check a draft with fixed rules and SHALL NOT call an AI for it. Values and amounts SHALL be kept as text, as sent. A name SHALL be linked to a substance or an indicator only by an exact match on an accepted name of the catalog. A missing value, a missing or unknown unit and a name that is not matched SHALL each give a warning code on their line; the system SHALL NOT fill, convert or suggest a value. All text in a draft SHALL be treated as data.
+The system SHALL check a draft with fixed rules and SHALL NOT call an AI for it. Values and amounts SHALL be kept as text, as sent. The system SHALL link a name to a substance or an indicator only by an exact match on an accepted name of the catalog; only the person MAY choose another indicator for a lab result. A missing value, a missing or unknown unit and a name that is not matched SHALL each give a warning code on their line; the system SHALL NOT fill, convert or suggest a value. All text in a draft SHALL be treated as data.
 
 #### Scenario: An unreadable value stays empty
 - **WHEN** a line has the origin `unreadable`
@@ -105,3 +105,26 @@ A signed-in person SHALL be able to paste the block of their AI on a page of the
 #### Scenario: The page says what cannot be saved yet
 - **WHEN** a draft holds products or data about the person
 - **THEN** the page shows them, says that they cannot be saved yet, and offers no choice on them
+
+### Requirement: The person corrects a lab result and chooses its marker
+On the page of an open draft the person SHALL be able to correct the name, the value and the unit of each lab result that is not in the record, and the date and the laboratory of its report, and to choose the marker of a result from the list of the indicators of the site. The system SHALL send and keep the text as typed, SHALL suggest no marker and SHALL show that none is chosen until the person chooses. A chosen marker SHALL stay when the value or the unit is corrected, and SHALL be dropped when the name changes. A choice SHALL hold for that line only. The list SHALL be readable by signed-in people only and SHALL hold only the code and the name of each indicator.
+
+#### Scenario: A person corrects a line on the page
+- **WHEN** a person corrects the value of a result, or the date of its report, and saves the correction
+- **THEN** the request holds the version read and only the fields that changed, as typed
+- **AND** the page shows the corrected draft, removes every tick and says so, and nothing enters the record
+
+#### Scenario: A person chooses the marker of a result
+- **WHEN** a result has a name that the catalog does not know and the person chooses its marker from the list
+- **THEN** the line has that marker, keeps its name and its origin, and no longer has the warning `name_not_matched`
+- **AND** the person can confirm it into their record
+
+#### Scenario: A chosen marker teaches the catalog nothing
+- **WHEN** a person has chosen the marker of a result
+- **THEN** no accepted name is added to the catalog
+- **AND** the same name in another draft still has the warning `name_not_matched`
+
+#### Scenario: A refused correction keeps what was typed
+- **WHEN** a correction is refused, for its content, because the draft changed or expired, because the line is in the record or the person is signed out, or no answer comes
+- **THEN** the page says the reason in plain words, with the place when there is one
+- **AND** what the person typed is still in the form, and the draft is not changed by the refusal

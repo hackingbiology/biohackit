@@ -10,13 +10,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { DRAFT_BUTTON, DRAFT_LINK, DRAFT_MAIN, DraftOthers, DraftReports, lineName, sameDayTexts } from "@/components/DraftLines";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import {
-  confirmLines, discardDraft, fetchDraft, undoConfirmation, withMoment, type Answers, type Draft, type DraftLine, type Outcome,
+  confirmLines, correctLine, discardDraft, fetchDraft, undoConfirmation, withMoment,
+  type Answers, type Corrected, type Correction, type Draft, type DraftLine, type Outcome,
 } from "@/lib/drafts";
 import { draftsStrings, type DraftsText } from "@/lib/drafts-strings";
 
-type Done = "saved" | "undone" | "discarded";
-/** What the page says: the name of its sentence. */
-type Notice = { kind: Exclude<Outcome["kind"], "ok"> | Done | "noneChosen" | "undoGone" | "loading" };
+type Done = "saved" | "undone" | "discarded" | "corrected";
+/** What the page says: the name of its sentence. `lines`: those with a correction that was not saved. */
+type Notice =
+  | { kind: Exclude<Outcome["kind"], "ok"> | Done | "noneChosen" | "undoGone" | "loading" }
+  | { kind: "unsaved"; lines: number[] };
 
 const NO_ANSWERS: Answers = { blocked: [], duplicates: [], sameDay: [] };
 
@@ -24,15 +27,17 @@ function NoticeBox({ notice, draft, answers, t }: { notice: Notice; draft: Draft
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => box.current?.focus(), [notice]);
   const { kind } = notice;
-  const named = kind === "blocked" || kind === "duplicates" ? answers[kind].map((row) => row.line) : [];
+  const unsaved = notice.kind === "unsaved";
+  const refused = kind === "blocked" || kind === "duplicates" ? answers[kind].map((row) => row.line) : [];
+  const named = notice.kind === "unsaved" ? notice.lines : refused;
   const sameDay = kind === "saved" && draft ? draft.lines.flatMap((l) => sameDayTexts(l, draft, answers, t)) : [];
-  const calm = ["saved", "undone", "discarded", "loading"].includes(kind);
+  const calm = ["saved", "undone", "discarded", "corrected", "loading"].includes(kind);
   return (
     <div ref={box} tabIndex={-1} role={calm ? "status" : "alert"} className="rounded-lg border-2 p-3">
       <p>{t[kind]}</p>
       <ul>
         {draft?.lines.filter((l) => named.includes(l.id)).map((l) => (
-          <li key={l.id}><a href={`#line-${l.id}`} className={DRAFT_LINK}>{lineName(l, draft, t)}</a></li>
+          <li key={l.id}><a href={`#${unsaved ? "correct" : "line"}-${l.id}`} className={DRAFT_LINK}>{lineName(l, draft, t)}</a></li>
         ))}
         {sameDay.map((text, i) => <li key={i}>{text}</li>)}
       </ul>
@@ -75,6 +80,8 @@ export default function DraftReviewPage() {
   const [again, setAgain] = useState<number[]>([]);
   const [answers, setAnswers] = useState(NO_ANSWERS);
   const [busy, setBusy] = useState(false);
+  const unsaved = useRef(new Set<number>());
+  const onUnsaved = useCallback((line: number, yes: boolean) => void unsaved.current[yes ? "add" : "delete"](line), []);
 
   /** The draft as it is now, or none: earlier ticks do not hold for it. */
   const show = useCallback((next: Draft | null, say: Notice | null) => {
@@ -118,9 +125,27 @@ export default function DraftReviewPage() {
     setNotice({ kind: out.kind });
   }
 
+  /** A refusal is said in the form, and the draft stays on the page so that the typed text does too.
+   *  After a change elsewhere or a lost answer the draft is read again, because its version may be another one. */
+  async function correct(from: Draft, line: DraftLine, change: Correction): Promise<Corrected> {
+    setBusy(true);
+    const out = await correctLine(from, line.id, change);
+    const stored = out.kind === "ok" && out.draft !== null;
+    const kind = out.kind === "ok" && !stored ? "uncertain" : out.kind;
+    const reread = kind === "changed" || kind === "uncertain";
+    const now = reread ? (await fetchDraft(from.id)).draft : out.draft;
+    if (now) show(now, stored ? { kind: "corrected" } : null);
+    else setNotice(null);
+    setBusy(false);
+    return { ...out, kind, readAgain: reread && now !== null };
+  }
+
   function save(from: Draft) {
     const lines = from.lines.map((l) => l.id).filter((id) => chosen.includes(id));
     if (lines.length === 0) return setNotice({ kind: "noneChosen" });
+    const reports = from.lines.filter((l) => lines.includes(l.id)).map((l) => l.parent);
+    const waiting = [...unsaved.current].filter((id) => lines.includes(id) || reports.includes(id));
+    if (waiting.length > 0) return setNotice({ kind: "unsaved", lines: waiting });
     void act(confirmLines(from, lines, lines.filter((id) => again.includes(id))), "saved");
   }
 
@@ -134,7 +159,12 @@ export default function DraftReviewPage() {
           <p>{t.reviewIntro}</p>
           <p>{withMoment(open ? t.openUntil : t.expiredOn, draft.expires_at, t.lang)} {open ? t.correct : t.expired}</p>
           <Saved {...{ draft, t, busy }} onUndo={(id) => void act(undoConfirmation(id), "undone")} />
-          <DraftReports {...{ draft, answers, chosen, again, t }} onChosen={setChosen} onAgain={setAgain} />
+          <DraftReports
+            {...{ draft, answers, chosen, again, busy, onUnsaved, t }}
+            onChosen={setChosen}
+            onAgain={setAgain}
+            onCorrect={(line, change) => correct(draft, line, change)}
+          />
           {open && draft.lines.some((l) => l.kind === "lab_result" && !l.confirmation) && (
             <button type="button" disabled={busy} onClick={() => save(draft)} className={DRAFT_BUTTON}>
               {t.save.replace("{n}", String(chosen.length))}
