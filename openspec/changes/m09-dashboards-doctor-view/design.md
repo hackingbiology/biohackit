@@ -57,7 +57,7 @@ Decimals go through `require_exact`, like the ranges in `terminology`. Sheets ar
 
 ## 4. Codes
 - Data: `no_results`, `no_dated_result`, `no_value_in_analyte_unit`, `all_results_excluded`.
-- Ranges: `no_reference_range`, `no_range_for_person`, `range_contested`, `no_safety_threshold`, `threshold_contested`, `ambiguous_several_thresholds`, `no_birth_date`, `no_sex`: the reason of the M02 answer is passed on (MVP1 design 8). `no_range` stays until a3, then only for an optimal range, several equal ranges, or a result without a date whose age is all that is missing (Q3880). Groups: `no_groups_defined`.
+- Ranges: `no_reference_range`, `no_range_for_person`, `range_contested`, `no_safety_threshold`, `threshold_contested`, `ambiguous_several_thresholds`, `no_birth_date`, `no_sex`: the reason of the M02 answer is passed on (MVP1 design 8). `no_range` stays until a3, then only for an optimal range, several equal ranges, or a result without a date whose age is all that is missing (Q3880). In the marker answer the first reason that holds is given, for the laboratory range in this order: `range_contested`, `no_birth_date`, `no_sex`, `no_range` for a result without a date, `no_range_for_person`, `no_reference_range`; the number of queries does not grow with the points (a3b). Groups: `no_groups_defined`.
 - Safety threshold with one bound: status `threshold_one_side_only`, never `inside`; `unchecked_side` (`low`, `high`) names the side without a bound, also with `below`, `above` and `not_comparable`.
 - Clocks: `no_clock_reading`, `inputs_undated`, `no_uncertainty_source`, and the codes `core.phenoage` and `core.phenoage_binding` already return.
 - Trend: `no_rule`, `insufficient_points`, `insufficient_span`. Later parts: `module_not_available`.

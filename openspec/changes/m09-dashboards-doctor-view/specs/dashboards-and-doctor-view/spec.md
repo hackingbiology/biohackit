@@ -42,7 +42,7 @@ The system SHALL return, for one person, every result of one analyte across all 
 - **AND** it is not plotted and is not used for a trend
 
 ### Requirement: Range status uses the owner's age and sex at the date of the result
-The system SHALL compare each result that counts with the laboratory reference range, the optimal range and the safety threshold, kept as three separate answers, using the rows that apply to the owner's sex and to the owner's age in completed years at the date of that result, taken from the stored profile. When the date of birth or the sex is not stored, only rows without that stratum SHALL apply and the payload SHALL name what is missing. The three answers SHALL never be merged into one.
+The system SHALL compare each result that counts with the laboratory reference range, the optimal range and the safety threshold, kept as three separate answers, using the rows that apply to the owner's sex and to the owner's age in completed years at the date of that result, taken from the stored profile. When the date of birth or the sex is not stored, only rows without that stratum SHALL apply and the payload SHALL name what is missing. When no range or threshold can be shown, the answer SHALL give the precise reason, with the codes of design 4. The three answers SHALL never be merged into one.
 
 #### Scenario: Stratified range applies when the profile is complete
 - **WHEN** a reference range is stored for one sex and one age band, and the owner's profile holds a matching sex and date of birth
@@ -50,7 +50,20 @@ The system SHALL compare each result that counts with the laboratory reference r
 
 #### Scenario: Missing birth date is named
 - **WHEN** the owner's profile has no date of birth and only age-banded ranges are stored for an analyte
-- **THEN** the range status is `not_determinable` and the page says that the date of birth is missing
+- **THEN** no range is shown, the reason is `no_birth_date` and the page says that the date of birth is missing
+
+#### Scenario: Missing sex is named
+- **WHEN** the owner's profile has no sex and only ranges for one sex are stored for an analyte
+- **THEN** no range is shown and the reason is `no_sex`
+
+#### Scenario: A missing laboratory range says why
+- **WHEN** no laboratory range can be shown for a result whose owner has a date of birth and a sex stored
+- **THEN** the reason is `no_reference_range` when none is stored for the analyte, its laboratory and its method, and `no_range_for_person` when those stored are for people of another age, sex or ancestry
+- **AND** it is `range_contested` when the range that would apply waits for a person to settle it
+
+#### Scenario: A missing safety threshold says why
+- **WHEN** no safety threshold can be shown for a result
+- **THEN** the reason is `no_safety_threshold` when none is stored, `threshold_contested` when the stored one waits for a person to settle it, and `ambiguous_several_thresholds` when several are in use
 
 ### Requirement: Intervention spans come from the protocol history
 The system SHALL derive the spans drawn over a biomarker chart from the versions of the owner's protocols: a span SHALL start by the rule already used for the export start date (`docs/omop/drug-exposure-mapping.md`), SHALL end on the date of the first later version in which the item is absent or the protocol is not active, and SHALL stay open while the item is active. A span SHALL carry the protocol title, the first and the last version number of the run and the item's stored name, amount, unit and schedule. A protocol in Draft has no version and SHALL give no span. A configured therapy SHALL give one open span from its start date. The system SHALL NOT infer a span from intake events or from the text of a schedule. This requirement states how the spans of "Intervention timeline overlaid on biomarker chart" are obtained.
