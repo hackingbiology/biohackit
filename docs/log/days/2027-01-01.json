@@ -192,6 +192,52 @@
     "biohackit#8",
     "biohackit#715"
    ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Marker ranges",
+    "text": "Each marker result is compared with the laboratory range, optimal range and safety threshold that apply to the person's age and sex on that date."
+   },
+   "commits": [
+    "biohackit@0966842"
+   ],
+   "issues": [
+    "biohackit#732",
+    "biohackit#676"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Nothing you take is left out",
+    "text": "Today and the daily log now also name the things in your protocol that have no schedule yet, with a link to add one, so you can see why they are not in the list to tick off."
+   },
+   "commits": [
+    "biohackit@8a2d163"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715",
+    "biohackit#670"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Groundwork for sourced test reminders",
+    "text": "We can now check proposed monitoring rules word for word against official drug labels, which prepares a plan that shows where each test interval comes from."
+   },
+   "commits": [
+    "biohackit@52e9bee"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
   }
  ]
 }

@@ -1,0 +1,93 @@
+{
+ "date": "2027-01-02",
+ "entries": [
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Mark the whole morning at once",
+    "text": "On the Today page you can now mark everything you take at one time of day with one tap, undo it if it was a mistake, and open your test plan from the same page."
+   },
+   "commits": [
+    "biohackit@b104d8a"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Choose how far ahead your plan looks",
+    "text": "You can now tell your planner within how many days to group your tests, and it shows which ones are coming up in that time, a first step towards fewer blood draws."
+   },
+   "commits": [
+    "biohackit@808618e"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Correct what your AI read",
+    "text": "When you paste blood test results from your AI, you can now fix a line and choose the right marker yourself, so a name we do not know no longer stops you from saving it."
+   },
+   "commits": [
+    "biohackit@2ae1c45"
+   ],
+   "issues": [
+    "biohackit#715",
+    "biohackit#716"
+   ]
+  },
+  {
+   "stream": "platform",
+   "highlight": false,
+   "en": {
+    "title": "Monitoring rules by region",
+    "text": "The test planner can now show what the United States, the European Union and China each say about a test, side by side and by name, which prepares the first rules taken from official drug labels."
+   },
+   "commits": [
+    "biohackit@b1ff842"
+   ],
+   "issues": [
+    "biohackit#8",
+    "biohackit#715"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": false,
+   "en": {
+    "title": "Biomarkers in three priorities",
+    "text": "The roadmap of Biomarkers Range now shows, measure by measure, what is there and what is missing, starting from the 25 that count most for health and length of life."
+   },
+   "commits": [
+    "biomarkers-range@ace5871"
+   ],
+   "issues": [
+    "biomarkers-range#11"
+   ]
+  },
+  {
+   "stream": "biomarkers",
+   "highlight": false,
+   "en": {
+    "title": "Where do optimal values come from?",
+    "text": "We read the public pages of 159 services that sell or explain blood tests: 33 show optimal values, and only 5 of these name a document behind at least one."
+   },
+   "commits": [
+    "biomarkers-range@47a3385"
+   ],
+   "issues": [
+    "biomarkers-range#12"
+   ]
+  }
+ ]
+}
