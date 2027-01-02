@@ -37,6 +37,26 @@ Authenticated (JWT, or the browser session cookie). Returns `username` (null unt
 
 Authenticated. Send `username`; the answer is `200` with the saved `username`. Rules (`backend/accounts/usernames.py`): 3 to 30 letters, digits, dots, underscores or hyphens, starting with a letter or digit; never an e-mail address; unique ignoring case (keeping your own name, in any case, is allowed). A refusal is `400` with `code` (`empty`, `email`, `length`, `characters` or `taken`) and a plain-English `detail`; the web app shows the translated text for the code. Social sign-in pre-fills the username from the provider handle, and this endpoint is how the user overrides it. Public profiles show the username, never the e-mail address. In demo mode a demo account cannot change its username, because all visitors share it: `403`, nothing changed.
 
+## `GET /api/me/about`
+
+Authenticated (JWT, or the browser session cookie). Date of birth, sex and height of the caller, and of nobody else (`backend/accounts/about.py`). Without valid credentials: `401`.
+
+```json
+{ "date_of_birth": "1990-01-31", "sex": "F", "height_cm": "170.5" }
+```
+
+`date_of_birth` and `height_cm` are `null`, and `sex` is the empty text, when they were not given. `sex` is `M`, `F`, `I` (intersex), `X` (other) or `N` (prefer not to say, which is an answer). The height is a decimal written as text. An account without a profile gets the three empty fields.
+
+The age (from the date of birth) and the sex are used by the ranges of a result and by the rules of the plan. No range and no rule uses the height.
+
+## `PATCH /api/me/about`
+
+Authenticated. Send one or more of the three fields: only those change, all or nothing. `null` clears a field; the empty text clears the sex too. The answer is `200` with the three fields as stored.
+
+A refusal is `400` with `code` and `field`, and nothing is changed: `not_an_object` (`field` is empty), `unknown_field`, `not_text`, `date_invalid` (not `YYYY-MM-DD`, or a day that does not exist), `date_in_future` (after today in UTC), `sex_unknown`, `height_invalid` (not a plain number greater than zero) and `height_does_not_fit` (more than four digits, or more than one decimal: nothing is rounded). There is no limit of age or height, because none has a source. A body that is not JSON gets `400` with `detail`; a browser session without a CSRF token gets `403`.
+
+Both methods share one limit for each person, 60 requests a minute (`ABOUT_ME_THROTTLE_RATE`); above it the answer is `429`. A shared demo account can be changed here; the next `load_demo` restores its invented data.
+
 ## `GET /api/services/`
 
 Authenticated (JWT, or the browser session cookie). Read-only status of the optional services (`backend/core/services_status.py`, see `docs/services.md`): `email` is `file`, `console`, `smtp` or `other`; `ai` and `ocr` are `not_configured`. It never returns hosts, keys or paths. Without valid credentials: `401` or `403`.

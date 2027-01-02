@@ -90,6 +90,11 @@
       "step": "Choose your username"
     },
     {
+      "action": "Signed in, open \"About me\" from the More page or from Settings, or /about-me. You can give your date of birth, sex and height in centimetres. Each one is optional and says what it is used for. Your age and sex are used for the ranges of your results and for the rules of your test plan. \"Prefer not to say\" is an answer; an empty field means that you have not given it. Empty a field and save to remove what you gave. During the trial only you can see these data. On a demo site everybody shares the accounts, so do not write your own data there.",
+      "route": "frontend/src/app/about-me/page.tsx",
+      "step": "Tell the site about you"
+    },
+    {
       "action": "The ecosystem page lists the open projects and open data that biohack.it reuses.",
       "route": "frontend/src/app/ecosystem/page.tsx",
       "step": "See what we build on"

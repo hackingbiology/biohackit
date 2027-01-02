@@ -24,7 +24,8 @@ name its entry of the evidence catalog by slug (e01 t8a), or hold only a name an
 in plain words (m05 a4): then it has no dose, product, link or intake. A protocol may declare
 the tests the persona repeats (m05 b10): a code of its own labs, a purpose and its own
 rhythm in days, never a guideline. The file may also hold nutrition days, exercise sessions and therapy sessions (x05 b3c2b), by the same rules; a
-therapy is a plain name and a rhythm, never a setting.
+therapy is a plain name and a rhythm, never a setting. A persona may also hold an invented
+birth date, sex and height (mvp1 1.2).
 A ``drafts.json`` file (mvp1 4.2c2a) holds the invented drafts to try: marked synthetic with
 the fixed note, and one block for a persona; ``load_demo`` checks the format of the block.
 A record is defined by position:
@@ -174,6 +175,14 @@ def _lab_errors(lab: object) -> list[str]:
         errors.extend(_valued_errors(point, POINT_KEYS, "a persona lab point"))
     return errors
 
+
+ABOUT_KEY = "about"
+ABOUT_KEYS = {"date_of_birth", "sex", "height_cm", "provenance"}
+# The values of backend/accounts/models.py and the height of backend/accounts/about.py (a
+# test compares them).
+SEXES = ("M", "F", "I", "X", "N")
+HEIGHT = re.compile(r"[0-9]{1,4}(?:\.[0-9])?")
+BIRTH_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 ROUTINE_KEYS = {"products", "protocol", "intakes"}
 PRODUCT_KEYS = {
@@ -613,12 +622,42 @@ def _habit_errors(persona: dict[str, object]) -> list[str]:
     return errors
 
 
+def _birth_errors(persona: dict[str, object], text: object) -> list[str]:
+    plain = isinstance(text, str) and BIRTH_DATE.fullmatch(text)
+    born = _day(text) if plain else None
+    if born is None:
+        return ["persona about has a bad date_of_birth"]
+    timeline = _timeline(persona)
+    if timeline is not None and born >= timeline[0]:
+        return ["persona about: the birth is not before the first lab date"]
+    return []
+
+
+def _about_errors(persona: dict[str, object]) -> list[str]:
+    """Birth date, sex and height of a synthetic persona (mvp1 1.2 part 1)."""
+    if ABOUT_KEY not in persona:
+        return []
+    about = persona[ABOUT_KEY]
+    if not isinstance(about, dict):
+        return ["persona about is not an object"]
+    errors = _object_errors(about, ABOUT_KEYS, "persona about")
+    errors += _birth_errors(persona, about.get("date_of_birth"))
+    if about.get("sex") not in SEXES:
+        errors.append(f"persona about has an unknown sex: {about.get('sex')}")
+    height = about.get("height_cm")
+    plain = isinstance(height, str) and HEIGHT.fullmatch(height)
+    if not plain or not str(height).strip("0."):
+        errors.append("persona about: height_cm is not a positive decimal as text")
+    return errors
+
+
 def _one_persona_errors(persona: object, synthetic: bool) -> list[str]:
     if not isinstance(persona, dict):
         return ["a persona is not an object"]
-    keys = PERSONA_KEYS | ROUTINE_KEYS | HABIT_KEYS if synthetic else PERSONA_KEYS
-    errors = _unknown(persona, keys, "a persona")
+    own = PERSONA_KEYS | ROUTINE_KEYS | HABIT_KEYS | {ABOUT_KEY}
+    errors = _unknown(persona, own if synthetic else PERSONA_KEYS, "a persona")
     if synthetic:
+        errors.extend(_about_errors(persona))
         errors.extend(_routine_errors(persona))
         errors.extend(_habit_errors(persona))
     labs, therapies = persona.get("labs", []), persona.get("therapies", [])

@@ -12,8 +12,10 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .about import AboutError, about_data, change_about
 from .models import Profile, User
 from .serializers import MeSerializer, ProfileSerializer, RegisterSerializer
 from .usernames import MESSAGES, unique_username, username_problem
@@ -135,6 +137,26 @@ class UsernameView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return Response({"username": value})
+
+
+class AboutMeView(APIView):
+    """Date of birth, sex and height of the signed-in person, and of nobody else."""
+
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "about_me"
+
+    def get(self, request):
+        return Response(about_data(request.user))
+
+    def patch(self, request):
+        try:
+            change_about(request.user, request.data)
+        except AboutError as problem:
+            return Response(
+                {"code": problem.code, "field": problem.field},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(about_data(request.user))
 
 
 class PublicProfileView(APIView):

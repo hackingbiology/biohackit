@@ -228,7 +228,11 @@ def _persona_user(persona: Persona, password: str) -> User:
         user.set_password(password)
         user.username = handle
         user.save()
-    Profile.objects.update_or_create(user=user, defaults={"display_name": handle[:50]})
+    # `about` is only in a synthetic file; the dataset check has read its values.
+    given = {k: v for k, v in persona.get("about", {}).items() if k != "provenance"}
+    Profile.objects.update_or_create(
+        user=user, defaults={"display_name": handle[:50], **given}
+    )
     EmailAddress.objects.update_or_create(
         user=user, email=email, defaults={"verified": True, "primary": True}
     )

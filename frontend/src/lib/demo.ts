@@ -39,6 +39,30 @@ export function useDemoPersonas(): DemoPersona[] | null | undefined {
   return personas;
 }
 
+/** Only the 404 of the route says that this is not a demo; any other failure is "unknown". */
+async function fetchDemoSite(): Promise<"demo" | "notDemo" | "unknown"> {
+  try {
+    const res = await fetch(`${API_URL}/api/demo/personas`);
+    if (res.ok) return "demo";
+    return res.status === 404 ? "notDemo" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+/** undefined while loading. For a page that must not take a failure for "not a demo". */
+export function useDemoSite(): "demo" | "notDemo" | "unknown" | undefined {
+  const [site, setSite] = useState<"demo" | "notDemo" | "unknown">();
+  useEffect(() => {
+    let live = true;
+    void fetchDemoSite().then((answer) => live && setSite(answer));
+    return () => {
+      live = false;
+    };
+  }, []);
+  return site;
+}
+
 /** Demo sign-in by username (demo users only); true when a session was started. */
 export async function demoLogin(
   username: string,

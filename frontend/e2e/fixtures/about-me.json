@@ -1,0 +1,10 @@
+{
+  "description": "Invented answers for /about-me, so the mobile gate renders the form with the three fields filled in. No data of a real person.",
+  "responses": [
+    {
+      "pathname": "/api/me/about",
+      "status": 200,
+      "body": { "date_of_birth": "1990-01-31", "sex": "N", "height_cm": "170.5" }
+    }
+  ]
+}

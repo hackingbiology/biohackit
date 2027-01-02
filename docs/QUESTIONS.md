@@ -1707,3 +1707,26 @@ What the sources say is in `docs/research/m05-reference-data.md`.
 **Q4176** · Does a preparation need an area too (fasting in one area, not in another)? Default taken: **not in this task: `PreparationRequirement` is unchanged, no row is stored, and its source is shown by name**. To be decided before r1 part 3 proposes the first one.
 
 **Q4177** · A database that holds rules stops at the migration, because the area of a stored rule is not known. Default taken: **the migration changes nothing and says to remove the rules and load them again; the way back stops too, because it would lose the area. No release ever held a rule**.
+## 2027-01-02 · MVP1 1.2 part 1 (c1b part 1), About me
+
+**Q4147** · `AGENTS.md` says "prefer not collecting a datum to protecting it", and the ranges and rules need only the age. Should the page ask for the whole date of birth, or for the year? Default taken: **the whole date, because the column and the age in completed years already use it. It is never in an answer to another person**. With only the year the age can be wrong by one year, which can choose the wrong range.
+
+**Q4148** · Is there a lowest or highest age or height? Default taken: **no, because no limit has a source. A date is refused only when it does not exist or is in the future, a height only when it is not greater than zero or the column cannot hold it (four digits and one decimal). A typing error such as 17 cm is stored**. May the page ask "is this right?" above a limit that you choose?
+
+**Q4149** · A height with two decimals, such as 170.55 or 170.50. Default taken: **refused with its own code, never rounded. The page reads a comma as a point, because the Italian keyboard of a phone writes a comma; the API accepts only the point**.
+
+**Q4150** · Which day is "today" for a date in the future? Default taken: **the day in UTC of the server. Somebody who writes the birth date of the same day, east of UTC, can be refused for some hours**.
+
+**Q4151** · How is a date of birth typed? Default taken: **the date field of the browser, in the order of the language of the person. Half a date is refused on the page, because the browser gives an empty text for it and the field would be cleared**. Three separate fields (day, month, year) are the alternative.
+
+**Q4152** · What may the page say about the height? Nothing uses it today; the Nutrition page only lists it as missing. Default taken: **the page says so: an estimate of the energy used needs it, the site does not calculate one yet, and no range and no rule uses it**. Should the field wait until something uses it?
+
+**Q4153** · May a shared demo persona be changed on this page? The username of a demo account cannot. Default taken: **yes, so that the page can be tried on staging. The page asks not to write one's own data there, and a new load restores the invented values**. Until that load, what a visitor wrote is seen by the next one.
+
+**Q4154** · How is the invented profile of a persona marked as synthetic? `DemoProvenance` points to a result, a product and so on, not to a profile, and a new link needs a migration, which this task excludes. Default taken: **the mark is in the file, in `is_demo` of the account and in the banner of the site**.
+
+**Q4155** · "Prefer not to say" and the ranges. The plan counts it as not known (Q3529); the ranges compare the stored value, so a range for women or for men does not apply either. Default taken: **nothing changes, and the page says that ranges and rules for women or for men are used only with "Female" or "Male"**.
+
+**Q4156** · `/start` says "Products and data about you cannot be saved yet". It is about the text that the AI gives, and that is still true (4.2b2). Default taken: **no word changes there. When 4.2b2 is done, `/start` can also name the page About me**.
+
+**Q4157** · `createsuperuser` makes an account without a profile. Default taken: **the page shows three empty fields, and the first save creates the profile, private during the trial like all the others**.

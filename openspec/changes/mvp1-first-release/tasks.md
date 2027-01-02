@@ -9,6 +9,8 @@
 ## Writing
 - [x] c1a Scope, visibility, task list, design of the reference data
 - [ ] c1b Design of About me, What I take, My tests
+  - [x] c1b part 1: About me: date of birth, sex, height (`design-about-me.md`)
+  - [ ] c1b part 2: the rest: weight, waist, blood pressure and ethnicity in About me, What I take, My tests
 - [ ] c1c Design of the picture, the plan, the printed page
 - [ ] c1d Design of the own AI, PDF, photos, voice
 - [ ] c1e Design of the needs and the trial, with the acceptance text and the sharing switch
@@ -36,6 +38,8 @@ Scenarios of this stage belong to `terminology-reference-data`.
 - [x] 1.0 The visibility rule on every route that returns a person's data, before any new page. Until 3.0b nobody can share. Scenarios of `accounts-and-profiles`: `trial-data-are-not-shown-to-others`, `nothing-is-public-during-the-trial`, `the-end-of-the-trial-publishes-nothing`
 - [ ] 1.1 Catalog links on staging. Uses e01 t8 (t4a, t4b, t4c are done)
 - [ ] 1.2 About me, with weight, waist and blood pressure. After c1b
+  - [x] 1.2 part 1: route `/api/me/about` and page `/about-me` with date of birth, sex and height, used by the plan and the ranges; invented data of the demo personas. Scenarios of `accounts-and-profiles`: `a-person-gives-birth-date-sex-and-height`, `a-field-left-empty-stays-unknown`, `a-value-that-cannot-be-stored-is-refused-beside-its-field`, `the-plan-and-the-ranges-use-the-saved-profile`, `only-the-owner-reads-and-changes-about-me`. AI entry: not affected
+  - [ ] 1.2 part 2: weight, waist and blood pressure (after 0.2 part 2b), ethnicity (after a closed list with a source), the link from the gap of the planner. After c1b part 2
 - [ ] 1.3 What I take. After c1b. Uses m05 a1, a2
 - [ ] 1.4 My tests: quick table, and the range printed on the report. With the code `indicator_not_loaded`. After c1b. Builds on m02 TG-b, TG-c, TG-o
 

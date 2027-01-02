@@ -3,7 +3,7 @@
   "info": {
     "title": "biohack.it M00 accounts and profiles API",
     "version": "1",
-    "description": "Contract of the nine routes of backend/accounts/urls.py, mounted under /api/. Written by hand from backend/accounts/views.py, backend/accounts/serializers.py and the responses the tests in backend/tests/test_contract_m00.py receive. Format and keys: docs/CONTRACTS.md. The allauth headless routes under /_allauth/ are an upstream API and are not described here (Q1597). No schema has a FHIR or OMOP mapping because the repository states none for accounts (Q1595)."
+    "description": "Contract of the ten routes of backend/accounts/urls.py, mounted under /api/. Written by hand from backend/accounts/views.py, backend/accounts/serializers.py and the responses the tests in backend/tests/test_contract_m00.py receive. Format and keys: docs/CONTRACTS.md. The allauth headless routes under /_allauth/ are an upstream API and are not described here (Q1597). No schema has a FHIR or OMOP mapping because the repository states none for accounts (Q1595)."
   },
   "paths": {
     "/api/auth/register/": {
@@ -232,6 +232,80 @@
         }
       }
     },
+    "/api/me/about": {
+      "get": {
+        "summary": "Date of birth, sex and height of the signed-in person (AboutMeView, backend/accounts/views.py). An account without a profile gets three empty fields.",
+        "responses": {
+          "200": {
+            "description": "The three fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/About"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Change or clear one or more of the three fields, all or nothing. A key that is not sent does not change; null clears, and so does the empty text for the sex.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AboutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The three fields as stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/About"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Nothing was changed: the first problem found (`code` and `field`); or the body is not parseable JSON (only `detail`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AboutError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/CsrfRefused"
+          },
+          "429": {
+            "$ref": "#/components/responses/Throttled"
+          }
+        }
+      }
+    },
     "/api/demo/personas": {
       "get": {
         "summary": "The demo users of the /demo page (backend/accounts/views.py:45). No e-mail address is returned.",
@@ -337,6 +411,16 @@
         "content": {
           "application/json": {
             "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Throttled": {
+        "description": "Over the rate limit of the route.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
           }
         }
       },
@@ -609,6 +693,106 @@
             "enum": ["empty", "email", "length", "characters", "taken"]
           },
           "detail": { "type": "string" }
+        }
+      },
+      "About": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Three columns of accounts.models.Profile. No FHIR or OMOP mapping is stated in the repository for a profile (Q1595).",
+        "required": [
+          "date_of_birth",
+          "sex",
+          "height_cm"
+        ],
+        "properties": {
+          "date_of_birth": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "sex": {
+            "type": "string",
+            "enum": [
+              "",
+              "M",
+              "F",
+              "I",
+              "X",
+              "N"
+            ],
+            "description": "Values of accounts.models.Sex: M male, F female, I intersex, X other, N prefer not to say; empty when not given (Q1596)."
+          },
+          "height_cm": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Height in centimetres as a decimal written as text with one decimal place, for example \"180.5\"."
+          }
+        }
+      },
+      "AboutRequest": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "Only the keys that are sent change; any other key is refused. `date_of_birth` is YYYY-MM-DD, not after today (UTC). `height_cm` is text: one to four digits, at most one decimal after a point, more than zero. No limit of age or height is set, because none has a source.",
+        "properties": {
+          "date_of_birth": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "sex": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "",
+              "M",
+              "F",
+              "I",
+              "X",
+              "N",
+              null
+            ]
+          },
+          "height_cm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "AboutError": {
+        "type": "object",
+        "x-mapping": "none",
+        "description": "The first problem of a refused change (backend/accounts/about.py). `code` is stable: the web app holds the words. `field` is the key it is about; empty for `not_an_object`.",
+        "required": [
+          "code",
+          "field"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "not_an_object",
+              "unknown_field",
+              "not_text",
+              "date_invalid",
+              "date_in_future",
+              "sex_unknown",
+              "height_invalid",
+              "height_does_not_fit"
+            ]
+          },
+          "field": {
+            "type": "string"
+          }
         }
       },
       "DemoPersona": {

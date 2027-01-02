@@ -5,8 +5,10 @@
 
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { UsernameForm } from "@/components/UsernameForm";
+import { aboutStrings } from "@/lib/about-strings";
 import { useBrowserLocale, useDocumentTitle } from "@/lib/browser-locale";
 import { settingsStrings } from "@/lib/i18n";
 import { loadServicesStatus, type ServicesStatus } from "@/lib/services";
@@ -60,6 +62,9 @@ export default function SettingsPage() {
           setAnnouncement(`${t.saved} ${name}`);
         }}
       />
+      <Link href="/about-me" className="flex min-h-11 items-center font-semibold underline underline-offset-4">
+        {aboutStrings[locale].title}
+      </Link>
       <section aria-labelledby="services-heading" className="space-y-2">
         <h2 id="services-heading" className="text-lg font-semibold">
           {t.servicesHeading}

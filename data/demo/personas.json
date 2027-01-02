@@ -20,6 +20,15 @@
     {
       "id": "self-tracker",
       "title": "Self-tracker",
+      "about": {
+        "date_of_birth": "1986-05-17",
+        "sex": "M",
+        "height_cm": "178.0",
+        "provenance": {
+          "kind": "synthetic",
+          "note": "synthetic demo data, invented: not a measurement of any person"
+        }
+      },
       "labs": [
         {
           "loinc_code": "2093-3",
@@ -1023,6 +1032,15 @@
     {
       "id": "clinician-guided-protocol",
       "title": "Person on a clinician-guided protocol",
+      "about": {
+        "date_of_birth": "1967-09-23",
+        "sex": "M",
+        "height_cm": "174.5",
+        "provenance": {
+          "kind": "synthetic",
+          "note": "synthetic demo data, invented: not a measurement of any person"
+        }
+      },
       "labs": [
         {
           "loinc_code": "2093-3",
@@ -2037,6 +2055,15 @@
     {
       "id": "n-of-1-researcher",
       "title": "Researcher running an n-of-1 study",
+      "about": {
+        "date_of_birth": "1991-02-08",
+        "sex": "F",
+        "height_cm": "166.0",
+        "provenance": {
+          "kind": "synthetic",
+          "note": "synthetic demo data, invented: not a measurement of any person"
+        }
+      },
       "labs": [
         {
           "loinc_code": "2276-4",

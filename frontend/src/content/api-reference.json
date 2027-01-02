@@ -76,6 +76,30 @@
           "level": 2
         },
         {
+          "anchor": "api-accounts-get-api-me-about",
+          "body": "Authenticated (JWT, or the browser session cookie). Date of birth, sex and height of the caller, and of nobody else (`backend/accounts/about.py`). Without valid credentials: `401`.\n\n```json\n{ \"date_of_birth\": \"1990-01-31\", \"sex\": \"F\", \"height_cm\": \"170.5\" }\n```\n\n`date_of_birth` and `height_cm` are `null`, and `sex` is the empty text, when they were not given. `sex` is `M`, `F`, `I` (intersex), `X` (other) or `N` (prefer not to say, which is an answer). The height is a decimal written as text. An account without a profile gets the three empty fields.\n\nThe age (from the date of birth) and the sex are used by the ranges of a result and by the rules of the plan. No range and no rule uses the height.",
+          "endpoints": [
+            {
+              "method": "GET",
+              "path": "/api/me/about"
+            }
+          ],
+          "heading": "`GET /api/me/about`",
+          "level": 2
+        },
+        {
+          "anchor": "api-accounts-patch-api-me-about",
+          "body": "Authenticated. Send one or more of the three fields: only those change, all or nothing. `null` clears a field; the empty text clears the sex too. The answer is `200` with the three fields as stored.\n\nA refusal is `400` with `code` and `field`, and nothing is changed: `not_an_object` (`field` is empty), `unknown_field`, `not_text`, `date_invalid` (not `YYYY-MM-DD`, or a day that does not exist), `date_in_future` (after today in UTC), `sex_unknown`, `height_invalid` (not a plain number greater than zero) and `height_does_not_fit` (more than four digits, or more than one decimal: nothing is rounded). There is no limit of age or height, because none has a source. A body that is not JSON gets `400` with `detail`; a browser session without a CSRF token gets `403`.\n\nBoth methods share one limit for each person, 60 requests a minute (`ABOUT_ME_THROTTLE_RATE`); above it the answer is `429`. A shared demo account can be changed here; the next `load_demo` restores its invented data.",
+          "endpoints": [
+            {
+              "method": "PATCH",
+              "path": "/api/me/about"
+            }
+          ],
+          "heading": "`PATCH /api/me/about`",
+          "level": 2
+        },
+        {
           "anchor": "api-accounts-get-api-services",
           "body": "Authenticated (JWT, or the browser session cookie). Read-only status of the optional services (`backend/core/services_status.py`, see `docs/services.md`): `email` is `file`, `console`, `smtp` or `other`; `ai` and `ocr` are `not_configured`. It never returns hosts, keys or paths. Without valid credentials: `401` or `403`.",
           "endpoints": [
@@ -1629,6 +1653,16 @@
       "anchor": "api-labs-validation-states-and-patch-api-labs-results-id-validation",
       "method": "PATCH",
       "path": "/api/labs/results/<id>/validation/"
+    },
+    {
+      "anchor": "api-accounts-get-api-me-about",
+      "method": "GET",
+      "path": "/api/me/about"
+    },
+    {
+      "anchor": "api-accounts-patch-api-me-about",
+      "method": "PATCH",
+      "path": "/api/me/about"
     },
     {
       "anchor": "api-accounts-get-api-me-username",

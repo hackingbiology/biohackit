@@ -1,6 +1,12 @@
 [
   { "route": "/", "path": "/" },
   {
+    "route": "/about-me",
+    "path": "/about-me",
+    "fixture": "about-me.json",
+    "expect": "form:has(input#about-date_of_birth):has(select#about-sex) input#about-height_cm"
+  },
+  {
     "route": "/catalog",
     "path": "/catalog",
     "fixture": "catalog.json",

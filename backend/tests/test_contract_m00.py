@@ -20,6 +20,7 @@ import pytest
 from django.urls import resolve
 from rest_framework.response import Response
 from rest_framework.test import APIClient
+from rest_framework.throttling import ScopedRateThrottle
 
 from accounts import urls as account_urls
 from accounts.models import Profile, SocialHandle, User
@@ -39,6 +40,7 @@ REFRESH = "/api/auth/token/refresh/"
 ME = "/api/auth/me/"
 ERASE = "/api/auth/me/erase/"
 USERNAME = "/api/me/username"
+ABOUT = "/api/me/about"
 PERSONAS = "/api/demo/personas"
 DEMO_LOGIN = "/api/demo/login"
 DELETE = {"choice": "delete_everything", "confirm": True}
@@ -130,7 +132,7 @@ def test_every_account_route_and_method_is_in_the_contract():
         path: set(item) & check.METHODS for path, item in CONTRACT["paths"].items()
     }
     assert described == routed
-    assert len(routed) == 9
+    assert len(routed) == 10
 
 
 # scenario: product-walkthrough::api-drifts-from-its-contract
@@ -319,6 +321,57 @@ def test_refused_username_of_a_demo_account_follows_the_contract(settings):
     assert user.username == "persona1"
 
 
+# --- GET and PATCH /api/me/about ----------------------------------------------------
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_about_me_follows_the_contract():
+    client = signed_in(make_user())
+    empty = matches("GET", ABOUT, client.get(ABOUT), 200)
+    assert empty == {"date_of_birth": None, "sex": "", "height_cm": None}
+    given = {"date_of_birth": "1980-05-01", "sex": "F", "height_cm": "170.5"}
+    changed = client.patch(ABOUT, given, format="json")
+    assert matches("PATCH", ABOUT, changed, 200) == given
+    assert matches("GET", ABOUT, client.get(ABOUT), 200) == given
+    matches("GET", ABOUT, APIClient().get(ABOUT), 401)
+    anonymous = APIClient().patch(ABOUT, given, format="json")
+    matches("PATCH", ABOUT, anonymous, 401)
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ([], "not_an_object"),
+        ({"weight": "1"}, "unknown_field"),
+        ({"height_cm": 170}, "not_text"),
+        ({"date_of_birth": "1980-02-30"}, "date_invalid"),
+        ({"date_of_birth": "9999-01-01"}, "date_in_future"),
+        ({"sex": "Z"}, "sex_unknown"),
+        ({"height_cm": "0"}, "height_invalid"),
+        ({"height_cm": "170.55"}, "height_does_not_fit"),
+    ],
+)
+def test_each_refusal_of_about_me_follows_the_contract(body, code):
+    refused = signed_in(make_user()).patch(ABOUT, body, format="json")
+    assert matches("PATCH", ABOUT, refused, 400)["code"] == code
+
+
+# scenario: product-walkthrough::api-drifts-from-its-contract
+def test_about_me_without_csrf_and_over_its_rate_follows_the_contract(monkeypatch):
+    user = make_user()
+    unsafe = session_client(user).patch(ABOUT, {"sex": "F"}, format="json")
+    matches("PATCH", ABOUT, unsafe, 403)
+    rates = {**ScopedRateThrottle.THROTTLE_RATES, "about_me": "1/min"}
+    monkeypatch.setattr(ScopedRateThrottle, "THROTTLE_RATES", rates)
+    client = signed_in(user)
+    matches("GET", ABOUT, client.get(ABOUT), 200)
+    matches("GET", ABOUT, client.get(ABOUT), 429)
+    late = client.patch(ABOUT, {"sex": "F"}, format="json")
+    matches("PATCH", ABOUT, late, 429)
+    assert not Profile.objects.filter(user=user).exists()
+
+
 # --- GET /api/demo/personas and POST /api/demo/login --------------------------------
 
 
@@ -375,6 +428,7 @@ def send_raw(client: APIClient, method: str, path: str, raw: str) -> Response:
         ("POST", TOKEN, False),
         ("POST", REFRESH, False),
         ("PATCH", USERNAME, True),
+        ("PATCH", ABOUT, True),
         ("POST", ERASE, True),
         ("POST", DEMO_LOGIN, False),
     ],
@@ -497,6 +551,14 @@ CALLED = {
     ("PATCH", USERNAME, 400),
     ("PATCH", USERNAME, 401),
     ("PATCH", USERNAME, 403),
+    ("GET", ABOUT, 200),
+    ("GET", ABOUT, 401),
+    ("GET", ABOUT, 429),
+    ("PATCH", ABOUT, 200),
+    ("PATCH", ABOUT, 400),
+    ("PATCH", ABOUT, 401),
+    ("PATCH", ABOUT, 403),
+    ("PATCH", ABOUT, 429),
     ("GET", PERSONAS, 200),
     ("GET", PERSONAS, 404),
     ("POST", DEMO_LOGIN, 200),

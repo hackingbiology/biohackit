@@ -30,6 +30,17 @@ On screen, the banner on every demo page says that the data are examples and not
 measurements. A downloaded lab report carries its own mark: the note on every FHIR
 Observation, and `"synthetic": true` with the note at the top of the OMOP file.
 
+### About me
+
+Each persona has an `about` block: date of birth, sex and height, as the page `/about-me`
+stores them. They are invented and carry the synthetic provenance, like every other value.
+
+| Persona | Date of birth | Sex | Height |
+| --- | --- | --- | --- |
+| `self-tracker` | 1986-05-17 | male | 178.0 cm |
+| `clinician-guided-protocol` | 1967-09-23 | male | 174.5 cm |
+| `n-of-1-researcher` | 1991-02-08 | female | 166.0 cm |
+
 ### Products, protocol and intakes
 
 | Persona | Level | Protocol since | Each intake | Intakes in the file until |
@@ -239,7 +250,11 @@ To change it, keep one block for each persona and use the format of
 9. An intervention without a schedule to tick off holds only `name`, `schedule` and
    `provenance`. Write both texts in plain words: letters, spaces and commas, no digit. The
    check refuses a run of intakes on it.
-10. Run `python3 tools/demo/check_dataset.py` and the tests
+10. In `about` write a date of birth before the first lab date, one of the values of
+    `accounts.models.Sex` and a height as text, with at most one decimal. No other key is
+    accepted. Change the table in "About me".
+11. Run `python3 tools/demo/check_dataset.py` and the tests
+    `backend/tests/test_about_me.py`,
     `backend/tests/test_committed_demo_dataset.py`,
     `backend/tests/test_demo_catalog_links.py`,
     `backend/tests/test_demo_declared_tests.py`,
@@ -299,6 +314,11 @@ The draft comes from the file `drafts.json` beside the personas file; without it
 has a draft. Each load deletes the drafts and confirmations of the personas, also those a
 visitor made, and makes the draft again, open for 7 days (Q4128). After that it is shown as
 expired until the next load.
+
+A visitor can change the date of birth, sex and height of a persona on `/about-me`, where the
+page asks not to write one's own data (Q4153). Each load writes the values of the file again.
+A profile has no provenance row: the mark is in the file and in the banner of the site
+(Q4154).
 
 A record that the demo user changes loses its synthetic provenance row, because it is no
 longer the invented one. A reload puts everything back.
